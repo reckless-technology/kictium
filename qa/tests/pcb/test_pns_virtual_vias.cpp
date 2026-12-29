@@ -170,7 +170,7 @@ void checkLockedMiddle( bool aIsArc )
  */
 struct T_JUNCTION_FIXTURE
 {
-    explicit T_JUNCTION_FIXTURE( bool aIsArcStem ) :
+    explicit T_JUNCTION_FIXTURE( bool aIsArcStem, double aLeftWidth = TRACK_WIDTH_MM ) :
             m_settings( nullptr, "" )
     {
         m_board.SetCopperLayerCount( 2 );
@@ -204,6 +204,7 @@ struct T_JUNCTION_FIXTURE
             addPad( position, m_netB );
 
         m_leftTrack = addTrack( at( 10, 20 ), junction(), m_netA );
+        m_leftTrack->SetWidth( mm( aLeftWidth ) );
         addTrack( junction(), at( 30, 20 ), m_netA );
 
         if( aIsArcStem )
@@ -287,6 +288,8 @@ struct T_JUNCTION_FIXTURE
 
         return result;
     }
+
+    void setShoveVias( bool aDoesShove ) { m_settings.SetShoveVias( aDoesShove ); }
 
     void drag( const VECTOR2I& aTarget )
     {
@@ -400,29 +403,13 @@ void checkShovedJunction( bool aIsArcStem )
 
 
 /**
- * Grab the T's left track at the junction and drag it up and to the right: the junction goes along, and net A keeps
- * all three pads on one tree with no loose end.
+ * Net A keeps all three pads on one tree, with no loose end.
  */
-void checkDraggedJunction( PNS::PNS_MODE aMode, int aDragMode )
+void checkWhole( const T_JUNCTION_FIXTURE& aFixture )
 {
-    T_JUNCTION_FIXTURE fixture( false );
-    fixture.m_settings.SetMode( aMode );
-
-    PNS::ITEM_SET items;
-    items.Add( fixture.m_router.GetWorld()->FindItemByParent( fixture.m_leftTrack ) );
-
-    const VECTOR2I grab = T_JUNCTION_FIXTURE::junction(), target = at( 21, 19 );
-
-    BOOST_REQUIRE( fixture.m_router.StartDragging( grab, items, aDragMode ) );
-    fixture.m_router.Move( target, nullptr );
-    fixture.m_router.FixRoute( target, nullptr, false, false );
-
-    if( fixture.m_router.RoutingInProgress() )
-        fixture.m_router.StopRouting();
-
     std::map<std::pair<int, int>, std::vector<std::pair<int, int>>> neighbors;
 
-    for( const auto& [start, end] : fixture.ends( fixture.m_netA ) )
+    for( const auto& [start, end] : aFixture.ends( aFixture.m_netA ) )
     {
         neighbors[{ start.x, start.y }].emplace_back( end.x, end.y );
         neighbors[{ end.x, end.y }].emplace_back( start.x, start.y );
@@ -454,10 +441,95 @@ void checkDraggedJunction( PNS::PNS_MODE aMode, int aDragMode )
 
     for( const std::pair<int, int>& pad : pads )
         BOOST_CHECK_MESSAGE( reached.count( pad ), "the pad at " << pad.first << "," << pad.second << " is cut off" );
+}
+
+
+/**
+ * Grab the T's left track at the junction and drag it up and to the right: the junction goes along, and net A keeps
+ * all three pads on one tree with no loose end.
+ */
+void checkDraggedJunction( PNS::PNS_MODE aMode, int aDragMode )
+{
+    T_JUNCTION_FIXTURE fixture( false );
+    fixture.m_settings.SetMode( aMode );
+
+    PNS::ITEM_SET items;
+    items.Add( fixture.m_router.GetWorld()->FindItemByParent( fixture.m_leftTrack ) );
+
+    const VECTOR2I grab = T_JUNCTION_FIXTURE::junction(), target = at( 21, 19 );
+
+    BOOST_REQUIRE( fixture.m_router.StartDragging( grab, items, aDragMode ) );
+    fixture.m_router.Move( target, nullptr );
+    fixture.m_router.FixRoute( target, nullptr, false, false );
+
+    if( fixture.m_router.RoutingInProgress() )
+        fixture.m_router.StopRouting();
+
+    checkWhole( fixture );
+
+    std::set<std::pair<int, int>> pointsOfA;
+
+    for( const auto& [first, second] : fixture.ends( fixture.m_netA ) )
+    {
+        pointsOfA.insert( { first.x, first.y } );
+        pointsOfA.insert( { second.x, second.y } );
+    }
 
     const std::pair<int, int> dragged( target.x, target.y );
 
-    BOOST_CHECK_MESSAGE( neighbors.count( dragged ), "nothing was dragged to the target" );
+    BOOST_CHECK_MESSAGE( pointsOfA.count( dragged ), "nothing was dragged to the target" );
+}
+
+
+/**
+ * Drag net B down to y = aTarget, past the junction: B goes there, the junction giving way, and net A stays whole and
+ * clear of it.
+ */
+void checkPushedJunction( T_JUNCTION_FIXTURE& aFixture, double aTarget )
+{
+    aFixture.drag( at( 20, aTarget ) );
+
+    int draggedY = 0;
+
+    for( const auto& [start, end] : aFixture.ends( aFixture.m_netB ) )
+    {
+        if( start.y == end.y )
+            draggedY = std::max( draggedY, start.y );
+    }
+
+    BOOST_CHECK_LE( std::abs( draggedY - mm( aTarget ) ), 1000 );
+
+    checkWhole( aFixture );
+
+    // Half of each track's width, and the clearance between them, less a micrometer of rounding
+    for( const auto& [startA, endA] : aFixture.ends( aFixture.m_netA ) )
+    {
+        for( const auto& [startB, endB] : aFixture.ends( aFixture.m_netB ) )
+        {
+            BOOST_CHECK_GE( SEG( startA, endA ).Distance( SEG( startB, endB ) ),
+                            mm( TRACK_WIDTH_MM + CLEARANCE_MM ) - 1000 );
+        }
+    }
+}
+
+
+/**
+ * Push equal and unequal T junctions, from short of them to well past them.
+ */
+void checkPushes( bool aDoesShoveVias )
+{
+    for( double width : { TRACK_WIDTH_MM, 0.3 } )
+    {
+        for( double target : { 19.4, 19.9, 20.5, 21.0, 22.0 } )
+        {
+            BOOST_TEST_CONTEXT( "left track " << width << " mm wide, pushed to y = " << target )
+            {
+                T_JUNCTION_FIXTURE fixture( false, width );
+                fixture.setShoveVias( aDoesShoveVias );
+                checkPushedJunction( fixture, target );
+            }
+        }
+    }
 }
 } // namespace
 
@@ -474,6 +546,12 @@ BOOST_AUTO_TEST_CASE( AShovedTJunctionStaysOnePoint )
 BOOST_AUTO_TEST_CASE( AShovedTJunctionWithAnArcStaysOnePoint )
 {
     checkShovedJunction( true );
+}
+
+
+BOOST_AUTO_TEST_CASE( ATJunctionGivesWayToAPushAsFarAsItGoes )
+{
+    checkPushes( true );
 }
 
 

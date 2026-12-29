@@ -156,7 +156,7 @@ int NODE::GetClearance( const ITEM* aA, const ITEM* aB, bool aUseClearanceEpsilo
     if( !m_ruleResolver )
         return 100000;
 
-    if( aA->IsVirtual() || aB->IsVirtual() )
+    if( ( aA->IsVirtual() || aB->IsVirtual() ) && !m_root->m_doesKeepVirtualViaClearance )
         return 0;
 
     int rrClearance = m_ruleResolver->Clearance( aA, aB, aUseClearanceEpsilon );
