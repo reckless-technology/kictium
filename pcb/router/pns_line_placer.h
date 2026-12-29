@@ -155,6 +155,8 @@ public:
 
     bool AbortPlacement() override;
 
+    void DropUnfixedPart() override;
+
     bool HasPlacedAnything() const override;
 
     /**

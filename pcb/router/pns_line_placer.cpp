@@ -2170,6 +2170,20 @@ void LINE_PLACER::GetModifiedNets( std::vector<NET_HANDLE>& aNets ) const
 }
 
 
+void LINE_PLACER::DropUnfixedPart()
+{
+    wxCHECK_RET( !m_step, wxT( "DropUnfixedPart() inside a step" ) );
+
+    // Move() lays the unfixed part's splits and loop removals on a branch, which CommitPlacement() takes as it is unless
+    // the route shoves: a branch with nothing on it replaces it
+    if( m_lastNode && !m_idle )
+    {
+        delete m_lastNode;
+        m_lastNode = m_nodeAtFixStart->Branch();
+    }
+}
+
+
 bool LINE_PLACER::AbortPlacement()
 {
     // The caller commits or takes back a step before it aborts: freeing the nodes would leave the step's saved node
