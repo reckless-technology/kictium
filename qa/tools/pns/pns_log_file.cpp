@@ -372,7 +372,8 @@ bool comparePnsItems( const PNS::ITEM* a, const PNS::ITEM* b )
         const PNS::SEGMENT* sa = static_cast<const PNS::SEGMENT*>( a );
         const PNS::SEGMENT* sb = static_cast<const PNS::SEGMENT*>( b );
 
-        if( sa->Seg() != sb->Seg() )
+        // A segment's direction means nothing, and the router may emit it either way round
+        if( sa->Seg() != sb->Seg() && sa->Seg() != SEG( sb->Seg().B, sb->Seg().A ) )
             return false;
 
         if( sa->Width() != sb->Width() )
@@ -598,14 +599,28 @@ bool PNS_LOG_FILE::Load( const wxFileName& logFileName, REPORTER* aRpt, const wx
     }
 
 
-    ok = loadJsonLog( logFileName.GetFullPath(), aRpt, false );
-    if( !ok && logFileName.FileExists() )
+    // A JSON log that fails to parse must fail the load: the legacy parser accepts almost anything and replays nothing
+    if( isJsonLog( logFileName.GetFullPath() ) )
+        return loadJsonLog( logFileName.GetFullPath(), aRpt, false );
+
+    aRpt->Report( wxT( "Not a JSON log, trying the legacy log format" ), RPT_SEVERITY_WARNING );
+    return loadLegacyLog( logFileName.GetFullPath(), aRpt );
+}
+
+
+bool PNS_LOG_FILE::isJsonLog( const wxString& aFilename )
+{
+    wxFFile file( aFilename, wxT( "rb" ) );
+    char    c = 0;
+
+    // Legacy logs begin with a lowercase keyword; anything else (a brace, a comment, a byte order mark) is JSON
+    while( file.IsOpened() && file.Read( &c, 1 ) == 1 )
     {
-        aRpt->Report( "Falling back to legacy log format...\n", RPT_SEVERITY_WARNING );
-        ok = loadLegacyLog( logFileName.GetFullPath(), aRpt );
+        if( c != ' ' && c != '\t' && c != '\r' && c != '\n' )
+            return c < 'a' || c > 'z';
     }
 
-    return ok;
+    return false;
 }
 
 
@@ -649,8 +664,12 @@ bool PNS_LOG_FILE::loadJsonLog( const wxString& aFilename, REPORTER* aRpt, bool 
 
         m_mode = static_cast<PNS::ROUTER_MODE>( logJson.at( "mode" ).get<int>() );
 
-        for( const nlohmann::json& event : logJson.at( "events" ) )
+        for( nlohmann::json event : logJson.at( "events" ) )
         {
+            // Logs recorded before the router stored this setting replay with the project's, as Load() set it
+            if( !event.contains( "useConnectedTrackWidth" ) )
+                event["useConnectedTrackWidth"] = m_board->GetDesignSettings().m_UseConnectedTrackWidth;
+
             m_events.push_back( PNS::LOGGER::ParseEventFromJSON( event ) );
         }
 
@@ -670,6 +689,10 @@ bool PNS_LOG_FILE::loadJsonLog( const wxString& aFilename, REPORTER* aRpt, bool 
 
         for( const nlohmann::json& headItem : logJson.at( "headItems" ) )
         {
+            // Older loggers wrote heads without geometry, which leaves nothing to compare against
+            if( !headItem.contains( "shape" ) )
+                continue;
+
             m_commitState.m_heads.push_back( parseItem( headItem ).release() );
         }
 
