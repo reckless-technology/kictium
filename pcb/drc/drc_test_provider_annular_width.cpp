@@ -268,11 +268,12 @@ bool DRC_TEST_PROVIDER_ANNULAR_WIDTH::Run()
         }
     };
 
+    // The violation of the constraint, if there is one, for the caller to report
     auto checkConstraint = [&]( DRC_CONSTRAINT& constraint, BOARD_ITEM* item, const VECTOR2I& ptA, const VECTOR2I& ptB,
-                                PCB_LAYER_ID aLayer )
+                                PCB_LAYER_ID aLayer ) -> std::shared_ptr<DRC_ITEM>
     {
         if( constraint.GetSeverity() == RPT_SEVERITY_IGNORE )
-            return;
+            return nullptr;
 
         int  v_min = 0;
         int  v_max = 0;
@@ -343,8 +344,51 @@ bool DRC_TEST_PROVIDER_ANNULAR_WIDTH::Run()
 
             drcItem->SetItems( item );
             drcItem->SetViolatingRule( constraint.GetParentRule() );
-            reportTwoPointGeometry( drcItem, item->GetPosition(), ptA, ptB, aLayer );
+            return drcItem;
         }
+
+        return nullptr;
+    };
+
+    const bool canDependOnLayer = m_drcEngine->CanConstraintDependOnLayer( ANNULAR_WIDTH_CONSTRAINT );
+
+    // One marker per padstack shape, for the first of its most severe failures over the layers it stands on
+    auto checkLayers = [&]( BOARD_ITEM* item, const std::vector<PCB_LAYER_ID>& aLayers, PCB_LAYER_ID aShapeLayer,
+                            const std::function<void( DRC_CONSTRAINT&, VECTOR2I&, VECTOR2I& )>& aMeasure )
+    {
+        std::shared_ptr<DRC_ITEM> worst;
+        int                       worstRank = -1;
+        VECTOR2I                  worstA;
+        VECTOR2I                  worstB;
+        PCB_LAYER_ID              worstLayer = aShapeLayer;
+
+        for( PCB_LAYER_ID layer : aLayers )
+        {
+            DRC_CONSTRAINT constraint = m_drcEngine->EvalRules( ANNULAR_WIDTH_CONSTRAINT, item, nullptr, layer );
+            VECTOR2I       ptA;
+            VECTOR2I       ptB;
+
+            aMeasure( constraint, ptA, ptB );
+
+            std::shared_ptr<DRC_ITEM> drcItem = checkConstraint( constraint, item, ptA, ptB, layer );
+
+            if( !drcItem )
+                continue;
+
+            int rank = severityRank( constraint, DRCE_ANNULAR_WIDTH );
+
+            if( rank > worstRank )
+            {
+                worst = drcItem;
+                worstRank = rank;
+                worstA = ptA;
+                worstB = ptB;
+                worstLayer = layer;
+            }
+        }
+
+        if( worst )
+            reportTwoPointGeometry( worst, item->GetPosition(), worstA, worstB, worstLayer );
     };
 
     auto checkAnnularWidth = [&]( BOARD_ITEM* item ) -> bool
@@ -362,11 +406,17 @@ bool DRC_TEST_PROVIDER_ANNULAR_WIDTH::Run()
                         if( via->IsGhostLayer( aLayer ) )
                             return;
 
-                        auto constraint = m_drcEngine->EvalRules( ANNULAR_WIDTH_CONSTRAINT, item, nullptr, aLayer );
+                        std::vector<PCB_LAYER_ID> layers = { aLayer };
 
-                        VECTOR2I ptA = via->GetPosition() - VECTOR2I( via->GetDrillValue() / 2, 0 );
-                        VECTOR2I ptB = via->GetPosition() - VECTOR2I( via->GetWidth( aLayer ) / 2, 0 );
-                        checkConstraint( constraint, via, ptA, ptB, aLayer );
+                        if( canDependOnLayer )
+                            layers = padstackRuleLayers( via, via->Padstack(), aLayer );
+
+                        checkLayers( via, layers, aLayer,
+                                     [&]( DRC_CONSTRAINT&, VECTOR2I& ptA, VECTOR2I& ptB )
+                                     {
+                                         ptA = via->GetPosition() - VECTOR2I( via->GetDrillValue() / 2, 0 );
+                                         ptB = via->GetPosition() - VECTOR2I( via->GetWidth( aLayer ) / 2, 0 );
+                                     } );
                     } );
         }
         else if( item->Type() == PCB_PAD_T )
@@ -384,12 +434,17 @@ bool DRC_TEST_PROVIDER_ANNULAR_WIDTH::Run()
             pad->Padstack().ForEachUniqueLayer(
                     [&]( PCB_LAYER_ID aLayer )
                     {
-                        auto constraint = m_drcEngine->EvalRules( ANNULAR_WIDTH_CONSTRAINT, item, nullptr, aLayer );
+                        std::vector<PCB_LAYER_ID> layers = { aLayer };
 
-                        VECTOR2I ptA;
-                        VECTOR2I ptB;
-                        getPadAnnulusPts( pad, aLayer, constraint, sameNumPads, &ptA, &ptB );
-                        checkConstraint( constraint, pad, ptA, ptB, aLayer );
+                        // Pads of the same number are put together on the shape's layer only
+                        if( canDependOnLayer && sameNumPads.empty() )
+                            layers = padstackRuleLayers( pad, pad->Padstack(), aLayer );
+
+                        checkLayers( pad, layers, aLayer,
+                                     [&]( DRC_CONSTRAINT& aConstraint, VECTOR2I& ptA, VECTOR2I& ptB )
+                                     {
+                                         getPadAnnulusPts( pad, aLayer, aConstraint, sameNumPads, &ptA, &ptB );
+                                     } );
                     } );
         }
 

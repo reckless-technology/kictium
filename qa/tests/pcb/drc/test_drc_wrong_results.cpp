@@ -280,4 +280,36 @@ BOOST_AUTO_TEST_CASE( AssertionForOneLayerLeavesOtherLayersAlone )
 }
 
 
+BOOST_AUTO_TEST_CASE( LayerRulesReachThroughViasAndPads )
+{
+    SMALL_BOARD   b;
+    NETINFO_ITEM* net = b.Net( wxS( "A" ) );
+    PCB_VIA*      via = b.Via( net, at( 0, 0 ), 0.6, 0.3 );
+    PAD*          pad = b.Pad( net, at( 10, 0 ), 1.0, 0.6 );
+
+    const std::vector<FOUND> found =
+            b.Check( "(rule backRing (layer B.Cu) (constraint annular_width (min 0.3mm)))\n"
+                     "(rule backSize (layer B.Cu) (condition \"A.Type == 'Via'\")"
+                     " (constraint via_diameter (min 1mm)))\n"
+                     "(rule backAssert (layer B.Cu) (constraint assertion \"A.Type != 'Via'\"))" );
+
+    BOOST_CHECK_EQUAL( count( found, DRCE_ANNULAR_WIDTH, via ), 1 );
+    BOOST_CHECK_EQUAL( count( found, DRCE_ANNULAR_WIDTH, pad ), 1 );
+    BOOST_CHECK_EQUAL( count( found, DRCE_VIA_DIAMETER, via ), 1 );
+    BOOST_REQUIRE_EQUAL( count( found, DRCE_ASSERTION_FAILURE, via ), 1 );
+
+    for( const FOUND& violation : found )
+    {
+        if( violation.code == DRCE_ASSERTION_FAILURE || violation.code == DRCE_VIA_DIAMETER )
+            BOOST_CHECK_EQUAL( violation.layer, static_cast<int>( B_Cu ) );
+    }
+
+    // A rule every layer passes is still one that reports nothing
+    BOOST_CHECK( b.Check( "(rule backSize (layer B.Cu) (constraint via_diameter (min 0.5mm)))" ).empty()
+                 || count( b.Check( "(rule backSize (layer B.Cu) (constraint via_diameter (min 0.5mm)))" ),
+                           DRCE_VIA_DIAMETER, via )
+                            == 0 );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()

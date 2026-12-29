@@ -384,14 +384,14 @@ void DRC_TEST_PROVIDER_MISC::testAssertions()
 
             m_drcEngine->ProcessAssertions(
                     item,
-                    [&]( const DRC_CONSTRAINT* c )
+                    [&]( const DRC_CONSTRAINT* c, PCB_LAYER_ID aLayer )
                     {
                         std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( DRCE_ASSERTION_FAILURE );
                         drcItem->SetErrorDetail( wxString::Format( wxS( "(%s)" ), c->GetName() ) );
                         drcItem->SetItems( item );
                         drcItem->SetViolatingRule( c->GetParentRule() );
 
-                        reportViolation( drcItem, item->GetPosition(), item->GetLayer() );
+                        reportViolation( drcItem, item->GetPosition(), aLayer );
                     } );
         }
 

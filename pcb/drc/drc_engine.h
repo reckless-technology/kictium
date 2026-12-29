@@ -375,10 +375,21 @@ public:
      */
     void InitializeClearanceCache();
 
-    void ProcessAssertions( const BOARD_ITEM* a, std::function<void( const DRC_CONSTRAINT* )> aFailureHandler,
-                            REPORTER* aReporter = nullptr );
+    /**
+     * Test the rule assertions which apply to an item.  @a aFailureHandler is given each one which fails and the
+     * layer it was tested on: the item's own, or one of the rule's where the item reaches that through its height.
+     */
+    void ProcessAssertions( const BOARD_ITEM*                                          a,
+                            std::function<void( const DRC_CONSTRAINT*, PCB_LAYER_ID )> aFailureHandler,
+                            REPORTER*                                                  aReporter = nullptr );
 
     bool HasRulesForConstraintType( DRC_CONSTRAINT_T constraintID );
+
+    /**
+     * True if a custom rule of this type names a layer or a condition, either of which can make the constraint
+     * differ between the layers of one item.
+     */
+    bool CanConstraintDependOnLayer( DRC_CONSTRAINT_T aConstraintType ) const;
 
     bool HasGeometryDependentRules() const { return m_hasGeometryDependentRules; }
 

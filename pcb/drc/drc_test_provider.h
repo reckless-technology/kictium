@@ -36,6 +36,7 @@ class PAD;
 class PCB_TRACK;
 class DRC_RULE;
 class DRC_CONSTRAINT;
+class PADSTACK;
 
 /**
  * The providers an engine can run, as factories: every #DRC_ENGINE creates its own instances, because a
@@ -179,6 +180,17 @@ protected:
     virtual bool reportPhase( const wxString& aStageName );
 
     bool isInvisibleText( const BOARD_ITEM* aItem ) const;
+
+    /**
+     * The copper layers whose rules apply to the shape of a pad or via which its padstack keys on @a aShapeLayer.
+     * A normal padstack keys its one shape on F.Cu but stands on every copper layer it flashes, less those machined
+     * away from the shape's own.
+     */
+    static std::vector<PCB_LAYER_ID> padstackRuleLayers( const BOARD_ITEM* aItem, const PADSTACK& aPadstack,
+                                                         PCB_LAYER_ID aShapeLayer );
+
+    /// 2 if a violation of @a aConstraint reports as an error, 1 if as a warning, otherwise 0
+    int severityRank( const DRC_CONSTRAINT& aConstraint, int aErrorCode ) const;
 
     /// The board's tracks, arcs and vias, or in a scoped run those of the scope
     std::vector<PCB_TRACK*> tracksInScope() const;

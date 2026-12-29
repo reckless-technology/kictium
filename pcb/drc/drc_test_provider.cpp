@@ -18,6 +18,8 @@
  */
 
 #include "pcb_table.h"
+#include <board.h>
+#include <board_design_settings.h>
 #include <drc/drc_item.h>
 #include <drc/drc_test_provider.h>
 #include <pcb_track.h>
@@ -476,6 +478,62 @@ bool DRC_TEST_PROVIDER::isInvisibleText( const BOARD_ITEM* aItem ) const
     }
 
     return false;
+}
+
+
+std::vector<PCB_LAYER_ID> DRC_TEST_PROVIDER::padstackRuleLayers( const BOARD_ITEM* aItem, const PADSTACK& aPadstack,
+                                                                 PCB_LAYER_ID aShapeLayer )
+{
+    const BOARD* board = aItem->GetBoard();
+
+    if( !board || aPadstack.Mode() != PADSTACK::MODE::NORMAL )
+        return { aShapeLayer };
+
+    std::vector<PCB_LAYER_ID> layers;
+
+    for( PCB_LAYER_ID layer : LSET( board->GetEnabledLayers() & LSET::AllCuMask() ).Seq() )
+    {
+        bool isFlashed = aItem->IsOnLayer( layer );
+        bool isMachined = false;
+
+        if( aItem->Type() == PCB_PAD_T )
+        {
+            const PAD* pad = static_cast<const PAD*>( aItem );
+
+            isFlashed = pad->FlashLayer( layer );
+            isMachined = pad->IsBackdrilledOrPostMachined( layer );
+        }
+        else if( aItem->Type() == PCB_VIA_T )
+        {
+            const PCB_VIA* via = static_cast<const PCB_VIA*>( aItem );
+
+            isFlashed = via->FlashLayer( layer );
+            isMachined = via->IsBackdrilledOrPostMachined( layer );
+        }
+
+        // The ring's geometry ignores machining, so only the shape's own layer may be a machined one
+        if( isFlashed && ( layer == aShapeLayer || !isMachined ) )
+            layers.push_back( layer );
+    }
+
+    if( layers.empty() )
+        layers.push_back( aShapeLayer );
+
+    return layers;
+}
+
+
+int DRC_TEST_PROVIDER::severityRank( const DRC_CONSTRAINT& aConstraint, int aErrorCode ) const
+{
+    SEVERITY severity = aConstraint.GetSeverity();
+
+    if( severity == RPT_SEVERITY_UNDEFINED )
+        severity = m_drcEngine->GetBoard()->GetDesignSettings().GetSeverity( aErrorCode );
+
+    if( severity == RPT_SEVERITY_ERROR )
+        return 2;
+
+    return severity == RPT_SEVERITY_WARNING ? 1 : 0;
 }
 
 
