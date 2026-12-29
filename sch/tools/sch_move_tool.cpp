@@ -2292,6 +2292,8 @@ void SCH_MOVE_TOOL::moveSelectionToSheet( SCH_SELECTION& aSelection, SCH_SHEET* 
             relocated = static_cast<SCH_ITEM*>( schItem->Clone() );
         }
 
+        // An item dragged out of a group to another sheet leaves the group
+        relocated->SetParentGroup( nullptr );
         copies.push_back( relocated );
 
         for( SCH_ITEM* copy : copies )

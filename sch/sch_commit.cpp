@@ -370,7 +370,8 @@ void SCH_COMMIT::pushSchEdit( const wxString& aMessage, int aCommitFlags )
         {
         case CHT_ADD:
         {
-            if( enteredGroup && schItem->IsGroupableType() && !schItem->GetParentGroup() )
+            // An entered group takes in what is added to its own sheet, not what lands on another one
+            if( enteredGroup && screen == currentScreen && schItem->IsGroupableType() && !schItem->GetParentGroup() )
                 selTool->GetEnteredGroup()->AddItem( schItem );
 
             updateConnectivityFlag( schItem, screen );
