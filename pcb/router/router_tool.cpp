@@ -883,10 +883,18 @@ void ROUTER_TOOL::Reset( RESET_REASON aReason )
 
 int ROUTER_TOOL::updateCenterBreakHandle( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
-    KIGFX::VIEW* view = getView();
+    RefreshCenterBreakHandle();
+    return 0;
+}
 
-    if( !view )
-        return 0;
+
+void ROUTER_TOOL::RefreshCenterBreakHandle()
+{
+    KIGFX::VIEW*    view = getView();
+    PCB_BASE_FRAME* frame = getEditFrame<PCB_BASE_FRAME>();
+
+    if( !view || !frame || !frame->GetPcbNewSettings() )
+        return;
 
     if( !m_centerBreakHandle )
         m_centerBreakHandle = std::make_unique<CENTER_BREAK_HANDLE_ITEM>();
@@ -896,15 +904,17 @@ int ROUTER_TOOL::updateCenterBreakHandle( const TOOL_EVENT& aEvent [[maybe_unuse
     const PCB_SELECTION& selection = m_toolMgr->GetTool<PCB_SELECTION_TOOL>()->GetSelection();
     KIID                 track = niluuid;
 
-    if( selection.Size() == 1 && selection.Front()->Type() == PCB_TRACE_T )
+    // The dot is drawn only where a drag of the track goes to the router, which breaks it (#1110)
+    if( DoesTrackDragRoute( frame->GetDragAction(), frame->GetPcbNewSettings()->m_TrackDragAction )
+        && selection.Size() == 1 && selection.Front()->Type() == PCB_TRACE_T )
+    {
         track = selection.Front()->m_Uuid;
+    }
 
     m_centerBreakHandle->SetTrack( board(), track, &selection );
 
     if( track != niluuid )
         view->Add( m_centerBreakHandle.get() );
-
-    return 0;
 }
 
 // Saves the complete event log and the dump of the PCB, allowing us to

@@ -102,6 +102,12 @@ public:
 
     int  InlineBreakTrack( const TOOL_EVENT& aEvent );
     bool CanInlineDrag();
+
+    /**
+     * Shows or hides the center handle's dot by the selection and the mouse settings. It only touches the view, so it
+     * may be called at any time, during a route or a drag too.
+     */
+    void RefreshCenterBreakHandle();
     int  InlineDrag( const TOOL_EVENT& aEvent );
 
     int SelectCopperLayerPair( const TOOL_EVENT& aEvent );

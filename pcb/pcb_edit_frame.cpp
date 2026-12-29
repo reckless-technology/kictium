@@ -3531,6 +3531,10 @@ void PCB_EDIT_FRAME::CommonSettingsChanged( int aFlags )
     if( DRC_TOOL* drcTool = m_toolManager->GetTool<DRC_TOOL>() )
         drcTool->NoteOnlineSettingsChanged( false );
 
+    // The center handle's dot of a selected track follows the mouse settings (#1110)
+    if( ROUTER_TOOL* routerTool = m_toolManager->GetTool<ROUTER_TOOL>() )
+        routerTool->RefreshCenterBreakHandle();
+
     GetCanvas()->GetView()->MarkTargetDirty( KIGFX::TARGET_NONCACHED );
     GetCanvas()->ForceRefresh();
 

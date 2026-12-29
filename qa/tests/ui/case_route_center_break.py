@@ -28,7 +28,12 @@ the middle piece.
     during the drag;
   - pressed at the center and held with no movement, nothing changes and the board is not modified.
 - **unselected** (the left button set to "drag any item": by default it draws a selection box there instead): a press at
-  the center selects the track for the drag, and it slides.
+  the center selects the track for the drag, and it slides. Selected by a click, the track shows its dot under this
+  setting too.
+- **move** (track drag set to Move) and **box** (the left button set to draw a selection box): a selected track shows no
+  dot (#1110). A drag of it then moves it whole, or draws a box and leaves the board alone.
+- **changed**: with a track selected, each of those two settings is changed in Preferences and changed back, and the
+  dot goes and returns with the selection untouched.
 
 Each gesture that changes the board is checked on the saved board, then undone and checked again. A locked track shows
 no handle, and a press on it slides it even with its lock overridden; that is ROUTER_TOOL::InlineDrag's `wasLocked`,
@@ -64,8 +69,20 @@ TRACK_Y_MM = 155.0
 TRACK_START_MM = ( 105.0, TRACK_Y_MM )
 TRACK_END_MM = ( 155.0, TRACK_Y_MM )
 
-# DRAG_ANY of MOUSE_DRAG_ACTION: a drag on an unselected item drags it, where by default it draws a selection box
+# DRAG_ANY of MOUSE_DRAG_ACTION: a drag on an unselected item drags it, where by default it draws a selection box.
+# SELECT: a left drag draws a selection box, whatever is selected
 DRAG_ANY = -2
+SELECT = 0
+
+# MOVE of TRACK_DRAG_ACTION: a drag of a track moves it, where by default the router drags it
+TRACK_DRAG_MOVE = 0
+
+# Inside the Preferences dialog, from its top left corner: the two pages, their lists and the OK button
+MOUSE_PAGE = ( 101, 74 )
+LEFT_DRAG_LIST = ( 655, 265 )
+EDITING_PAGE = ( 96, 373 )
+TRACK_DRAG_LIST = ( 383, 291 )
+OK_BUTTON = ( 969, 711 )
 
 
 def saved_segments( session ):
@@ -190,13 +207,36 @@ def check_gesture( session, start, points, is_expected, what, expected ):
     deselect( session )
 
 
-def selected_case( session ):
-    # Selected by a click, the dot is drawn at the track's center
-    select( session )
+def check_dot( session, is_expected, when ):
+    """The pointer rested at the selected track's center, check that the dot is drawn there, or is not."""
     session.move( *TRACK_CENTER )
     session.wait_idle( BOARD_REGION )
     dot = session.pixel( *DOT_PIXEL )
-    session.check( is_white( dot ), 'no dot drawn at the center of the selected track: %s' % ( dot, ) )
+    session.check( is_white( dot ) == is_expected,
+                   '%s %s: %s' % ( 'no dot drawn' if is_expected else 'a dot drawn', when, dot ) )
+
+
+def choose_in_preferences( session, page, choice_list, key ):
+    """Open Preferences, step `choice_list` on `page` one entry with `key` (Up or Down), and press OK."""
+    session.key( 't', 'p' )
+    dialog = session.wait_for_window( r'^Preferences' )
+    session.wait_idle()
+    x, y = session.window_geometry( dialog )[:2]
+    session.click( x + page[0], y + page[1] )
+    session.wait_idle()
+    session.click( x + choice_list[0], y + choice_list[1] )
+    session.wait_idle()
+    session._run( [ 'xdotool', 'key', key, 'Return' ] )
+    session.wait_idle()
+    session.click( x + OK_BUTTON[0], y + OK_BUTTON[1] )
+    harness.wait_for( lambda: not session.search_windows( r'^Preferences' ), 15, 'the dialog to close' )
+    session.wait_idle()
+
+
+def selected_case( session ):
+    # Selected by a click, the dot is drawn at the track's center
+    select( session )
+    check_dot( session, True, 'at the center of the selected track' )
     deselect( session )
 
     # Selected by a right-click for its menu, a hover selection: no dot
@@ -243,7 +283,46 @@ def selected_case( session ):
                    'a press held still at the center of a selected track changed it: %s' % ( segments, ) )
 
 
+def move_case( session ):
+    select( session )
+    check_dot( session, False, 'with track drag set to Move' )
+    check_gesture( session, TRACK_CENTER, square_pull( TRACK_CENTER ),
+                   lambda segments: len( segments ) == 1 and not is_as_it_was( segments ),
+                   'a press at the center of a selected track with track drag set to Move', 'move it whole' )
+
+
+def box_case( session ):
+    select( session )
+    check_dot( session, False, 'with the left button drawing a selection box' )
+    check_gesture( session, TRACK_CENTER, square_pull( TRACK_CENTER ), is_as_it_was,
+                   'a press at the center of a selected track with the left button drawing a box', 'leave it alone' )
+
+
+def changed_case( session ):
+    select( session )
+    check_dot( session, True, 'at the start' )
+
+    # The list is Move, Drag (45 degree mode), Drag (free angle)
+    choose_in_preferences( session, EDITING_PAGE, TRACK_DRAG_LIST, 'Up' )
+    session.check( session.read_editor_settings( 'pcb' )['editing']['track_drag_action'] == TRACK_DRAG_MOVE,
+                   'track drag is not set to Move' )
+    check_dot( session, False, 'once track drag was set to Move' )
+    choose_in_preferences( session, EDITING_PAGE, TRACK_DRAG_LIST, 'Down' )
+    check_dot( session, True, 'once track drag was set back' )
+
+    # The list is Draw selection rectangle, Drag selected objects, Drag any object
+    choose_in_preferences( session, MOUSE_PAGE, LEFT_DRAG_LIST, 'Up' )
+    session.check( session.read_common_settings()['input']['mouse_left'] == SELECT,
+                   'the left button is not set to draw a selection box' )
+    check_dot( session, False, 'once the left button was set to draw a box' )
+    choose_in_preferences( session, MOUSE_PAGE, LEFT_DRAG_LIST, 'Down' )
+    check_dot( session, True, 'once the left button was set back' )
+
+
 def unselected_case( session ):
+    select( session )
+    check_dot( session, True, 'at the center of a track selected under "drag any item"' )
+    deselect( session )
     check_gesture( session, TRACK_CENTER, square_pull( TRACK_CENTER ), is_slid,
                    'a press at the center of an unselected track', 'slide it' )
 
@@ -252,23 +331,29 @@ def case( session, arguments ):
     # A press held still for longer than this is a long press, which opens the clarification menu (#905)
     session.advanced_settings['DisambiguationTime'] = 10000
     extra_common = None
+    extra_editor = None
 
     if arguments.scenario == 'unselected':
         extra_common = { 'input': { 'mouse_left': DRAG_ANY } }
+    elif arguments.scenario == 'box':
+        extra_common = { 'input': { 'mouse_left': SELECT } }
+    elif arguments.scenario == 'move':
+        extra_editor = { 'editing': { 'track_drag_action': TRACK_DRAG_MOVE } }
 
-    session.start_editor( 'pcb', project_file = 'route_keys_two.kicad_pcb', extra_common = extra_common )
+    session.start_editor( 'pcb', project_file = 'route_keys_two.kicad_pcb', extra_common = extra_common,
+                          extra_editor = extra_editor )
     session.move( 800, 500 )
     save( session )
     session.check( is_as_it_was( saved_segments( session ) ), 'the test board is not as this case expects' )
 
-    if arguments.scenario == 'unselected':
-        unselected_case( session )
-    else:
-        selected_case( session )
+    cases = { 'selected': selected_case, 'unselected': unselected_case, 'move': move_case, 'box': box_case,
+              'changed': changed_case }
+    cases[arguments.scenario]( session )
 
 
 if __name__ == '__main__':
     sys.exit( harness.run_case( case, 'route_center_break',
                                 lambda parser: parser.add_argument( '--scenario', required = True,
-                                                                    choices = [ 'selected', 'unselected' ] ),
+                                                                    choices = [ 'selected', 'unselected', 'move', 'box',
+                                                                    'changed' ] ),
                                 demo = 'route_keys_two' ) )

@@ -29,6 +29,8 @@
 #include <set>
 #include <vector>
 
+#include <mouse_drag_action.h>
+#include <pcbnew_settings.h>
 #include <tool/actions.h>
 #include <math/vector2d.h>
 #include <project/board_project_settings.h>
@@ -53,6 +55,24 @@ class PCB_TABLECELL;
 namespace KIGFX
 {
 class GAL;
+}
+
+
+/// Whether, by the left button's setting, a left drag draws a selection box, whatever is selected
+inline bool DoesLeftDragSelect( MOUSE_DRAG_ACTION aLeftDragAction )
+{
+    return aLeftDragAction == MOUSE_DRAG_ACTION::SELECT;
+}
+
+
+/**
+ * Whether, by the mouse settings, a left drag of selected tracks goes to the router. It decides what the drag does and
+ * whether a selected track shows its center handle (#1110). The keys held are not its business.
+ */
+inline bool DoesTrackDragRoute( MOUSE_DRAG_ACTION aLeftDragAction, TRACK_DRAG_ACTION aTrackDragAction )
+{
+    return !DoesLeftDragSelect( aLeftDragAction )
+           && ( aTrackDragAction == TRACK_DRAG_ACTION::DRAG || aTrackDragAction == TRACK_DRAG_ACTION::DRAG_FREE_ANGLE );
 }
 
 
