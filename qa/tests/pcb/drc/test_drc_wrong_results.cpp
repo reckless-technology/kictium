@@ -651,4 +651,26 @@ BOOST_AUTO_TEST_CASE( FreePadTakesTheSameNetInAnyOrder )
 }
 
 
+BOOST_AUTO_TEST_CASE( AZeroLengthTrackCrossesNothing )
+{
+    SMALL_BOARD   b;
+    NETINFO_ITEM* first = b.Net( wxS( "A" ) );
+    NETINFO_ITEM* second = b.Net( wxS( "B" ) );
+    PCB_TRACK*    track = b.Track( first, at( 0, 0 ), at( 5, 0 ), 0.25 );
+    PCB_TRACK*    dot = b.Track( second, at( 2, 0 ), at( 2, 0 ), 0.25 );
+
+    // A pad on each net keeps the connectivity from giving the touching tracks one net
+    b.Pad( first, at( 0, 0 ), 0.5, 0 );
+    b.Pad( second, at( 2, 3 ), 0.5, 0 );
+    b.Track( second, at( 2, 0 ), at( 2, 3 ), 0.25 );
+
+    const std::vector<FOUND> found = b.Check();
+
+    BOOST_CHECK_EQUAL( count( found, DRCE_TRACKS_CROSSING, track, dot ), 0 );
+
+    // It still shorts the two nets
+    BOOST_CHECK_EQUAL( count( found, DRCE_SHORTING_ITEMS, track, dot ), 1 );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()

@@ -485,7 +485,10 @@ bool DRC_TEST_PROVIDER_COPPER_CLEARANCE::testSingleLayerItemAgainstItem( BOARD_I
             SEG trackSeg( track->GetStart(), track->GetEnd() );
             SEG otherSeg( otherTrack->GetStart(), otherTrack->GetEnd() );
 
-            if( OPT_VECTOR2I intersection = trackSeg.Intersect( otherSeg ) )
+            // A track of no length is a dot of copper, which the collision test below handles
+            const bool isDot = trackSeg.A == trackSeg.B || otherSeg.A == otherSeg.B;
+
+            if( OPT_VECTOR2I intersection = isDot ? std::nullopt : trackSeg.Intersect( otherSeg ) )
             {
                 std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( DRCE_TRACKS_CROSSING );
                 drcItem->SetItems( item, other );
