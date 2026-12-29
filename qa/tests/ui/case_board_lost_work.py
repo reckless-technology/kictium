@@ -32,6 +32,11 @@ import kicad_ui_harness as harness
 ANNULAR_RINGS_CHOICE = ( 890, 654 )
 APPLY_AND_CLOSE = ( 976, 789 )
 
+# In the "Export Footprints" dialog
+LIBRARY_ROW = ( 560, 382 )
+UPDATE_LINKS = ( 510, 632 )
+EXPORT_OK = ( 1051, 670 )
+
 
 def save( session ):
     session.key( 'ctrl+s' )
@@ -65,7 +70,24 @@ def annular_rings( session ):
     session.check( after == before, 'undo did not restore the via: %s' % after )
 
 
-SCENARIOS = { 'annular_rings': annular_rings }
+def export_relink( session ):
+    """Linking the board's footprints to the exported ones marks the board modified and can be undone."""
+    session.key( 'F7' )
+    session.wait_idle()
+    session.click( *LIBRARY_ROW )
+    session.click( *UPDATE_LINKS )
+    session.click( *EXPORT_OK )
+    session.wait_idle()
+    session.check( session.window_title().startswith( '*' ), 'the board was not marked modified by the new links' )
+    linked = save( session )
+    session.check( linked.count( '(footprint "Placeable:Pad"' ) == 3, 'the footprints were not linked' )
+    session.key( 'ctrl+z' )
+    session.wait_idle()
+    after = save( session )
+    session.check( after.count( '(footprint "Test:Pad"' ) == 3, 'undo did not restore the links' )
+
+
+SCENARIOS = { 'annular_rings': annular_rings, 'export_relink': export_relink }
 
 
 def extra_arguments( parser ):
