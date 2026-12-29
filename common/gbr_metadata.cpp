@@ -148,11 +148,10 @@ wxString GbrMakeProjectGUIDfromString( const wxString& aText )
 }
 
 
-std::string GBR_APERTURE_METADATA::FormatAttribute( GBR_APERTURE_ATTRIB aAttribute, bool aUseX1StructuredComment,
-                                                    const std::string& aCustomAttribute )
+std::string GBR_APERTURE_METADATA::GetAttributeName( GBR_APERTURE_ATTRIB aAttribute,
+                                                     const std::string&  aCustomAttribute )
 {
     std::string attribute_string; // the specific aperture attribute (TA.xxx)
-    std::string comment_string;   // a optional G04 comment line to write before the TA. line
 
     // generate a string to print a Gerber Aperture attribute
     switch( aAttribute )
@@ -262,6 +261,9 @@ std::string GBR_APERTURE_METADATA::FormatAttribute( GBR_APERTURE_ATTRIB aAttribu
         attribute_string = "TA.AperFunction,ComponentDrill";
         break;
 
+    case GBR_APERTURE_ATTRIB_MECHANICAL_DRILL:
+    case GBR_APERTURE_ATTRIB_MECHANICAL_OBLONG_DRILL: attribute_string = "TA.AperFunction,MechanicalDrill"; break;
+
     case GBR_APERTURE_ATTRIB_PRESSFITDRILL:
         // print info associated to a flashed component pad with pressfit option in drill files
         attribute_string = "TA.AperFunction,ComponentDrill,PressFit";
@@ -270,10 +272,7 @@ std::string GBR_APERTURE_METADATA::FormatAttribute( GBR_APERTURE_ATTRIB aAttribu
     // print info associated to a component oblong pad hole in drill files
     // Same as a round pad hole, but is a specific aperture in drill file and
     // a G04 comment is added to the aperture function
-    case GBR_APERTURE_ATTRIB_CMP_OBLONG_DRILL:
-        comment_string = "aperture for slot hole";
-        attribute_string = "TA.AperFunction,ComponentDrill";
-        break;
+    case GBR_APERTURE_ATTRIB_CMP_OBLONG_DRILL: attribute_string = "TA.AperFunction,ComponentDrill"; break;
 
     case GBR_APERTURE_ATTRIB_CMP_POSITION: // print info associated to a component
                                            // flashed shape at the component position
@@ -321,6 +320,22 @@ std::string GBR_APERTURE_METADATA::FormatAttribute( GBR_APERTURE_ATTRIB aAttribu
         break;
 
     case GBR_APERTURE_ATTRIB_OTHER: attribute_string = "TA.AperFunction,Other," + aCustomAttribute; break;
+    }
+
+    return attribute_string;
+}
+
+
+std::string GBR_APERTURE_METADATA::FormatAttribute( GBR_APERTURE_ATTRIB aAttribute, bool aUseX1StructuredComment,
+                                                    const std::string& aCustomAttribute )
+{
+    std::string attribute_string = GetAttributeName( aAttribute, aCustomAttribute );
+    std::string comment_string; // a optional G04 comment line to write before the TA. line
+
+    if( aAttribute == GBR_APERTURE_ATTRIB_CMP_OBLONG_DRILL
+        || aAttribute == GBR_APERTURE_ATTRIB_MECHANICAL_OBLONG_DRILL )
+    {
+        comment_string = "aperture for slot hole";
     }
 
     std::string full_attribute_string;

@@ -166,4 +166,25 @@ BOOST_FIXTURE_TEST_CASE( PadBackdrillIsTaggedAsABackdrill, DRILL_BOARD )
 }
 
 
+BOOST_FIXTURE_TEST_CASE( DrillToolFunctionsAreTheSpecifiedNames, DRILL_BOARD )
+{
+    PAD* castellated = AddPad( PAD_ATTRIB::PTH, 10, 0.8 );
+    castellated->SetProperty( PAD_PROP::CASTELLATED );
+    AddPad( PAD_ATTRIB::NPTH, 20, 2.0 );
+
+    std::map<wxString, std::string> excellon = Write( false );
+    const std::string&              plated = excellon[wxT( "drill-PTH.drl" )];
+    const std::string&              unplated = excellon[wxT( "drill-NPTH.drl" )];
+    BOOST_CHECK_MESSAGE( plated.find( "; #@! TA.AperFunction,CastellatedDrill\nT1C0.800\n" ) != std::string::npos,
+                         plated );
+    BOOST_CHECK_MESSAGE( unplated.find( "; #@! TA.AperFunction,MechanicalDrill\nT1C2.000\n" ) != std::string::npos,
+                         unplated );
+
+    std::map<wxString, std::string> gerber = Write( true );
+    const std::string&              holes = gerber[wxT( "drill-NPTH-drl.gbr" )];
+    BOOST_CHECK_MESSAGE( holes.find( "%TA.AperFunction,MechanicalDrill*%" ) != std::string::npos, holes );
+    BOOST_CHECK( holes.find( "ComponentDrill" ) == std::string::npos );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
