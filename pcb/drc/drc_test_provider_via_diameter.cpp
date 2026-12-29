@@ -62,6 +62,8 @@ bool DRC_TEST_PROVIDER_VIA_DIAMETER::Run()
     if( !reportPhase( _( "Checking via diameters..." ) ) )
         return false; // DRC cancelled
 
+    const bool canDependOnLayer = m_drcEngine->CanConstraintDependOnLayer( VIA_DIAMETER_CONSTRAINT );
+
     auto checkViaDiameter = [&]( BOARD_ITEM* item ) -> bool
     {
         if( m_drcEngine->IsErrorLimitExceeded( DRCE_VIA_DIAMETER ) )
@@ -72,89 +74,125 @@ bool DRC_TEST_PROVIDER_VIA_DIAMETER::Run()
 
         PCB_VIA* via = static_cast<PCB_VIA*>( item );
 
+        // The violation of the constraint by the shape on aLayer, if there is one
+        auto checkShape = [&]( PCB_LAYER_ID aLayer, DRC_CONSTRAINT& constraint ) -> std::shared_ptr<DRC_ITEM>
+        {
+            bool fail_min = false;
+            bool fail_max = false;
+            int  constraintDiameter = 0;
+            int  actual = via->GetWidth( aLayer );
+
+            auto layerDesc = [&]() -> wxString
+            {
+                if( aLayer == F_Cu )
+                    return m_drcEngine->GetBoard()->GetLayerName( F_Cu );
+                else if( aLayer == B_Cu )
+                    return m_drcEngine->GetBoard()->GetLayerName( B_Cu );
+                else if( via->Padstack().Mode() == PADSTACK::MODE::FRONT_INNER_BACK )
+                    return _( "Inner Layers" );
+                else
+                    return m_drcEngine->GetBoard()->GetLayerName( aLayer );
+            };
+
+            if( constraint.GetSeverity() != RPT_SEVERITY_IGNORE )
+            {
+                if( constraint.Value().HasMin() && actual < constraint.Value().Min() )
+                {
+                    fail_min = true;
+                    constraintDiameter = constraint.Value().Min();
+                }
+
+                if( constraint.Value().HasMax() && actual > constraint.Value().Max() )
+                {
+                    fail_max = true;
+                    constraintDiameter = constraint.Value().Max();
+                }
+            }
+
+            if( fail_min || fail_max )
+            {
+                std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( DRCE_VIA_DIAMETER );
+                wxString                  constraintName = constraint.GetName();
+                wxString                  msg;
+
+                if( fail_min )
+                {
+                    if( constraint.m_ImplicitMin )
+                        constraintName = _( "board setup constraints" );
+
+                    if( via->Padstack().Mode() == PADSTACK::MODE::NORMAL )
+                    {
+                        msg = formatMsg( _( "(%s min diameter %s; actual %s)" ), constraintName, constraintDiameter,
+                                         actual );
+                    }
+                    else
+                    {
+                        msg = formatMsg( _( "(%s min diameter %s; actual %s on %s)" ), constraintName,
+                                         constraintDiameter, actual, layerDesc() );
+                    }
+                }
+                else if( fail_max )
+                {
+                    if( via->Padstack().Mode() == PADSTACK::MODE::NORMAL )
+                    {
+                        msg = formatMsg( _( "(%s max diameter %s; actual %s)" ), constraintName, constraintDiameter,
+                                         actual );
+                    }
+                    else
+                    {
+                        msg = formatMsg( _( "(%s max diameter %s; actual %s on %s)" ), constraintName,
+                                         constraintDiameter, actual, layerDesc() );
+                    }
+                }
+
+                drcItem->SetErrorDetail( msg );
+                drcItem->SetMeasurement( DRC_MEASUREMENT( constraintDiameter, actual ) );
+                drcItem->SetItems( item );
+                drcItem->SetViolatingRule( constraint.GetParentRule() );
+
+                return drcItem;
+            }
+
+            return nullptr;
+        };
+
         via->Padstack().ForEachUniqueLayer(
                 [&]( PCB_LAYER_ID aLayer )
                 {
                     if( via->IsGhostLayer( aLayer ) )
                         return;
 
-                    DRC_CONSTRAINT constraint =
-                            m_drcEngine->EvalRules( VIA_DIAMETER_CONSTRAINT, item, nullptr, aLayer );
-                    bool fail_min = false;
-                    bool fail_max = false;
-                    int  constraintDiameter = 0;
-                    int  actual = via->GetWidth( aLayer );
+                    std::vector<PCB_LAYER_ID> layers = { aLayer };
 
-                    auto layerDesc = [&]() -> wxString
+                    if( canDependOnLayer )
+                        layers = padstackRuleLayers( via, via->Padstack(), aLayer );
+
+                    std::shared_ptr<DRC_ITEM> worst;
+                    PCB_LAYER_ID              worstLayer = aLayer;
+                    int                       worstRank = -1;
+
+                    // The first of the most severe failures over the layers the shape stands on
+                    for( PCB_LAYER_ID layer : layers )
                     {
-                        if( aLayer == F_Cu )
-                            return m_drcEngine->GetBoard()->GetLayerName( F_Cu );
-                        else if( aLayer == B_Cu )
-                            return m_drcEngine->GetBoard()->GetLayerName( B_Cu );
-                        else if( via->Padstack().Mode() == PADSTACK::MODE::FRONT_INNER_BACK )
-                            return _( "Inner Layers" );
-                        else
-                            return m_drcEngine->GetBoard()->GetLayerName( aLayer );
-                    };
+                        DRC_CONSTRAINT constraint =
+                                m_drcEngine->EvalRules( VIA_DIAMETER_CONSTRAINT, item, nullptr, layer );
+                        std::shared_ptr<DRC_ITEM> drcItem = checkShape( aLayer, constraint );
 
-                    if( constraint.GetSeverity() != RPT_SEVERITY_IGNORE )
-                    {
-                        if( constraint.Value().HasMin() && actual < constraint.Value().Min() )
-                        {
-                            fail_min = true;
-                            constraintDiameter = constraint.Value().Min();
-                        }
+                        if( !drcItem )
+                            continue;
 
-                        if( constraint.Value().HasMax() && actual > constraint.Value().Max() )
+                        int rank = severityRank( constraint, DRCE_VIA_DIAMETER );
+
+                        if( rank > worstRank )
                         {
-                            fail_max = true;
-                            constraintDiameter = constraint.Value().Max();
+                            worst = drcItem;
+                            worstLayer = layer;
+                            worstRank = rank;
                         }
                     }
 
-                    if( fail_min || fail_max )
-                    {
-                        std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( DRCE_VIA_DIAMETER );
-                        wxString                  constraintName = constraint.GetName();
-                        wxString                  msg;
-
-                        if( fail_min )
-                        {
-                            if( constraint.m_ImplicitMin )
-                                constraintName = _( "board setup constraints" );
-
-                            if( via->Padstack().Mode() == PADSTACK::MODE::NORMAL )
-                            {
-                                msg = formatMsg( _( "(%s min diameter %s; actual %s)" ), constraintName,
-                                                 constraintDiameter, actual );
-                            }
-                            else
-                            {
-                                msg = formatMsg( _( "(%s min diameter %s; actual %s on %s)" ), constraintName,
-                                                 constraintDiameter, actual, layerDesc() );
-                            }
-                        }
-                        else if( fail_max )
-                        {
-                            if( via->Padstack().Mode() == PADSTACK::MODE::NORMAL )
-                            {
-                                msg = formatMsg( _( "(%s max diameter %s; actual %s)" ), constraintName,
-                                                 constraintDiameter, actual );
-                            }
-                            else
-                            {
-                                msg = formatMsg( _( "(%s max diameter %s; actual %s on %s)" ), constraintName,
-                                                 constraintDiameter, actual, layerDesc() );
-                            }
-                        }
-
-                        drcItem->SetErrorDetail( msg );
-                        drcItem->SetMeasurement( DRC_MEASUREMENT( constraintDiameter, actual ) );
-                        drcItem->SetItems( item );
-                        drcItem->SetViolatingRule( constraint.GetParentRule() );
-
-                        reportViolation( drcItem, via->GetPosition(), aLayer );
-                    }
+                    if( worst )
+                        reportViolation( worst, via->GetPosition(), worstLayer );
                 } );
 
         return true;

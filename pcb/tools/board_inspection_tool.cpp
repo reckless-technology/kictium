@@ -895,7 +895,7 @@ void BOARD_INSPECTION_TOOL::InspectDRCError( const std::shared_ptr<RC_ITEM>& aDR
 
         drcEngine->ProcessAssertions(
                 a,
-                []( const DRC_CONSTRAINT* c [[maybe_unused]] )
+                []( const DRC_CONSTRAINT*, PCB_LAYER_ID )
                 {
                 },
                 r );
@@ -1890,7 +1890,7 @@ int BOARD_INSPECTION_TOOL::InspectConstraints( const TOOL_EVENT& aEvent )
 
     drcEngine->ProcessAssertions(
             item,
-            []( const DRC_CONSTRAINT* c [[maybe_unused]] )
+            []( const DRC_CONSTRAINT*, PCB_LAYER_ID )
             {
             },
             r );
