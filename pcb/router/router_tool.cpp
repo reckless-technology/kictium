@@ -3151,10 +3151,12 @@ int ROUTER_TOOL::SpreadTracks( const TOOL_EVENT& aEvent )
             trackItems.Clear();
             m_startItem = nullptr;
         }
-        else if( evt->Action() == TA_UNDO_REDO_POST || evt->Action() == TA_MODEL_CHANGE )
+        else if( evt->Action() == TA_UNDO_REDO_POST || ( pickingStartPoint && evt->Action() == TA_MODEL_CHANGE ) )
         {
+            // Not while the tracks are spread: the spread runs on the world's items, which a sync replaces
             m_router->SyncWorld();
             loadTrackItems();
+            m_startItem = nullptr;
         }
         else if( evt->IsMotion() )
         {
@@ -3206,6 +3208,10 @@ int ROUTER_TOOL::SpreadTracks( const TOOL_EVENT& aEvent )
         else if( evt->IsAction( &ACT_DecreaseSpreadingDistance ) )
         {
             onSpreadTracksIncDecDistance( *evt, false );
+        }
+        else if( ZONE_FILLER_TOOL::IsZoneFillAction( evt ) )
+        {
+            wxBell();
         }
         else
         {
