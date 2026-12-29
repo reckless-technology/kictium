@@ -219,7 +219,7 @@ public:
     /// Remove a directive label from this rule area's caches (called when the label is deleted).
     void RemoveDirective( SCH_DIRECTIVE_LABEL* aLabel );
 
-    /// Link a directive label and this rule area to each other.
+    /// Add a directive label which applies to items within this rule area, linking the two to each other.
     void AddDirective( SCH_DIRECTIVE_LABEL* aLabel );
 
     /// Drop this area's side of a link which the item or label is dropping, keeping what it held before the last refresh.
@@ -253,7 +253,6 @@ public:
     std::unordered_set<SCH_DIRECTIVE_LABEL*>& _GetContainedDirectives() { return m_directives; }
 
 protected:
-    /// Add a directive label which applies to items within ths rule area.
     /// Take every item and directive off this rule area, on both sides of each link.
     void removeReciprocalLinks();
 
