@@ -109,7 +109,7 @@ private:
      * @param aFile is an opened file to write to will be closed by CreateDrillFile.
      * @param aSpan is the layer span for the current holes.
      * @param aHolesType is the holes type (PTH, NPTH, mixed).
-     * @return the hole count.
+     * @return the hole count, or -1 if the file could not be written.
      */
     int createDrillFile( FILE* aFile, const DRILL_SPAN& aSpan, TYPE_FILE aHolesType );
 
@@ -132,7 +132,8 @@ private:
      */
     void writeEXCELLONHeader( const DRILL_SPAN& aSpan, TYPE_FILE aHolesType );
 
-    void writeEXCELLONEndOfFile();
+    /// Write the end of the file and close it, returning false if any of the file failed to reach the disk
+    bool writeEXCELLONEndOfFile();
 
     /**
      * Create a line like according to the selected format.

@@ -113,9 +113,9 @@ bool EXCELLON_WRITER::CreateDrillandMapFilesSet( const wxString& aPlotDirectory,
                     {
                         msg.Printf( _( "Failed to create file '%s'." ), fullFilename );
                         aReporter->Report( msg, RPT_SEVERITY_ERROR );
-                        success = false;
                     }
 
+                    success = false;
                     break;
                 }
                 else
@@ -145,19 +145,27 @@ bool EXCELLON_WRITER::CreateDrillandMapFilesSet( const wxString& aPlotDirectory,
 
                 try
                 {
-                    createDrillFile( file, span, file_type );
-                    wroteDrillFile = true;
+                    wroteDrillFile = createDrillFile( file, span, file_type ) >= 0;
                 }
                 catch( ... ) // Capture fmt::print exception on write issues
                 {
                     fclose( file );
-                    msg.Printf( _( "Failed to write file '%s'." ), fullFilename );
-                    aReporter->Report( msg, RPT_SEVERITY_ERROR );
-                    success = false;
                 }
 
                 if( wroteDrillFile )
+                {
                     AddCreatedFile( fullFilename );
+                }
+                else
+                {
+                    if( aReporter )
+                    {
+                        msg.Printf( _( "Failed to write file '%s'." ), fullFilename );
+                        aReporter->Report( msg, RPT_SEVERITY_ERROR );
+                    }
+
+                    success = false;
+                }
             }
         }
     }
@@ -427,7 +435,8 @@ int EXCELLON_WRITER::createDrillFile( FILE* aFile, const DRILL_SPAN& aSpan, TYPE
         holes_count++;
     }
 
-    writeEXCELLONEndOfFile();
+    if( !writeEXCELLONEndOfFile() )
+        return -1;
 
     return holes_count;
 }
@@ -634,11 +643,14 @@ void EXCELLON_WRITER::writeEXCELLONHeader( const DRILL_SPAN& aSpan, TYPE_FILE aH
 }
 
 
-void EXCELLON_WRITER::writeEXCELLONEndOfFile()
+bool EXCELLON_WRITER::writeEXCELLONEndOfFile()
 {
     // add if minimal here
     fmt::print( m_file, "{}", "M30\n" );
-    fclose( m_file );
+
+    // A short file only shows up here: what is still buffered is written by the close
+    const bool hasNoWriteError = !ferror( m_file );
+    return fclose( m_file ) == 0 && hasNoWriteError;
 }
 
 
