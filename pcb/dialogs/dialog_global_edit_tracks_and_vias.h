@@ -68,6 +68,4 @@ private:
 
     UNIT_BINDER m_trackWidthFilter;
     UNIT_BINDER m_viaSizeFilter;
-
-    std::vector<BOARD_ITEM*> m_items_changed; // a list of modified items
 };
