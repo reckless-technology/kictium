@@ -80,4 +80,74 @@ BOOST_AUTO_TEST_CASE( RuleForPadsKeepsBoardExpansionOnTracksAndShapes )
 }
 
 
+/// A via with a 0.3 mm drill and 0.8 mm copper, open on both sides
+static PCB_VIA* addOpenVia( BOARD& aBoard, int aColumn, NETINFO_ITEM* aNet )
+{
+    PCB_VIA* via = new PCB_VIA( &aBoard );
+    via->SetLayerPair( F_Cu, B_Cu );
+    via->SetPosition( VECTOR2I( pcbIUScale.mmToIU( aColumn ), pcbIUScale.mmToIU( 40 ) ) );
+    via->SetWidth( PADSTACK::ALL_LAYERS, pcbIUScale.mmToIU( 0.8 ) );
+    via->SetDrill( pcbIUScale.mmToIU( 0.3 ) );
+    via->SetFrontTentingMode( TENTING_MODE::NOT_TENTED );
+    via->SetBackTentingMode( TENTING_MODE::NOT_TENTED );
+    via->SetNet( aNet );
+    aBoard.Add( via );
+    return via;
+}
+
+
+BOOST_AUTO_TEST_CASE( ViaMaskOpeningFollowsTheExpansionRuleInEveryOutput )
+{
+    BOARD board;
+    board.GetDesignSettings().m_SolderMaskExpansion = pcbIUScale.mmToIU( 0.05 );
+    board.GetDesignSettings().m_SolderMaskMinWidth = 0;
+
+    NETINFO_ITEM* wide = new NETINFO_ITEM( &board, wxT( "WIDE" ), 1 );
+    NETINFO_ITEM* plain = new NETINFO_ITEM( &board, wxT( "PLAIN" ), 2 );
+    board.Add( wide );
+    board.Add( plain );
+
+    addOpenVia( board, 10, wide );
+    addOpenVia( board, 20, plain );
+
+    FAB_TEST::LoadRules( board, "(rule wide_vias (condition \"A.NetName == 'WIDE'\") "
+                                "(constraint solder_mask_expansion (opt 0.2mm)))\n" );
+
+    const FAB_TEST::GERBER_CONTENT mask = FAB_TEST::ReadGerber( FAB_TEST::PlotGerber( board, F_Mask ) );
+    std::vector<double>            sizes = mask.m_flashSizes;
+    std::sort( sizes.begin(), sizes.end() );
+
+    BOOST_REQUIRE_EQUAL( sizes.size(), 2 );
+    BOOST_CHECK_CLOSE( sizes[0], 0.9, 1e-6 );
+    BOOST_CHECK_CLOSE( sizes[1], 1.2, 1e-6 );
+
+    // IPC-2581 names the openings by shape, so two different openings need two circle sizes
+    wxString path = wxFileName::CreateTempFileName( wxT( "kicad_fab_ipc2581" ) );
+
+    std::map<std::string, UTF8> properties = { { "units", "mm" }, { "version", "C" }, { "sigfig", "3" } };
+    PCB_IO_IPC2581              exporter;
+    exporter.SaveBoard( path, board, &properties );
+
+    const std::string xml = FAB_TEST::ReadAndRemove( path );
+    BOOST_CHECK( xml.find( "diameter=\"0.90\"" ) != std::string::npos );
+    BOOST_CHECK( xml.find( "diameter=\"1.20\"" ) != std::string::npos );
+}
+
+
+BOOST_AUTO_TEST_CASE( MinimumMaskWidthPlotOpensATrackOnce )
+{
+    BOARD board;
+    board.GetDesignSettings().m_SolderMaskExpansion = pcbIUScale.mmToIU( 0.05 );
+    board.GetDesignSettings().m_SolderMaskMinWidth = pcbIUScale.mmToIU( 0.1 );
+
+    addExposedTrack( board, 10 );
+
+    const FAB_TEST::GERBER_CONTENT mask = FAB_TEST::ReadGerber( FAB_TEST::PlotGerber( board, F_Mask ) );
+
+    // 0.6 mm of copper and 0.05 mm each side, to within the arc approximation
+    BOOST_CHECK_SMALL( mask.RegionHeight() - 0.7, 0.011 );
+    BOOST_CHECK_SMALL( mask.RegionWidth() - 10.7, 0.011 );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()

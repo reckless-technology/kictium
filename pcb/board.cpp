@@ -4301,7 +4301,10 @@ void BOARD::ConvertBrdLayerToPolygonalContours( PCB_LAYER_ID aLayer, SHAPE_POLY_
         if( !track->IsOnLayer( aLayer ) )
             continue;
 
-        track->TransformShapeToPolygon( aOutlines, aLayer, 0, maxError, ERROR_INSIDE );
+        // On a mask layer the outline is the opening, not the copper under it
+        int margin = IsSolderMaskLayer( aLayer ) ? track->GetSolderMaskExpansion() : 0;
+
+        track->TransformShapeToPolygon( aOutlines, aLayer, margin, maxError, ERROR_INSIDE );
     }
 
     // convert pads and other copper items in footprints

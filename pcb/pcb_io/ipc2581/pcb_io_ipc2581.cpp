@@ -115,6 +115,9 @@ static size_t ipcPadstackHash( const PCB_VIA* aVia, const DRILL_OPERATION* aOper
     size_t hash = hash_fp_item( aVia, 0 );
     mixBackdrillIntoPadstackHash( hash, aVia->Padstack() );
 
+    // A rule can open one via's mask wider than that of an otherwise equal one
+    hash_combine( hash, aVia->GetSolderMaskExpansion() );
+
     if( aOperation )
     {
         hash_combine( hash, aOperation->m_Filled, aOperation->m_Capped, aOperation->m_TopCovered,
