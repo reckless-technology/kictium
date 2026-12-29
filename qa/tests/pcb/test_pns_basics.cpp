@@ -3198,3 +3198,45 @@ BOOST_FIXTURE_TEST_CASE( PNSShoveClearanceDoesNotGrowAlongArcs, PNS_TEST_FIXTURE
 
     world->KillChildren();
 }
+
+
+// A path that runs along a hull's edge and then into the hull is not left going out and back along that edge: the walk
+// round the next hull loops on a path that lies on itself, and gives up
+BOOST_AUTO_TEST_CASE( PNSWalkaroundDoesNotDoubleBackAlongAHullEdge )
+{
+    // The hull of a pad, and a path that joins its lower right side at a corner, a nanometer off it as rounding leaves
+    // it, runs up that side to near its far end and turns inward
+    SHAPE_LINE_CHAIN hull( std::vector<VECTOR2I>{ { 682842, 2000000 },
+                                                  { 517158, 2000000 },
+                                                  { 400000, 1882842 },
+                                                  { 400000, 1717158 },
+                                                  { 1617158, 500000 },
+                                                  { 1782842, 500000 },
+                                                  { 1900000, 617158 },
+                                                  { 1900000, 782842 } } );
+    hull.SetClosed( true );
+
+    PNS::LINE path = makeDeadlineTestLine( { VECTOR2I( -14816, 2110000 ), VECTOR2I( 572843, 2110000 ),
+                                             VECTOR2I( 1889000, 793842 ), VECTOR2I( 1889000, 54791 ) } );
+
+    SHAPE_LINE_CHAIN walked;
+    BOOST_REQUIRE( path.Walkaround( hull, walked, true ) );
+
+    for( int i = 1; i < walked.PointCount() - 1; i++ )
+    {
+        const VECTOR2I in = walked.CPoint( i ) - walked.CPoint( i - 1 );
+        const VECTOR2I out = walked.CPoint( i + 1 ) - walked.CPoint( i );
+        const bool     isDoublingBack =
+                in.Dot( out ) < 0
+                && SEG( walked.CPoint( i - 1 ), walked.CPoint( i ) ).Distance( walked.CPoint( i + 1 ) ) <= 2;
+
+        BOOST_CHECK_MESSAGE( !isDoublingBack, "doubles back at " << walked.CPoint( i ) );
+    }
+
+    // And it is a walk round the hull that the next hull can be walked from: no point is met twice
+    for( int i = 0; i < walked.PointCount(); i++ )
+    {
+        for( int j = i + 1; j < walked.PointCount(); j++ )
+            BOOST_CHECK_NE( walked.CPoint( i ), walked.CPoint( j ) );
+    }
+}
