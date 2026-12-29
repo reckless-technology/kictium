@@ -100,7 +100,18 @@ public:
     void Commit() override {}
     bool ImportSizes( PNS::SIZES_SETTINGS& aSizes, PNS::ITEM* aStartItem, PNS::NET_HANDLE aNet,
                       VECTOR2D aStartPosition ) override;
-    int  StackupHeight( int aFirstLayer, int aSecondLayer ) const override;
+
+    /**
+     * The sizes of the route in progress, asked for again because a size was changed: the rules are asked for the
+     * net being routed. @a aStartItem is null once a segment has been fixed, and the rules are then asked at
+     * @a aPosition, the head of the route.
+     *
+     * @return false, leaving @a aSizes alone, when nothing is being routed.
+     */
+    bool ImportRouteSizes( PNS::ROUTER& aRouter, PNS::SIZES_SETTINGS& aSizes, PNS::ITEM* aStartItem,
+                           const VECTOR2I& aPosition );
+
+    int StackupHeight( int aFirstLayer, int aSecondLayer ) const override;
 
     int             GetNetCode( PNS::NET_HANDLE aNet [[maybe_unused]] ) const override { return -1; }
     wxString        GetNetName( PNS::NET_HANDLE aNet [[maybe_unused]] ) const override { return wxEmptyString; }

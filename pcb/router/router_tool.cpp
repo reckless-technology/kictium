@@ -4587,8 +4587,7 @@ int ROUTER_TOOL::onTrackViaSizeChanged( const TOOL_EVENT& aEvent )
 {
     PNS::SIZES_SETTINGS sizes( m_router->Sizes() );
 
-    if( !m_router->GetCurrentNets().empty() )
-        m_iface->ImportSizes( sizes, m_startItem, m_router->GetCurrentNets()[0], VECTOR2D() );
+    m_iface->ImportRouteSizes( *m_router, sizes, m_startItem, m_endSnapPoint );
 
     m_router->UpdateSizes( sizes );
 
