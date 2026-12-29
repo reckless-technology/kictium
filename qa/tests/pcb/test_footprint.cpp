@@ -29,6 +29,10 @@
 #include <embedded_files.h>
 #include <geometry/shape_utils.h>
 #include <footprint.h>
+#include <gestfich.h>
+#include <pcb_io/kicad_legacy/pcb_io_kicad_legacy.h>
+#include <qa_utils/file_utils.h>
+#include <fstream>
 #include <netinfo.h>
 #include <mmh3_hash.h>
 #include <pad.h>
@@ -523,6 +527,18 @@ BOOST_AUTO_TEST_CASE( ExchangeFootprintPairsPadsByNumber )
     BOOST_CHECK_EQUAL( newOne->GetNetname(), wxT( "A" ) );
     BOOST_CHECK_EQUAL( newTwo->GetNetname(), wxT( "B" ) );
     BOOST_CHECK_EQUAL( extraOne->GetNetname(), wxT( "A" ) );
+}
+
+
+// Nothing writes the legacy format, so an editor must not treat such a library as one it can change
+BOOST_AUTO_TEST_CASE( LegacyFootprintLibraryIsReadOnly )
+{
+    KI_TEST::SCOPED_TEMP_DIR    directory( "kicad_qa_legacy_library" );
+    const std::filesystem::path path = directory.Path() / "legacy.mod";
+
+    std::ofstream( path ) << "PCBNEW-LibModule-V1\n$INDEX\n$EndINDEX\n$EndLIBRARY\n";
+
+    BOOST_CHECK( !PCB_IO_KICAD_LEGACY().IsLibraryWritable( FromFsPath( path ) ) );
 }
 
 

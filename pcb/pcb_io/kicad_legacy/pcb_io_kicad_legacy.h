@@ -88,7 +88,8 @@ public:
 
     long long GetLibraryTimestamp( const wxString& aLibraryPath ) const override;
 
-    bool IsLibraryWritable( const wxString& aLibraryPath ) override;
+    /// Nothing here writes the format, so an editor offering to save into such a library would lose the work
+    bool IsLibraryWritable( const wxString& aLibraryPath [[maybe_unused]] ) override { return false; }
 
     typedef int BIU;
 
