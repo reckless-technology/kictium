@@ -103,8 +103,8 @@ public:
 
     /**
      * The sizes of the route in progress, asked for again because a size was changed: the rules are asked for the
-     * net being routed. @a aStartItem is null once a segment has been fixed, and the rules are then asked at
-     * @a aPosition, the head of the route.
+     * net being routed, on the layer it is on now. @a aStartItem is null once a segment has been fixed, and the rules
+     * are then asked at @a aPosition, the head of the route.
      *
      * @return false, leaving @a aSizes alone, when nothing is being routed.
      */
@@ -180,7 +180,7 @@ protected:
 protected:
     PNS::NODE* m_world;
     BOARD*     m_board;
-    int        m_startLayer; // The starting layer, in PNS layer coordinates
+    int        m_startLayer; // The layer the sizes are asked for, in PNS layer coordinates
 };
 
 /**
