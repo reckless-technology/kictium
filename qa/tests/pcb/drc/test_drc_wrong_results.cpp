@@ -265,4 +265,19 @@ BOOST_AUTO_TEST_CASE( ZoneFillNestedInAnotherNetsFill )
 }
 
 
+BOOST_AUTO_TEST_CASE( AssertionForOneLayerLeavesOtherLayersAlone )
+{
+    SMALL_BOARD   b;
+    NETINFO_ITEM* net = b.Net( wxS( "A" ) );
+    PCB_TRACK*    front = b.Track( net, at( 0, 0 ), at( 5, 0 ), 0.25, F_Cu );
+    PCB_TRACK*    back = b.Track( net, at( 0, 5 ), at( 5, 5 ), 0.25, B_Cu );
+
+    const std::vector<FOUND> found = b.Check( "(rule wide (layer F.Cu) (condition \"A.Type == 'Track'\")"
+                                              " (constraint assertion \"A.Width > 1mm\"))" );
+
+    BOOST_CHECK_EQUAL( count( found, DRCE_ASSERTION_FAILURE, front ), 1 );
+    BOOST_CHECK_EQUAL( count( found, DRCE_ASSERTION_FAILURE, back ), 0 );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
