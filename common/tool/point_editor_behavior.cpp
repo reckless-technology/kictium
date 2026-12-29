@@ -86,8 +86,14 @@ void POLYGON_POINT_EDIT_BEHAVIOR::UpdateOutlineFromPoints( SHAPE_POLY_SET& aOutl
 {
     CHECK_POINT_COUNT_GE( aPoints, (unsigned) aOutline.TotalVertices() );
 
+    // SetVertex() flattens the arcs on either side of a vertex, so only one that was moved is set
     for( int i = 0; i < aOutline.TotalVertices(); ++i )
-        aOutline.SetVertex( i, aPoints.Point( i ).GetPosition() );
+    {
+        const VECTOR2I& position = aPoints.Point( i ).GetPosition();
+
+        if( aOutline.CVertex( i ) != position )
+            aOutline.SetVertex( i, position );
+    }
 
     for( unsigned i = 0; i < aPoints.LinesSize(); ++i )
     {

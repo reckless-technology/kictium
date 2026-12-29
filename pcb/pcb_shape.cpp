@@ -1325,6 +1325,39 @@ void PCB_SHAPE::rebakeFromTransform( const TRANSFORM_TRS& xform )
 }
 
 
+void PCB_SHAPE::SyncLibPolyFromBoard()
+{
+    const FOOTPRINT* footprint = transformFp();
+
+    if( m_shape != SHAPE_T::POLY || m_libShape != SHAPE_T::POLY || !footprint )
+        return;
+
+    SHAPE_POLY_SET placed = m_libPoly;
+    transformPolyVertices( placed, footprint->GetTransform(), false );
+
+    auto isSameChain = []( const SHAPE_LINE_CHAIN& a, const SHAPE_LINE_CHAIN& b )
+    {
+        return a.CPoints() == b.CPoints() && a.ArcCount() == b.ArcCount();
+    };
+
+    const SHAPE_POLY_SET& board = GetPolyShape();
+    bool                  isSame = placed.OutlineCount() == board.OutlineCount();
+
+    for( int ii = 0; isSame && ii < board.OutlineCount(); ++ii )
+    {
+        isSame = isSameChain( placed.COutline( ii ), board.COutline( ii ) )
+                 && placed.HoleCount( ii ) == board.HoleCount( ii );
+
+        for( int jj = 0; isSame && jj < board.HoleCount( ii ); ++jj )
+            isSame = isSameChain( placed.CHole( ii, jj ), board.CHole( ii, jj ) );
+    }
+
+    // An untouched polygon is left alone, so that no rounding creeps into the library coordinates
+    if( !isSame )
+        syncLibCoords();
+}
+
+
 VECTOR2I PCB_SHAPE::GetLibraryArcMid() const
 {
     if( m_libShape == SHAPE_T::ARC )

@@ -262,6 +262,11 @@ public:
 
     void RebakeFromLib();
 
+    /**
+     * Bring the library polygon up to date after the board polygon was edited in place, through GetPolyShape().
+     */
+    void SyncLibPolyFromBoard();
+
     void RebakeWithScale( double aScaleX, double aScaleY );
 
     void OverrideLibCoords( const VECTOR2I& aStart, const VECTOR2I& aEnd, const VECTOR2I& aArcMid = VECTOR2I( 0, 0 ) )

@@ -20,6 +20,10 @@
 #include <qa_utils/wx_utils/unit_test_utils.h>
 
 #include <board.h>
+#include <tool/tool_manager.h>
+#include <tool/point_editor_behavior.h>
+#include <tool/edit_points.h>
+#include <board_commit.h>
 #include <board_design_settings.h>
 #include <connectivity/connectivity_data.h>
 #include <connectivity/connectivity_algo.h>
@@ -5286,5 +5290,66 @@ BOOST_AUTO_TEST_CASE( PadPrimitivesSurviveAnUneditedDialogRoundTrip )
 
     BOOST_CHECK_EQUAL( pad->GetPrimitives( PADSTACK::ALL_LAYERS )[0]->GetEnd().x, 2000000 );
 }
+
+// Tools edit a footprint polygon in place, and a later move rebuilds it from the library copy
+BOOST_AUTO_TEST_CASE( CommittedPolygonEditSurvivesAMove )
+{
+    BOARD        board;
+    TOOL_MANAGER mgr;
+    mgr.SetEnvironment( &board, nullptr, nullptr, nullptr, nullptr );
+
+    FOOTPRINT* footprint = new FOOTPRINT( &board );
+    PCB_SHAPE* shape = new PCB_SHAPE( footprint, SHAPE_T::POLY );
+    footprint->Add( shape );
+
+    SHAPE_POLY_SET triangle;
+    triangle.NewOutline();
+    triangle.Append( VECTOR2I( 0, 0 ) );
+    triangle.Append( VECTOR2I( 2000000, 0 ) );
+    triangle.Append( VECTOR2I( 2000000, 2000000 ) );
+    shape->SetPolyShape( triangle );
+    board.Add( footprint );
+
+    BOARD_COMMIT commit( &mgr, false, true );
+    commit.Modify( footprint );
+    shape->GetPolyShape().SetVertex( 0, VECTOR2I( -1000000, 0 ) );
+    commit.Push( wxS( "Edit Polygon" ), SKIP_UNDO );
+
+    footprint->SetPosition( VECTOR2I( 5000000, 0 ) );
+    BOOST_CHECK_EQUAL( shape->GetPolyShape().CVertex( 0 ), VECTOR2I( 4000000, 0 ) );
+}
+
+
+// Dragging one corner leaves the arcs elsewhere in the outline as arcs
+BOOST_AUTO_TEST_CASE( DraggingACornerKeepsTheOtherArcs )
+{
+    SHAPE_LINE_CHAIN chain;
+    chain.Append( VECTOR2I( 0, 0 ) );
+    chain.Append( VECTOR2I( 4000000, 0 ) );
+    chain.Append(
+            SHAPE_ARC( VECTOR2I( 4000000, 2000000 ), VECTOR2I( 3000000, 3000000 ), VECTOR2I( 2000000, 2000000 ), 0 ) );
+    chain.SetClosed( true );
+
+    SHAPE_POLY_SET outline;
+    outline.AddOutline( chain );
+
+    PCB_SHAPE shape( nullptr, SHAPE_T::POLY );
+    shape.SetPolyShape( outline );
+
+    EDA_POLYGON_POINT_EDIT_BEHAVIOR behavior( shape );
+    EDIT_POINTS                     points( &shape );
+    std::vector<EDA_ITEM*>          updated;
+    BOARD                           board;
+    TOOL_MANAGER                    mgr;
+    mgr.SetEnvironment( &board, nullptr, nullptr, nullptr, nullptr );
+    BOARD_COMMIT commit( &mgr, false, true );
+
+    behavior.MakePoints( points );
+    points.Point( 0 ).SetPosition( VECTOR2I( -1000000, 0 ) );
+    behavior.UpdateItem( points.Point( 0 ), points, commit, updated );
+
+    BOOST_CHECK_EQUAL( shape.GetPolyShape().COutline( 0 ).ArcCount(), 1u );
+}
+
 
 BOOST_AUTO_TEST_SUITE_END()
