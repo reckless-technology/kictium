@@ -187,4 +187,25 @@ BOOST_FIXTURE_TEST_CASE( DrillToolFunctionsAreTheSpecifiedNames, DRILL_BOARD )
 }
 
 
+#ifdef __linux__
+BOOST_FIXTURE_TEST_CASE( ExcellonWriteThatDoesNotReachTheDiskFails, DRILL_BOARD )
+{
+    AddPad( PAD_ATTRIB::PTH, 10, 0.8 );
+
+    // Every write to /dev/full fails as on a full disk, though the open succeeds
+    const std::filesystem::path target = std::filesystem::path( m_dir.PathStr().ToStdString() ) / "drill-PTH.drl";
+    std::filesystem::create_symlink( "/dev/full", target );
+
+    EXCELLON_WRITER writer( &m_board );
+    writer.SetOptions( false, false, VECTOR2I( 0, 0 ), false );
+    writer.SetFormat( true );
+
+    BOOST_CHECK( !writer.CreateDrillandMapFilesSet( m_dir.PathStr(), true, false, nullptr ) );
+
+    for( const wxString& path : writer.GetCreatedFiles() )
+        BOOST_CHECK( !path.EndsWith( wxT( "drill-PTH.drl" ) ) );
+}
+#endif
+
+
 BOOST_AUTO_TEST_SUITE_END()
