@@ -1994,6 +1994,27 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
                     }
                 }
 
+                if( showCourtyardConflicts )
+                {
+                    std::vector<FOOTPRINT*>& FPs = drc_on_move->m_FpInMove;
+
+                    for( BOARD_ITEM* item : sel_items )
+                    {
+                        if( item->Type() == PCB_FOOTPRINT_T )
+                            FPs.push_back( static_cast<FOOTPRINT*>( item ) );
+
+                        item->RunOnChildren(
+                                [&]( BOARD_ITEM* child )
+                                {
+                                    if( child->Type() == PCB_FOOTPRINT_T )
+                                        FPs.push_back( static_cast<FOOTPRINT*>( child ) );
+                                },
+                                RECURSE_MODE::RECURSE );
+                    }
+                }
+
+                creepage_on_move->Start( sel_items );
+
                 if( selection.HasReferencePoint() )
                 {
                     // start moving with the reference point attached to the cursor
@@ -2026,27 +2047,6 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
                 }
                 else
                 {
-                    if( showCourtyardConflicts )
-                    {
-                        std::vector<FOOTPRINT*>& FPs = drc_on_move->m_FpInMove;
-
-                        for( BOARD_ITEM* item : sel_items )
-                        {
-                            if( item->Type() == PCB_FOOTPRINT_T )
-                                FPs.push_back( static_cast<FOOTPRINT*>( item ) );
-
-                            item->RunOnChildren(
-                                    [&]( BOARD_ITEM* child )
-                                    {
-                                        if( child->Type() == PCB_FOOTPRINT_T )
-                                            FPs.push_back( static_cast<FOOTPRINT*>( child ) );
-                                    },
-                                    RECURSE_MODE::RECURSE );
-                        }
-                    }
-
-                    creepage_on_move->Start( sel_items );
-
                     // Use the mouse position over cursor, as otherwise large grids will allow only
                     // snapping to items that are closest to grid points
                     m_cursor = grid.BestDragOrigin( originalMousePos, sel_items, grid.GetSelectionGrid( selection ),
