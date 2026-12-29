@@ -115,6 +115,46 @@ std::vector<VIATYPE> ViaTypeChoices( const BOARD_STACKUP& aStackup, const VIA_LA
 }
 
 
+VIATYPE ViaTypeForLayerChange( const BOARD_STACKUP& aStackup, const VIA_LAYER_CHANGE& aChange,
+                               std::optional<VIATYPE> aCommandType, std::optional<VIATYPE> aChosen )
+{
+    if( aCommandType )
+        return *aCommandType;
+
+    if( !aChosen )
+        return VIATYPE::THROUGH;
+
+    auto isBlindOrBuried = []( VIATYPE aType )
+    {
+        return aType == VIATYPE::BLIND || aType == VIATYPE::BURIED;
+    };
+
+    for( VIATYPE type : ViaTypeChoices( aStackup, aChange, false ) )
+    {
+        if( type == *aChosen || ( isBlindOrBuried( type ) && isBlindOrBuried( *aChosen ) ) )
+            return type;
+    }
+
+    return VIATYPE::THROUGH;
+}
+
+
+void VIA_TYPE_MEMORY::Choose( const BOARD& aBoard, VIATYPE aType )
+{
+    m_board = aBoard.m_Uuid;
+    m_type = aType;
+}
+
+
+std::optional<VIATYPE> VIA_TYPE_MEMORY::Chosen( const BOARD& aBoard ) const
+{
+    if( aBoard.m_Uuid != m_board )
+        return std::nullopt;
+
+    return m_type;
+}
+
+
 VIA_SIZES ViaSizesForType( BOARD& aBoard, VIATYPE aType, const VIA_LAYER_CHANGE& aChange, NETINFO_ITEM* aNet )
 {
     BOARD_DESIGN_SETTINGS& bds = aBoard.GetDesignSettings();

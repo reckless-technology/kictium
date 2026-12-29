@@ -1661,6 +1661,9 @@ int ROUTER_TOOL::handleLayerSwitch( const TOOL_EVENT& aEvent, bool aForceVia )
             return 0;
     }
 
+    // `+`, `-`, `*` and the keys that go straight to a layer name a layer; the via commands below name a type
+    const bool isLayerChange = targetLayer != UNDEFINED_LAYER;
+
     if( targetLayer != UNDEFINED_LAYER )
     {
         if( targetLayer == currentLayer )
@@ -1831,6 +1834,13 @@ int ROUTER_TOOL::handleLayerSwitch( const TOOL_EVENT& aEvent, bool aForceVia )
 
     // 6 and 8 judge the via's types and sizes from this same change, so a full round of 6 restores these sizes
     m_viaLayerChange = VIA_LAYER_CHANGE{ routeLayer, currentLayer, targetLayer };
+
+    // A layer change while routing takes the type chosen with 6 or 8 (#1109)
+    const std::optional<VIATYPE> commandType =
+            isLayerChange && m_router->RoutingInProgress() ? std::nullopt : std::optional<VIATYPE>( viaType );
+
+    viaType = ViaTypeForLayerChange( board()->GetStackupOrDefault(), *m_viaLayerChange, commandType,
+                                     m_chosenViaType.Chosen( *board() ) );
 
     const VIA_SIZES viaSizes = ViaSizesForType( *board(), viaType, *m_viaLayerChange, routeNet() );
     sizes.SetViaDiameter( viaSizes.diameter );
@@ -2583,6 +2593,11 @@ std::vector<VIATYPE> ROUTER_TOOL::possibleViaTypes() const
 void ROUTER_TOOL::setViaType( VIATYPE aType, const TOOL_EVENT& aEvent )
 {
     PNS::SIZES_SETTINGS sizes = m_router->Sizes();
+
+    // Remembered for the layer changes to come (#1109). Where there is nothing to choose from, such as a preset's via or
+    // a through-only layer change, the key chooses nothing and the earlier choice stays.
+    if( possibleViaTypes().size() > 1 )
+        m_chosenViaType.Choose( *board(), aType );
 
     if( sizes.ViaType() == aType || !m_viaLayerChange )
         return;
@@ -4575,7 +4590,13 @@ void ROUTER_TOOL::updateHeadsUpRoute()
     const PCB_LAYER_ID     from = m_iface->GetBoardLayerFromPNSLayer( currentLayer );
     const VIA_LAYER_CHANGE change{ from, from, m_iface->GetBoardLayerFromPNSLayer( otherLayer ) };
 
-    HeadsUpShowNextVia( sizes, m_router->IsPlacingVia(),
+    VIATYPE nextViaType = VIATYPE::THROUGH;
+
+    // The type chosen with 6 or 8 is the next layer change's too, where that change allows it (#1109)
+    if( const std::optional<VIATYPE> chosen = m_chosenViaType.Chosen( *board() ) )
+        nextViaType = ViaTypeForLayerChange( board()->GetStackupOrDefault(), change, std::nullopt, chosen );
+
+    HeadsUpShowNextVia( sizes, m_router->IsPlacingVia(), nextViaType,
                         [&]( VIATYPE aType )
                         {
                             const VIA_SIZES next = m_headsUpViaSizes.Get( *board(), aType, change, routeNet() );

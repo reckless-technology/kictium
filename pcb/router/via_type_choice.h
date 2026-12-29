@@ -22,6 +22,7 @@
 #include <optional>
 #include <vector>
 
+#include <kiid.h>
 #include <layer_ids.h>
 #include <pcb_track_types.h>
 
@@ -79,6 +80,41 @@ std::vector<VIATYPE> PossibleViaTypes( const BOARD_STACKUP& aStackup, PCB_LAYER_
  */
 std::vector<VIATYPE> ViaTypeChoices( const BOARD_STACKUP& aStackup, const VIA_LAYER_CHANGE& aChange,
                                      bool aStaysOnLayer );
+
+
+/**
+ * The type of the via a layer change puts on the cursor (#1109).
+ *
+ * A command that names its type keeps it.  A layer change while routing names none: it takes the type chosen with `6`
+ * or `8`, where the change allows it, blind and buried being one choice whose name follows from the layers.  Where it
+ * does not, or with no choice made, the via is a through via; the choice is the caller's to keep for later changes.
+ *
+ * @param aStackup the board's stackup, or its default one
+ * @param aChange where the route is and the layers the via joins
+ * @param aCommandType the type the command names, or none for a layer change while routing
+ * @param aChosen the type chosen with `6` or `8`, if any
+ * @return the via's type
+ */
+VIATYPE ViaTypeForLayerChange( const BOARD_STACKUP& aStackup, const VIA_LAYER_CHANGE& aChange,
+                               std::optional<VIATYPE> aCommandType, std::optional<VIATYPE> aChosen );
+
+
+/**
+ * The via type last chosen with `6` or `8`, remembered for the board it was chosen on while that board is open (#1109).
+ * It is not written anywhere, and another board, the same file opened again included, starts without one.
+ */
+class VIA_TYPE_MEMORY
+{
+public:
+    void Choose( const BOARD& aBoard, VIATYPE aType );
+
+    /// The type chosen on @a aBoard, if any
+    std::optional<VIATYPE> Chosen( const BOARD& aBoard ) const;
+
+private:
+    KIID                   m_board = niluuid; ///< the board object's own id, new for every board loaded
+    std::optional<VIATYPE> m_type;
+};
 
 
 /**
