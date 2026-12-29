@@ -174,6 +174,8 @@ kicad_add_ui_test( ui_sch_lost_work_drop_can_be_undone case_sch_lost_work.py --s
 kicad_add_ui_test( ui_sch_lost_work_group_moves_whole case_sch_lost_work.py --scenario group_moves_whole )
 kicad_add_ui_test( ui_sch_lost_work_member_leaves_group case_sch_lost_work.py --scenario member_leaves_group )
 kicad_add_ui_test( ui_sch_lost_work_group_keeps_wires case_sch_lost_work.py --scenario group_keeps_wires )
+kicad_add_ui_test( ui_sch_lost_work_escape_undoes_increment case_sch_lost_work.py --scenario escape_undoes_increment )
+kicad_add_ui_test( ui_sch_lost_work_delete_does_not_drop case_sch_lost_work.py --scenario delete_does_not_drop )
 kicad_add_ui_test( ui_nudge_keys_sch     case_nudge_keys.py --editor sch )
 kicad_add_ui_test( ui_nudge_keys_pcb        case_nudge_keys.py --editor pcb )
 kicad_add_ui_test( ui_find_similar_pcb     case_find_similar_pcb.py )

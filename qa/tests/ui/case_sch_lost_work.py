@@ -156,11 +156,50 @@ def group_keeps_wires( session ):
     session.check( anchor in ends, 'the wire attached to the group was left behind: %s not in %s' % ( anchor, ends ) )
 
 
+def escape_undoes_increment( session ):
+    """An increment key pressed during a move belongs to the move: Esc leaves the document unchanged."""
+    pick_up( session, 'F7', LONE_POINT, EMPTY_POINT )
+    session.key( 'F8' )
+    session.wait_idle()
+    session.key( 'Escape' )
+    session.key( 'Escape' )
+    session.wait_idle()
+    session.check( not session.window_title().startswith( '*' ),
+                   'Esc left the document modified after an increment made during the move' )
+    root, _ = save( session )
+    session.check( 'D0' in labels( root ), 'Esc did not undo the increment: %s' % sorted( labels( root ) ) )
+    # The item stays picked up through several increments, and the drop keeps them
+    pick_up( session, 'F7', LONE_POINT, EMPTY_POINT )
+    session.key( 'F8' )
+    session.wait_idle()
+    session.key( 'F8' )
+    session.wait_idle()
+    session.click( *EMPTY_POINT )
+    session.wait_idle()
+    session.key( 'Escape' )
+    root, _ = save( session )
+    session.check( 'D2' in labels( root ) and labels( root )['D2'] != ( 50.8, 50.8 ),
+                   'the moved label did not keep two increments: %s' % labels( root ) )
+
+
+def delete_does_not_drop( session ):
+    """Delete pressed while moving over a sheet symbol deletes the item; it must not move into the sheet."""
+    pick_up( session, 'F6', LONE_POINT, SHEET_POINT )
+    session.key( 'Delete' )
+    session.wait_idle()
+    root, child = save( session )
+    session.check( '(sheet\n' in root, 'Delete removed the sheet symbol under the pointer' )
+    session.check( 'D0' not in labels( child ), 'Delete dropped the label into the sheet' )
+    session.check( 'D0' not in labels( root ), 'Delete did not delete the label' )
+
+
 SCENARIOS = {
     'drop_can_be_undone': drop_can_be_undone,
     'group_moves_whole': group_moves_whole,
     'member_leaves_group': member_leaves_group,
     'group_keeps_wires': group_keeps_wires,
+    'escape_undoes_increment': escape_undoes_increment,
+    'delete_does_not_drop': delete_does_not_drop,
 }
 
 

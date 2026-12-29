@@ -79,6 +79,15 @@ static bool isGraphicItemForDrop( const SCH_ITEM* aItem )
 }
 
 
+/// Every kind of increment must run in the move's commit, so that Esc reverts it
+static bool isIncrementAction( const TOOL_EVENT& aEvent )
+{
+    return aEvent.IsAction( &ACTIONS::increment ) || aEvent.IsAction( &ACTIONS::incrementPrimary )
+           || aEvent.IsAction( &ACTIONS::decrementPrimary ) || aEvent.IsAction( &ACTIONS::incrementSecondary )
+           || aEvent.IsAction( &ACTIONS::decrementSecondary );
+}
+
+
 /// The selected items and, for each selected group, everything in it: what a drop on a sheet takes along
 static std::vector<SCH_ITEM*> collectDropItems( const SCH_SELECTION& aSelection )
 {
@@ -788,6 +797,7 @@ bool SCH_MOVE_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, SCH_COMMIT* aComm
     VECTOR2I          prevPos = controls->GetCursorPosition();
     GRID_HELPER_GRIDS snapLayer = GRID_CURRENT;
     SCH_SHEET*        hoverSheet = nullptr;
+    bool              acceptedDrop = false;
     KICURSOR          currentCursor = KICURSOR::MOVING;
     m_cursor = controls->GetCursorPosition();
 
@@ -812,12 +822,14 @@ bool SCH_MOVE_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, SCH_COMMIT* aComm
                     evt->Format().c_str() );
 
         m_frame->GetCanvas()->SetCurrentCursor( currentCursor );
-        grid.SetSnap( !evt->Modifier( MD_SHIFT ) );
-
-        bool ctrlDown = evt->Modifier( MD_CTRL );
-
         // Only real input events carry modifier state; the synthetic move action does not.
         bool hasModifierState = evt->Category() == TC_MOUSE || evt->Category() == TC_KEYBOARD;
+
+        // Synthetic events read the live keys, since a key release sends the move loop no event
+        bool ctrlDown = hasModifierState ? evt->Modifier( MD_CTRL ) : wxGetKeyState( WXK_CONTROL );
+        bool shiftDown = hasModifierState ? evt->Modifier( MD_SHIFT ) : wxGetKeyState( WXK_SHIFT );
+
+        grid.SetSnap( !shiftDown );
 
         if( pasteHoldingCtrl && hasModifierState && !ctrlDown )
             pasteHoldingCtrl = false;
@@ -1037,6 +1049,11 @@ bool SCH_MOVE_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, SCH_COMMIT* aComm
         //
         else if( !handleMoveToolActions( evt, aCommit, selection ) )
         {
+            // The Delete passed on acts on the selection: keep what is being moved in it, or it takes whatever is
+            // under the pointer, which may be a sheet
+            if( evt->IsAction( &ACTIONS::doDelete ) )
+                unselect = false;
+
             wxLogTrace( traceSchMove, "doMoveSelection: handleMoveToolActions returned false, exiting" );
             break; // Exit if told to by handler
         }
@@ -1054,6 +1071,7 @@ bool SCH_MOVE_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, SCH_COMMIT* aComm
         {
             if( m_mode != BREAK )
             {
+                acceptedDrop = true;
                 break; // Finish
             }
             else
@@ -1078,11 +1096,12 @@ bool SCH_MOVE_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, SCH_COMMIT* aComm
         else if( evt->IsDblClick( BUT_LEFT ) || evt->IsAction( &ACTIONS::cursorDblClick ) )
         {
             // Double click always finishes, even breaks
+            acceptedDrop = true;
             break;
         }
         // Don't call SetPassEvent() for events we've handled - let them be consumed
         else if( evt->IsAction( &SCH_ACTIONS::rotateCW ) || evt->IsAction( &SCH_ACTIONS::rotateCCW )
-                 || evt->IsAction( &ACTIONS::increment ) || evt->IsAction( &SCH_ACTIONS::toDLabel )
+                 || isIncrementAction( *evt ) || evt->IsAction( &SCH_ACTIONS::toDLabel )
                  || evt->IsAction( &SCH_ACTIONS::toGLabel ) || evt->IsAction( &SCH_ACTIONS::toHLabel )
                  || evt->IsAction( &SCH_ACTIONS::toLabel ) || evt->IsAction( &SCH_ACTIONS::toText )
                  || evt->IsAction( &SCH_ACTIONS::toTextBox ) || evt->IsAction( &SCH_ACTIONS::highlightNet )
@@ -1105,7 +1124,8 @@ bool SCH_MOVE_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, SCH_COMMIT* aComm
     if( !evt )
         restore_state = true;
 
-    SCH_SHEET* targetSheet = hoverSheet;
+    // Only a drop relocates into the hovered sheet, never a handler exit such as delete
+    SCH_SHEET* targetSheet = acceptedDrop ? hoverSheet : nullptr;
 
     if( selectionHasSheetPins || ( selectionIsGraphicsOnly && !lastCtrlDown ) )
         targetSheet = nullptr;
@@ -1928,7 +1948,7 @@ bool SCH_MOVE_TOOL::handleMoveToolActions( const TOOL_EVENT* aEvent, SCH_COMMIT*
         wxLogTrace( traceSchMove, "handleMoveToolActions: rotateCCW updateStoredPositions completed" );
         // Note: SCH_EDIT_TOOL::Rotate already posts refreshPreview when moving
     }
-    else if( aEvent->IsAction( &ACTIONS::increment ) )
+    else if( isIncrementAction( *aEvent ) )
     {
         if( aEvent->HasParameter() )
             m_toolMgr->RunSynchronousAction( ACTIONS::increment, aCommit, aEvent->Parameter<ACTIONS::INCREMENT>() );

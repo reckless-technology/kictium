@@ -91,6 +91,10 @@ protected:
     /// Similar to m_frame->SaveCopyInUndoList(), but also handles connectivity.
     void saveCopyInUndoList( EDA_ITEM* aItem, UNDO_REDO aType, bool aAppend = false, bool aDirtyConnectivity = true );
 
+private:
+    /// Increment a selection of one type.  Increment() clears a hover selection it made, whatever happens here.
+    void incrementSelection( SCH_SELECTION& aSelection, const TOOL_EVENT& aEvent );
+
 protected:
     T*                  m_frame;
     KIGFX::SCH_VIEW*    m_view;
