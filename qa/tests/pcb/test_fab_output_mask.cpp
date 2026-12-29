@@ -150,4 +150,55 @@ BOOST_AUTO_TEST_CASE( MinimumMaskWidthPlotOpensATrackOnce )
 }
 
 
+BOOST_AUTO_TEST_CASE( RuleEditorWritesMaskAndPasteExpansionThatApplies )
+{
+    DRC_RE_SOLDERMASK_EXPANSION_CONSTRAINT_DATA mask( 1, -0.05, wxT( "shrink" ) );
+    mask.SetConstraintCode( wxT( "solder_mask_expansion" ) );
+    DRC_RE_SOLDERPASTE_EXPANSION_CONSTRAINT_DATA paste( 2, -0.1, wxT( "less_paste" ) );
+    paste.SetConstraintCode( wxT( "solder_paste_abs_margin" ) );
+
+    BOOST_CHECK( mask.Validate().isValid );
+    BOOST_CHECK( paste.Validate().isValid );
+
+    RULE_GENERATION_CONTEXT context;
+    context.ruleName = wxT( "shrink" );
+    context.constraintCode = mask.GetConstraintCode();
+    const wxString maskRule = mask.GenerateRule( context );
+    context.ruleName = wxT( "less_paste" );
+    context.constraintCode = paste.GetConstraintCode();
+    const wxString pasteRule = paste.GenerateRule( context );
+
+    // Pads read the "opt" value of these two; a "min" is ignored and leaves no opening margin at all
+    BOOST_CHECK_MESSAGE( maskRule.Contains( wxT( "(opt -0.05mm)" ) ), maskRule );
+    BOOST_CHECK_MESSAGE( pasteRule.Contains( wxT( "(opt -0.1mm)" ) ), pasteRule );
+
+    BOARD      board;
+    FOOTPRINT* footprint = new FOOTPRINT( &board );
+    board.Add( footprint );
+    PAD* pad = new PAD( footprint );
+    pad->SetAttribute( PAD_ATTRIB::SMD );
+    pad->SetLayerSet( LSET( { F_Cu, F_Mask, F_Paste } ) );
+    pad->SetSize( PADSTACK::ALL_LAYERS, VECTOR2I( pcbIUScale.mmToIU( 1 ), pcbIUScale.mmToIU( 1 ) ) );
+    footprint->Add( pad );
+
+    FAB_TEST::LoadRules( board, ( maskRule + pasteRule ).ToStdString() );
+
+    BOOST_CHECK_EQUAL( pad->GetSolderMaskExpansion( F_Mask ), pcbIUScale.mmToIU( -0.05 ) );
+    BOOST_CHECK_EQUAL( pad->GetSolderPasteMargin( F_Paste ).x, pcbIUScale.mmToIU( -0.1 ) );
+
+    // The editor reads its own rule back with its sign, and leaves an older "min" rule as written
+    DRC_RULE_LOADER loader;
+    const auto      own = loader.LoadFromString( wxT( "(version 1)\n" ) + maskRule );
+    BOOST_REQUIRE_EQUAL( own.size(), 1 );
+    const auto data = std::dynamic_pointer_cast<DRC_RE_NUMERIC_INPUT_CONSTRAINT_DATA>( own[0].constraintData );
+    BOOST_REQUIRE( data );
+    BOOST_CHECK_CLOSE( data->GetNumericInputValue(), -0.05, 1e-6 );
+
+    const auto old =
+            loader.LoadFromString( wxT( "(version 1)\n(rule old (constraint solder_mask_expansion (min 0.1mm)))\n" ) );
+    BOOST_REQUIRE_EQUAL( old.size(), 1 );
+    BOOST_CHECK_EQUAL( old[0].panelType, CUSTOM_RULE );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
