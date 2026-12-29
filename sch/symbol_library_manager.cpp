@@ -1036,6 +1036,16 @@ bool LIB_BUFFER::UpdateBuffer( SYMBOL_BUFFER& aSymbolBuf, const LIB_SYMBOL& aCop
     LIB_SYMBOL& bufferedSymbol = aSymbolBuf.GetSymbol();
 
     bufferedSymbol = aCopy;
+
+    // A derived symbol is written under its recorded parent name, so a rename must reach it
+    for( const std::shared_ptr<SYMBOL_BUFFER>& buf : m_symbols )
+    {
+        LIB_SYMBOL& symbol = buf->GetSymbol();
+
+        if( symbol.GetParent().lock().get() == &bufferedSymbol )
+            symbol.SetParentName( bufferedSymbol.GetName() );
+    }
+
     ++m_hash;
 
     return true;
