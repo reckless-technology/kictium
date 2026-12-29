@@ -183,7 +183,7 @@ private:
     bool updateComponentUnits( FOOTPRINT* aFootprint, COMPONENT* aNewComponent );
 
     void applyComponentVariants( COMPONENT* aComponent, const std::vector<FOOTPRINT*>& aFootprints,
-                                 const LIB_ID& aBaseFpid );
+                                 const LIB_ID& aBaseFpid, const FOOTPRINT* aBaseFootprint );
 
     void cacheCopperZoneConnections();
 
