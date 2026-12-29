@@ -5860,6 +5860,8 @@ void PCB_POINT_EDITOR::updatePoints()
         groupBehavior->SetInflation( bboxHandleInflation() );
     }
 
+    const unsigned generation = m_editPoints->Generation();
+
     if( !m_editorBehavior->UpdatePoints( *m_editPoints ) )
     {
         if( getView()->HasItem( m_editPoints.get() ) )
@@ -5868,6 +5870,11 @@ void PCB_POINT_EDITOR::updatePoints()
         m_hoveredPoint = nullptr;
         m_editPoints = makePoints( item );
         getView()->Add( m_editPoints.get() );
+    }
+    else if( m_editPoints->Generation() != generation )
+    {
+        // A polygon's behavior rebuilds its handles in place when the number of corners changes
+        m_hoveredPoint = nullptr;
     }
 
     if( editedIndex >= 0 )

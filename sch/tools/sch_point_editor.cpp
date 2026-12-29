@@ -1468,7 +1468,14 @@ void SCH_POINT_EDITOR::updatePoints()
         }
     }
 
+    const unsigned generation = m_editPoints->Generation();
+
     m_editBehavior->UpdatePoints( *m_editPoints );
+
+    // A polygon's behavior rebuilds its handles in place when the number of corners changes
+    if( m_editPoints->Generation() != generation )
+        setEditedPoint( nullptr );
+
     getView()->Update( m_editPoints.get() );
     getView()->Update( m_angleItem.get() );
 }

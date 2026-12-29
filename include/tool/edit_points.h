@@ -348,7 +348,14 @@ public:
         m_points.clear();
         m_lines.clear();
         m_contours.clear();
+        ++m_generation;
     }
+
+    /**
+     * Return a number which changes each time Clear() deletes the handles, so that a caller holding an #EDIT_POINT
+     * across an update can tell that it no longer points at one.
+     */
+    unsigned Generation() const { return m_generation; }
 
     /**
      * Add an EDIT_POINT.
@@ -520,13 +527,14 @@ public:
     void SetLineStateVisible( bool aShow ) { m_lineStateVisible = aShow; }
 
 private:
-    EDA_ITEM*              m_parent;      ///< Parent of the EDIT_POINTs.
-    bool                   m_swapX;       ///< Parent's X coords are inverted.
-    bool                   m_swapY;       ///< Parent's Y coords are inverted.
-    std::deque<EDIT_POINT> m_points;      ///< EDIT_POINTs for modifying m_parent.
-    std::deque<EDIT_LINE>  m_lines;       ///< EDIT_LINEs for modifying m_parent.
-    std::list<int>         m_contours;    ///< Indices of end contour points.
-    bool                   m_allowPoints; ///< If false, only allow editing of EDIT_LINES.
+    EDA_ITEM*              m_parent;         ///< Parent of the EDIT_POINTs.
+    bool                   m_swapX;          ///< Parent's X coords are inverted.
+    bool                   m_swapY;          ///< Parent's Y coords are inverted.
+    std::deque<EDIT_POINT> m_points;         ///< EDIT_POINTs for modifying m_parent.
+    std::deque<EDIT_LINE>  m_lines;          ///< EDIT_LINEs for modifying m_parent.
+    std::list<int>         m_contours;       ///< Indices of end contour points.
+    unsigned               m_generation = 0; ///< Incremented by Clear().
+    bool                   m_allowPoints;    ///< If false, only allow editing of EDIT_LINES.
 
     /// If false, an edge handle draws plain whatever state it carries.
     bool m_lineStateVisible;
