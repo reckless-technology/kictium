@@ -322,6 +322,40 @@ static bool isHullNearLine( const SHAPE_LINE_CHAIN& aHull, const SHAPE_LINE_CHAI
 }
 
 
+/**
+ * Drop each vertex where @a aPath turns back along the segment it came by.
+ *
+ * A path that runs along a hull's edge and then into the hull is walked back along that edge, which leaves it going out
+ * and back. The walk round the next hull follows the vertices of its path as a graph, and on a path that lies on itself
+ * it goes round in a loop until it gives up. What is left of the path lies on the segments it had, so it comes no
+ * nearer to any obstacle.
+ */
+static void removeDoublingBack( SHAPE_LINE_CHAIN& aPath )
+{
+    // Hull corners and split points are rounded to whole nanometers
+    constexpr int TOLERANCE = 2;
+
+    for( int i = 1; i < aPath.PointCount() - 1; )
+    {
+        const VECTOR2I before = aPath.CPoint( i - 1 );
+        const VECTOR2I vertex = aPath.CPoint( i );
+        const VECTOR2I after = aPath.CPoint( i + 1 );
+
+        if( ( vertex - before ).Dot( after - vertex ) < 0
+            && ( SEG( before, vertex ).Distance( after ) <= TOLERANCE
+                 || SEG( vertex, after ).Distance( before ) <= TOLERANCE ) )
+        {
+            aPath.Remove( i );
+            i = std::max( 1, i - 1 );
+        }
+        else
+        {
+            i++;
+        }
+    }
+}
+
+
 bool LINE::Walkaround( const SHAPE_LINE_CHAIN& aObstacle, SHAPE_LINE_CHAIN& aPath, bool aCw ) const
 {
     return Walkaround( aObstacle, aPath, aCw, CLine().SelfIntersecting() );
@@ -732,6 +766,8 @@ bool LINE::Walkaround( const SHAPE_LINE_CHAIN& aObstacle, SHAPE_LINE_CHAIN& aPat
 
     // Vertices outside the hull are emitted twice; the duplicates have to go before the point
     // runs can be matched against the original
+    out.Simplify2( false );
+    removeDoublingBack( out );
     out.Simplify2( false );
     restoreUntouchedArcs( out, pnew );
 
