@@ -4237,6 +4237,9 @@ bool SCH_SELECTION_TOOL::Selectable( const EDA_ITEM* aItem, const VECTOR2I* aPos
 
 void SCH_SELECTION_TOOL::ClearSelection( bool aQuietMode )
 {
+    // A missed hover pick leaves the flag set on an empty selection
+    m_selection.SetIsHover( false );
+
     if( m_selection.Empty() )
         return;
 
@@ -4245,7 +4248,6 @@ void SCH_SELECTION_TOOL::ClearSelection( bool aQuietMode )
 
     getView()->Update( &m_selection );
 
-    m_selection.SetIsHover( false );
     m_selection.ClearReferencePoint();
 
     // Inform other potentially interested tools
