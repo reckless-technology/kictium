@@ -556,4 +556,38 @@ BOOST_AUTO_TEST_CASE( MirroredTextOnAHiddenLayerIsReported )
 }
 
 
+BOOST_AUTO_TEST_CASE( ViasAndPadsTooCloseAreReportedOnce )
+{
+    SMALL_BOARD   b( 4 );
+    NETINFO_ITEM* first = b.Net( wxS( "A" ) );
+    NETINFO_ITEM* second = b.Net( wxS( "B" ) );
+    PCB_VIA*      via = b.Via( first, at( 0, 0 ), 0.6, 0.3 );
+    PCB_VIA*      near = b.Via( second, at( 0.7, 0 ), 0.6, 0.3 );
+    PAD*          pad = b.Pad( first, at( 10, 0 ), 1.0, 0.6 );
+    PAD*          nearPad = b.Pad( second, at( 11.1, 0 ), 1.0, 0.6 );
+
+    const std::vector<FOUND> found = b.Check();
+
+    BOOST_CHECK_EQUAL( count( found, DRCE_CLEARANCE, via, near ), 1 );
+    BOOST_CHECK_EQUAL( count( found, DRCE_CLEARANCE, pad, nearPad ), 1 );
+
+    // A rule for an inner layer alone is still checked there
+    const std::vector<FOUND> inner = b.Check( "(rule inner (layer In1.Cu) (constraint clearance (min 1mm)))" );
+
+    BOOST_CHECK_EQUAL( count( inner, DRCE_CLEARANCE, via, near ), 2 );
+}
+
+
+BOOST_AUTO_TEST_CASE( AViaHoleTooCloseToAPadIsReportedOnce )
+{
+    SMALL_BOARD b;
+    PAD*        pad = b.Pad( b.Net( wxS( "A" ) ), at( 0, 0 ), 1.0, 0 );
+    PCB_VIA*    via = b.Via( b.Net( wxS( "B" ) ), at( 1.1, 0 ), 0.6, 0.3 );
+
+    const std::vector<FOUND> found = b.Check( "(rule holes (constraint hole_clearance (min 0.8mm)))" );
+
+    BOOST_CHECK_EQUAL( count( found, DRCE_HOLE_CLEARANCE, pad, via ), 1 );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()

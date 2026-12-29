@@ -17,6 +17,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <tuple>
 #include <common.h>
 #include <core/profile.h>
 #include <board_design_settings.h>
@@ -62,6 +63,21 @@ static const wxChar* traceDrcProfile = wxT( "KICAD_DRC_PROFILE" );
     - DRCE_SHORTING_ITEMS
 */
 
+/**
+ * What the reports of one pad or via against the others can differ by, apart from their layer: the other item,
+ * the item whose hole is concerned, the error code, the required and actual distances and the severity
+ */
+using REPORTED_PAIRS = std::set<std::tuple<const BOARD_ITEM*, const BOARD_ITEM*, int, int, int, SEVERITY>>;
+
+
+/// False for a report already made for another layer.  Without a record every report is a first one.
+static bool isFirstReport( REPORTED_PAIRS* aReported, const BOARD_ITEM* aOther, const BOARD_ITEM* aHoleOwner,
+                           int aErrorCode, int aRequired, int aActual, SEVERITY aSeverity )
+{
+    return !aReported || aReported->emplace( aOther, aHoleOwner, aErrorCode, aRequired, aActual, aSeverity ).second;
+}
+
+
 class DRC_TEST_PROVIDER_COPPER_CLEARANCE : public DRC_TEST_PROVIDER
 {
 public:
@@ -91,12 +107,12 @@ private:
      * @return false if there is a clearance violation reported, true if there is none
      */
     bool testSingleLayerItemAgainstItem( BOARD_ITEM* item, SHAPE* itemShape, PCB_LAYER_ID layer, BOARD_ITEM* other,
-                                         SHAPE* aPreparedOther );
+                                         SHAPE* aPreparedOther, REPORTED_PAIRS* aReported = nullptr );
 
     void testTrackClearances();
 
     bool testPadAgainstItem( PAD* pad, const std::shared_ptr<SHAPE>& padShape, PCB_LAYER_ID layer, BOARD_ITEM* other,
-                             SHAPE* aPreparedOther );
+                             SHAPE* aPreparedOther, REPORTED_PAIRS* aReported = nullptr );
 
     void testPadClearances();
 
@@ -385,7 +401,8 @@ bool DRC_TEST_PROVIDER_COPPER_CLEARANCE::canReachScope( const BOARD_ITEM* aItem 
 
 bool DRC_TEST_PROVIDER_COPPER_CLEARANCE::testSingleLayerItemAgainstItem( BOARD_ITEM* item, SHAPE* itemShape,
                                                                          PCB_LAYER_ID layer, BOARD_ITEM* other,
-                                                                         SHAPE* aPreparedOther )
+                                                                         SHAPE*          aPreparedOther,
+                                                                         REPORTED_PAIRS* aReported )
 {
     bool           testClearance = !m_drcEngine->IsErrorLimitExceeded( DRCE_CLEARANCE );
     bool           testShorting = !m_drcEngine->IsErrorLimitExceeded( DRCE_SHORTING_ITEMS );
@@ -397,6 +414,9 @@ bool DRC_TEST_PROVIDER_COPPER_CLEARANCE::testSingleLayerItemAgainstItem( BOARD_I
     bool           has_error = false;
     NETINFO_ITEM*  itemNet = nullptr;
     NETINFO_ITEM*  otherNet = nullptr;
+
+    // The items are reordered below
+    const BOARD_ITEM* partner = other;
 
     if( item->IsConnected() )
         itemNet = static_cast<BOARD_CONNECTED_ITEM*>( item )->GetNet();
@@ -486,7 +506,10 @@ bool DRC_TEST_PROVIDER_COPPER_CLEARANCE::testSingleLayerItemAgainstItem( BOARD_I
                                                            itemNetCode ? itemNet->GetNetname() : _( "<no net>" ),
                                                            otherNetCode ? otherNet->GetNetname() : _( "<no net>" ) ) );
                 drcItem->SetItems( item, other );
-                reportTwoPointGeometry( drcItem, pos, pos, pos, layer );
+
+                if( isFirstReport( aReported, partner, nullptr, DRCE_SHORTING_ITEMS, 0, 0, constraint.GetSeverity() ) )
+                    reportTwoPointGeometry( drcItem, pos, pos, pos, layer );
+
                 has_error = true;
 
                 if( !m_drcEngine->GetReportAllTrackErrors() )
@@ -500,7 +523,13 @@ bool DRC_TEST_PROVIDER_COPPER_CLEARANCE::testSingleLayerItemAgainstItem( BOARD_I
                 drcItem->SetMeasurement( DRC_MEASUREMENT( clearance, actual ) );
                 drcItem->SetItems( item, other );
                 drcItem->SetViolatingRule( constraint.GetParentRule() );
-                reportTwoShapeGeometry( drcItem, pos, itemShape, otherShape, layer, actual );
+
+                if( isFirstReport( aReported, partner, nullptr, DRCE_CLEARANCE, clearance, actual,
+                                   constraint.GetSeverity() ) )
+                {
+                    reportTwoShapeGeometry( drcItem, pos, itemShape, otherShape, layer, actual );
+                }
+
                 has_error = true;
 
                 if( !m_drcEngine->GetReportAllTrackErrors() )
@@ -546,6 +575,10 @@ bool DRC_TEST_PROVIDER_COPPER_CLEARANCE::testSingleLayerItemAgainstItem( BOARD_I
             constraint = m_drcEngine->EvalRules( HOLE_CLEARANCE_CONSTRAINT, b[ii], a[ii], layer );
             clearance = constraint.GetValue().Min();
 
+            // testPadAgainstItem() reports a via's hole too near a pad, but only for a clearance above zero
+            if( b[ii]->Type() == PCB_VIA_T && a[ii]->Type() == PCB_PAD_T && clearance > 0 )
+                continue;
+
             // Test for hole to item clearance even if clearance is 0, because the item cannot be
             // inside (or intersect) the hole.
             if( constraint.GetSeverity() != RPT_SEVERITY_IGNORE )
@@ -559,7 +592,13 @@ bool DRC_TEST_PROVIDER_COPPER_CLEARANCE::testSingleLayerItemAgainstItem( BOARD_I
                     drcItem->SetMeasurement( DRC_MEASUREMENT( clearance, actual ) );
                     drcItem->SetItems( a[ii], b[ii] );
                     drcItem->SetViolatingRule( constraint.GetParentRule() );
-                    reportTwoShapeGeometry( drcItem, pos, a_shape[ii], holeShape.get(), layer, actual );
+
+                    if( isFirstReport( aReported, partner, b[ii], DRCE_HOLE_CLEARANCE, clearance, actual,
+                                       constraint.GetSeverity() ) )
+                    {
+                        reportTwoShapeGeometry( drcItem, pos, a_shape[ii], holeShape.get(), layer, actual );
+                    }
+
                     return false;
                 }
             }
@@ -827,6 +866,9 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testTrackClearances()
         // first error: which error that is depends on the items outside the scope too
         bool onlyScopeItems = !isOwn && m_drcEngine->GetReportAllTrackErrors();
 
+        // A via meets pads and other vias again on every layer it crosses
+        REPORTED_PAIRS reported;
+
         for( PCB_LAYER_ID layer : LSET( track->GetLayerSet() & boardCopperLayers ) )
         {
             std::shared_ptr<SHAPE> trackShape = track->GetEffectiveShape( layer );
@@ -881,8 +923,11 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testTrackClearances()
                             }
                         }
 
+                        const bool isViaPair = track->Type() == PCB_VIA_T
+                                               && ( other->Type() == PCB_VIA_T || other->Type() == PCB_PAD_T );
+
                         if( !testSingleLayerItemAgainstItem( track, trackShape.get(), layer, other,
-                                                             aPreparedOther.get() ) )
+                                                             aPreparedOther.get(), isViaPair ? &reported : nullptr ) )
                         {
                             if( !m_drcEngine->GetReportAllTrackErrors() )
                                 return false;
@@ -1083,7 +1128,7 @@ int DRC_TEST_PROVIDER_COPPER_CLEARANCE::effectiveNetCode( const BOARD_ITEM* aIte
 
 bool DRC_TEST_PROVIDER_COPPER_CLEARANCE::testPadAgainstItem( PAD* pad, const std::shared_ptr<SHAPE>& padShape,
                                                              PCB_LAYER_ID aLayer, BOARD_ITEM* other,
-                                                             SHAPE* aPreparedOther )
+                                                             SHAPE* aPreparedOther, REPORTED_PAIRS* aReported )
 {
     bool testClearance = !m_drcEngine->IsErrorLimitExceeded( DRCE_CLEARANCE );
     bool testShorting = !m_drcEngine->IsErrorLimitExceeded( DRCE_SHORTING_ITEMS );
@@ -1195,7 +1240,10 @@ bool DRC_TEST_PROVIDER_COPPER_CLEARANCE::testPadAgainstItem( PAD* pad, const std
                                                        otherNet ? otherPad->GetNetname() : _( "<no net>" ) ) );
 
             drcItem->SetItems( pad, otherPad );
-            reportViolation( drcItem, otherPad->GetPosition(), aLayer );
+
+            if( isFirstReport( aReported, other, nullptr, DRCE_SHORTING_ITEMS, 0, 0, RPT_SEVERITY_UNDEFINED ) )
+                reportViolation( drcItem, otherPad->GetPosition(), aLayer );
+
             has_error = true;
         }
 
@@ -1223,7 +1271,13 @@ bool DRC_TEST_PROVIDER_COPPER_CLEARANCE::testPadAgainstItem( PAD* pad, const std
                                                                padNet ? pad->GetNetname() : _( "<no net>" ),
                                                                otherNet ? otherPad->GetNetname() : _( "<no net>" ) ) );
                     drcItem->SetItems( pad, other );
-                    reportTwoPointGeometry( drcItem, pos, pos, pos, aLayer );
+
+                    if( isFirstReport( aReported, other, nullptr, DRCE_SHORTING_ITEMS, 0, 0,
+                                       constraint.GetSeverity() ) )
+                    {
+                        reportTwoPointGeometry( drcItem, pos, pos, pos, aLayer );
+                    }
+
                     has_error = true;
                     testHoles = false; // No need for multiple violations
                 }
@@ -1235,7 +1289,13 @@ bool DRC_TEST_PROVIDER_COPPER_CLEARANCE::testPadAgainstItem( PAD* pad, const std
                     drcItem->SetMeasurement( DRC_MEASUREMENT( clearance, actual ) );
                     drcItem->SetItems( pad, other );
                     drcItem->SetViolatingRule( constraint.GetParentRule() );
-                    reportTwoItemGeometry( drcItem, pos, pad, other, aLayer, actual );
+
+                    if( isFirstReport( aReported, other, nullptr, DRCE_CLEARANCE, clearance, actual,
+                                       constraint.GetSeverity() ) )
+                    {
+                        reportTwoItemGeometry( drcItem, pos, pad, other, aLayer, actual );
+                    }
+
                     has_error = true;
                     testHoles = false; // No need for multiple violations
                 }
@@ -1254,7 +1314,14 @@ bool DRC_TEST_PROVIDER_COPPER_CLEARANCE::testPadAgainstItem( PAD* pad, const std
             drcItem->SetMeasurement( DRC_MEASUREMENT( aClearance, actual ) );
             drcItem->SetItems( item, otherItem );
             drcItem->SetViolatingRule( constraint.GetParentRule() );
-            reportTwoShapeGeometry( drcItem, pos, shape, aOtherShape.get(), aLayer, actual );
+
+            // The hole is the second item's, as in testSingleLayerItemAgainstItem()
+            if( isFirstReport( aReported, other, otherItem, DRCE_HOLE_CLEARANCE, aClearance, actual,
+                               constraint.GetSeverity() ) )
+            {
+                reportTwoShapeGeometry( drcItem, pos, shape, aOtherShape.get(), aLayer, actual );
+            }
+
             has_error = true;
             testHoles = false; // No need for multiple violations
         }
@@ -1333,9 +1400,9 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testPadClearances()
             // Outside the scope a pad looks only for the scope's items
             bool isOwn = isScopeItem( pad );
 
-            // Through-hole pads are tested per-layer, so overlapping TH pads
-            // may produce one violation per shared copper layer. This is
-            // intentional for parallelized DRC to avoid cross-layer shared state.
+            // A through pad meets other pads and vias again on every layer they share
+            REPORTED_PAIRS reported;
+
             for( PCB_LAYER_ID layer : LSET( pad->GetLayerSet() & boardCopperLayers ) )
             {
                 if( m_drcEngine->IsCancelled() )
@@ -1363,7 +1430,10 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testPadClearances()
                         // Visitor
                         [&]( BOARD_ITEM* other, const std::shared_ptr<SHAPE>& aPreparedOther ) -> bool
                         {
-                            testPadAgainstItem( pad, padShape, layer, other, aPreparedOther.get() );
+                            const bool isPadOrVia = other->Type() == PCB_PAD_T || other->Type() == PCB_VIA_T;
+
+                            testPadAgainstItem( pad, padShape, layer, other, aPreparedOther.get(),
+                                                isPadOrVia ? &reported : nullptr );
                             return !m_drcEngine->IsCancelled();
                         },
                         m_board->m_DRCMaxClearance, true );
