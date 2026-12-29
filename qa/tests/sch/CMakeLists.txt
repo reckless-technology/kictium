@@ -50,6 +50,7 @@ set( QA_EESCHEMA_SRCS
     test_connectivity_export.cpp
     test_connectivity_engine.cpp
     test_connectivity_publish.cpp
+    test_closed_polygon_consumers.cpp
     test_sch_biu.cpp
     test_sch_sheet_tabs.cpp
     test_diff_canvas_context.cpp
