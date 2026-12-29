@@ -20,6 +20,8 @@ library as it was, byte for byte. The library of U2A (pic_programmer, a project 
 
 --scenario copy: "Do not update library tables" (the dialog's first choice). Neither table changes.
 --scenario folder: the library is made a folder library (one file per symbol) first, and the folder dialog is used.
+--scenario add-project: "Add new project library table entry". The project table gets one row for the new file, of
+type KiCad, under a nickname no row has yet: a row whose library is missing already holds the file's own name.
 """
 
 import os
@@ -33,6 +35,12 @@ from ui_common.symbol_editor import open_symbol_editor
 
 LIBRARY = 'pic_programmer'
 DIALOG_TITLE = r'^Save Library .* As\.\.\.'
+
+# The dialog's choices of what to do with the library tables, from its window's top left corner
+TABLE_CHOICES = { 'add-project': ( 740, 752 ) }
+
+# The row that already holds the new file's name, for a library that is not there
+MISSING_ROW = ( 'copied', 'KiCad', '${KIPRJMOD}/missing.kicad_sym' )
 
 
 def read_bytes( path ):
@@ -85,6 +93,15 @@ def top_level_lists( text ):
             depth -= 1
 
     return found
+
+
+def add_row( table_path, row ):
+    """Append a row to a library table."""
+    with open( table_path, encoding = 'utf-8' ) as handle:
+        text = handle.read().rstrip()
+
+    with open( table_path, 'w', encoding = 'utf-8' ) as handle:
+        handle.write( '%s\n  (lib (name "%s")(type "%s")(uri "%s")(options "")(descr ""))\n)\n' % ( ( text[:-1], ) + row ) )
 
 
 def make_folder_library( project_directory ):
@@ -140,13 +157,17 @@ def case( session, arguments ):
     is_folder = scenario == 'folder'
     copy_demo = session.copy_demo
 
-    def copy_demo_with_folder_library():
+    def prepare_demo():
         directory = copy_demo()
-        make_folder_library( directory )
+
+        if is_folder:
+            make_folder_library( directory )
+        elif scenario == 'add-project':
+            add_row( os.path.join( directory, 'sym-lib-table' ), MISSING_ROW )
+
         return directory
 
-    if is_folder:
-        session.copy_demo = copy_demo_with_folder_library
+    session.copy_demo = prepare_demo
 
     open_symbol_editor( session )
 
@@ -177,6 +198,14 @@ def case( session, arguments ):
                           'the new folder library to be written' )
     else:
         target = os.path.join( project, 'copied.kicad_sym' )
+
+        if scenario in TABLE_CHOICES:
+            left, top = session.window_geometry( window )[:2]
+            session.click( left + TABLE_CHOICES[scenario][0], top + TABLE_CHOICES[scenario][1] )
+            session.wait_idle()
+            # The click took the focus from the name, which Alt+N does not reach, so the name is clicked
+            session.click( left + 300, top + 27 )
+
         session.key( 'ctrl+a', window = window, refocus = False )
         session._run( [ 'xdotool', 'type', '--delay', '10', target ] )
         session.key( 'Return', refocus = False )
@@ -187,14 +216,25 @@ def case( session, arguments ):
 
     session.check( original_is_unchanged(), 'Save Library As wrote over the original library' + describe() )
 
+    expected_project_rows, expected_global_rows = original_rows
+
+    if scenario == 'add-project':
+        expected_project_rows = expected_project_rows + [ ( 'copied1', 'KiCad', '${KIPRJMOD}/copied.kicad_sym' ) ]
+
+        # The row is written after the library, once the dialog has closed
+        harness.wait_for( lambda: library_rows( project_table ) != original_rows[0], 15, 'the new table row' )
+        session.wait_idle()
+
     project_rows = library_rows( project_table )
     global_rows = library_rows( global_table )
-    session.check( ( project_rows, global_rows ) == original_rows,
-                   'the library tables changed: project %r, global %r' % ( project_rows, global_rows ) )
+    session.check( ( project_rows, global_rows ) == ( expected_project_rows, expected_global_rows ),
+                   'the library tables are project %r, global %r, not project %r, global %r'
+                   % ( project_rows, global_rows, expected_project_rows, expected_global_rows ) )
+    session.check( session.find_window( r'Error' ) is None, 'an error box is up' )
 
 
 def add_arguments( parser ):
-    parser.add_argument( '--scenario', choices = ( 'copy', 'folder' ), default = 'copy' )
+    parser.add_argument( '--scenario', choices = ( 'copy', 'folder', 'add-project' ), default = 'copy' )
 
 
 if __name__ == '__main__':
