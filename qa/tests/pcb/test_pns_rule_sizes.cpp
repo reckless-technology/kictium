@@ -340,6 +340,42 @@ BOOST_FIXTURE_TEST_CASE( PNSRuleSizesViaClearanceOfEachLayer, RULE_SIZES_FIXTURE
 }
 
 
+BOOST_FIXTURE_TEST_CASE( PNSRuleSizesViaRuleOfTheViaType, RULE_SIZES_FIXTURE )
+{
+    load( wxT( "(rule blind (constraint via_diameter (opt 1.1mm)) (constraint hole_size (opt 0.55mm))"
+               " (condition \"A.Via_Type == 'Blind'\"))\n" ) );
+
+    PNS::SIZES_SETTINGS sizes( m_router.Sizes() );
+    sizes.SetViaType( VIATYPE::BLIND );
+    m_iface.SetStartLayerFromPCBNew( F_Cu );
+    BOOST_REQUIRE( m_iface.ImportSizes( sizes, item( m_signalPad ), nullptr, m_signalPad->GetPosition() ) );
+    BOOST_CHECK_EQUAL( sizes.ViaDiameter(), mm( 1.1 ) );
+    BOOST_CHECK_EQUAL( sizes.ViaDrill(), mm( 0.55 ) );
+}
+
+
+// The clearance of a via the router is placing, which has no board item yet, is its own type's
+BOOST_FIXTURE_TEST_CASE( PNSRuleSizesViaClearanceOfTheViaType, RULE_SIZES_FIXTURE )
+{
+    load( wxT( "(rule blind (constraint clearance (min 0.6mm)) (condition \"A.Via_Type == 'Blind'\"))\n" ) );
+
+    PNS::SEGMENT track;
+    track.SetNet( m_positive );
+    track.SetLayer( layer( F_Cu ) );
+    track.SetWidth( mm( 0.2 ) );
+    track.SetEnds( { mm( 30 ), mm( 10 ) }, { mm( 35 ), mm( 10 ) } );
+
+    for( VIATYPE type : { VIATYPE::BLIND, VIATYPE::THROUGH, VIATYPE::BLIND } )
+    {
+        PNS::VIA via( { mm( 30 ), mm( 11 ) }, PNS_LAYER_RANGE( layer( F_Cu ), layer( In1_Cu ) ), mm( 0.6 ), mm( 0.3 ),
+                      m_signal, type );
+
+        BOOST_CHECK_EQUAL( m_router.GetRuleResolver()->Clearance( &via, &track, false ),
+                           type == VIATYPE::BLIND ? mm( 0.6 ) : mm( 0.2 ) );
+    }
+}
+
+
 // A width, a via or a pair chosen by hand wins over a rule's preferred value
 BOOST_FIXTURE_TEST_CASE( PNSRuleSizesChosenByHandWin, RULE_SIZES_FIXTURE )
 {

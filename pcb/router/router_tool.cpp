@@ -1941,6 +1941,10 @@ bool ROUTER_TOOL::prepareInteractive( VECTOR2D aStartPosition )
     m_iface->SetStartLayerFromPCBNew( pcbLayer );
 
     frame()->GetBoard()->GetDesignSettings().m_TempOverrideTrackWidth = false;
+    // No via is on the cursor yet, and the via commands choose the type of the next one afresh: the last route's
+    // choice must not pick the rules this route starts with
+    sizes.SetViaType( VIATYPE::THROUGH );
+
     // With no start item the rules are asked about the place the route starts at
     m_iface->ImportSizes( sizes, m_startItem, nullptr, m_startItem ? aStartPosition : VECTOR2D( m_startSnapPoint ) );
     sizes.AddLayerPair( m_iface->GetPNSLayerFromBoardLayer( frame()->GetScreen()->m_Route_Layer_TOP ),
