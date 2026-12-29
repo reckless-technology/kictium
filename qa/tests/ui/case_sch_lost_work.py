@@ -123,9 +123,34 @@ def group_moves_whole( session ):
     session.check( group_members( root, 'PAIR' ) == 2, 'undo did not restore the group' )
 
 
+def member_leaves_group( session ):
+    """One member, taken out of its entered group and dropped on a sheet, is no longer in the group."""
+    session.double_click( *GA_POINT )
+    session.wait_idle()
+    # Long enough that the next click is not a third one of the double click
+    time.sleep( 1 )
+    session.click( *GA_POINT )
+    session.wait_idle()
+    move( session, GA_POINT, SHEET_POINT )
+    session.key( 'Escape', 'Escape' )
+    session.wait_idle()
+    root, child = save( session )
+    session.check( 'GA' in labels( child ), 'the member did not go to the child sheet' )
+    session.check( 'GB' in labels( root ), 'the other member did not stay on the root sheet' )
+    session.check( group_members( root, 'PAIR' ) in ( None, 1 ), 'the group still holds the member that left it' )
+    session.key( 'ctrl+z' )
+    session.wait_idle()
+    session.key( 'ctrl+s' )
+    session.wait_no_title( r'^\*', 15 )
+    root = read( session, 'sch_lost_work.kicad_sch' )
+    session.check( group_members( root, 'PAIR' ) == 2, 'undo did not put the member back into the group: %s'
+                   % group_members( root, 'PAIR' ) )
+
+
 SCENARIOS = {
     'drop_can_be_undone': drop_can_be_undone,
     'group_moves_whole': group_moves_whole,
+    'member_leaves_group': member_leaves_group,
 }
 
 
