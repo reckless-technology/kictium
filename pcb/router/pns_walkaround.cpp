@@ -78,6 +78,10 @@ NODE::OPT_OBSTACLE WALKAROUND::nearestObstacle( const LINE& aPath )
 
     opts.m_useClearanceEpsilon = false;
 
+    // A line walked round one hull can lie a few IU inside another's, by the rounding of the hulls' corners. In a
+    // corridor that just fits, two obstacles would then send it back and forth until the iteration limit.
+    opts.m_hullRoundingTolerance = HULL_ROUNDING_TOLERANCE_IU;
+
     return m_world->NearestObstacle( &aPath, opts );
 }
 
