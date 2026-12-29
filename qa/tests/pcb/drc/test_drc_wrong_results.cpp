@@ -463,4 +463,39 @@ BOOST_AUTO_TEST_CASE( CreepageGoesAroundAnEllipticalSlot )
 }
 
 
+BOOST_AUTO_TEST_CASE( APadInTwoNetTieGroupsIsReported )
+{
+    FOOTPRINT footprint( nullptr );
+
+    for( const char* number : { "1", "2", "3" } )
+    {
+        PAD* pad = new PAD( &footprint );
+        pad->SetNumber( wxString::FromUTF8( number ) );
+        footprint.Add( pad );
+    }
+
+    auto errors = [&]()
+    {
+        std::vector<wxString> messages;
+
+        FOOTPRINT_UTILS::CheckNetTiePadGroups( footprint,
+                                               [&]( const wxString& aMessage )
+                                               {
+                                                   messages.push_back( aMessage );
+                                               } );
+        return messages;
+    };
+
+    footprint.AddNetTiePadGroup( wxS( "1, 2, 2" ) );
+    BOOST_CHECK_EQUAL( errors().size(), 0 );
+
+    footprint.AddNetTiePadGroup( wxS( "2, 3" ) );
+    BOOST_REQUIRE_EQUAL( errors().size(), 1 );
+    BOOST_CHECK( errors().front().Contains( wxS( "more than one" ) ) );
+
+    footprint.AddNetTiePadGroup( wxS( "4" ) );
+    BOOST_CHECK_EQUAL( errors().size(), 2 );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
