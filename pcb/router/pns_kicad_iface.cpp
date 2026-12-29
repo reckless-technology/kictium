@@ -1521,26 +1521,27 @@ bool PNS_KICAD_IFACE_BASE::ImportSizes( PNS::SIZES_SETTINGS& aSizes, PNS::ITEM* 
             startAnchor = 1;
     }
 
-    // The net and the place the rules are asked about: the start item's, or the route's when there is none
-    const bool      hasRulesTarget = aStartItem || aNet;
+    // The net and the place the rules are asked about: the start item's, or the route's when there is none. A route
+    // started in empty space has no net, and the rules are still asked, for the layer and the place
+    const bool      hasNetOrItem = aStartItem || aNet;
     PNS::NET_HANDLE net = aStartItem ? aStartItem->Net() : aNet;
     const VECTOR2I  place = aStartItem ? aStartItem->Anchor( startAnchor ) : startPosInt;
+
+    if( !net )
+        net = GetOrphanedNetHandle();
 
     PNS::SEGMENT dummyTrack;
     dummyTrack.SetEnds( place, place );
     dummyTrack.SetLayer( m_startLayer );
     dummyTrack.SetNet( static_cast<NETINFO_ITEM*>( net ) );
 
-    if( hasRulesTarget )
+    if( m_ruleResolver->QueryConstraint( PNS::CONSTRAINT_TYPE::CT_CLEARANCE, &dummyTrack, nullptr, m_startLayer,
+                                         &constraint ) )
     {
-        if( m_ruleResolver->QueryConstraint( PNS::CONSTRAINT_TYPE::CT_CLEARANCE, &dummyTrack, nullptr, m_startLayer,
-                                             &constraint ) )
+        if( constraint.m_Value.Min() >= bds.m_MinClearance )
         {
-            if( constraint.m_Value.Min() >= bds.m_MinClearance )
-            {
-                aSizes.SetClearance( constraint.m_Value.Min() );
-                aSizes.SetClearanceSource( constraint.m_RuleName );
-            }
+            aSizes.SetClearance( constraint.m_Value.Min() );
+            aSizes.SetClearanceSource( constraint.m_RuleName );
         }
     }
 
@@ -1556,7 +1557,7 @@ bool PNS_KICAD_IFACE_BASE::ImportSizes( PNS::SIZES_SETTINGS& aSizes, PNS::ITEM* 
             aSizes.SetWidthSource( _( "existing track" ) );
     }
 
-    if( !found && bds.UseNetClassTrack() && hasRulesTarget )
+    if( !found && bds.UseNetClassTrack() )
     {
         if( m_ruleResolver->QueryConstraint( PNS::CONSTRAINT_TYPE::CT_WIDTH, &dummyTrack, nullptr, m_startLayer,
                                              &constraint ) )
@@ -1588,15 +1589,12 @@ bool PNS_KICAD_IFACE_BASE::ImportSizes( PNS::SIZES_SETTINGS& aSizes, PNS::ITEM* 
 
     PNS::VIA dummyVia, coupledVia;
 
-    if( hasRulesTarget )
-    {
-        dummyVia.SetPos( place );
-        dummyVia.SetNet( net );
-        coupledVia.SetPos( place );
-        coupledVia.SetNet( m_ruleResolver->DpCoupledNet( net ) );
-    }
+    dummyVia.SetPos( place );
+    dummyVia.SetNet( net );
+    coupledVia.SetPos( place );
+    coupledVia.SetNet( m_ruleResolver->DpCoupledNet( net ) );
 
-    if( bds.UseNetClassVia() && hasRulesTarget ) // netclass value
+    if( bds.UseNetClassVia() ) // netclass value
     {
         if( m_ruleResolver->QueryConstraint( PNS::CONSTRAINT_TYPE::CT_VIA_DIAMETER, &dummyVia, nullptr, m_startLayer,
                                              &constraint ) )
@@ -1633,7 +1631,7 @@ bool PNS_KICAD_IFACE_BASE::ImportSizes( PNS::SIZES_SETTINGS& aSizes, PNS::ITEM* 
         found = inheritTrackWidthAndDpGap( aStartItem, aStartPosition, &diffPairWidth, &diffPairGap );
 
     // Next, pick up gap from netclass, and width also if we didn't get a starting width above
-    if( bds.UseNetClassDiffPair() && hasRulesTarget )
+    if( bds.UseNetClassDiffPair() && hasNetOrItem )
     {
         PNS::NET_HANDLE coupledNet = m_ruleResolver->DpCoupledNet( net );
 

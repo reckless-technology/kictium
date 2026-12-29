@@ -71,6 +71,7 @@ foreach( scenario undo_picking undo_spreading fill shift_click )
     kicad_add_ui_test( ui_route_spread_tracks_${scenario} case_spread_tracks.py --scenario ${scenario} )
 endforeach()
 kicad_add_ui_test( ui_route_via_type          case_route_via_type.py )
+kicad_add_ui_test( ui_route_rule_width        case_route_rule_width.py )
 kicad_add_ui_test( ui_route_inline_drag_mode  case_route_inline_drag_mode.py )
 foreach( scenario shove walkaround highlight loop_shove loop_walkaround loop_highlight via_placed via_on_cursor pair
                   tool untouched )

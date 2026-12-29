@@ -1929,7 +1929,8 @@ bool ROUTER_TOOL::prepareInteractive( VECTOR2D aStartPosition )
     m_iface->SetStartLayerFromPCBNew( pcbLayer );
 
     frame()->GetBoard()->GetDesignSettings().m_TempOverrideTrackWidth = false;
-    m_iface->ImportSizes( sizes, m_startItem, nullptr, aStartPosition );
+    // With no start item the rules are asked about the place the route starts at
+    m_iface->ImportSizes( sizes, m_startItem, nullptr, m_startItem ? aStartPosition : VECTOR2D( m_startSnapPoint ) );
     sizes.AddLayerPair( m_iface->GetPNSLayerFromBoardLayer( frame()->GetScreen()->m_Route_Layer_TOP ),
                         m_iface->GetPNSLayerFromBoardLayer( frame()->GetScreen()->m_Route_Layer_BOTTOM ) );
 
