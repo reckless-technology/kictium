@@ -846,6 +846,27 @@ BOOST_DATA_TEST_CASE( CollideSeg, boost::unit_test::data::make( arc_seg_collide_
 }
 
 
+// An arc too gentle for its radius to be stored stands in as its chords: a segment well away from it is no collision
+BOOST_AUTO_TEST_CASE( CollideSegWithLargeRadiusArcKeepsItsDistance )
+{
+    // 20 mm long with 10 um of bow, a radius of 5 m
+    const SHAPE_ARC arc( VECTOR2I( 0, 0 ), VECTOR2I( 10000000, 10000 ), VECTOR2I( 20000000, 0 ), 0 );
+    const SEG       above( VECTOR2I( 5000000, 1000000 ), VECTOR2I( 15000000, 1000000 ) );
+
+    BOOST_REQUIRE_GT( arc.GetRadius(), std::numeric_limits<int>::max() / 2.0 );
+
+    int actual = -1;
+    BOOST_CHECK_MESSAGE( !arc.Collide( above, 200000, &actual ), "reported a gap of " << actual );
+
+    // A segment close to it still collides, at no more than the gap to the arc itself
+    const SEG close( VECTOR2I( 5000000, 110000 ), VECTOR2I( 15000000, 110000 ) );
+
+    BOOST_REQUIRE( arc.Collide( close, 200000, &actual ) );
+    BOOST_CHECK_LE( actual, 100000 );
+    BOOST_CHECK_GE( actual, 80000 );
+}
+
+
 // A wider clearance brings in candidate points farther from the arc, but the reported
 // distance is still the closest one
 BOOST_AUTO_TEST_CASE( CollideSegReportsClosestCandidate )
