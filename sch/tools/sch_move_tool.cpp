@@ -2361,7 +2361,7 @@ void SCH_MOVE_TOOL::moveSelectionToSheet( SCH_SELECTION& aSelection, SCH_SHEET* 
         for( SCH_ITEM* original : originals )
         {
             m_frame->RemoveFromScreen( original, srcScreen );
-            aCommit->RemovedForCleanup( original, srcScreen );
+            aCommit->Removed( original, srcScreen );
         }
 
         for( SCH_ITEM* copy : copies )
@@ -2415,8 +2415,7 @@ void SCH_MOVE_TOOL::trimDanglingLines( SCH_COMMIT* aCommit )
         line->SetFlags( STRUCT_DELETED );
         updateItem( line, false ); // Update any cached visuals before commit processes
         m_frame->RemoveFromScreen( line, m_frame->GetScreen() );
-        // Keeps the geometry from before the drag, so that undo restores the line
-        aCommit->RemovedForCleanup( line, m_frame->GetScreen() );
+        aCommit->Removed( line, m_frame->GetScreen() );
     }
 }
 

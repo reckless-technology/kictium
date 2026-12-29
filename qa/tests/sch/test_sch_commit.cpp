@@ -147,6 +147,30 @@ BOOST_AUTO_TEST_CASE( RevertingCleanupRestoresMergedWireBeforeItsMove )
     BOOST_CHECK( screen->GetConnectivityItem( wire->m_Uuid ) == wire );
 }
 
+// Removing an item the commit has already edited must not drop the state from before the edit
+BOOST_AUTO_TEST_CASE( RevertRestoresAWireEditedThenRemoved )
+{
+    SETTINGS_MANAGER           settings;
+    std::unique_ptr<SCHEMATIC> schematic;
+    KI_TEST::LoadSchematic( settings, "issue12505", schematic );
+    SCH_SCREEN* screen = schematic->GetCurrentScreen();
+    auto*       wire =
+            dynamic_cast<SCH_LINE*>( screen->GetConnectivityItem( KIID( "8d2c5f9b-5bc9-4d6f-9ddd-e2fce9531195" ) ) );
+    BOOST_REQUIRE( wire );
+    const VECTOR2I start = wire->GetStartPoint();
+    TOOL_MANAGER   manager;
+    manager.SetEnvironment( schematic.get(), nullptr, nullptr, nullptr, nullptr );
+    SCH_COMMIT commit( &manager );
+    commit.Modify( wire, screen );
+    wire->Move( VECTOR2I( 100000, 0 ) );
+    screen->Remove( wire );
+    commit.Removed( wire, screen );
+
+    commit.Revert();
+    BOOST_CHECK( screen->CheckIfOnDrawList( wire ) );
+    BOOST_CHECK( wire->GetStartPoint() == start );
+}
+
 BOOST_AUTO_TEST_CASE( HeadlessCommitsRetainDirtyScreensAfterCleanup )
 {
     auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
