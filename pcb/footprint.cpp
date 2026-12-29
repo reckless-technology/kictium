@@ -160,7 +160,7 @@ private:
 
 // Net-tie groups are comma-separated with backslash escapes and free whitespace, so compare and
 // serialize the parsed pad numbers rather than the raw text
-static std::vector<wxString> parseNetTiePadGroup( const wxString& aGroup )
+std::vector<wxString> FOOTPRINT::ParseNetTiePadGroup( const wxString& aGroup )
 {
     std::vector<wxString> padNumbers;
     wxString              pad;
@@ -615,7 +615,7 @@ void FOOTPRINT::SerializeDefinition( kiapi::board::types::Footprint* aOutput ) c
     {
         types::NetTieDefinition* netTie = aOutput->add_net_ties();
 
-        for( const wxString& padNumber : parseNetTiePadGroup( group ) )
+        for( const wxString& padNumber : ParseNetTiePadGroup( group ) )
             netTie->add_pad_number( padNumber.ToUTF8() );
     }
 
@@ -4487,7 +4487,7 @@ std::map<wxString, int> FOOTPRINT::MapPadNumbersToNetTieGroups() const
 
     for( int ii = 0; ii < (int) m_netTiePadGroups.size(); ++ii )
     {
-        for( const wxString& padNumber : parseNetTiePadGroup( m_netTiePadGroups[ii] ) )
+        for( const wxString& padNumber : ParseNetTiePadGroup( m_netTiePadGroups[ii] ) )
             padNumberToGroupIdxMap[padNumber] = ii;
     }
 
@@ -4588,7 +4588,7 @@ bool FOOTPRINT::operator==( const FOOTPRINT& aOther ) const
     if( !std::ranges::equal( m_netTiePadGroups, aOther.m_netTiePadGroups,
                              []( const wxString& aLeft, const wxString& aRight )
                              {
-                                 return parseNetTiePadGroup( aLeft ) == parseNetTiePadGroup( aRight );
+                                 return ParseNetTiePadGroup( aLeft ) == ParseNetTiePadGroup( aRight );
                              } ) )
     {
         return false;

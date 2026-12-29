@@ -437,22 +437,36 @@ void FOOTPRINT_UTILS::CheckNetTies( const FOOTPRINT&                            
 void FOOTPRINT_UTILS::CheckNetTiePadGroups( const FOOTPRINT&                              aFootprint,
                                             const std::function<void( const wxString& )>& aErrorHandler )
 {
-    std::set<wxString> padNumbers;
-    wxString           msg;
+    // The groups as they are written: the map by pad number holds one group a pad, so it has already lost the
+    // duplicates to be found here
+    const std::vector<wxString>& groups = aFootprint.GetNetTiePadGroups();
+    std::map<wxString, size_t>   firstGroupOfPad;
+    std::set<wxString>           reported;
+    wxString                     msg;
 
-    for( const auto& [padNumber, _] : aFootprint.MapPadNumbersToNetTieGroups() )
+    for( size_t groupIndex = 0; groupIndex < groups.size(); ++groupIndex )
     {
-        const PAD* pad = aFootprint.FindPadByNumber( padNumber );
+        for( const wxString& padNumber : FOOTPRINT::ParseNetTiePadGroup( groups[groupIndex] ) )
+        {
+            if( !aFootprint.FindPadByNumber( padNumber ) )
+            {
+                if( reported.insert( padNumber ).second )
+                {
+                    msg.Printf( _( "(net-tie pad group contains unknown pad number %s)" ), padNumber );
+                    aErrorHandler( msg );
+                }
 
-        if( !pad )
-        {
-            msg.Printf( _( "(net-tie pad group contains unknown pad number %s)" ), padNumber );
-            aErrorHandler( msg );
-        }
-        else if( !padNumbers.insert( pad->GetNumber() ).second )
-        {
-            msg.Printf( _( "(pad %s appears in more than one net-tie pad group)" ), padNumber );
-            aErrorHandler( msg );
+                continue;
+            }
+
+            auto [it, isFirst] = firstGroupOfPad.emplace( padNumber, groupIndex );
+
+            // A pad repeated within its group is harmless; in two groups it contradicts itself
+            if( !isFirst && it->second != groupIndex && reported.insert( padNumber ).second )
+            {
+                msg.Printf( _( "(pad %s appears in more than one net-tie pad group)" ), padNumber );
+                aErrorHandler( msg );
+            }
         }
     }
 }
