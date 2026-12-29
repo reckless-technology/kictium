@@ -161,6 +161,7 @@ set( QA_PCBNEW_SRCS
     test_plot_job_layers.cpp
     test_gerber_generator_text.cpp
     test_plot_pad_mask.cpp
+    test_fab_output_mask.cpp
     test_plot_footprint_scaled_text.cpp
     test_pcb_textbox.cpp
     test_prettifier.cpp
