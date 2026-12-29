@@ -25,6 +25,9 @@
 #include <sch_commit.h>
 #include <connectivity/conn_navigation.h>
 #include <schematic.h>
+#include <confirm.h>
+#include <project.h>
+#include <sch_screen.h>
 #include <gal/color4d.h>
 #include <layer_ids.h>
 #include <tool/tool_manager.h>
@@ -66,6 +69,29 @@ int HIERARCHY_TREE::OnCompareItems( const wxTreeItemId& item1, const wxTreeItemI
     SCH_SHEET_PATH* item2Path = &static_cast<TREE_ITEM_DATA*>( GetItemData( item2 ) )->m_SheetPath;
 
     return item1Path->ComparePageNum( *item2Path );
+}
+
+
+// Whether a sheet file name belongs to a file on disk, or to a sheet of the schematic that is not saved yet
+static bool isSheetFileNameInUse( SCHEMATIC& aSchematic, const wxString& aFileName )
+{
+    const wxFileName wanted( aSchematic.Project().AbsolutePath( aFileName ) );
+
+    if( wanted.FileExists() )
+        return true;
+
+    SCH_SCREENS screens( aSchematic.Root() );
+
+    for( SCH_SCREEN* screen = screens.GetFirst(); screen; screen = screens.GetNext() )
+    {
+        if( !screen->GetFileName().IsEmpty()
+            && wanted.SameAs( wxFileName( aSchematic.Project().AbsolutePath( screen->GetFileName() ) ) ) )
+        {
+            return true;
+        }
+    }
+
+    return false;
 }
 
 
@@ -565,13 +591,6 @@ void HIERARCHY_PANE::onRightClick( wxTreeItemId aItem )
             {
                 SCH_SHEET_PATH previousSheet = m_frame->GetCurrentSheet();
 
-                // Create new sheet and screen
-                SCH_SHEET*  newSheet = new SCH_SHEET( &m_frame->Schematic() );
-                SCH_SCREEN* newScreen = new SCH_SCREEN( &m_frame->Schematic() );
-
-                newSheet->SetScreen( newScreen );
-                newSheet->GetField( FIELD_T::SHEET_NAME )->SetText( newName );
-
                 // Generate a unique filename
                 wxString filename = newName;
                 filename.Replace( " ", "_" );
@@ -579,6 +598,23 @@ void HIERARCHY_PANE::onRightClick( wxTreeItemId aItem )
 
                 if( !filename.EndsWith( ".kicad_sch" ) )
                     filename += ".kicad_sch";
+
+                // The next save writes the new sheet to this name, over whatever has it
+                if( isSheetFileNameInUse( m_frame->Schematic(), filename ) )
+                {
+                    DisplayErrorMessage( m_frame,
+                                         wxString::Format( _( "'%s' is already in use by a file or by a sheet that "
+                                                              "is not saved yet. Choose another name." ),
+                                                           filename ) );
+                    break;
+                }
+
+                // Create new sheet and screen
+                SCH_SHEET*  newSheet = new SCH_SHEET( &m_frame->Schematic() );
+                SCH_SCREEN* newScreen = new SCH_SCREEN( &m_frame->Schematic() );
+
+                newSheet->SetScreen( newScreen );
+                newSheet->GetField( FIELD_T::SHEET_NAME )->SetText( newName );
 
                 newSheet->SetFileName( filename );
                 newScreen->SetFileName( filename );
