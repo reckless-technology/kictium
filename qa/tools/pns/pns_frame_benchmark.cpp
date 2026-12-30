@@ -422,6 +422,123 @@ uint64_t resultFingerprint( PNS::ROUTER& aRouter, bool aDidMove, RESULT_LENGTHS&
 }
 
 
+// SCRATCH ONLY: every clearance violation of the proposed result, asked of the node at the resolver's own clearance
+struct CHECK_RESULT
+{
+    int         m_violations = 0;
+    int         m_newViolations = 0;
+    int         m_worstShortfall = 0;
+    std::string m_text;
+};
+
+static CHECK_RESULT checkResult( PNS::ROUTER& aRouter, bool aIsDrag )
+{
+    CHECK_RESULT out;
+    PNS::NODE*   node = aIsDrag ? aRouter.GetDragger()->CurrentNode() : aRouter.Placer()->CurrentNode( true );
+
+    if( !node )
+        return out;
+
+    std::vector<PNS::ITEM*> removed, added, heads;
+    aRouter.GetUpdatedItems( removed, added, heads );
+
+    auto collect = [&]( const PNS::ITEM* aItem, const PNS::NODE* aNode,
+                        std::map<uint64_t, std::pair<int, std::string>>& aHits )
+    {
+        PNS::NODE::OBSTACLES          obstacles;
+        PNS::COLLISION_SEARCH_OPTIONS opts;
+        aNode->QueryColliding( aItem, obstacles, opts );
+
+        for( const PNS::OBSTACLE& obstacle : obstacles )
+        {
+            if( obstacle.m_item->Net() == aItem->Net() && obstacle.m_item->Kind() != PNS::ITEM::HOLE_T )
+                continue;
+
+            if( obstacle.m_item->Marker() & PNS::MK_HEAD )
+                continue;
+
+            int actual = 0;
+            int layer = aItem->Layers().Start();
+
+            if( obstacle.m_item->Kind() == PNS::ITEM::SEGMENT_T || obstacle.m_item->Kind() == PNS::ITEM::ARC_T )
+                layer = obstacle.m_item->Layers().Start();
+
+            const SHAPE* mine = aItem->Shape( layer );
+            const SHAPE* other = obstacle.m_item->Shape( layer );
+            int          shortfall = 0;
+
+            if( mine && other && other->Collide( mine, obstacle.m_clearance, &actual ) )
+                shortfall = obstacle.m_clearance - actual;
+
+            char text[200];
+            std::snprintf(
+                    text, sizeof( text ), "[kind %d net %d vs kind %d net %d clearance %d actual %d]",
+                    (int) aItem->Kind(), aItem->Net() ? static_cast<NETINFO_ITEM*>( aItem->Net() )->GetNetCode() : -1,
+                    (int) obstacle.m_item->Kind(),
+                    obstacle.m_item->Net() ? static_cast<NETINFO_ITEM*>( obstacle.m_item->Net() )->GetNetCode() : -1,
+                    obstacle.m_clearance, actual );
+            uint64_t key = foldChecksum( itemFingerprint( obstacle.m_item ),
+                                         aItem->Net() ? static_cast<NETINFO_ITEM*>( aItem->Net() )->GetNetCode() : -1 );
+            auto&    entry = aHits[key];
+            if( entry.second.empty() || shortfall > entry.first )
+                entry = { shortfall, text };
+        }
+    };
+
+    std::map<uint64_t, std::pair<int, std::string>> now, before;
+
+    for( const PNS::ITEM* item : added )
+    {
+        if( item->OfKind( PNS::ITEM::SEGMENT_T | PNS::ITEM::ARC_T | PNS::ITEM::VIA_T ) && !item->IsVirtual() )
+            collect( item, node, now );
+    }
+
+    for( PNS::ITEM* item : heads )
+    {
+        if( item->Kind() == PNS::ITEM::LINE_T )
+        {
+            const PNS::LINE* line = static_cast<const PNS::LINE*>( item );
+
+            for( int i = 0; i < line->CLine().SegmentCount(); ++i )
+            {
+                PNS::SEGMENT segment( *line, line->CLine().CSegment( i ) );
+                collect( &segment, node, now );
+            }
+
+            char text[200];
+            if( line->PointCount() )
+                std::snprintf( text, sizeof( text ), "ends %d %d %d %d", line->CLine().CPoint( 0 ).x,
+                               line->CLine().CPoint( 0 ).y, line->CLine().CLastPoint().x,
+                               line->CLine().CLastPoint().y );
+            else
+                std::snprintf( text, sizeof( text ), "ends none" );
+            out.m_text += text;
+        }
+
+        delete item;
+    }
+
+    for( const PNS::ITEM* item : removed )
+    {
+        if( item->OfKind( PNS::ITEM::SEGMENT_T | PNS::ITEM::ARC_T | PNS::ITEM::VIA_T ) && !item->IsVirtual() )
+            collect( item, aRouter.GetWorld(), before );
+    }
+
+    for( const auto& [key, hit] : now )
+    {
+        ++out.m_violations;
+
+        if( !before.count( key ) )
+        {
+            ++out.m_newViolations;
+            out.m_worstShortfall = std::max( out.m_worstShortfall, hit.first );
+            out.m_text += " " + hit.second;
+        }
+    }
+
+    return out;
+}
+
 std::string cpuModel()
 {
 #ifdef __linux__
@@ -1294,6 +1411,15 @@ int main( int aArgc, char** aArgv )
                 aRepetitionTimes->push_back( milliseconds );
 
                 bool hitDeadline = router.StepDeadline().WasReached();
+
+                if( const char* checkPath = std::getenv( "BENCH_CHECK_CSV" ) )
+                {
+                    static std::ofstream checkFile( checkPath );
+                    CHECK_RESULT         check = checkResult( router, aScenario.m_isDrag );
+                    checkFile << aScenario.m_name << ',' << aRepetition << ',' << aRoute << ',' << moveIndex << ','
+                              << ( didMove ? 1 : 0 ) << ',' << check.m_violations << ',' << check.m_newViolations << ','
+                              << check.m_worstShortfall << ',' << check.m_text << std::endl;
+                }
 
                 if( !didMove )
                     ++aOut->m_refusedMoves;

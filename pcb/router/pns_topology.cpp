@@ -1218,7 +1218,8 @@ bool TOPOLOGY::AssembleDiffPair( ITEM* aStart, DIFF_PAIR& aPair )
 }
 
 const TOPOLOGY::CLUSTER TOPOLOGY::AssembleCluster( ITEM* aStart, int aLayer, double aAreaExpansionLimit,
-                                                   NET_HANDLE aExcludedNet, int aOverrideClearance )
+                                                   NET_HANDLE aExcludedNet, int aOverrideClearance,
+                                                   bool aDoesOverrideExemptPairs )
 {
     CLUSTER           cluster;
     std::deque<ITEM*> pending;
@@ -1227,6 +1228,7 @@ const TOPOLOGY::CLUSTER TOPOLOGY::AssembleCluster( ITEM* aStart, int aLayer, dou
 
     opts.m_differentNetsOnly = false;
     opts.SetFixedClearanceOverride( aOverrideClearance );
+    opts.m_overrideExemptPairs = aDoesOverrideExemptPairs;
 
     pending.push_back( aStart );
 
@@ -1236,6 +1238,10 @@ const TOPOLOGY::CLUSTER TOPOLOGY::AssembleCluster( ITEM* aStart, int aLayer, dou
     BOX2I                     clusterBBox = aStart->Shape( aLayer )->BBox();
     int64_t                   initialArea = clusterBBox.GetArea();
     std::unordered_set<ITEM*> processed;
+
+    // Members that only collide through an exempt pair join but are not expanded from, so a run of one net does not
+    // pull in all that is near it
+    std::unordered_set<ITEM*> leaves;
 
     while( !pending.empty() )
     {
@@ -1287,11 +1293,31 @@ const TOPOLOGY::CLUSTER TOPOLOGY::AssembleCluster( ITEM* aStart, int aLayer, dou
                     break;
             }
 
-            if( processed.find( obs.m_item ) == processed.end() && obs.m_item->Layers().Overlaps( aLayer )
-                && !( obs.m_item->Marker() & MK_HEAD ) )
+            if( !obs.m_item->Layers().Overlaps( aLayer ) || ( obs.m_item->Marker() & MK_HEAD ) )
+                continue;
+
+            const bool isNew = processed.find( obs.m_item ) == processed.end();
+
+            if( !isNew && !leaves.count( obs.m_item ) )
+                continue;
+
+            const bool isExemptLink =
+                    aDoesOverrideExemptPairs
+                    && m_world->GetRuleResolver()->Clearance( top, obs.m_item, opts.m_useClearanceEpsilon ) <= 0;
+
+            if( isNew )
             {
                 processed.insert( obs.m_item );
                 cluster.m_items.push_back( obs.m_item );
+
+                if( isExemptLink )
+                    leaves.insert( obs.m_item );
+                else
+                    pending.push_back( obs.m_item );
+            }
+            else if( !isExemptLink )
+            {
+                leaves.erase( obs.m_item );
                 pending.push_back( obs.m_item );
             }
         }

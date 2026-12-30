@@ -61,6 +61,7 @@ public:
         m_iterationLimit = Settings().WalkaroundIterationLimit();
         m_overrideClearance = nullptr;
         m_useClustering = true;
+        m_doesClusterSameNet = false;
         m_anyCompletePolicyIsSuccess = false;
     }
 
@@ -118,6 +119,9 @@ public:
 
     void SetUseClustering( bool aEnabled ) { m_useClustering = aEnabled; }
 
+    /// Let same-net neighbors join an obstacle's cluster, so the walk clears the obstacle's whole group
+    void SetClusterSameNet( bool aEnabled ) { m_doesClusterSameNet = aEnabled; }
+
     void RestrictToCluster( bool aEnabled, const TOPOLOGY::CLUSTER& aCluster );
 
     STATUS Route( const LINE& aInitialPath, LINE& aWalkPath, bool aOptimize = true );
@@ -163,6 +167,7 @@ private:
     RESULT                  m_currentResult;
     double                  m_initialLength;
     bool                    m_useClustering;
+    bool                    m_doesClusterSameNet;
     bool                    m_anyCompletePolicyIsSuccess;
 };
 

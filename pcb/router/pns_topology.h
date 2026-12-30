@@ -114,8 +114,14 @@ public:
 
     bool AssembleDiffPair( ITEM* aStart, DIFF_PAIR& aPair );
 
+    /**
+     * @param aDoesOverrideExemptPairs also apply @a aOverrideClearance to pairs the resolver exempts, such as
+     *                                 same-net neighbors, so they join the cluster. They join one hop deep and
+     *                                 never extend it further.
+     */
     const CLUSTER AssembleCluster( ITEM* aStart, int aLayer, double aAreaExpansionLimit = 0.0,
-                                   NET_HANDLE aExcludedNet = nullptr, int aOverrideClearance = 0 );
+                                   NET_HANDLE aExcludedNet = nullptr, int aOverrideClearance = 0,
+                                   bool aDoesOverrideExemptPairs = false );
 
 private:
     struct PATH_RESULT

@@ -3258,3 +3258,44 @@ BOOST_AUTO_TEST_CASE( PNSWalkaroundEndsNearestACursorInsideALargeHull )
     // The hull's point nearest the cursor, 0.2 mm from it, not one 0.3 mm away on another side
     BOOST_CHECK_EQUAL( walked.CLastPoint(), VECTOR2I( 1000000, 300000 ) );
 }
+
+
+// Pads of one net side by side, too close for the track to pass between, are walked round as a group. The cluster's
+// clearance used to be applied only to pairs that need one, which left same-net neighbors out: the walk took the pads
+// one at a time, and ran out of iterations on a long row of them.
+BOOST_FIXTURE_TEST_CASE( PNSWalkaroundClustersSameNetNeighbors, PNS_TEST_FIXTURE )
+{
+    PNS::ROUTING_SETTINGS settings( nullptr, "" );
+    m_router->LoadSettings( &settings );
+
+    PNS::NODE world;
+    world.SetMaxClearance( 10000000 );
+    world.SetRuleResolver( &m_ruleResolver );
+    m_ruleResolver.m_defaultClearance = 200000;
+
+    // A row of pads across the path, 0.4 mm apart, where the track and its clearances need 0.6 mm
+    for( int i = -1; i <= 1; i++ )
+    {
+        PNS::SOLID* pad = new PNS::SOLID;
+
+        // SetPos() moves the shape, so it goes first
+        pad->SetPos( VECTOR2I( 5000000, i * 800000 ) );
+        pad->SetShape( new SHAPE_CIRCLE( VECTOR2I( 5000000, i * 800000 ), 200000 ) );
+        pad->SetLayers( PNS_LAYER_RANGE( F_Cu ) );
+        pad->SetNet( reinterpret_cast<PNS::NET_HANDLE>( 2 ) );
+        world.AddRaw( pad );
+    }
+
+    PNS::LINE path = makeDeadlineTestLine( { VECTOR2I( 0, 0 ), VECTOR2I( 10000000, 0 ) } );
+    path.SetWidth( 200000 );
+
+    PNS::WALKAROUND walkaround( &world, m_router );
+    walkaround.SetAllowedPolicies( { PNS::WALKAROUND::WP_CW, PNS::WALKAROUND::WP_CCW } );
+    walkaround.SetClusterSameNet( true );
+    walkaround.SetIterationLimit( 2 );
+
+    PNS::WALKAROUND::RESULT result = walkaround.Route( path );
+
+    BOOST_CHECK_EQUAL( result.status[PNS::WALKAROUND::WP_CW], PNS::WALKAROUND::ST_DONE );
+    BOOST_CHECK_EQUAL( result.status[PNS::WALKAROUND::WP_CCW], PNS::WALKAROUND::ST_DONE );
+}

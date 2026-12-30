@@ -158,7 +158,8 @@ bool WALKAROUND::singleStep()
 
         if( m_useClustering )
         {
-            pendingClusters[i] = topo.AssembleCluster( obstacle->m_item, line.Layer(), 0.0, line.Net(), clusterMargin );
+            pendingClusters[i] = topo.AssembleCluster( obstacle->m_item, line.Layer(), 0.0, line.Net(), clusterMargin,
+                                                       m_doesClusterSameNet );
         }
         else
         {
