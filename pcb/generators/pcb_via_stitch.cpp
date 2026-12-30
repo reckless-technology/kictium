@@ -97,10 +97,8 @@ PCB_VIA_STITCH::PCB_VIA_STITCH( const PCB_VIA_STITCH& aOther ) :
         m_mode( aOther.m_mode ),
         m_seed( aOther.m_seed ),
         m_viaTemplate( std::make_unique<PCB_VIA>( *aOther.m_viaTemplate ) ),
-        m_lastNetName( aOther.m_lastNetName ),
-        m_netCode( aOther.m_netCode ),
-        m_lastGuardedNetName( aOther.m_lastGuardedNetName ),
-        m_guardedNetCode( aOther.m_guardedNetCode ),
+        m_net( aOther.m_net ),
+        m_guardedNet( aOther.m_guardedNet ),
         m_excludedCells( aOther.m_excludedCells ),
         m_excludedPositions( aOther.m_excludedPositions ),
         m_childGridConfig( aOther.m_childGridConfig ),
@@ -122,10 +120,8 @@ PCB_VIA_STITCH& PCB_VIA_STITCH::operator=( const PCB_VIA_STITCH& aOther )
         m_mode = aOther.m_mode;
         m_seed = aOther.m_seed;
         m_viaTemplate = std::make_unique<PCB_VIA>( *aOther.m_viaTemplate );
-        m_lastNetName = aOther.m_lastNetName;
-        m_netCode = aOther.m_netCode;
-        m_lastGuardedNetName = aOther.m_lastGuardedNetName;
-        m_guardedNetCode = aOther.m_guardedNetCode;
+        m_net = aOther.m_net;
+        m_guardedNet = aOther.m_guardedNet;
         m_excludedCells = aOther.m_excludedCells;
         m_excludedPositions = aOther.m_excludedPositions;
         m_childGridConfig = aOther.m_childGridConfig;
@@ -300,18 +296,8 @@ void PCB_VIA_STITCH::EditStart( GENERATOR_TOOL* aTool [[maybe_unused]], BOARD* a
     // Initialize property defaults on first edit
     InitializeDefaults( aBoard );
 
-    // Resolve net code from saved name (SetProperties has no board reference)
-    if( m_netCode == 0 && !m_lastNetName.empty() && aBoard )
-    {
-        if( NETINFO_ITEM* net = aBoard->FindNet( m_lastNetName ) )
-            m_netCode = net->GetNetCode();
-    }
-
-    if( m_guardedNetCode == 0 && !m_lastGuardedNetName.empty() && aBoard )
-    {
-        if( NETINFO_ITEM* net = aBoard->FindNet( m_lastGuardedNetName ) )
-            m_guardedNetCode = net->GetNetCode();
-    }
+    // SetProperties() has no board reference, so this is the first chance to resolve
+    syncNetBindings( aBoard );
 
     SetFlags( IN_EDIT );
 }
@@ -363,19 +349,8 @@ bool PCB_VIA_STITCH::Update( GENERATOR_TOOL* aTool [[maybe_unused]], BOARD* aBoa
     if( !aBoard || !aCommit )
         return false;
 
-    // Resolve net code from the saved name in case EditStart() was not called
-    // (e.g. programmatic regeneration after load)
-    if( m_netCode == 0 && !m_lastNetName.empty() )
-    {
-        if( NETINFO_ITEM* net = aBoard->FindNet( m_lastNetName ) )
-            m_netCode = net->GetNetCode();
-    }
-
-    if( m_guardedNetCode == 0 && !m_lastGuardedNetName.empty() )
-    {
-        if( NETINFO_ITEM* net = aBoard->FindNet( m_lastGuardedNetName ) )
-            m_guardedNetCode = net->GetNetCode();
-    }
+    // EditStart() may not have run (programmatic regeneration after load)
+    syncNetBindings( aBoard );
 
     int detectPitch = m_pitch > 0 ? m_pitch : defaultPitch( aBoard );
 
@@ -515,8 +490,8 @@ bool PCB_VIA_STITCH::Update( GENERATOR_TOOL* aTool [[maybe_unused]], BOARD* aBoa
     ref->SetParent( aBoard );
     ref->SetIsFree( true );
 
-    if( m_netCode )
-        ref->SetNetCode( m_netCode );
+    if( m_net.code )
+        ref->SetNetCode( m_net.code );
 
     auto matchesRef = [&]( const PCB_VIA* aVia ) -> bool
     {
@@ -579,8 +554,8 @@ bool PCB_VIA_STITCH::Update( GENERATOR_TOOL* aTool [[maybe_unused]], BOARD* aBoa
         via->SetParent( aBoard );
         via->SetPosition( pt );
 
-        if( m_netCode )
-            via->SetNetCode( m_netCode );
+        if( m_net.code )
+            via->SetNetCode( m_net.code );
 
         // Vias must be marked free to avoid connectivity stealing them away
         via->SetIsFree( true );
@@ -613,11 +588,11 @@ const STRING_ANY_MAP PCB_VIA_STITCH::GetProperties() const
     props.set_iu( "origin_offset_y", m_originOffset.y );
 
     // Save the net by name so it survives across sessions (net codes are session-local)
-    if( !m_lastNetName.empty() )
-        props.set( "net_name", m_lastNetName );
+    if( wxString netName = boundNetName( m_net ); !netName.empty() )
+        props.set( "net_name", netName );
 
-    if( !m_lastGuardedNetName.empty() )
-        props.set( "guarded_net_name", m_lastGuardedNetName );
+    if( wxString guardedName = boundNetName( m_guardedNet ); !guardedName.empty() )
+        props.set( "guarded_net_name", guardedName );
 
     if( !m_excludedCells.empty() )
     {
@@ -663,8 +638,10 @@ void PCB_VIA_STITCH::SetProperties( const STRING_ANY_MAP& aProps )
     m_childGridConfig = GRID_CONFIG{ m_layout, m_mode, m_pitch };
 
     // Restore net name; net code is resolved from the board in EditStart()/Update()
-    aProps.get_to( "net_name", m_lastNetName );
-    aProps.get_to( "guarded_net_name", m_lastGuardedNetName );
+    m_net = NET_BINDING();
+    m_guardedNet = NET_BINDING();
+    aProps.get_to( "net_name", m_net.name );
+    aProps.get_to( "guarded_net_name", m_guardedNet.name );
 
     m_excludedCells.clear();
     m_excludedPositions.clear();
@@ -710,8 +687,8 @@ void PCB_VIA_STITCH::Serialize( google::protobuf::Any& aContainer ) const
     {
         ViaStitchGuardSettings* guard = stitch.mutable_guard_settings();
 
-        if( !m_lastGuardedNetName.empty() )
-            guard->mutable_guarded_net()->set_name( m_lastGuardedNetName.ToUTF8() );
+        if( wxString guardedName = boundNetName( m_guardedNet ); !guardedName.empty() )
+            guard->mutable_guarded_net()->set_name( guardedName.ToUTF8() );
     }
     else
     {
@@ -728,8 +705,8 @@ void PCB_VIA_STITCH::Serialize( google::protobuf::Any& aContainer ) const
         }
     }
 
-    if( !m_lastNetName.empty() )
-        stitch.mutable_net()->set_name( m_lastNetName.ToUTF8() );
+    if( wxString netName = boundNetName( m_net ); !netName.empty() )
+        stitch.mutable_net()->set_name( netName.ToUTF8() );
 
     for( const VECTOR2I& pos : m_excludedPositions )
         kiapi::common::PackVector2( *stitch.add_excluded_positions(), pos );
@@ -769,10 +746,9 @@ bool PCB_VIA_STITCH::Deserialize( const google::protobuf::Any& aContainer )
     m_layout = FromProtoEnum<PCB_VIA_STITCH_LAYOUT>( stitch.layout() );
     m_mode = FromProtoEnum<PCB_VIA_STITCH_MODE>( stitch.mode() );
 
-    m_lastNetName = wxString( stitch.net().name().c_str(), wxConvUTF8 );
-    m_lastGuardedNetName.clear();
-    m_netCode = 0;
-    m_guardedNetCode = 0;
+    m_net = NET_BINDING();
+    m_net.name = wxString( stitch.net().name().c_str(), wxConvUTF8 );
+    m_guardedNet = NET_BINDING();
 
     m_excludedCells.clear();
     m_excludedPositions.clear();
@@ -793,7 +769,7 @@ bool PCB_VIA_STITCH::Deserialize( const google::protobuf::Any& aContainer )
     }
 
     case ViaStitchArea::kGuardSettings:
-        m_lastGuardedNetName = wxString( stitch.guard_settings().guarded_net().name().c_str(), wxConvUTF8 );
+        m_guardedNet.name = wxString( stitch.guard_settings().guarded_net().name().c_str(), wxConvUTF8 );
         break;
 
     case ViaStitchArea::MODE_SPECIFIC_SETTINGS_NOT_SET: break;
@@ -949,7 +925,9 @@ std::set<VECTOR2I> PCB_VIA_STITCH::buildPlacementCells( BOARD* aBoard ) const
     int viaSize = m_viaTemplate->GetWidth( PADSTACK::ALL_LAYERS ) > 0 ? m_viaTemplate->GetWidth( PADSTACK::ALL_LAYERS )
                                                                       : defaultViaSize( aBoard );
 
-    if( GetNetCode() == 0 )
+    const int netCode = GetNetCode();
+
+    if( netCode == 0 )
         return cells;
 
     DRC_ENGINE* drcEngine = aBoard->GetDesignSettings().m_DRCEngine.get();
@@ -978,7 +956,7 @@ std::set<VECTOR2I> PCB_VIA_STITCH::buildPlacementCells( BOARD* aBoard ) const
         if( zone->GetIsRuleArea() )
             continue;
 
-        if( zone->GetNetCode() != GetNetCode() )
+        if( zone->GetNetCode() != netCode )
             continue;
 
         if( !zone->GetBoundingBox().Intersects( stitchBBox ) )
@@ -1078,8 +1056,7 @@ std::set<VECTOR2I> PCB_VIA_STITCH::buildPlacementCells( BOARD* aBoard ) const
     std::unique_ptr<PCB_VIA> probe( static_cast<PCB_VIA*>( m_viaTemplate->Clone() ) );
     probe->SetParent( aBoard );
 
-    if( m_netCode )
-        probe->SetNetCode( m_netCode );
+    probe->SetNetCode( netCode );
 
     const int worstClearance = aBoard->m_DRCMaxClearance;
 
@@ -1109,7 +1086,7 @@ std::set<VECTOR2I> PCB_VIA_STITCH::buildPlacementCells( BOARD* aBoard ) const
     auto isSameNet = [&]( BOARD_ITEM* aOther ) -> bool
     {
         BOARD_CONNECTED_ITEM* cItem = dynamic_cast<BOARD_CONNECTED_ITEM*>( aOther );
-        return cItem && cItem->GetNetCode() == GetNetCode();
+        return cItem && cItem->GetNetCode() == netCode;
     };
 
     // Drilled holes are obstacles as we need to respect the hole to hole constraint
@@ -1247,7 +1224,7 @@ std::set<VECTOR2I> PCB_VIA_STITCH::buildPlacementCells( BOARD* aBoard ) const
             continue;
         }
 
-        if( zone->GetNetCode() == GetNetCode() )
+        if( zone->GetNetCode() == netCode )
             continue;
 
         // A different-net zone only blocks near its fill outside its own outline.
@@ -1299,7 +1276,9 @@ std::set<VECTOR2I> PCB_VIA_STITCH::buildPlacementCells( BOARD* aBoard ) const
         // candidate vias every `pitch` of arc length.  The envelope is the item's shape
         // inflated by (viaRadius + DRC clearance), so a via dropped on it sits at the
         // closest legal distance from the trace
-        if( m_guardedNetCode == 0 )
+        const int guardedNetCode = GetGuardedNetCode();
+
+        if( guardedNetCode == 0 )
             return cells;
 
         // Merge every guarded-net item's clearance envelope into one polygon, and their bare
@@ -1309,7 +1288,7 @@ std::set<VECTOR2I> PCB_VIA_STITCH::buildPlacementCells( BOARD* aBoard ) const
 
         for( PCB_TRACK* track : aBoard->Tracks() )
         {
-            if( track->GetNetCode() != m_guardedNetCode )
+            if( track->GetNetCode() != guardedNetCode )
                 continue;
 
             if( !track->GetBoundingBox().Intersects( stitchBBox ) )
@@ -1431,7 +1410,8 @@ std::vector<ZONE*> PCB_VIA_STITCH::GetZonesNeedingRefillAfterUpdate() const
     if( !brd )
         return result;
 
-    BOX2I myBBox = GetBoundingBox();
+    const int netCode = GetNetCode();
+    BOX2I     myBBox = GetBoundingBox();
 
     // Lets return all intersecting zones with different nets
     for( ZONE* zone : collectAllZones( brd ) )
@@ -1439,7 +1419,7 @@ std::vector<ZONE*> PCB_VIA_STITCH::GetZonesNeedingRefillAfterUpdate() const
         if( zone->GetIsRuleArea() )
             continue;
 
-        if( zone->GetNetCode() == m_netCode )
+        if( zone->GetNetCode() == netCode )
             continue;
 
         if( !zone->GetBoundingBox().Intersects( myBBox ) )
@@ -1454,14 +1434,16 @@ std::vector<ZONE*> PCB_VIA_STITCH::GetZonesNeedingRefillAfterUpdate() const
 
 void PCB_VIA_STITCH::OnZoneFillChanged( const std::vector<ZONE*>& aZones )
 {
-    if( m_netCode == 0 )
+    const int netCode = GetNetCode();
+
+    if( netCode == 0 )
         return;
 
     BOX2I myBBox = GetBoundingBox();
 
     for( ZONE* zone : aZones )
     {
-        if( zone->GetNetCode() != m_netCode )
+        if( zone->GetNetCode() != netCode )
             continue;
 
         if( !zone->GetBoundingBox().Intersects( myBBox ) )
@@ -1523,50 +1505,91 @@ void PCB_VIA_STITCH::ClearAllExclusions()
 }
 
 
-int PCB_VIA_STITCH::GetNetCode() const
+NETINFO_ITEM* PCB_VIA_STITCH::resolveNet( const BOARD* aBoard, const NET_BINDING& aBinding )
 {
-    if( m_netCode == 0 && !m_lastNetName.empty() )
+    if( aBinding.code > 0 )
     {
-        if( const BOARD* board = GetBoard() )
-        {
-            if( NETINFO_ITEM* net = board->FindNet( m_lastNetName ) )
-                m_netCode = net->GetNetCode();
-        }
+        NETINFO_ITEM* net = aBoard->FindNet( aBinding.code );
+
+        // A code set before the stitch had a board carries no KIID to check against
+        if( net && ( aBinding.netId == niluuid || net->m_Uuid == aBinding.netId ) )
+            return net;
     }
 
-    return m_netCode;
+    return aBinding.name.empty() ? nullptr : aBoard->FindNet( aBinding.name );
+}
+
+
+void PCB_VIA_STITCH::bindNet( NET_BINDING& aBinding, const NETINFO_ITEM* aNet )
+{
+    aBinding.code = aNet ? aNet->GetNetCode() : 0;
+    aBinding.netId = aNet ? aNet->m_Uuid : niluuid;
+
+    if( aNet )
+        aBinding.name = aNet->GetNetname();
+}
+
+
+wxString PCB_VIA_STITCH::boundNetName( const NET_BINDING& aBinding ) const
+{
+    if( const BOARD* board = GetBoard() )
+    {
+        if( NETINFO_ITEM* net = resolveNet( board, aBinding ) )
+            return net->GetNetname();
+    }
+
+    return aBinding.name;
+}
+
+
+void PCB_VIA_STITCH::syncNetBindings( const BOARD* aBoard )
+{
+    if( !aBoard )
+        return;
+
+    bindNet( m_net, resolveNet( aBoard, m_net ) );
+    bindNet( m_guardedNet, resolveNet( aBoard, m_guardedNet ) );
+}
+
+
+int PCB_VIA_STITCH::GetNetCode() const
+{
+    const BOARD* board = GetBoard();
+
+    if( !board )
+        return m_net.code;
+
+    NETINFO_ITEM* net = resolveNet( board, m_net );
+    return net ? net->GetNetCode() : 0;
 }
 
 
 int PCB_VIA_STITCH::GetGuardedNetCode() const
 {
-    if( m_guardedNetCode == 0 && !m_lastGuardedNetName.empty() )
-    {
-        if( const BOARD* board = GetBoard() )
-        {
-            if( NETINFO_ITEM* net = board->FindNet( m_lastGuardedNetName ) )
-                m_guardedNetCode = net->GetNetCode();
-        }
-    }
+    const BOARD* board = GetBoard();
 
-    return m_guardedNetCode;
+    if( !board )
+        return m_guardedNet.code;
+
+    NETINFO_ITEM* net = resolveNet( board, m_guardedNet );
+    return net ? net->GetNetCode() : 0;
 }
 
 
 void PCB_VIA_STITCH::SetNetCode( int aNetCode )
 {
-    m_netCode = aNetCode;
+    m_net = NET_BINDING();
+    m_net.code = aNetCode;
+
+    // A dead code would assert in the children's SetNetCode()
     if( BOARD* board = GetBoard() )
-    {
-        if( NETINFO_ITEM* net = board->FindNet( aNetCode ) )
-            m_lastNetName = net->GetNetname();
-        else
-            m_lastNetName.clear();
-    }
+        bindNet( m_net, board->FindNet( aNetCode ) );
 
     for( BOARD_ITEM* item : GetBoardItems() )
+    {
         if( BOARD_CONNECTED_ITEM* bci = dynamic_cast<BOARD_CONNECTED_ITEM*>( item ) )
-            bci->SetNetCode( aNetCode );
+            bci->SetNetCode( m_net.code );
+    }
 
     MarkDirty();
 }
@@ -1574,16 +1597,28 @@ void PCB_VIA_STITCH::SetNetCode( int aNetCode )
 
 void PCB_VIA_STITCH::SetGuardedNetCode( int aNetCode )
 {
-    m_guardedNetCode = aNetCode;
+    m_guardedNet = NET_BINDING();
+    m_guardedNet.code = aNetCode;
 
     if( BOARD* board = GetBoard() )
-    {
-        if( NETINFO_ITEM* net = board->FindNet( aNetCode ) )
-            m_lastGuardedNetName = net->GetNetname();
-        else
-            m_lastGuardedNetName.clear();
-    }
+        bindNet( m_guardedNet, board->FindNet( aNetCode ) );
 
+    MarkDirty();
+}
+
+
+void PCB_VIA_STITCH::SetNetName( const wxString& aNetName )
+{
+    m_net = NET_BINDING();
+    m_net.name = aNetName;
+    MarkDirty();
+}
+
+
+void PCB_VIA_STITCH::SetGuardedNetName( const wxString& aNetName )
+{
+    m_guardedNet = NET_BINDING();
+    m_guardedNet.name = aNetName;
     MarkDirty();
 }
 
