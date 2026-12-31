@@ -1754,6 +1754,22 @@ BOOST_AUTO_TEST_CASE( LostBranchDoesNotRestartTheHistory )
 }
 
 
+BOOST_AUTO_TEST_CASE( DiscardOntoALostHistoryIsRefused )
+{
+    LIBGIT2_SCOPE              libgit;
+    SCOPED_PGM_BACKUP_SETTINGS backupSettings;
+    HISTORY_PROJECT            project( wxS( "kicad_qa_lost_discard" ) );
+    LOCAL_HISTORY              history;
+
+    project.Register( history );
+    project.Save( history, "(kicad_pcb first)\n", wxS( "pcb" ) );
+    removeBranch( project.m_historyPath );
+
+    BOOST_CHECK( !history.CommitDuplicateOfLastSave( project.m_path, wxS( "pcb" ), wxEmptyString ) );
+    BOOST_CHECK( headHash( project.m_historyPath ).empty() );
+}
+
+
 // The source of a history entry which cannot be read threw out of the pool task, and no later autosave ran
 BOOST_AUTO_TEST_CASE( UnreadableSourceFailsTheSaveAlone )
 {
