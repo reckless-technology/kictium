@@ -27,6 +27,7 @@
 #include <geometry/eda_angle.h>
 #include <eda_units.h>
 
+#include <memory>
 #include <optional>
 
 class PCB_BASE_FRAME;
@@ -287,17 +288,17 @@ public:
     /// Also records the rule's identity (#GetRuleIdentity), which stays valid after a rule reload.
     void SetViolatingRule( DRC_RULE* aRule )
     {
-        m_violatingRule = aRule;
+        RebindViolatingRule( aRule );
         m_ruleIdentity = DRC_RULE_IDENTITY::FromRule( aRule );
     }
 
-    DRC_RULE* GetViolatingRule() const { return m_violatingRule; }
+    DRC_RULE* GetViolatingRule() const { return m_violatingRule.get(); }
 
     /**
      * Point at \a aRule, or at no rule, and keep the identity recorded (#GetRuleIdentity): for a violation found by
      * one engine and kept by another, whose own rule with that identity it then points at.
      */
-    void RebindViolatingRule( DRC_RULE* aRule ) { m_violatingRule = aRule; }
+    void RebindViolatingRule( DRC_RULE* aRule );
 
     const DRC_RULE_IDENTITY& GetRuleIdentity() const { return m_ruleIdentity; }
 
@@ -415,7 +416,7 @@ private:
     static DRC_ITEM viaStitchOverlap;
 
 private:
-    DRC_RULE*                      m_violatingRule = nullptr;
+    std::shared_ptr<DRC_RULE>      m_violatingRule;
     DRC_RULE_IDENTITY              m_ruleIdentity;
     std::optional<DRC_MEASUREMENT> m_measurement;
     DRC_TEST_PROVIDER*             m_violatingTest = nullptr;

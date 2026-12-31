@@ -19,6 +19,7 @@
 
 #pragma once
 
+#include <memory>
 #include <bitset>
 #include <optional>
 
@@ -48,7 +49,8 @@ class CustomRuleConstraint;
 } // namespace kiapi::board
 
 
-class DRC_RULE
+/// Shared, so that a marker outlives a new compile of the rules: a deleted one waits on the undo list
+class DRC_RULE : public std::enable_shared_from_this<DRC_RULE>
 {
 public:
     DRC_RULE();

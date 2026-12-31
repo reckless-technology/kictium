@@ -698,6 +698,16 @@ DRC_MEASUREMENT::DRC_MEASUREMENT( double aRequired, double aActual, EDA_DATA_TYP
 }
 
 
+void DRC_ITEM::RebindViolatingRule( DRC_RULE* aRule )
+{
+    m_violatingRule = aRule ? aRule->weak_from_this().lock() : nullptr;
+
+    // A test provider's own rule is a member of it, which nothing shares: point at it without owning it
+    if( aRule && !m_violatingRule )
+        m_violatingRule = std::shared_ptr<DRC_RULE>( std::shared_ptr<void>(), aRule );
+}
+
+
 wxString DRC_ITEM::GetViolatingRuleDesc( bool aTranslate ) const
 {
     if( m_violatingRule )
