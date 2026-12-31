@@ -17,6 +17,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <geometry/shape_segment.h>
+#include <geometry/shape_rect.h>
+#include <geometry/shape_compound.h>
 #include <pcb_drill_map.h>
 
 #include <api/api_enums.h>
@@ -194,6 +197,52 @@ bool PCB_DRILL_MAP::HitTest( const BOX2I& aRect, bool aContained, int aAccuracy 
         return rect.Contains( GetBoundingBox() );
 
     return rect.Intersects( GetBoundingBox() );
+}
+
+
+std::shared_ptr<SHAPE> PCB_DRILL_MAP::GetEffectiveShape( PCB_LAYER_ID aLayer, FLASHING aFlash [[maybe_unused]],
+                                                         DRC_CONSTRAINT_T aUsage [[maybe_unused]] ) const
+{
+    std::shared_ptr<SHAPE_COMPOUND> shape = std::make_shared<SHAPE_COMPOUND>();
+    const BOARD*                    board = GetBoard();
+
+    if( !board || ( aLayer != UNDEFINED_LAYER && aLayer != GetLayer() ) )
+        return shape;
+
+    const int                                       reach = GetSymbolExtent() / 2;
+    const std::shared_ptr<const DRILL_SYMBOL_CACHE> cache = board->DrillSymbolCache();
+
+    for( const auto& [itemId, entries] : cache->m_ByItem )
+    {
+        for( const DRILL_SYMBOL_ENTRY& entry : entries )
+        {
+            if( !m_allSpans && !( entry.m_Span == m_span ) )
+                continue;
+
+            const VECTOR2I corner = entry.m_Position + m_offset - VECTOR2I( reach, reach );
+            shape->AddShape( new SHAPE_RECT( corner, 2 * reach, 2 * reach ) );
+        }
+    }
+
+    const int width = std::max( board->GetDesignSettings().GetDrillSymbolProfile().GetSymbolWidth(), 1 );
+    const std::shared_ptr<const SHAPE_POLY_SET> outlines = GetBoardOutlines();
+
+    for( auto segment = outlines->CIterateSegmentsWithHoles(); segment; segment++ )
+        shape->AddShape( new SHAPE_SEGMENT( *segment, width ) );
+
+    return shape;
+}
+
+
+double PCB_DRILL_MAP::GetCoverageArea( int aTextMargin [[maybe_unused]] ) const
+{
+    SHAPE_POLY_SET poly;
+    GetEffectiveShape()->TransformToPolygon( poly, ARC_LOW_DEF, ERROR_OUTSIDE );
+
+    // Marks which overlap must not be counted twice
+    poly.Simplify();
+
+    return polygonArea( poly );
 }
 
 
