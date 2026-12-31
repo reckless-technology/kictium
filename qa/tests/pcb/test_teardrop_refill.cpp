@@ -188,6 +188,48 @@ struct TEARDROP_BOARD
 BOOST_AUTO_TEST_SUITE( TeardropRefill )
 
 
+// A snap point or a reference image carries no copper: putting one beside a teardrop must leave that teardrop be.
+BOOST_AUTO_TEST_CASE( ItemsWithoutCopperDoNotRebuildTeardrops )
+{
+    TEARDROP_BOARD made;
+
+    made.AddPad( 1, PAD_SHAPE::CIRCLE, at( 10, 10 ), 1.5, 1.5 );
+    made.AddTrack( 1, at( 10, 10 ), at( 14, 10 ), 0.25 );
+    made.UpdateTeardrops();
+
+    auto teardrop = [&]() -> ZONE*
+    {
+        for( ZONE* zone : made.m_board->Zones() )
+        {
+            if( zone->IsTeardropArea() && zone->IsOnCopperLayer() )
+                return zone;
+        }
+
+        return nullptr;
+    };
+
+    ZONE* before = teardrop();
+    BOOST_REQUIRE( before );
+
+    PCB_POINT* point = new PCB_POINT( made.m_board.get() );
+    point->SetLayer( F_Cu );
+    point->SetPosition( at( 11, 10.3 ) );
+
+    PCB_REFERENCE_IMAGE* image = new PCB_REFERENCE_IMAGE( made.m_board.get(), at( 11, 10 ), F_Cu );
+    BOOST_REQUIRE( image->GetReferenceImage().SetImage( wxImage( 100, 100 ) ) );
+
+    for( BOARD_ITEM* item : std::initializer_list<BOARD_ITEM*>{
+                 new PCB_MARKER( DRC_ITEM::Create( DRCE_CLEARANCE ), at( 11, 10 ), F_Cu ), point, image } )
+    {
+        BOARD_COMMIT commit( &made.m_toolMgr, true, false );
+        commit.Add( item );
+        commit.Push( wxT( "Add" ), SKIP_UNDO | SKIP_SET_DIRTY );
+
+        BOOST_CHECK_MESSAGE( teardrop() == before, "rebuilt after adding " << item->GetClass() );
+    }
+}
+
+
 // A reference image and a point are never manufactured, so neither is in a teardrop's way.
 BOOST_AUTO_TEST_CASE( ImagesAndPointsAreNotTeardropObstacles )
 {
