@@ -3076,6 +3076,33 @@ BOOST_AUTO_TEST_CASE( OtherRulesSurviveTheRoundTrip )
 }
 
 
+/// Zone connections go back as polygon connect rules, a polygon's test on the polygon's side
+BOOST_AUTO_TEST_CASE( PolygonConnectRulesSurviveTheRoundTrip )
+{
+    std::unique_ptr<BOARD> board = ruleBoard();
+
+    const std::string rules =
+            "(version 1)\n"
+            "(rule \"all\" (constraint zone_connection thermal_reliefs)\n"
+            "  (constraint thermal_relief_gap (min 0.3mm)) (constraint thermal_spoke_width (opt 0.4mm)))\n"
+            "(rule \"via\" (constraint zone_connection solid) (condition \"A.Type == 'Via'\"))\n"
+            "(rule \"part\" (constraint zone_connection none)\n"
+            "  (condition \"A.Reference == 'R1' && B.Type == 'Zone'\"))\n";
+
+    checkRulesSurvive( *board, rules,
+                       { ZONE_CONNECTION_CONSTRAINT, THERMAL_RELIEF_GAP_CONSTRAINT, THERMAL_SPOKE_WIDTH_CONSTRAINT } );
+
+    const RULES_WRITTEN      written = rulesWritten( *board, rules );
+    std::vector<std::string> scopes;
+
+    for( const auto& record : written.Of( "PolygonConnect" ) )
+        scopes.push_back( record.at( "SCOPE1EXPRESSION" ) + " | " + record.at( "SCOPE2EXPRESSION" ) );
+
+    const std::vector<std::string> expected = { "InComponent('R1') | InPolygon", "IsVia | All", "All | All" };
+    BOOST_CHECK_EQUAL_COLLECTIONS( scopes.begin(), scopes.end(), expected.begin(), expected.end() );
+}
+
+
 /// A rule DRC ignores is named, and the file's other rules are written; of a file DRC cannot parse, none are
 BOOST_AUTO_TEST_CASE( BadRulesAreTreatedAsDrcTreatsThem )
 {

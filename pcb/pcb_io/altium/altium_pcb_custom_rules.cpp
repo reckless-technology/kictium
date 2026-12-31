@@ -741,6 +741,18 @@ namespace
     }
 
 
+    /// Whether the terms can only be true of a zone, which is the second object of a polygon connect rule
+    bool isOfZones( const std::vector<NODE>& aTerms )
+    {
+        return std::any_of( aTerms.begin(), aTerms.end(),
+                            []( const NODE& aTerm )
+                            {
+                                return aTerm.type == NODE::TYPE::COMPARE && aTerm.field == wxS( "type" )
+                                       && aTerm.value.IsSameAs( wxS( "Zone" ), false );
+                            } );
+    }
+
+
     bool namesLayers( const std::vector<NODE>& aTerms )
     {
         return std::any_of( aTerms.begin(), aTerms.end(),
@@ -935,6 +947,7 @@ namespace
             case COURTYARD_CLEARANCE_CONSTRAINT: return courtyard( aRule, aConstraint, *sides );
             case EDGE_CLEARANCE_CONSTRAINT: return pairGap( aRule, aConstraint, *sides, "BoardOutlineClearance" );
             case SILK_CLEARANCE_CONSTRAINT: return silkClearance( aRule, aConstraint, *sides );
+            case ZONE_CONNECTION_CONSTRAINT: return polygonConnect( aRule, aConstraint, std::move( *sides ) );
 
             case SOLDER_MASK_EXPANSION_CONSTRAINT:
                 return value( aRule, aConstraint, *sides, "SolderMaskExpansion", "|EXPANSION=", "|ISTENTINGTOP=FALSE" );
@@ -1254,6 +1267,50 @@ namespace
                 return ALTIUM_PCB_LOSS::CUSTOM_RULE_VALUE;
 
             return pairGap( aRule, aConstraint, aSides, "MinimumAnnularRing" );
+        }
+
+        /// A polygon connect rule, with the thermal relief gap and spoke width of the same custom rule
+        LOSS polygonConnect( const DRC_RULE& aRule, const DRC_CONSTRAINT& aConstraint, SIDES aSides )
+        {
+            std::string style;
+
+            switch( aConstraint.m_ZoneConnection )
+            {
+            case ZONE_CONNECTION::FULL: style = "Direct"; break;
+            case ZONE_CONNECTION::THERMAL: style = "Relief"; break;
+            case ZONE_CONNECTION::NONE: style = "NoConnect"; break;
+            default: return ALTIUM_PCB_LOSS::CUSTOM_RULE_VALUE;
+            }
+
+            // The first object of a polygon connect rule is the pad or via and the second the polygon
+            if( isOfZones( aSides.first ) && !isOfZones( aSides.second ) )
+                std::swap( aSides.first, aSides.second );
+
+            int gap = m_context.thermalGap;
+            int spoke = m_context.spokeWidth;
+
+            for( const DRC_CONSTRAINT& other : aRule.m_Constraints )
+            {
+                const MINOPTMAX<int>& values = other.GetValue();
+
+                if( other.m_Type == THERMAL_RELIEF_GAP_CONSTRAINT && values.HasMin() )
+                    gap = values.Min();
+
+                if( other.m_Type == THERMAL_SPOKE_WIDTH_CONSTRAINT && ( values.HasOpt() || values.HasMin() ) )
+                    spoke = values.HasOpt() ? values.Opt() : values.Min();
+            }
+
+            SCOPE_WRITER writer( m_context, aRule.m_Name );
+            auto         scope = scopes( writer, aSides );
+
+            if( !scope )
+                return ALTIUM_PCB_LOSS::CUSTOM_RULE_CONDITION;
+
+            add( writer, "PolygonConnect", scope->first, scope->second,
+                 "|CONNECTSTYLE=" + style + "|RELIEFCONDUCTORWIDTH=" + milText( spoke )
+                         + "|RELIEFENTRIES=4|POLYGONRELIEFANGLE=90 Angle|AIRGAPWIDTH=" + milText( gap ),
+                 "AnyNet" );
+            return std::nullopt;
         }
 
         /// The name of the class of \a aMembers: the one those pads already make, or else one after the rule which no
