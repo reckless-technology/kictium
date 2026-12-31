@@ -207,4 +207,28 @@ BOOST_AUTO_TEST_CASE( BridgeSearchOfTouchingOutlinesEnds, *boost::unit_test::tim
 }
 
 
+// The check engine kept the rule of a keepout which had been deleted, and looked at the zone for the next via
+BOOST_AUTO_TEST_CASE( RulesOfADeletedKeepoutLeaveItAlone )
+{
+    BOARD board;
+    ZONE* keepout = addSquareZone( board, wxS( "none" ), 0 );
+    keepout->SetIsRuleArea( true );
+    keepout->SetDoNotAllowVias( true );
+
+    DRC_ENGINE engine( &board, &board.GetDesignSettings() );
+    engine.InitEngine( wxFileName() );
+
+    PCB_VIA* via = new PCB_VIA( &board );
+    via->SetPosition( VECTOR2I( pcbIUScale.mmToIU( 5 ), pcbIUScale.mmToIU( 5 ) ) );
+    board.Add( via );
+
+    BOOST_CHECK( !engine.EvalRules( DISALLOW_CONSTRAINT, via, nullptr, F_Cu ).IsNull() );
+
+    board.Remove( keepout );
+    delete keepout;
+
+    BOOST_CHECK( engine.EvalRules( DISALLOW_CONSTRAINT, via, nullptr, F_Cu ).IsNull() );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
