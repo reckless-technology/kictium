@@ -20,8 +20,10 @@
 
 #include <qa_utils/wx_utils/unit_test_utils.h>
 #include <boost/test/data/test_case.hpp>
+#include <qa_utils/file_utils.h>
 
 #include <cstring>
+#include <filesystem>
 
 #include <wx/filename.h>
 #include <wx/wfstream.h>
@@ -29,6 +31,7 @@
 #include <pcb_utils/board_test_utils.h>
 #include <pcb_utils/board_file_utils.h>
 
+#include <gestfich.h>
 #include <wildcards_and_files_ext.h>
 #include <pcb/pcb_io/pcb_io.h>
 #include <pcb/pcb_io/pcb_io_mgr.h>
@@ -349,6 +352,28 @@ BOOST_AUTO_TEST_CASE( NestedTableRejectedByConvertLibrary )
     BOOST_CHECK( !wxFileName::DirExists( outLib.GetFullPath() ) );
 
     wxRemoveFile( table.GetFullPath() );
+}
+
+
+BOOST_AUTO_TEST_SUITE_END()
+
+
+// ConvertLibrary freed footprints which a caching plugin still owned, so the plugin's cache freed them again
+BOOST_AUTO_TEST_SUITE( ConvertLibraryOwnership )
+
+
+BOOST_AUTO_TEST_CASE( CachedFootprintsStayWithPlugin )
+{
+    const std::filesystem::path source =
+            std::filesystem::path( KI_TEST::GetTestDataRootDir() ) / "libraries" / "Resistor_SMD.pretty";
+
+    BOOST_REQUIRE_EQUAL( PCB_IO_MGR::GuessPluginTypeFromLibPath( FromFsPath( source ) ), PCB_IO_MGR::KICAD_SEXP );
+
+    KI_TEST::SCOPED_TEMP_DIR    temp( "kicad_qa_convert_cached" );
+    const std::filesystem::path target = temp.Path() / "converted.pretty";
+
+    BOOST_CHECK( PCB_IO_MGR::ConvertLibrary( {}, FromFsPath( source ), FromFsPath( target ), nullptr ) );
+    BOOST_CHECK( std::filesystem::exists( target / "R_0603_1608Metric.kicad_mod" ) );
 }
 
 

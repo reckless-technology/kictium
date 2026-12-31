@@ -19,6 +19,7 @@
 
 #include <pcb_utils/board_test_utils.h>
 #include <pcb_utils/board_file_utils.h>
+#include <qa_utils/file_utils.h>
 #include <qa_utils/wx_utils/unit_test_utils.h>
 
 #include <pcb/pcb_io/geda/pcb_io_geda.h>
@@ -29,6 +30,8 @@
 #include <pcb_track.h>
 #include <netinfo.h>
 #include <zone.h>
+
+#include <fstream>
 
 
 struct GEDA_PCB_IMPORT_FIXTURE
@@ -364,6 +367,33 @@ BOOST_AUTO_TEST_CASE( Scsi2sdBoardLoad )
     BOOST_REQUIRE( board );
     BOOST_CHECK( board->Footprints().size() > 10 );
     BOOST_CHECK( board->Tracks().size() > 50 );
+}
+
+
+// ============================================================================
+// Footprint libraries with a file cut short
+// ============================================================================
+
+static void enumerateLibraryHolding( PCB_IO_GEDA& aPlugin, const std::string& aFootprint )
+{
+    KI_TEST::SCOPED_TEMP_DIR dir( wxS( "kicad_qa_geda_cut_short" ) );
+    std::ofstream( dir.Path() / "bad.fp" ) << aFootprint;
+
+    wxArrayString names;
+
+    BOOST_CHECK_THROW( aPlugin.FootprintEnumerate( names, dir.PathStr(), false ), IO_ERROR );
+}
+
+
+BOOST_AUTO_TEST_CASE( FootprintFileOfOneBlankLine )
+{
+    enumerateLibraryHolding( m_plugin, "\n" );
+}
+
+
+BOOST_AUTO_TEST_CASE( FootprintFileEndingInsideTheElement )
+{
+    enumerateLibraryHolding( m_plugin, "Element[0x00 \"\" \"\"\n" );
 }
 
 
