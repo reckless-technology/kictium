@@ -82,6 +82,10 @@ std::unique_ptr<FOOTPRINT> PCB_IO_SPRINT_LAYOUT::FootprintLoad( const wxString& 
 
     if( libFn.FileExists() && libFn.GetExt().Upper() == wxS( "LMK" ) )
     {
+        // A single macro file holds the one footprint FootprintEnumerate names, and FootprintExists asks here
+        if( aFootprintName != libFn.GetName() )
+            return nullptr;
+
         lmkPath = libFn;
     }
     else
