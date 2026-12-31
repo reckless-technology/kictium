@@ -586,6 +586,7 @@ bool ZONE_FILLER::Fill( const std::vector<ZONE*>& aRequestedZones, bool aCheck, 
     // Keyed on knockout geometry only; valid for this fill's passes (pre-knockout fill is rebuilt
     // below).
     m_refillResultCache.clear();
+    m_rejectedSpokeCache.clear();
     m_preHatchSolidFillCache.clear();
     m_sameNetApronCache.clear();
 
@@ -3198,6 +3199,12 @@ bool ZONE_FILLER::fillCopperZone( const ZONE* aZone, PCB_LAYER_ID aLayer, PCB_LA
     if( iterativeRefill )
         buildDifferentNetZoneClearances( aZone, aLayer, zoneClearances );
 
+    // A spoke left out because it ends in the fill of a higher-priority zone may land once that zone has lost copper,
+    // so it is kept for the refill to try again
+    const bool     keepRejected = zoneClearances.OutlineCount() > 0 && aZone->GetFillMode() == ZONE_FILL_MODE::POLYGONS;
+    const BOX2I    rejectBox = keepRejected ? zoneClearances.BBox() : BOX2I();
+    SHAPE_POLY_SET rejectedSpokes;
+
     SHAPE_POLY_SET debugSpokes;
 
     // The spoke test area costs a clone, two booleans and a deflate/inflate cycle. Build it
@@ -3236,6 +3243,7 @@ bool ZONE_FILLER::fillCopperZone( const ZONE* aZone, PCB_LAYER_ID aLayer, PCB_LA
         for( const SHAPE_LINE_CHAIN& spoke : thermalSpokes )
         {
             const VECTOR2I& testPt = spoke.CPoint( 3 );
+            bool            kept = false;
 
             // Hit-test against zone body
             if( spokeTestIndex.Contains( testPt, 1 ) )
@@ -3266,9 +3274,13 @@ bool ZONE_FILLER::fillCopperZone( const ZONE* aZone, PCB_LAYER_ID aLayer, PCB_LA
                         debugSpokes.AddOutline( spoke );
 
                     aFillPolys.AddOutline( spoke );
+                    kept = true;
                     break;
                 }
             }
+
+            if( !kept && keepRejected && rejectBox.Contains( testPt ) )
+                rejectedSpokes.AddOutline( spoke );
         }
     }
 
@@ -3415,6 +3427,16 @@ bool ZONE_FILLER::fillCopperZone( const ZONE* aZone, PCB_LAYER_ID aLayer, PCB_LA
     aFillPolys.BooleanSubtract( clearanceHoles );
     DUMP_POLYS_TO_COPPER_LAYER( aFillPolys, In17_Cu, wxT( "after-trim-to-clearance-holes" ) );
 
+    // The rejected spokes take the trims which the fill has just had
+    SHAPE_POLY_SET rejectedCopper;
+
+    if( rejectedSpokes.OutlineCount() > 0 )
+    {
+        rejectedCopper = rejectedSpokes.CloneDropTriangulation();
+        rejectedCopper.BooleanIntersection( aMaxExtents );
+        rejectedCopper.BooleanSubtract( clearanceHoles );
+    }
+
     // Cache the pre-knockout fill for iterative refill optimization (issue 21746).
     // The cache stores the fill BEFORE zone-to-zone knockouts so the iterative refill can
     // reclaim space when higher-priority zones have islands removed.
@@ -3433,6 +3455,7 @@ bool ZONE_FILLER::fillCopperZone( const ZONE* aZone, PCB_LAYER_ID aLayer, PCB_LA
             std::lock_guard<std::mutex> lock( m_cacheMutex );
             m_preKnockoutFillCache[{ aZone, aLayer }] = aFillPolys;
             m_sameNetApronCache[{ aZone, aLayer }] = sameNetApron;
+            m_rejectedSpokeCache[{ aZone, aLayer }] = { std::move( rejectedSpokes ), std::move( rejectedCopper ) };
         }
 
         // Reuse the zone clearances already computed for spoke endpoint testing
@@ -4830,6 +4853,35 @@ bool ZONE_FILLER::refillZoneFromCache( ZONE* aZone, PCB_LAYER_ID aLayer, SHAPE_P
     // Keepout zones are not collected here because they are already baked into the cached
     // pre-knockout fill.  They were subtracted before the initial deflate/inflate min-width
     // cycle so the cached fill already reflects keepout boundaries (issue 23515).
+
+    std::pair<SHAPE_POLY_SET, SHAPE_POLY_SET> rejected; // the spokes, and their trimmed copper
+
+    {
+        std::lock_guard<std::mutex> lock( m_cacheMutex );
+
+        if( auto it = m_rejectedSpokeCache.find( cacheKey ); it != m_rejectedSpokeCache.end() )
+            rejected = it->second;
+    }
+
+    // A rejected spoke lands where the knockouts have now left room for it: its end must clear them by half the
+    // minimum width, as it had to lie in the first pass's opened test area
+    SHAPE_POLY_SET landed;
+
+    for( int ii = 0; ii < rejected.first.OutlineCount(); ++ii )
+    {
+        const VECTOR2I& end = rejected.first.COutline( ii ).CPoint( 3 );
+
+        if( aFillPolys.Contains( end, -1, 1 ) && !diffNetKnockouts.Collide( end, aZone->GetMinThickness() / 2 ) )
+            landed.AddOutline( rejected.first.COutline( ii ) );
+    }
+
+    if( landed.OutlineCount() > 0 )
+    {
+        // The prune below opens these spokes as the first pass opened its own
+        landed.BooleanIntersection( rejected.second );
+        aFillPolys.BooleanAdd( landed );
+        knockoutsApplied = true;
+    }
 
     // Subtract different-net knockouts first, then re-prune min-width violations BEFORE
     // subtracting same-net knockouts.  The cached fill was already trimmed to the zone outline,

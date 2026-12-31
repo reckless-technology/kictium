@@ -286,6 +286,10 @@ private:
     // refiller's min-width cycle the way the smoothed outline buffers the initial one (#23790).
     std::map<std::pair<const ZONE*, PCB_LAYER_ID>, SHAPE_POLY_SET> m_sameNetApronCache;
 
+    // Spokes left out because the fill of a higher-priority zone covered their ends, and their copper after the trims
+    // of the fill.  The refill adds those which land.
+    std::map<std::pair<const ZONE*, PCB_LAYER_ID>, std::pair<SHAPE_POLY_SET, SHAPE_POLY_SET>> m_rejectedSpokeCache;
+
     // Refill result keyed by (zone, layer); value is the knockout-geometry hash + cached fill.
     // Hit lets an unchanged-knockout zone skip the refill subtract + prune.  Cleared each Fill().
     std::map<std::pair<const ZONE*, PCB_LAYER_ID>, std::pair<HASH_128, SHAPE_POLY_SET>> m_refillResultCache;
