@@ -25,6 +25,12 @@
 #include <pcb_utils/board_test_utils.h>
 #include <pcb_utils/board_file_utils.h>
 #include <board.h>
+#include <footprint.h>
+#include <pcb_shape.h>
+#include <fmt/format.h>
+#include <qa_utils/file_utils.h>
+#include <fstream>
+#include <numeric>
 #include <settings/settings_manager.h>
 
 
@@ -56,4 +62,65 @@ BOOST_DATA_TEST_CASE_F( SAVE_LOAD_TEST_FIXTURE, RegressionSaveLoadTests,
     KI_TEST::DumpBoardToFile( *m_board.get(), savePath.string() );
 
     std::unique_ptr<BOARD> board2 = KI_TEST::ReadBoardFromFileOrStream( savePath.string() );
+}
+
+
+// A turned footprint's polygon is kept in its own coordinates.  Saving worked it back from the board's rounded points,
+// which moved vertices by a nanometer with each save
+BOOST_AUTO_TEST_CASE( TurnedFootprintPolygonDoesNotDriftWithSaving )
+{
+    KI_TEST::SCOPED_TEMP_DIR    dir( wxS( "qa_polygon_drift" ) );
+    const std::filesystem::path authored = dir.Path() / "authored.kicad_pcb";
+    const std::filesystem::path saved = dir.Path() / "saved.kicad_pcb";
+    std::string                 points;
+
+    // Coordinates with no short binary form, so that turning them must round
+    for( int ii = 0; ii < 40; ++ii )
+    {
+        const double angle = ii * 2.0 * M_PI / 40;
+        points += fmt::format( " (xy {:.6f} {:.6f})", 3.000001 * std::cos( angle ), 2.000003 * std::sin( angle ) );
+    }
+
+    std::ofstream( authored ) << "(kicad_pcb (version 20240108) (generator \"pcbnew\")\n"
+                                 "  (layers (0 \"F.Cu\" signal) (31 \"B.Cu\" signal) (37 \"F.SilkS\" user))\n"
+                                 "  (footprint \"turned\" (layer \"F.Cu\") (at 100.000007 80.000003 37)\n"
+                                 "    (fp_poly (pts"
+                              << points
+                              << ") (stroke (width 0.1) (type solid)) (fill solid)"
+                                 " (layer \"F.SilkS\"))\n"
+                                 "  )\n)\n";
+
+    auto libraryPoints = []( BOARD& aBoard ) -> std::vector<VECTOR2I>
+    {
+        BOOST_REQUIRE_EQUAL( aBoard.Footprints().size(), 1 );
+
+        for( BOARD_ITEM* item : aBoard.Footprints().front()->GraphicalItems() )
+        {
+            if( PCB_SHAPE* shape = dynamic_cast<PCB_SHAPE*>( item ) )
+                return shape->GetLibPoly().COutline( 0 ).CPoints();
+        }
+
+        BOOST_FAIL( "the footprint has no polygon" );
+        return {};
+    };
+
+    std::unique_ptr<BOARD> board = KI_TEST::ReadBoardFromFileOrStream( authored.string() );
+    BOOST_REQUIRE( board );
+
+    const std::vector<VECTOR2I> original = libraryPoints( *board );
+
+    for( int save = 1; save <= 3; ++save )
+    {
+        KI_TEST::DumpBoardToFile( *board, saved.string() );
+        board = KI_TEST::ReadBoardFromFileOrStream( saved.string() );
+        BOOST_REQUIRE( board );
+
+        const std::vector<VECTOR2I> now = libraryPoints( *board );
+        BOOST_REQUIRE_EQUAL( now.size(), original.size() );
+
+        const size_t movedCount = std::inner_product( now.begin(), now.end(), original.begin(), size_t{ 0 },
+                                                      std::plus<>(), std::not_equal_to<>() );
+
+        BOOST_CHECK_MESSAGE( movedCount == 0, movedCount << " vertices had moved after save " << save );
+    }
 }

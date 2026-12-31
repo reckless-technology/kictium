@@ -260,6 +260,12 @@ public:
     VECTOR2I       GetLibraryBezierC2() const;
     SHAPE_POLY_SET GetLibraryPolyShape() const;
 
+    /**
+     * @return true if the library polygon still gives the board polygon exactly, so that a footprint's polygon can be
+     *         saved as it is, not worked back from the board's rounded points.
+     */
+    bool IsLibPolyCurrent() const;
+
     void RebakeFromLib();
 
     /**

@@ -1359,6 +1359,38 @@ void PCB_SHAPE::SyncLibPolyFromBoard()
 }
 
 
+bool PCB_SHAPE::IsLibPolyCurrent() const
+{
+    const FOOTPRINT* footprint = transformFp();
+
+    if( !footprint || m_libShape != SHAPE_T::POLY )
+        return false;
+
+    SHAPE_POLY_SET placed = m_libPoly;
+    transformPolyVertices( placed, footprint->GetTransform(), false );
+
+    const SHAPE_POLY_SET& board = GetPolyShape();
+
+    if( placed.OutlineCount() != board.OutlineCount() )
+        return false;
+
+    for( int ii = 0; ii < board.OutlineCount(); ++ii )
+    {
+        const SHAPE_LINE_CHAIN& a = placed.COutline( ii );
+        const SHAPE_LINE_CHAIN& b = board.COutline( ii );
+
+        // The points alone do not show an arc flattened in place, whose sampled vertices stay where they were
+        if( a.IsClosed() != b.IsClosed() || a.CPoints() != b.CPoints() || a.CShapes() != b.CShapes()
+            || a.CArcs() != b.CArcs() )
+        {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+
 VECTOR2I PCB_SHAPE::GetLibraryArcMid() const
 {
     if( m_libShape == SHAPE_T::ARC )
