@@ -78,10 +78,10 @@ void CREEPAGE_OVERLAY::clearOverlay()
 }
 
 
-void CREEPAGE_OVERLAY::Start( const std::vector<BOARD_ITEM*>& aMovingItems )
+wxString CREEPAGE_OVERLAY::Start( const std::vector<BOARD_ITEM*>& aMovingItems )
 {
     if( !m_enabled || aMovingItems.empty() )
-        return;
+        return wxEmptyString;
 
     std::map<PCB_LAYER_ID, std::set<int>> netsByLayer;
     std::set<const BOARD_ITEM*>           movingItems;
@@ -117,7 +117,7 @@ void CREEPAGE_OVERLAY::Start( const std::vector<BOARD_ITEM*>& aMovingItems )
     }
 
     if( netsByLayer.empty() )
-        return;
+        return wxEmptyString;
 
     BOARD*                      board = m_board;
     std::shared_ptr<DRC_ENGINE> drcEngine = m_drcEngine;
@@ -160,12 +160,22 @@ void CREEPAGE_OVERLAY::Start( const std::vector<BOARD_ITEM*>& aMovingItems )
 
         auto engine = std::make_unique<CREEPAGE_ENGINE>( *m_board );
         engine->SetMinGrooveWidth( m_minGrooveWidth );
-        engine->BeginInteractive( layer, affectedNets, movingItems, margin, constraintFn );
+
+        try
+        {
+            engine->BeginInteractive( layer, affectedNets, movingItems, margin, constraintFn );
+        }
+        catch( ... )
+        {
+            Stop();
+            return DRC_ENGINE::DescribeFailure( std::current_exception() );
+        }
+
         m_engines[layer] = { std::move( engine ), nearMargin };
     }
 
     if( m_engines.empty() )
-        return;
+        return wxEmptyString;
 
     if( !m_overlay )
     {
@@ -173,27 +183,37 @@ void CREEPAGE_OVERLAY::Start( const std::vector<BOARD_ITEM*>& aMovingItems )
     }
 
     m_active = true;
+    return wxEmptyString;
 }
 
 
-void CREEPAGE_OVERLAY::Update()
+wxString CREEPAGE_OVERLAY::Update()
 {
     if( !m_active || !m_overlay )
-        return;
+        return wxEmptyString;
 
     if( m_skipFrames > 0 )
     {
         --m_skipFrames;
-        return;
+        return wxEmptyString;
     }
 
     auto                         t0 = std::chrono::steady_clock::now();
     std::vector<CREEPAGE_RESULT> results;
 
-    for( auto& [layer, le] : m_engines )
+    try
     {
-        std::vector<CREEPAGE_RESULT> layerResults = le.m_engine->Update( le.m_nearMargin );
-        results.insert( results.end(), layerResults.begin(), layerResults.end() );
+        for( auto& [layer, le] : m_engines )
+        {
+            std::vector<CREEPAGE_RESULT> layerResults = le.m_engine->Update( le.m_nearMargin );
+            results.insert( results.end(), layerResults.begin(), layerResults.end() );
+        }
+    }
+    catch( ... )
+    {
+        // The session ends here, so a drag reports one failure and not one a frame
+        Stop();
+        return DRC_ENGINE::DescribeFailure( std::current_exception() );
     }
 
     double elapsedMs = std::chrono::duration<double, std::milli>( std::chrono::steady_clock::now() - t0 ).count();
@@ -232,6 +252,7 @@ void CREEPAGE_OVERLAY::Update()
     }
 
     m_view->Update( m_overlay.get() );
+    return wxEmptyString;
 }
 
 

@@ -65,6 +65,8 @@
 #include <properties/property.h>
 #include <properties/property_mgr.h>
 #include <drc/drc_cache_generator.h>
+#include <wx/intl.h>
+#include <wx/log.h>
 
 const wxString PCB_VIA_STITCH::DISPLAY_NAME = _HKI( "Via Stitching" );
 const wxString PCB_VIA_STITCH::GENERATOR_TYPE = wxS( "via_stitch" );
@@ -341,7 +343,7 @@ int PCB_VIA_STITCH::defaultViaDrill( const BOARD* aBoard ) const
 }
 
 
-bool PCB_VIA_STITCH::Update( GENERATOR_TOOL* aTool [[maybe_unused]], BOARD* aBoard, BOARD_COMMIT* aCommit )
+bool PCB_VIA_STITCH::Update( GENERATOR_TOOL* aTool, BOARD* aBoard, BOARD_COMMIT* aCommit )
 {
     if( !( GetFlags() & IN_EDIT ) )
         return false;
@@ -357,6 +359,8 @@ bool PCB_VIA_STITCH::Update( GENERATOR_TOOL* aTool [[maybe_unused]], BOARD* aBoa
     // Avoid accidentally calculating a grid offset change because we just changed layout modes
     const GRID_CONFIG currentConfig{ m_layout, m_mode, detectPitch };
     const bool        childrenAreOnThisGrid = m_childGridConfig == currentConfig;
+    const auto        previousGridConfig = m_childGridConfig;
+    const VECTOR2I    previousOriginOffset = m_originOffset;
 
     m_childGridConfig = currentConfig;
 
@@ -430,7 +434,20 @@ bool PCB_VIA_STITCH::Update( GENERATOR_TOOL* aTool [[maybe_unused]], BOARD* aBoa
 
     // Compute the set of grid cells where a via fits cleanly (DRC + same-net zone overlap).
     // TODO, we will use a cache grid
-    std::set<VECTOR2I> placementCells = buildPlacementCells( aBoard );
+    std::set<VECTOR2I> placementCells;
+
+    try
+    {
+        placementCells = buildPlacementCells( aBoard );
+    }
+    catch( ... )
+    {
+        // No via has been touched: put the grid back too, so the next update starts from where this one did
+        m_childGridConfig = previousGridConfig;
+        m_originOffset = previousOriginOffset;
+        showUpdateFailure( aTool, DRC_ENGINE::DescribeFailure( std::current_exception() ) );
+        return false;
+    }
 
     // Guard mode currently has to exclude by a proximity heuristic since we aren't using a grid.
     const int64_t guardExcludeRadiusSq = ( (int64_t) pitch / 4 ) * ( pitch / 4 );
@@ -911,6 +928,18 @@ VECTOR2I PCB_VIA_STITCH::positionForCell( const VECTOR2I& aCell, int aPitch ) co
 
     int xShift = ( m_layout == PCB_VIA_STITCH_LAYOUT::STAGGERED && ( ( aCell.y % 2 + 2 ) % 2 != 0 ) ) ? aPitch / 2 : 0;
     return VECTOR2I( aCell.x * aPitch + m_originOffset.x + xShift, aCell.y * aPitch + m_originOffset.y );
+}
+
+
+void PCB_VIA_STITCH::showUpdateFailure( GENERATOR_TOOL* aTool, const wxString& aFailure )
+{
+    wxString message = wxString::Format( _( "The stitching vias were not updated: %s" ), aFailure );
+    auto*    frame = aTool ? dynamic_cast<PCB_BASE_EDIT_FRAME*>( aTool->GetManager()->GetToolHolder() ) : nullptr;
+
+    if( frame )
+        frame->ShowInfoBarError( message );
+    else
+        wxLogError( wxS( "%s" ), message );
 }
 
 

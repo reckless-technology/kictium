@@ -33,6 +33,7 @@
 #include <board_commit.h>
 #include <board_design_settings.h>
 #include <drc/drc_engine.h>
+#include <drc/drc_task_wait.h>
 #include <footprint.h>
 #include <generators/pcb_via_stitch.h>
 #include <geometry/shape_circle.h>
@@ -51,6 +52,8 @@
 #include <pcb_utils/board_file_utils.h>
 #include <pcb_utils/board_test_utils.h>
 #include <qa_utils/wx_utils/unit_test_utils.h>
+
+#include <wx/log.h>
 
 BOOST_AUTO_TEST_SUITE( ViaStitch )
 
@@ -712,6 +715,43 @@ BOOST_FIXTURE_TEST_CASE( UpdateDeltaStability, STITCH_UPDATE_FIXTURE )
     std::set<KIID> second = childViaIds();
 
     BOOST_CHECK( first == second );
+}
+
+
+// The update reads the board through the DRC caches: a task which throws there leaves every via as it was (#1205)
+BOOST_FIXTURE_TEST_CASE( UpdateWhoseTaskThrowsChangesNoVia, STITCH_UPDATE_FIXTURE )
+{
+    regenerate();
+
+    const std::set<KIID> before = childViaIds();
+    m_stitch->SetPitch( pcbIUScale.mmToIU( 3 ) );
+
+    BOARD_COMMIT commit( m_dummyTool );
+    m_stitch->EditStart( nullptr, m_board.get(), &commit );
+
+    g_drcTaskProbeForTests = []()
+    {
+        throw std::runtime_error( "thrown on purpose" );
+    };
+
+    bool isUpdated = true;
+
+    {
+        wxLogNull silence; // there is no editor to tell, so it is logged
+        isUpdated = m_stitch->Update( nullptr, m_board.get(), &commit );
+    }
+
+    g_drcTaskProbeForTests = nullptr;
+
+    m_stitch->EditFinish( nullptr, m_board.get(), &commit );
+    commit.Push( wxT( "regen" ), SKIP_UNDO | SKIP_SET_DIRTY | SKIP_CONNECTIVITY );
+
+    BOOST_CHECK( !isUpdated );
+    BOOST_CHECK( childViaIds() == before );
+
+    // and the next one does the work
+    regenerate();
+    BOOST_CHECK( childViaIds() != before );
 }
 
 

@@ -295,6 +295,9 @@ private:
      */
     std::set<VECTOR2I> buildPlacementCells( BOARD* aBoard ) const;
 
+    /// Say why an update changed no via: in the editor's info bar, or in the log where there is no editor
+    static void showUpdateFailure( GENERATOR_TOOL* aTool, const wxString& aFailure );
+
     /**
      * Grabs all zones we need to consider for via placement.
      * Namely footprints can have zones (rule areas) for keepouts under them.

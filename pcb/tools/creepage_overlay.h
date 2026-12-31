@@ -27,6 +27,8 @@
 #include <memory>
 #include <vector>
 
+#include <wx/string.h>
+
 #include <layer_ids.h>
 
 #include <drc/drc_creepage_engine.h>
@@ -63,10 +65,12 @@ public:
 
     /// Begin a drag session for the given items, on every copper layer they occupy. No-op if not
     /// enabled.
-    void Start( const std::vector<BOARD_ITEM*>& aMovingItems );
+    /// @return empty, or why the session could not begin: there is then none.
+    [[nodiscard]] wxString Start( const std::vector<BOARD_ITEM*>& aMovingItems );
 
     /// Recompute and redraw at the items' current board positions.
-    void Update();
+    /// @return empty, or why the computation failed: the session has then ended.
+    [[nodiscard]] wxString Update();
 
     /// End the session and clear the overlay.
     void Stop();
