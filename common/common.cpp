@@ -247,6 +247,19 @@ wxString ExpandTextVars( const wxString& aSource, const std::function<bool( wxSt
                     continue;
                 }
 
+                if( isMathExpr )
+                {
+                    // A brace inside a quoted string is text, and does not count
+                    const size_t literalLength = ExpressionStringLiteralLength( aSource, i );
+
+                    if( literalLength > 0 )
+                    {
+                        token.append( aSource.Mid( i, literalLength ) );
+                        i += literalLength - 1;
+                        continue;
+                    }
+                }
+
                 if( aSource[i] == '{' )
                 {
                     braceDepth++;
