@@ -34,9 +34,12 @@ from an unmodified KiCad source tree built and installed the same way.  Then:
      from a schematic and a board (which loads the eeschema and pcbnew kiface modules by their own names), every
      program starts under a private Xvfb with a scratch home and has its kiface mapped, and each is stopped by its pid.
 
-Usage: check_kictium_install.py --kictium-prefix <dir> [--kicad-prefix <dir>] [--run] [--list <file>]
+Usage: check_kictium_install.py --kictium-prefix <dir> [--kicad-prefix <dir>] [--run] [--run-prefix <dir>]
+                                [--list <file>]
 
-Without --kicad-prefix, check 1 (the two packages share no path) is skipped.
+Without --kicad-prefix, check 1 (the two packages share no path) is skipped. --run-prefix is where the programs of
+check 3 are installed when that is not the prefix whose files are checked (a package installed in /usr, checked as
+extracted).
 """
 
 import argparse
@@ -394,6 +397,7 @@ def main():
     parser.add_argument( '--kictium-prefix', required = True )
     parser.add_argument( '--kicad-prefix', help = 'a KiCad install, for the no-shared-path check' )
     parser.add_argument( '--run', action = 'store_true' )
+    parser.add_argument( '--run-prefix', help = 'where the programs to run are installed (default: the Kictium prefix)' )
     parser.add_argument( '--list', help = 'write the two file lists beside this name (.kictium, .kicad)' )
     arguments = parser.parse_args()
 
@@ -419,7 +423,7 @@ def main():
         work = tempfile.mkdtemp( prefix = 'kictium-install-check-' )
 
         try:
-            failures += check_run( arguments.kictium_prefix, work )
+            failures += check_run( arguments.run_prefix or arguments.kictium_prefix, work )
         finally:
             shutil.rmtree( work, ignore_errors = True )
 

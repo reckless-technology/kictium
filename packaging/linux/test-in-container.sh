@@ -1,0 +1,241 @@
+#!/usr/bin/env bash
+#
+# This program source code file is part of Kictium, a free EDA CAD application derived from KiCad.
+#
+# Copyright Reckless Technology.
+#
+# This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
+# License as published by the Free Software Foundation, version 3 of the License.
+#
+# This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
+# warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+# details.
+#
+# You should have received a copy of the GNU General Public License along with this program.  If not, see
+# <https://www.gnu.org/licenses/>.
+#
+# SPDX-License-Identifier: GPL-3.0-only
+#
+# Run by test-debs.sh inside a throwaway container, as root. In this order, so that nothing installed for the test can
+# stand in for a dependency a package does not declare:
+#
+#   1. each package's control fields, its files (only in its own places) and its notices, before anything is installed;
+#   2. apt-get install --no-install-recommends of the packages alone, then every library every program needs found, and
+#      owned by a package that Depends names, and everything loaded at run time present and working;
+#   3. (full mode) Recommends and the test tools, tools/reckless/check_kictium_install.py --run on the installed
+#      programs, the menu entries, then removal, which must leave nothing of Kictium behind.
+#
+# Every failure of a stage is printed before the stage ends the run.
+set -euo pipefail
+
+mode=${1:-full}
+export DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8
+failures=0
+fail() { echo "FAIL: $*"; failures=$((failures + 1)); }
+stage_end() {
+    if [ "$failures" -ne 0 ]; then echo "test-debs: FAILED ($failures) in stage: $1"; exit 1; fi
+    echo "test-debs: passed stage: $1"
+}
+multiarch=x86_64-linux-gnu
+private_libraries=/usr/lib/$multiarch/kictium
+
+# The Docker image drops documentation and translations on install; a user's system does not.
+rm -f /etc/dpkg/dpkg.cfg.d/excludes
+
+debs=(/debs/*.deb)
+extracted=/tmp/x
+mkdir -p "$extracted"
+
+# ---- 1. the packages themselves -------------------------------------------------------------------------------------
+
+# The places each package may put a file, as extended regular expressions on the path without its leading slash.
+allowed_files() {
+    case "$1" in
+    kictium)
+        echo '^usr/bin/(kictium(-[a-z]+)?|_kictium-[a-z]+\.kiface)$'
+        echo "^usr/lib/$multiarch/kictium/"
+        echo '^usr/share/kictium/(demos|fonts|internat|plugins|resources|schemas|template|libwmf)/'
+        echo '^usr/share/kictium/(LIBRARIES-NOTICE\.txt|LICENSE\.CC-BY-SA-4\.0)$'
+        echo '^usr/share/doc/kictium/'
+        echo '^usr/share/applications/com\.recklesstechnology\.kictium[a-z.]*\.desktop$'
+        echo '^usr/share/icons/hicolor/[0-9a-z]+/(apps|mimetypes)/[^/]*kictium[^/]*\.(png|svg)$'
+        echo '^usr/share/mime/packages/[^/]*kictium[^/]*\.xml$'
+        echo '^usr/share/metainfo/com\.recklesstechnology\.kictium[a-z.]*\.metainfo\.xml$'
+        echo '^usr/share/bash-completion/completions/kictium-cli$'
+        echo '^usr/share/zsh/site-functions/_kictium-cli$'
+        ;;
+    kictium-libraries)
+        echo '^usr/share/kictium/(symbols|footprints|template)/'
+        echo '^usr/share/doc/kictium-libraries/'
+        ;;
+    kictium-3dmodels)
+        echo '^usr/share/kictium/3dmodels/'
+        echo '^usr/share/doc/kictium-3dmodels/'
+        ;;
+    esac
+}
+
+# The files each package must carry: without them it may not be given to anyone (GPL, CC-BY-SA) or does not work.
+required_files() {
+    case "$1" in
+    kictium)
+        printf '%s\n' usr/share/doc/kictium/{copyright,SOURCE-OFFER.txt,THIRD-PARTY-LICENSES.txt,LIBRARIES-NOTICE.txt} \
+            usr/share/doc/kictium/{NOTICE,LICENSE.GPLv3,LICENSE.CC-BY-SA-4.0} usr/share/kictium/LIBRARIES-NOTICE.txt \
+            usr/share/kictium/internat/de/kicad.mo
+        ;;
+    kictium-libraries | kictium-3dmodels)
+        printf '%s\n' "usr/share/doc/$1/copyright" "usr/share/doc/$1/LIBRARIES-NOTICE.txt" \
+            "usr/share/doc/$1/LICENSE.CC-BY-SA-4.0"
+        ;;
+    esac
+}
+
+declare -A deb_of
+for deb in "${debs[@]}"; do
+    package=$(dpkg-deb -f "$deb" Package)
+    deb_of[$package]=$deb
+    echo "== $package $(dpkg-deb -f "$deb" Version): $(du -h "$deb" | cut -f1) compressed," \
+        "$(dpkg-deb -f "$deb" Installed-Size) KiB installed"
+    case "$package" in
+    kictium) architecture=amd64 ;;
+    kictium-libraries | kictium-3dmodels) architecture=all ;;
+    *) fail "unknown package $package"; continue ;;
+    esac
+    [ "$(dpkg-deb -f "$deb" Architecture)" = "$architecture" ] || fail "$package is not Architecture: $architecture"
+    for field in Maintainer Description Version; do
+        [ -n "$(dpkg-deb -f "$deb" $field)" ] || fail "$package has no $field"
+    done
+    control=/tmp/control-$package
+    dpkg-deb -e "$deb" "$control"
+    for script in preinst postinst prerm postrm; do
+        [ ! -e "$control/$script" ] || fail "$package has a maintainer script, $script"
+    done
+    listing=/tmp/files-$package
+    dpkg-deb --fsys-tarfile "$deb" | tar -t | sed -e 's,^\./,,' | grep -v -e '/$' -e '^$' > "$listing" || true
+    [ -s "$listing" ] || fail "$package holds no file"
+    outside=$(grep -E -v -f <(allowed_files "$package") "$listing" || true)
+    [ -z "$outside" ] || fail "$package has $(echo "$outside" | wc -l) files outside its places, the first:" \
+        $(echo "$outside" | head -5)
+    while IFS= read -r required; do
+        grep -qxF "$required" "$listing" || fail "$package does not carry $required"
+    done < <(required_files "$package")
+    dpkg-deb -x "$deb" "$extracted"
+done
+[ -n "${deb_of[kictium]:-}" ] || [ "${#deb_of[@]}" -gt 0 ] || fail "no package"
+shared=$(cat /tmp/files-* | sort | uniq -d)
+[ -z "$shared" ] || fail "two packages hold the same file: $(echo "$shared" | head -5)"
+stage_end "package contents"
+
+# ---- 2. the dependencies --------------------------------------------------------------------------------------------
+
+apt-get update -qq
+apt-get install -y -qq --no-install-recommends "${debs[@]}" > /tmp/apt-install.log 2>&1 ||
+    { tail -30 /tmp/apt-install.log; fail "apt cannot install the packages"; }
+stage_end "apt install"
+
+if [ -n "${deb_of[kictium]:-}" ]; then
+    deb=${deb_of[kictium]}
+    names() { dpkg-deb -f "$deb" "$1" | tr ',|' '\n\n' | sed -e 's/(.*//' -e 's/[[:space:]]//g' -e '/^$/d'; }
+    depends=$(names Depends)
+    recommends=$(names Recommends)
+    echo "Depends: $(dpkg-deb -f "$deb" Depends)"
+    echo "Recommends: $(dpkg-deb -f "$deb" Recommends)"
+
+    elves=()
+    while IFS= read -r file; do
+        [ -f "/$file" ] && [ "$(head -c 4 "/$file" | od -An -c | tr -d ' ')" = '177ELF' ] && elves+=("/$file")
+    done < /tmp/files-kictium
+    echo "${#elves[@]} programs, kiface modules and libraries"
+    [ "${#elves[@]}" -ge 10 ] || fail "only ${#elves[@]} binaries in the program package"
+
+    for elf in "${elves[@]}"; do
+        missing=$(ldd "$elf" 2> /dev/null | grep 'not found' || true)
+        [ -z "$missing" ] || fail "$elf: $(echo $missing)"
+    done
+    stage_end "every library found"
+
+    # binutils comes after the check above, so that nothing of it can stand in for a missing library.
+    apt-get install -y -qq --no-install-recommends binutils > /tmp/apt-binutils.log 2>&1
+    # The names a program may depend on a library by, other than its owner's: what the library's own package says in
+    # its shlibs and symbols files (libjpeg.so.8 is in libjpeg-turbo8 and is depended on as libjpeg8).
+    names_for_library() { # <package> <soname>
+        local base=${2%%.so*} major=${2##*.so.}
+        cat /var/lib/dpkg/info/"$1".shlibs /var/lib/dpkg/info/"$1":*.shlibs 2> /dev/null |
+            awk -v base="$base" -v major="$major" '$1 == base && $2 == major {print $3}' || true
+        cat /var/lib/dpkg/info/"$1".symbols /var/lib/dpkg/info/"$1":*.symbols 2> /dev/null |
+            awk -v soname="$2" '$1 == soname {print $2}' || true
+    }
+    declare -A owner_of
+    for elf in "${elves[@]}"; do
+        resolved=$(ldd "$elf")
+        for soname in $(objdump -p "$elf" | awk '/NEEDED/ {print $2}'); do
+            path=$(echo "$resolved" | awk -v name="$soname" '$1 == name && $2 == "=>" {print $3; exit}')
+            [ -n "$path" ] || continue
+            case "$path" in "$private_libraries"/*) continue ;; /usr/bin/*) continue ;; esac
+            if [ -z "${owner_of[$soname]:-}" ]; then
+                real=$(readlink -f "$path")
+                owner=
+                for candidate in "$real" "${real#/usr}" "$path" "${path#/usr}"; do
+                    owner=$(dpkg -S "$candidate" 2> /dev/null | head -1 | cut -d: -f1) || true
+                    [ -z "$owner" ] || break
+                done
+                owner_of[$soname]=${owner:-nobody}
+                accepted=$(printf '%s\n' "${owner:-nobody}"; names_for_library "${owner:-nobody}" "$soname")
+                grep -qxF -f <(echo "$accepted") <<< "$depends" ||
+                    fail "$soname (of ${owner:-no package}), needed by ${elf##*/}, is not in Depends"
+            fi
+        done
+    done
+
+    # What is loaded at run time and so not linked: ldd knows nothing of it. package:field
+    for entry in libngspice0:Depends ngspice:Depends python3:Depends python3-venv:Depends librsvg2-common:Depends \
+        xsltproc:Recommends xdg-utils:Recommends; do
+        package=${entry%:*}
+        list=$depends
+        [ "${entry#*:}" = Depends ] || list=$(printf '%s\n%s' "$depends" "$recommends")
+        grep -qxF -- "$package" <<< "$list" || fail "$package is not in ${entry#*:}"
+    done
+    python3 -c 'import ctypes; ctypes.CDLL("libngspice.so.0")' || fail "libngspice.so.0 does not load"
+    [ -f "/usr/lib/$multiarch/ngspice/analog.cm" ] || fail "ngspice's code models are not installed"
+    python3 -m venv --system-site-packages /tmp/venv && /tmp/venv/bin/python3 -m pip --version > /dev/null ||
+        fail "python3 cannot make a virtual environment with pip, which plug-ins need"
+    compgen -G "/usr/lib/$multiarch/gdk-pixbuf-2.0/*/loaders/*svg*" > /dev/null || fail "no SVG image loader"
+    stage_end "dependencies"
+fi
+
+if [ "$mode" = quick ]; then
+    echo "test-debs: passed (quick: no program was started, nothing removed)"
+    exit 0
+fi
+
+# ---- 3. the programs, and removal -----------------------------------------------------------------------------------
+
+apt-get install -y -qq "${debs[@]}" xvfb xdotool desktop-file-utils appstream > /tmp/apt-tools.log 2>&1 ||
+    { tail -30 /tmp/apt-tools.log; fail "apt cannot install the recommended packages"; }
+stage_end "recommended packages and test tools"
+
+if [ -n "${deb_of[kictium]:-}" ]; then
+    useradd -m tester
+    su tester -c "python3 /repo/tools/reckless/check_kictium_install.py --kictium-prefix $extracted/usr \
+        --run-prefix /usr --run" || fail "check_kictium_install.py"
+    for entry in /usr/share/applications/com.recklesstechnology.kictium*.desktop; do
+        desktop-file-validate "$entry" || fail "desktop-file-validate $entry"
+    done
+    echo "-- appstreamcli (reported, not a failure)"
+    appstreamcli validate --no-net /usr/share/metainfo/com.recklesstechnology.kictium*.xml || true
+fi
+dpkg --verify "${!deb_of[@]}" | grep . && fail "installed files differ from the packages" || true
+stage_end "the programs"
+
+apt-get remove -y -qq "${!deb_of[@]}" > /tmp/apt-remove.log 2>&1 || fail "apt cannot remove the packages"
+left=$(find /usr /etc /opt /var/lib /var/cache -iname '*kictium*' ! -path '/var/lib/apt/*' ! -path '/var/lib/dpkg/*' \
+    ! -path '/var/cache/apt/*' 2> /dev/null || true)
+[ -z "$left" ] || fail "removal left: $(echo "$left" | head -20)"
+while IFS= read -r file; do
+    [ ! -e "/$file" ] && [ ! -L "/$file" ] || fail "removal left /$file"
+done < <(cat /tmp/files-* | head -100000)
+stale=$(grep -sl -i kictium /usr/share/applications/mimeinfo.cache /usr/share/mime/globs2 /usr/share/mime/icons \
+    /usr/share/mime/generic-icons /usr/share/icons/hicolor/icon-theme.cache || true)
+[ -z "$stale" ] || fail "caches still name Kictium after removal: $stale"
+stage_end "removal"
+echo "test-debs: passed"
