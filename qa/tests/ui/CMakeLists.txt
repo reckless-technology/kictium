@@ -201,6 +201,7 @@ kicad_add_ui_test( ui_sch_connections_pin_label case_sch_connections.py --scenar
 kicad_add_ui_test( ui_sch_edits_table_from_schematic_copy case_sch_edits.py --scenario table_from_schematic_copy )
 kicad_add_ui_test( ui_sch_edits_table_embed_discarded case_sch_edits.py --scenario table_embed_discarded )
 kicad_add_ui_test( ui_sch_edits_table_embed_applied case_sch_edits.py --scenario table_embed_applied )
+kicad_add_ui_test( ui_sch_edits_justify_then_turn case_sch_edits.py --scenario justify_then_turn )
 kicad_add_ui_test( ui_nudge_keys_sch     case_nudge_keys.py --editor sch )
 kicad_add_ui_test( ui_nudge_keys_pcb        case_nudge_keys.py --editor pcb )
 kicad_add_ui_test( ui_find_similar_pcb     case_find_similar_pcb.py )
