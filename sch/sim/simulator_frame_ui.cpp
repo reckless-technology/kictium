@@ -997,8 +997,7 @@ void SIMULATOR_FRAME_UI::InitWorkbook()
 
     if( !workbookFilename.IsEmpty() )
     {
-        wxFileName filename = workbookFilename;
-        filename.SetPath( m_schematicFrame->Prj().GetProjectPath() );
+        wxFileName filename = m_simulatorFrame->GetWorkbookFullPath( workbookFilename );
 
         if( !filename.FileExists() )
         {
