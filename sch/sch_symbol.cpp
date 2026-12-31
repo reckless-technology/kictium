@@ -3273,35 +3273,45 @@ bool SCH_SYMBOL::ResolveTextVar( const SCH_SHEET_PATH* aPath, wxString* token, c
         *token = GetRef( aPath, false );
         return true;
     }
-    else if( token->IsSameAs( wxT( "SYMBOL_LIBRARY" ) ) )
+    else if( token->StartsWith( wxT( "SYMBOL_" ) ) )
     {
-        *token = m_lib_id.GetUniStringLibNickname();
-        return true;
-    }
-    else if( token->IsSameAs( wxT( "SYMBOL_NAME" ) ) )
-    {
-        *token = m_lib_id.GetUniStringLibItemName();
-        return true;
-    }
-    else if( token->IsSameAs( wxT( "SYMBOL_DESCRIPTION" ) ) )
-    {
-        *token = GetShownDescription( INTERNAL, aDepth + 1 );
-        return true;
-    }
-    else if( token->IsSameAs( wxT( "SYMBOL_KEYWORDS" ) ) )
-    {
-        *token = GetShownKeyWords( INTERNAL, aDepth + 1 );
-        return true;
-    }
-    else if( token->IsSameAs( wxT( "SYMBOL_IS_POWER" ) ) )
-    {
-        *token = this->IsPower() ? wxString( wxS( "Power Symbol" ) ) : wxString( "" );
-        return true;
-    }
-    else if( token->IsSameAs( wxT( "SYMBOL_IS_LOCAL_POWER" ) ) )
-    {
-        *token = this->IsLocalPower() ? wxString( wxS( "Local Power Symbol" ) ) : wxString( "" );
-        return true;
+        // A variant may draw this symbol from another library symbol
+        const LIB_SYMBOL* alternate = GetVariantLibSymbol( aVariantName, *aPath );
+
+        if( token->IsSameAs( wxT( "SYMBOL_LIBRARY" ) ) )
+        {
+            *token = ( alternate ? alternate->GetLibId() : m_lib_id ).GetUniStringLibNickname();
+            return true;
+        }
+        else if( token->IsSameAs( wxT( "SYMBOL_NAME" ) ) )
+        {
+            *token = ( alternate ? alternate->GetLibId() : m_lib_id ).GetUniStringLibItemName();
+            return true;
+        }
+        else if( token->IsSameAs( wxT( "SYMBOL_DESCRIPTION" ) ) )
+        {
+            *token = alternate ? alternate->GetShownDescription( INTERNAL, aDepth + 1 )
+                               : GetShownDescription( INTERNAL, aDepth + 1 );
+            return true;
+        }
+        else if( token->IsSameAs( wxT( "SYMBOL_KEYWORDS" ) ) )
+        {
+            *token = alternate ? alternate->GetShownKeyWords( INTERNAL, aDepth + 1 )
+                               : GetShownKeyWords( INTERNAL, aDepth + 1 );
+            return true;
+        }
+        else if( token->IsSameAs( wxT( "SYMBOL_IS_POWER" ) ) )
+        {
+            const bool isPower = alternate ? alternate->IsPower() : IsPower();
+            *token = isPower ? wxString( wxS( "Power Symbol" ) ) : wxString( "" );
+            return true;
+        }
+        else if( token->IsSameAs( wxT( "SYMBOL_IS_LOCAL_POWER" ) ) )
+        {
+            const bool isLocalPower = alternate ? alternate->IsLocalPower() : IsLocalPower();
+            *token = isLocalPower ? wxString( wxS( "Local Power Symbol" ) ) : wxString( "" );
+            return true;
+        }
     }
     else if( token->IsSameAs( wxT( "EXCLUDE_FROM_BOM" ) ) )
     {
