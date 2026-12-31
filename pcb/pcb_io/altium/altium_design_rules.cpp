@@ -1523,7 +1523,11 @@ void ALTIUM_DESIGN_RULES::translate( const RULE& aRule )
         if( !applies )
             return note( aRule, wxT( "omitted" ), why );
 
-        wxString value = aRule.GetOr( wxT( "MINIMUMANNULARRING" ) );
+        // Altium writes MINIMUMRING
+        wxString value = aRule.GetOr( wxT( "MINIMUMRING" ) );
+
+        if( value.IsEmpty() )
+            value = aRule.GetOr( wxT( "MINIMUMANNULARRING" ) );
 
         if( value.IsEmpty() )
             value = aRule.GetOr( wxT( "MINLIMIT" ) );
@@ -1536,7 +1540,7 @@ void ALTIUM_DESIGN_RULES::translate( const RULE& aRule )
         add( aRule, wxT( "AnnularRing" ), { wxT( "annular_width (min " ) + mm( ring ) + wxT( ")" ) }, condition,
              wxEmptyString, 6 );
 
-        return ported( aRule, wxT( "annular ring " ) + mm( ring ) + wxT( " (record keys assumed: not in corpus)" ) );
+        return ported( aRule, wxT( "annular ring " ) + mm( ring ) );
     }
 
     if( kind == wxT( "BoardOutlineClearance" ) )

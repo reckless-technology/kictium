@@ -410,6 +410,20 @@ BOOST_AUTO_TEST_CASE( KindsAndDisabledRules )
 }
 
 
+/// Altium writes an annular ring rule's value as MINIMUMRING
+BOOST_AUTO_TEST_CASE( AnnularRingOfAltiumsKey )
+{
+    std::vector<ARULE6> rules = { rule( wxT( "MinimumAnnularRing" ), wxT( "Ring" ), 1, wxT( "All" ), wxT( "All" ),
+                                        { { wxT( "MINIMUMRING" ), wxT( "0.15mm" ) } } ) };
+
+    ALTIUM_RULES_BOARD_CONTEXT context = board();
+    ALTIUM_DESIGN_RULES        converter( rules, {}, context );
+
+    BOOST_CHECK( statusOf( converter, wxT( "Ring" ) ) == wxT( "ported" ) );
+    BOOST_CHECK( converter.FormatRules( wxT( "test" ) ).Contains( wxT( "annular_width (min 0.15mm)" ) ) );
+}
+
+
 /**
  * KiCad's board minimums are a floor under every rule, so they must come down to the smallest
  * value an enabled rule asks for.
