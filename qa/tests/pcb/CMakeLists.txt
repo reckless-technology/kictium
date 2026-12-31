@@ -175,6 +175,7 @@ set( QA_PCBNEW_SRCS
     test_complex_padstack_export.cpp
     test_padstack_clone.cpp
     test_gencad_export.cpp
+    test_variant_jobs.cpp
     test_idf_export.cpp
     test_exporter_rectangular_holes.cpp
     test_d356_export.cpp
