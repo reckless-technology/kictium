@@ -63,6 +63,8 @@ struct CUSTOM_RULE_CONTEXT
     int viaDiameter = 0;  ///< the default net class's
     int drillMinimum = 0; ///< the board's smallest hole
     int viaDrill = 0;     ///< the default net class's
+    int thermalGap = 0;   ///< the board's thermal relief gap
+    int spokeWidth = 0;   ///< and spoke width
 
     std::string copperScope; ///< the scope of everything on copper, which an edge clearance is for
 

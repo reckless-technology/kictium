@@ -988,6 +988,8 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
             context.drillMinimum = settings.m_MinThroughDrill;
             context.viaDrill = viaDrill;
             context.copperScope = copperScope;
+            context.thermalGap = settings.GetDefaultZoneSettings().m_ThermalReliefGap;
+            context.spokeWidth = settings.GetDefaultZoneSettings().m_ThermalReliefSpokeWidth;
             context.otherClearances = { clearance };
 
             if( zoneClearance > 0 )
