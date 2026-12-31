@@ -575,6 +575,60 @@ class CanvasTop( tuple ):
         return super().__new__( cls, ( x, y, width, height ) )
 
 
+def case_folders_parent():
+    """
+    The folder which holds each case's own folder. A case which types a full path makes GTK's file chooser list and
+    sort every folder along that path while the editor waits, so none of them may be one that others fill, above all
+    the temporary folder: with a few thousand files left there the editor was busy for more than a minute on a loaded
+    machine (#1223). Hence the user's cache folder, which is also the user's own (no other user's folder of the same
+    name can be in the way), short enough for the path of a Unix socket, and in no git repository, which the editors
+    would search upward from a project and find from a build tree. Its name holds no "kic":
+    case_kictium_isolation.py takes such a name in the real home's cache for the editor's doing.
+    """
+    cache = os.environ.get( 'XDG_CACHE_HOME' ) or os.path.join( os.path.expanduser( '~' ), '.cache' )
+    return os.path.join( os.path.abspath( cache ), 'eda-ui-cases' )
+
+
+def _lock_folder( path, operation ):
+    """A descriptor of the folder holding the flock named, which lasts until it is closed or the process ends."""
+    descriptor = os.open( path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW )
+
+    try:
+        fcntl.flock( descriptor, operation )
+    except OSError:
+        os.close( descriptor )
+        raise
+
+    return descriptor
+
+
+def make_case_folder( parent ):
+    """
+    Make a case's own folder and return ( its path, the lock which says that its case is alive ). A case removes its
+    folder itself; one which was killed outright leaves it behind, unlocked, and the next case to start removes it, so
+    that the parent holds little. The parent's lock keeps one case from removing another's folder before it is locked.
+    """
+    os.makedirs( parent, mode = 0o700, exist_ok = True )
+    parent_lock = _lock_folder( parent, fcntl.LOCK_EX )
+
+    try:
+        for name in os.listdir( parent ):
+            stale = os.path.join( parent, name )
+
+            try:
+                stale_lock = _lock_folder( stale, fcntl.LOCK_EX | fcntl.LOCK_NB )
+            except OSError:
+                continue  # its case is alive, or this is no folder
+
+            shutil.rmtree( stale, ignore_errors = True )
+            os.close( stale_lock )
+
+        folder = tempfile.mkdtemp( prefix = 'case-', dir = parent )
+        return folder, _lock_folder( folder, fcntl.LOCK_EX )
+    finally:
+        os.close( parent_lock )
+
+
 class UiSession:
     """
     One scratch environment: a private Xvfb, a scratch configuration and a copy of a demo project, and (after
@@ -605,6 +659,7 @@ class UiSession:
         # whole board there
         self.is_history_text_checked = True
         self.work_dir = None
+        self.work_dir_lock = None
         self.log_dir = None
         self.env = None
         self.captures = []
@@ -620,7 +675,7 @@ class UiSession:
     def __enter__( self ):
         check_prerequisites()
         os.makedirs( self.output_dir, exist_ok = True )
-        self.work_dir = tempfile.mkdtemp( prefix = 'kicad-ui-%s-' % self.case_name )
+        self.work_dir, self.work_dir_lock = make_case_folder( case_folders_parent() )
 
         # The editors' and the X server's logs go to memory where the machine has it (#998). The editor writes a trace
         # line every few milliseconds from its interface thread, and on a disk another job fills with writes the kernel
@@ -678,6 +733,10 @@ class UiSession:
         for directory in ( self.log_dir, self.work_dir ):
             if directory and os.path.isdir( directory ):
                 shutil.rmtree( directory, ignore_errors = True )
+
+        if self.work_dir_lock is not None:
+            os.close( self.work_dir_lock )
+            self.work_dir_lock = None
 
     def _start_xvfb( self ):
         """
