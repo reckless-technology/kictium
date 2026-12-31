@@ -49,6 +49,9 @@ public:
 
     ~SCH_EDITOR_CONTROL() {}
 
+    /// Drop the screens of copied sheets.  They belong to the schematic, which is about to be freed.
+    void ForgetClipboardSheets() { m_supplementaryClipboard.clear(); }
+
     int New( const TOOL_EVENT& aEvent );
     int Open( const TOOL_EVENT& aEvent );
     int Save( const TOOL_EVENT& aEvent );

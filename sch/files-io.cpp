@@ -250,6 +250,7 @@ bool SCH_EDIT_FRAME::OpenProjectFiles( const std::vector<wxString>& aFileSet, in
         ClearRepeatItemsList();
         SetScreen( nullptr );
         m_toolManager->GetTool<SCH_INSPECTION_TOOL>()->Reset( TOOL_BASE::SUPERMODEL_RELOAD );
+        releaseSchematic();
     }
 
     SetStatusText( wxEmptyString );
@@ -1013,6 +1014,7 @@ void SCH_EDIT_FRAME::OnImportProject()
 
     if( setProject )
     {
+        releaseSchematic();
         Schematic().SetProject( nullptr );
         GetSettingsManager()->UnloadProject( &Prj(), false );
 
