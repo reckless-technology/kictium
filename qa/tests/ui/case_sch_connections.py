@@ -190,7 +190,7 @@ def align_label( session ):
         session.check( ( '/SIG', frozenset( { 'R1.1' } ) ) in found,
                        'the name came off its wire: %s' % sorted( found ) )
 
-    edit( session, check, 'F8', select_all( session ) )
+    edit( session, check, 'F8', select_at( session, 108, 101.8 ) )
 
 
 def pin_label( session ):
