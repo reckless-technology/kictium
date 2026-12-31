@@ -435,6 +435,8 @@ class ThreadStates:
 
 # PR_SET_PDEATHSIG, from <sys/prctl.h>: the signal the kernel sends a process when the thread that started it ends
 PR_SET_PDEATHSIG = 1
+# Yama's "this process and its descendants may trace me" (linux/prctl.h)
+PR_SET_PTRACER = 0x59616d61
 
 _libc = ctypes.CDLL( ctypes.util.find_library( 'c' ), use_errno = True ) if sys.platform.startswith( 'linux' ) else None
 
@@ -446,6 +448,10 @@ def die_with_harness():
     harness's own cleanup, and the children would otherwise be re-parented to init and keep their memory for days.
     The signal is sent when the thread that started the child ends, so every such Popen runs on the main thread. A
     harness that died while the child was being forked has already gone, so the child checks for that and leaves.
+
+    It also lets the harness and its descendants trace the child, for record_stacks(): where Yama restricts tracing to a
+    process's ancestors (Ubuntu's default), a debugger the harness starts is the child's sibling and is refused. The
+    permission outlives exec, and a kernel without Yama ignores the call.
     """
     harness = os.getpid()
 
@@ -454,11 +460,69 @@ def die_with_harness():
             return
 
         _libc.prctl( PR_SET_PDEATHSIG, signal.SIGKILL, 0, 0, 0 )
+        _libc.prctl( PR_SET_PTRACER, harness, 0, 0, 0 )
 
         if os.getppid() != harness:
             os._exit( 1 )
 
     return in_child
+
+
+def _read_proc( path ):
+    try:
+        with open( path, 'r', errors = 'replace' ) as handle:
+            return handle.read().strip()
+    except OSError:
+        return '?'
+
+
+def _thread_lines( pid ):
+    """One line for each thread of pid: its id, name, state, processor ticks and the kernel function it sleeps in."""
+    lines = []
+
+    for thread in sorted( os.listdir( '/proc/%d/task' % pid ), key = int ):
+        base = '/proc/%d/task/%s/' % ( pid, thread )
+        # after the name's closing parenthesis: the state first, the user and system ticks twelfth and thirteenth
+        fields = _read_proc( base + 'stat' ).rpartition( ')' )[2].split()
+        ticks = '%s+%s' % ( fields[11], fields[12] ) if len( fields ) > 12 else '?'
+        lines.append( 'thread %s %s: state %s, ticks %s, in %s'
+                      % ( thread, _read_proc( base + 'comm' ), fields[0] if fields else '?', ticks,
+                          _read_proc( base + 'wchan' ) ) )
+
+    return lines
+
+
+def record_stacks( pid, path, timeout = 90 ):
+    """
+    Write to path what each thread of process pid is doing: first its state from /proc, then, where gdb is installed,
+    its call stack. For a failure that is already being reported, so it never raises: it returns path, or None when
+    nothing could be written, and what it could not read is said in the file.
+    """
+    try:
+        with open( path, 'w' ) as out:
+            # read before gdb attaches, which stops every thread
+            out.write( '\n'.join( _thread_lines( pid ) ) + '\n\n' )
+            out.flush()
+            debugger = shutil.which( 'gdb' )
+
+            if not debugger:
+                out.write( 'no call stacks: gdb is not installed\n' )
+                return path
+
+            # nothing from the user's gdb settings, and no symbol download from a server
+            command = [ debugger, '-nx', '-batch', '-iex', 'set debuginfod enabled off', '-iex', 'set pagination off',
+                        '-p', str( pid ), '-ex', 'thread apply all backtrace 64' ]
+
+            try:
+                subprocess.run( command, stdin = subprocess.DEVNULL, stdout = out, stderr = subprocess.STDOUT,
+                                timeout = timeout, preexec_fn = die_with_harness() )
+            except subprocess.TimeoutExpired:
+                out.write( '\ngdb was stopped after %.0f s\n' % timeout )
+
+        return path
+    except Exception as error:  # whatever goes wrong here must not take the place of the failure being reported
+        print( 'the stacks were not recorded: %s' % error )
+        return None
 
 
 def _stop_process( process, timeout = 5.0 ):
@@ -1263,7 +1327,8 @@ gtk-xft-dpi=98304
         wait_for() for the waits on the editor's input and processor time. When one gives up it says which step of the
         case was waiting, what the editor was doing over the last interval (processor ticks, milliseconds its threads
         ran or waited to run, bytes of input it had not read) and leaves the screen as it was, so that an editor that
-        is still working can be told from one that never read its input.
+        is still working can be told from one that never read its input, and writes what each of the editor's threads
+        was doing beside that picture (record_stacks).
         """
         try:
             wait_for( condition, timeout, description, interval = interval )
@@ -1278,10 +1343,12 @@ gtk-xft-dpi=98304
                 handle.write( self.grab( None ) )
 
             self.captures.append( path )
+            stacks = record_stacks( self.editor.pid, os.path.join( self.output_dir,
+                                                                   '%s.quiet_timeout.stacks.txt' % self.case_name ) )
             raise CaseFailure( '%s (step %s; over the last %.2f s the editor used %s ticks, its threads ran or waited '
-                               '%s ms, %s bytes of input were unread; screen: %s)'
+                               '%s ms, %s bytes of input were unread; screen: %s; threads: %s)'
                                % ( failure, step, interval, ticks, 'unknown' if busy is None else '%.1f' % busy,
-                                   unread, path ) )
+                                   unread, path, stacks or 'not recorded' ) )
 
     def wait_editor_quiet( self, interval = 0.25, quiet_intervals = 2, timeout = 60 ):
         """
