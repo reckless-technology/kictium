@@ -275,6 +275,10 @@ bool DRC_TEST_PROVIDER_CONNECTIVITY::Run()
         if( zone->IsCopperThieving() )
             continue;
 
+        // A zone with no net cannot be connected to anything, as copper poured for balance is not meant to be
+        if( zone->GetNetCode() <= 0 )
+            continue;
+
         for( const auto& [layer, layerIslands] : zoneIslands )
         {
             if( !IsCopperLayer( layer ) )

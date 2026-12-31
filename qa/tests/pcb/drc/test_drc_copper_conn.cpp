@@ -25,6 +25,7 @@
 #include <pad.h>
 #include <pcb_track.h>
 #include <pcb_marker.h>
+#include <zone.h>
 #include <footprint.h>
 #include <drc/drc_engine.h>
 #include <drc/drc_item.h>
@@ -106,4 +107,58 @@ BOOST_FIXTURE_TEST_CASE( DRCCopperConn, DRC_REGRESSION_TEST_FIXTURE )
                                            test.first, (int) violations.size(), test.second ) );
         }
     }
+}
+
+
+// A zone with no net cannot be connected to anything, so its fill is not reported as isolated copper.  The fill of a
+// zone whose net has nothing else still is.
+BOOST_FIXTURE_TEST_CASE( DRCIsolatedCopperIgnoresZonesWithoutNet, DRC_REGRESSION_TEST_FIXTURE )
+{
+    m_board = std::make_unique<BOARD>();
+
+    BOARD_DESIGN_SETTINGS& bds = m_board->GetDesignSettings();
+
+    bds.m_DRCEngine = std::make_shared<DRC_ENGINE>( m_board.get(), &bds );
+    bds.m_DRCEngine->InitEngine( wxFileName() );
+
+    m_board->Add( new NETINFO_ITEM( m_board.get(), wxT( "LONELY" ), 1 ) );
+
+    auto addZone = [&]( int aNet, int aLeft ) -> ZONE*
+    {
+        ZONE* zone = new ZONE( m_board.get() );
+
+        zone->SetLayer( F_Cu );
+        zone->SetNetCode( aNet );
+        zone->Outline()->NewOutline();
+
+        for( const auto& [x, y] : { std::pair( 0, 0 ), std::pair( 10, 0 ), std::pair( 10, 10 ), std::pair( 0, 10 ) } )
+            zone->Outline()->Append( pcbIUScale.mmToIU( aLeft + x ), pcbIUScale.mmToIU( y ) );
+
+        m_board->Add( zone );
+        return zone;
+    };
+
+    ZONE* noNetZone = addZone( NETINFO_LIST::UNCONNECTED, 0 );
+    ZONE* lonelyZone = addZone( 1, 50 );
+
+    KI_TEST::FillZones( m_board.get() );
+
+    BOOST_REQUIRE( !noNetZone->GetFilledPolysList( F_Cu )->IsEmpty() );
+    BOOST_REQUIRE( !lonelyZone->GetFilledPolysList( F_Cu )->IsEmpty() );
+
+    std::vector<KIID> isolated;
+
+    bds.m_DRCEngine->SetViolationHandler(
+            [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]],
+                 int                                       aLayer [[maybe_unused]],
+                 const std::function<void( PCB_MARKER* )>& aPathGenerator [[maybe_unused]] )
+            {
+                if( aItem->GetErrorCode() == DRCE_ISOLATED_COPPER )
+                    isolated.push_back( aItem->GetMainItemID() );
+            } );
+
+    bds.m_DRCEngine->RunTests( EDA_UNITS::MM, true, false );
+
+    BOOST_CHECK_EQUAL( std::count( isolated.begin(), isolated.end(), noNetZone->m_Uuid ), 0 );
+    BOOST_CHECK_EQUAL( std::count( isolated.begin(), isolated.end(), lonelyZone->m_Uuid ), 1 );
 }
