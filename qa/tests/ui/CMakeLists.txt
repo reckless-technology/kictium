@@ -94,6 +94,7 @@ foreach( scenario escape no )
     kicad_add_ui_test( ui_import_fewer_layers_${scenario} case_import_fewer_layers.py --scenario ${scenario} )
 endforeach()
 kicad_add_ui_test( ui_ipc2581_compress_overwrite case_ipc2581_compress_overwrite.py )
+kicad_add_ui_test( ui_pcm_failed_update        case_pcm_failed_update.py )
 kicad_add_ui_test( ui_positional_reannotate    case_positional_reannotate.py )
 kicad_add_ui_test( ui_rules_editor             case_rules_editor.py )
 # the rules editor case opens the editor twice and drives forty steps, one more than a case of one dialog does

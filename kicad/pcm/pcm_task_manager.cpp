@@ -28,6 +28,7 @@
 #include <wx_filename.h>
 #include <wxstream_helper.h>
 
+#include <algorithm>
 #include <fstream>
 #include <thread>
 #include <unordered_set>
@@ -200,36 +201,28 @@ PCM_TASK_MANAGER::STATUS PCM_TASK_MANAGER::installDownloadedPackage( const PCM_P
     }
     else
     {
-        if( isUpdate )
-        {
-            m_reporter->PCMReport( wxString::Format( _( "Removing previous version of package '%s'." ), aPackage.name ),
-                                   RPT_SEVERITY_INFO );
-
-            deletePackageDirectories( aPackage.identifier, keep_on_update );
-        }
-
         m_reporter->PCMReport( wxString::Format( _( "Installing package '%s'." ), aPackage.name ), RPT_SEVERITY_INFO );
 
-        if( extract( aFilePath.GetFullPath(), aPackage.identifier, true ) )
-        {
-            m_pcm->MarkInstalled( aPackage, pkgver->version, aRepositoryId );
-        }
-        else
-        {
-            // Cleanup possibly partially extracted package
-            deletePackageDirectories( aPackage.identifier );
-        }
+        const bool isInstalled =
+                installArchive( aFilePath.GetFullPath(), aPackage.identifier, true, isUpdate, keep_on_update );
+
+        wxRemoveFile( aFilePath.GetFullPath() );
+
+        if( !isInstalled )
+            return PCM_TASK_MANAGER::STATUS::FAILED;
+
+        m_pcm->MarkInstalled( aPackage, pkgver->version, aRepositoryId );
 
         std::unique_lock lock( m_changed_package_types_guard );
         m_changed_package_types.insert( aPackage.type );
     }
 
-    wxRemoveFile( aFilePath.GetFullPath() );
     return PCM_TASK_MANAGER::STATUS::SUCCESS;
 }
 
 
-bool PCM_TASK_MANAGER::extract( const wxString& aFilePath, const wxString& aPackageId, bool isMultiThreaded )
+bool PCM_TASK_MANAGER::extract( const wxString& aFilePath, const wxString& aPackageId, bool isMultiThreaded,
+                                const wxString& aRoot )
 {
     wxFFileInputStream stream( aFilePath );
     wxZipInputStream   zip( stream );
@@ -275,13 +268,12 @@ bool PCM_TASK_MANAGER::extract( const wxString& aFilePath, const wxString& aPack
         // Transform paths from
         // <PackageRoot>/$folder/$contents
         // To
-        // $KICAD7_3RD_PARTY/$folder/$package_id/$contents
+        // $KICAD7_3RD_PARTY/$folder/$package_id/$contents, under aRoot
         path_parts.Insert( clean_package_id, 1 );
 
         wxFileName target;
 
-        if( !WX_FILENAME::ResolveArchiveEntryPath( m_pcm->Get3rdPartyPath(), wxJoin( path_parts, '/', (wxChar) 0 ),
-                                                   target ) )
+        if( !WX_FILENAME::ResolveArchiveEntryPath( aRoot, wxJoin( path_parts, '/', (wxChar) 0 ), target ) )
         {
             m_reporter->PCMReport( wxString::Format( _( "Package archive entry '%s' would be extracted outside "
                                                         "of the package directory." ),
@@ -442,20 +434,10 @@ PCM_TASK_MANAGER::STATUS PCM_TASK_MANAGER::InstallFromFile( wxWindow* aParent, c
     m_reporter->Show();
 #endif
 
-    if( isUpdate )
-    {
-        m_reporter->PCMReport( wxString::Format( _( "Removing previous version of package '%s'." ), package.name ),
-                               RPT_SEVERITY_INFO );
-
-        deletePackageDirectories( package.identifier, keep_on_update );
-    }
-
-    const bool extracted = extract( aFilePath, package.identifier, false );
+    const bool extracted = installArchive( aFilePath, package.identifier, false, isUpdate, keep_on_update );
 
     if( extracted )
         m_pcm->MarkInstalled( package, package.versions[0].version, "" );
-    else
-        deletePackageDirectories( package.identifier ); // Cleanup partial extraction
 
     m_reporter->SetFinished();
     m_pcm->ShowApiEnablePromptIfNeeded();
@@ -501,26 +483,154 @@ public:
 };
 
 
-void PCM_TASK_MANAGER::deletePackageDirectories( const wxString& aPackageId, const std::forward_list<wxRegEx>& aKeep )
+bool PCM_TASK_MANAGER::installArchive( const wxString& aFilePath, const wxString& aPackageId, bool isMultiThreaded,
+                                       bool isUpdate, const std::forward_list<wxRegEx>& aKeep )
+{
+    wxString clean_package_id = aPackageId;
+    clean_package_id.Replace( '.', '_' );
+
+    const wxString thirdParty = m_pcm->Get3rdPartyPath();
+    const int      path_prefix_len = thirdParty.Length();
+
+    // In the 3rd party directory, so that putting the package in place is a rename; no library is looked for there
+    wxFileName staging( thirdParty, "" );
+    staging.AppendDir( wxS( ".staging-" ) + clean_package_id );
+
+    auto packageDirectory = [&]( wxFileName aRoot, const wxString& aDir )
+    {
+        aRoot.AppendDir( aDir );
+        aRoot.AppendDir( clean_package_id );
+        return aRoot.GetPath();
+    };
+
+    auto isKept = [&]( const wxString& aFile )
+    {
+        if( !isUpdate )
+            return true;
+
+        wxString relative = aFile.Mid( path_prefix_len );
+        relative.Replace( "\\", "/" );
+
+        return std::any_of( aKeep.begin(), aKeep.end(),
+                            [&]( const wxRegEx& re )
+                            {
+                                return re.Matches( relative );
+                            } );
+    };
+
+    // The installed files which outlive the new version go in beside it
+    auto carryOver = [&]( const wxString& aOld, const wxString& aFresh )
+    {
+        std::vector<wxString> files;
+        std::vector<wxString> dirs;
+        PATH_COLLECTOR        collector( files, dirs );
+
+        wxDir( aOld ).Traverse( collector, wxEmptyString, wxDIR_DEFAULT | wxDIR_NO_FOLLOW );
+
+        for( const wxString& file : files )
+        {
+            const wxString target = aFresh + file.Mid( aOld.Length() );
+
+            if( wxFileExists( target ) || !isKept( file ) )
+                continue;
+
+            if( !wxFileName::Mkdir( wxPathOnly( target ), wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL )
+                || !wxCopyFile( file, target ) )
+            {
+                return false;
+            }
+        }
+
+        return true;
+    };
+
+    wxFileName aside = staging;
+    aside.AppendDir( wxS( "previous" ) );
+
+    // Left by a replacement which could not be undone, and then the only copy
+    if( aside.DirExists() )
+    {
+        m_reporter->PCMReport( wxString::Format( _( "Failed to replace directory %s" ), aside.GetPath() ),
+                               RPT_SEVERITY_ERROR );
+        return false;
+    }
+
+    if( staging.DirExists() )
+        staging.Rmdir( wxPATH_RMDIR_RECURSIVE );
+
+    bool isInstalled = extract( aFilePath, aPackageId, isMultiThreaded, staging.GetPath() );
+
+    // Old and new places of every directory moved so far, to move back if one cannot be
+    std::vector<std::pair<wxString, wxString>> moves;
+
+    auto move = [&]( const wxString& aFrom, const wxString& aTo )
+    {
+        if( !wxFileName::Mkdir( wxPathOnly( aTo ), wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL ) || !wxRenameFile( aFrom, aTo ) )
+            return false;
+
+        moves.emplace_back( aFrom, aTo );
+        return true;
+    };
+
+    if( isInstalled && isUpdate )
+    {
+        m_reporter->PCMReport( wxString::Format( _( "Removing previous version of package '%s'." ), aPackageId ),
+                               RPT_SEVERITY_INFO );
+    }
+
+    for( const wxString& dir : PCM_PACKAGE_DIRECTORIES )
+    {
+        if( !isInstalled )
+            break;
+
+        const wxString installed = packageDirectory( wxFileName( thirdParty, "" ), dir );
+        const wxString fresh = packageDirectory( staging, dir );
+
+        if( wxDirExists( installed ) )
+        {
+            // Installing over a directory the archive says nothing of leaves it alone
+            if( !isUpdate && !wxDirExists( fresh ) )
+                continue;
+
+            isInstalled = carryOver( installed, fresh ) && move( installed, packageDirectory( aside, dir ) );
+        }
+
+        if( isInstalled && wxDirExists( fresh ) )
+            isInstalled = move( fresh, installed );
+
+        if( !isInstalled )
+        {
+            m_reporter->PCMReport( wxString::Format( _( "Failed to replace directory %s" ), installed ),
+                                   RPT_SEVERITY_ERROR );
+        }
+    }
+
+    if( !isInstalled )
+    {
+        for( auto it = moves.rbegin(); it != moves.rend(); ++it )
+        {
+            if( !wxRenameFile( it->second, it->first ) )
+            {
+                // The only copy: leave it where it is, and say where
+                m_reporter->PCMReport( wxString::Format( _( "Failed to replace directory %s" ), it->second ),
+                                       RPT_SEVERITY_ERROR );
+                return false;
+            }
+        }
+    }
+
+    if( staging.DirExists() )
+        staging.Rmdir( wxPATH_RMDIR_RECURSIVE );
+
+    return isInstalled;
+}
+
+
+void PCM_TASK_MANAGER::deletePackageDirectories( const wxString& aPackageId )
 {
     // Namespace delimiter changed on disk to allow flat loading of Python modules
     wxString clean_package_id = aPackageId;
     clean_package_id.Replace( '.', '_' );
-
-    int path_prefix_len = m_pcm->Get3rdPartyPath().Length();
-
-    auto sort_func = []( const wxString& a, const wxString& b )
-    {
-        if( a.length() > b.length() )
-            return true;
-        if( a.length() < b.length() )
-            return false;
-
-        if( a != b )
-            return a < b;
-
-        return false;
-    };
 
     for( const wxString& dir : PCM_PACKAGE_DIRECTORIES )
     {
@@ -533,53 +643,10 @@ void PCM_TASK_MANAGER::deletePackageDirectories( const wxString& aPackageId, con
 
         m_reporter->PCMReport( wxString::Format( _( "Removing directory %s" ), d.GetPath() ), RPT_SEVERITY_INFO );
 
-        if( aKeep.empty() )
+        if( !d.Rmdir( wxPATH_RMDIR_RECURSIVE ) )
         {
-            if( !d.Rmdir( wxPATH_RMDIR_RECURSIVE ) )
-            {
-                m_reporter->PCMReport( wxString::Format( _( "Failed to remove directory %s" ), d.GetPath() ),
-                                       RPT_SEVERITY_ERROR );
-            }
-        }
-        else
-        {
-            std::vector<wxString> files;
-            std::vector<wxString> dirs;
-            PATH_COLLECTOR        collector( files, dirs );
-
-            wxDir( d.GetFullPath() ).Traverse( collector, wxEmptyString, wxDIR_DEFAULT | wxDIR_NO_FOLLOW );
-
-            // Do a poor mans post order traversal by sorting paths in reverse length order
-            std::sort( files.begin(), files.end(), sort_func );
-            std::sort( dirs.begin(), dirs.end(), sort_func );
-
-            // Delete files that don't match any of the aKeep regexs
-            for( const wxString& file : files )
-            {
-                bool del = true;
-
-                for( const wxRegEx& re : aKeep )
-                {
-                    wxString tmp = file.Mid( path_prefix_len );
-                    tmp.Replace( "\\", "/" );
-
-                    if( re.Matches( tmp ) )
-                    {
-                        del = false;
-                        break;
-                    }
-                }
-
-                if( del )
-                    wxRemoveFile( file );
-            }
-
-            // Delete any empty dirs
-            for( const wxString& empty_dir : dirs )
-            {
-                wxFileName dname( empty_dir, "" );
-                dname.Rmdir(); // not passing any flags here will only remove empty directories
-            }
+            m_reporter->PCMReport( wxString::Format( _( "Failed to remove directory %s" ), d.GetPath() ),
+                                   RPT_SEVERITY_ERROR );
         }
     }
 }
