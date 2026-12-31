@@ -333,6 +333,9 @@ FOOTPRINT* GPCB_FPL_CACHE::parseFOOTPRINT( LINE_READER* aLineReader )
     parseParameters( parameters, aLineReader );
     paramCnt = parameters.GetCount();
 
+    if( parameters.IsEmpty() )
+        THROW_IO_ERRORF( _( "Unexpected end of file in '%s'." ), aLineReader->GetSource() );
+
     /* From the Geda PCB documentation, valid Element definitions:
      *   Element [SFlags "Desc" "Name" "Value" MX MY TX TY TDir TScale TSFlags]
      *   Element (NFlags "Desc" "Name" "Value" MX MY TX TY TDir TScale TNFlags)
@@ -732,6 +735,10 @@ void GPCB_FPL_CACHE::parseParameters( wxArrayString& aParameterList, LINE_READER
         case '\r':
             // Element descriptions can span multiple lines.
             line = aLineReader->ReadLine();
+
+            if( !line )
+                THROW_IO_ERRORF( _( "Unexpected end of file in '%s'." ), aLineReader->GetSource() );
+
             KI_FALLTHROUGH;
 
         case '\t':

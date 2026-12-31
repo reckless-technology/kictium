@@ -275,12 +275,19 @@ bool PCB_IO_MGR::ConvertLibrary( const std::map<std::string, UTF8>& aOldFileProp
 
         for( const wxString& fpName : fpNames )
         {
-            std::unique_ptr<const FOOTPRINT> fp(
-                    oldFilePI->GetEnumeratedFootprint( aOldFilePath, fpName, &aOldFileProps ) );
+            const FOOTPRINT* fp = oldFilePI->GetEnumeratedFootprint( aOldFilePath, fpName, &aOldFileProps );
+
+            // A caching plugin keeps ownership and frees the footprint with its cache
+            std::unique_ptr<const FOOTPRINT> owned( oldFilePI->CachesEnumeratedFootprints() ? nullptr : fp );
 
             try
             {
-                kicadPI->FootprintSave( aNewFilePath, fp.get(), &props );
+                if( !fp )
+                {
+                    THROW_IO_ERRORF( _( "Footprint '%s' was not found in library '%s'." ), fpName, aOldFilePath );
+                }
+
+                kicadPI->FootprintSave( aNewFilePath, fp, &props );
             }
             catch( ... )
             {
