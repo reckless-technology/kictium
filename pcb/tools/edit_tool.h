@@ -265,6 +265,12 @@ public:
      */
     static void PadFilter( const VECTOR2I&, GENERAL_COLLECTOR& aCollector, PCB_SELECTION_TOOL* sTool );
 
+    /**
+     * Return true for a command which moves items, or finds one and so changes the selection.  A tool which holds an
+     * item it has not yet added to the board refuses these.
+     */
+    static bool IsMoveOrFindAction( const TOOL_EVENT& aEvent );
+
 private:
     /// Set up handlers for various events.
     void setTransitions() override;

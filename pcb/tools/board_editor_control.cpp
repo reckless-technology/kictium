@@ -1706,7 +1706,9 @@ int BOARD_EDITOR_CONTROL::PlaceFootprint( const TOOL_EVENT& aEvent )
             // Calling 'Properties' action clears the selection, so we need to restore it
             reselect = true;
         }
-        else if( fp && ( ZONE_FILLER_TOOL::IsZoneFillAction( evt ) || evt->IsAction( &ACTIONS::redo ) ) )
+        else if( fp
+                 && ( ZONE_FILLER_TOOL::IsZoneFillAction( evt ) || EDIT_TOOL::IsMoveOrFindAction( *evt )
+                      || evt->IsAction( &ACTIONS::redo ) ) )
         {
             wxBell();
         }

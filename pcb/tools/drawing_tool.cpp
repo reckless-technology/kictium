@@ -68,6 +68,7 @@
 #include <tools/pour_placement_pause.h>
 #include <zone_pour_state.h>
 #include <pcb_base_edit_frame.h>
+#include <tools/edit_tool.h>
 #include <tools/zone_filler_tool.h>
 #include <view/view.h>
 #include <widgets/appearance_controls.h>
@@ -1099,7 +1100,9 @@ int DRAWING_TOOL::PlaceReferenceImage( const TOOL_EVENT& aEvent )
         {
             cleanup();
         }
-        else if( image && ( ZONE_FILLER_TOOL::IsZoneFillAction( evt ) || evt->IsAction( &ACTIONS::redo ) ) )
+        else if( image
+                 && ( ZONE_FILLER_TOOL::IsZoneFillAction( evt ) || EDIT_TOOL::IsMoveOrFindAction( *evt )
+                      || evt->IsAction( &ACTIONS::redo ) ) )
         {
             wxBell();
         }
@@ -1394,7 +1397,9 @@ int DRAWING_TOOL::PlaceText( const TOOL_EVENT& aEvent )
             selection().SetReferencePoint( cursorPos );
             m_view->Update( &selection() );
         }
-        else if( text && ( ZONE_FILLER_TOOL::IsZoneFillAction( evt ) || evt->IsAction( &ACTIONS::redo ) ) )
+        else if( text
+                 && ( ZONE_FILLER_TOOL::IsZoneFillAction( evt ) || EDIT_TOOL::IsMoveOrFindAction( *evt )
+                      || evt->IsAction( &ACTIONS::redo ) ) )
         {
             wxBell();
         }
@@ -1626,7 +1631,9 @@ int DRAWING_TOOL::DrawTable( const TOOL_EVENT& aEvent )
             m_view->Update( &selection() );
             frame()->SetMsgPanel( table );
         }
-        else if( table && ( ZONE_FILLER_TOOL::IsZoneFillAction( evt ) || evt->IsAction( &ACTIONS::redo ) ) )
+        else if( table
+                 && ( ZONE_FILLER_TOOL::IsZoneFillAction( evt ) || EDIT_TOOL::IsMoveOrFindAction( *evt )
+                      || evt->IsAction( &ACTIONS::redo ) ) )
         {
             wxBell();
         }
@@ -2243,7 +2250,9 @@ int DRAWING_TOOL::DrawDimension( const TOOL_EVENT& aEvent )
 
             m_view->Update( &preview );
         }
-        else if( dimension && ( ZONE_FILLER_TOOL::IsZoneFillAction( evt ) || evt->IsAction( &ACTIONS::redo ) ) )
+        else if( dimension
+                 && ( ZONE_FILLER_TOOL::IsZoneFillAction( evt ) || EDIT_TOOL::IsMoveOrFindAction( *evt )
+                      || evt->IsAction( &ACTIONS::redo ) ) )
         {
             wxBell();
         }
@@ -3350,7 +3359,9 @@ bool DRAWING_TOOL::drawShape( const TOOL_EVENT& aTool, PCB_SHAPE** aGraphic, std
             m_view->Update( &m_preview );
             frame()->SetMsgPanel( graphic );
         }
-        else if( started && ( ZONE_FILLER_TOOL::IsZoneFillAction( evt ) || evt->IsAction( &ACTIONS::redo ) ) )
+        else if( started
+                 && ( ZONE_FILLER_TOOL::IsZoneFillAction( evt ) || EDIT_TOOL::IsMoveOrFindAction( *evt )
+                      || evt->IsAction( &ACTIONS::redo ) ) )
         {
             wxBell();
         }
@@ -3730,7 +3741,9 @@ SHAPE_DRAW_RESULT DRAWING_TOOL::drawManagedShape( const TOOL_EVENT& aTool, std::
             m_view->Update( &aBehavior.GetAssistant() );
             evt->SetPassEvent();
         }
-        else if( started && ( ZONE_FILLER_TOOL::IsZoneFillAction( evt ) || evt->IsAction( &ACTIONS::redo ) ) )
+        else if( started
+                 && ( ZONE_FILLER_TOOL::IsZoneFillAction( evt ) || EDIT_TOOL::IsMoveOrFindAction( *evt )
+                      || evt->IsAction( &ACTIONS::redo ) ) )
         {
             wxBell();
         }
@@ -4338,7 +4351,9 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
         {
             polyGeomMgr.SetCursorPosition( cursorPos );
         }
-        else if( started && ( ZONE_FILLER_TOOL::IsZoneFillAction( evt ) || evt->IsAction( &ACTIONS::redo ) ) )
+        else if( started
+                 && ( ZONE_FILLER_TOOL::IsZoneFillAction( evt ) || EDIT_TOOL::IsMoveOrFindAction( *evt )
+                      || evt->IsAction( &ACTIONS::redo ) ) )
         {
             wxBell();
         }

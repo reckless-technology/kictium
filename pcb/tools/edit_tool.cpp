@@ -4169,6 +4169,25 @@ int EDIT_TOOL::Increment( const TOOL_EVENT& aEvent )
 }
 
 
+bool EDIT_TOOL::IsMoveOrFindAction( const TOOL_EVENT& aEvent )
+{
+    static const TOOL_ACTION* const actions[] = { &PCB_ACTIONS::move,
+                                                  &PCB_ACTIONS::moveIndividually,
+                                                  &PCB_ACTIONS::moveWithReference,
+                                                  &PCB_ACTIONS::moveExact,
+                                                  &PCB_ACTIONS::packAndMoveFootprints,
+                                                  &ACTIONS::find,
+                                                  &ACTIONS::findNext,
+                                                  &ACTIONS::findPrevious };
+
+    return std::ranges::any_of( actions,
+                                [&]( const TOOL_ACTION* aAction )
+                                {
+                                    return aEvent.IsAction( aAction );
+                                } );
+}
+
+
 void EDIT_TOOL::PadFilter( const VECTOR2I&, GENERAL_COLLECTOR& aCollector, PCB_SELECTION_TOOL* sTool [[maybe_unused]] )
 {
     for( int i = aCollector.GetCount() - 1; i >= 0; i-- )
