@@ -1811,6 +1811,53 @@ BOOST_AUTO_TEST_CASE( FillKeepsClearOfFootprintFields )
 }
 
 
+// A spoke at an angle to an oval pad ends just past the thermal gap around the pad's own shape.  Sized from the box
+// around the pad it would reach into the clearance of a track which only passes nearby, and be left out.
+BOOST_AUTO_TEST_CASE( OvalPadKeepsItsAngledSpokes )
+{
+    MADE_UP_BOARD  made;
+    const VECTOR2I center = MADE_UP_BOARD::At( 100, 100 );
+    PAD*           pad = made.AddPad( made.AddFootprint(), 1, PAD_SHAPE::OVAL, center, 3.0, 3.2 );
+
+    pad->SetThermalSpokeAngle( PADSTACK::ALL_LAYERS, ANGLE_45 );
+
+    PCB_TRACK* track = new PCB_TRACK( made.m_board.get() );
+
+    track->SetLayer( F_Cu );
+    track->SetWidth( pcbIUScale.mmToIU( 0.2 ) );
+    track->SetStart( MADE_UP_BOARD::At( 100, 95.7 ) );
+    track->SetEnd( MADE_UP_BOARD::At( 105, 100.7 ) );
+    made.m_board->Add( track );
+    track->SetNetCode( 2 );
+
+    ZONE* zone = made.AddZone( 1, 94, 94, 106, 106 );
+
+    KI_TEST::FillZones( made.m_board.get() );
+
+    // Count where the copper crosses a line drawn round the middle of the thermal gap: two edges for each spoke
+    SHAPE_POLY_SET middleOfGap;
+    pad->TransformShapeToPolygon( middleOfGap, F_Cu, zone->GetThermalReliefGap() / 2, ARC_LOW_DEF, ERROR_OUTSIDE );
+
+    std::shared_ptr<SHAPE_POLY_SET> fill = zone->GetFilledPolysList( F_Cu );
+    std::vector<VECTOR2I>           spokeEdges;
+
+    for( int ii = 0; ii < fill->OutlineCount(); ++ii )
+    {
+        std::vector<SHAPE_LINE_CHAIN::INTERSECTION> crossings;
+
+        fill->Outline( ii ).Intersect( middleOfGap.Outline( 0 ), crossings );
+
+        for( const SHAPE_LINE_CHAIN::INTERSECTION& crossing : crossings )
+        {
+            if( !alg::contains( spokeEdges, crossing.p ) )
+                spokeEdges.push_back( crossing.p );
+        }
+    }
+
+    BOOST_CHECK_EQUAL( spokeEdges.size(), 8 );
+}
+
+
 /**
  * Verify zone fills clear PTH pads on different nets.
  *

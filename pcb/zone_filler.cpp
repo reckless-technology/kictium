@@ -3829,6 +3829,53 @@ void ZONE_FILLER::buildThermalSpokes( const ZONE* aZone, PCB_LAYER_ID aLayer,
             }
         };
 
+        // Spokes at an angle to a pad with rounded or cut corners: the box around such a pad reaches well past the pad
+        // there, so each of the spoke's three end points is put just past the thermal gap round the pad's own shape.
+        auto buildSpokesToOutline = [&]( const SHAPE_POLY_SET& aThermalOutline, EDA_ANGLE aAngle )
+        {
+            const int reach = 2 * aThermalOutline.BBox().GetSizeMax();
+
+            for( int quadrant = 0; quadrant < 4; ++quadrant )
+            {
+                const EDA_ANGLE spokeAngle = aAngle + EDA_ANGLE( 90.0 * quadrant, DEGREES_T );
+                const VECTOR2I  ray( KiROUND( reach * spokeAngle.Cos() ), KiROUND( reach * spokeAngle.Sin() ) );
+                const VECTOR2I  side = ray.Perpendicular().Resize( spoke_half_w );
+
+                auto endBeside = [&]( const VECTOR2I& aStart ) -> int
+                {
+                    std::vector<SHAPE_LINE_CHAIN::INTERSECTION> intersections;
+                    int                                         length = 0;
+
+                    for( int ii = 0; ii < aThermalOutline.OutlineCount(); ++ii )
+                        aThermalOutline.COutline( ii ).Intersect( SEG( aStart, aStart + ray ), intersections );
+
+                    for( const SHAPE_LINE_CHAIN::INTERSECTION& intersection : intersections )
+                        length = std::max( length, ( intersection.p - aStart ).EuclideanNorm() );
+
+                    return length;
+                };
+
+                // A spoke wider than the pad has sides which miss it: they end where its middle does
+                const int middle = endBeside( VECTOR2I( 0, 0 ) );
+                const int first = endBeside( -side );
+                const int second = endBeside( side );
+
+                auto endPoint = [&]( int aLength ) -> VECTOR2I
+                {
+                    return ray.Resize( ( aLength ? aLength : middle ) + zone_half_width );
+                };
+
+                SHAPE_LINE_CHAIN spoke;
+                spoke.Append( side );
+                spoke.Append( -side );
+                spoke.Append( endPoint( first ) - side );
+                spoke.Append( endPoint( middle ) ); // test pt
+                spoke.Append( endPoint( second ) + side );
+                spoke.SetClosed( true );
+                aSpokesList.push_back( std::move( spoke ) );
+            }
+        };
+
         if( customSpokes )
         {
             SHAPE_POLY_SET   thermalPoly;
@@ -3924,9 +3971,10 @@ void ZONE_FILLER::buildThermalSpokes( const ZONE* aZone, PCB_LAYER_ID aLayer,
             if( pad )
                 thermalSpokeAngle = pad->GetThermalSpokeAngle( aLayer );
 
-            BOX2I     spokesBox;
-            VECTOR2I  position;
-            EDA_ANGLE orientation;
+            BOX2I          spokesBox;
+            VECTOR2I       position;
+            EDA_ANGLE      orientation;
+            SHAPE_POLY_SET thermalOutline; // filled only for the pads whose spokes end at their outline
 
             // Since the bounding-box needs to be correclty rotated we use a dummy pad to keep
             // from dirtying the real pad's cached shapes.
@@ -3941,6 +3989,16 @@ void ZONE_FILLER::buildThermalSpokes( const ZONE* aZone, PCB_LAYER_ID aLayer,
                 dummy_pad.SetOffset( aLayer, VECTOR2I( 0, 0 ) );
 
                 spokesBox = dummy_pad.GetBoundingBox( aLayer );
+
+                const PAD_SHAPE shape = pad->GetShape( aLayer );
+
+                if( !circular && !thermalSpokeAngle.IsCardinal()
+                    && ( shape == PAD_SHAPE::OVAL || shape == PAD_SHAPE::ROUNDRECT
+                         || shape == PAD_SHAPE::CHAMFERED_RECT ) )
+                {
+                    addKnockout( &dummy_pad, aLayer, thermalReliefGap + epsilon, thermalOutline );
+                }
+
                 position = pad->ShapePos( aLayer );
                 orientation = pad->GetOrientation();
             }
@@ -3960,7 +4018,11 @@ void ZONE_FILLER::buildThermalSpokes( const ZONE* aZone, PCB_LAYER_ID aLayer,
             // Yet another wrinkle: the bounding box for circles will overshoot the mark considerably
             // when the spokes are near a 45 degree increment.  So we build the spokes at 0 degrees
             // and then rotate them to the correct position.
-            if( circular )
+            if( thermalOutline.OutlineCount() > 0 )
+            {
+                buildSpokesToOutline( thermalOutline, thermalSpokeAngle );
+            }
+            else if( circular )
             {
                 buildSpokesFromOrigin( spokesBox, ANGLE_0 );
 
