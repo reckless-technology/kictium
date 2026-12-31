@@ -318,6 +318,48 @@ void removeBranch( const wxString& aHistoryPath )
     BOOST_REQUIRE_EQUAL( git_reference_delete( head ), 0 );
     git_reference_free( head );
 }
+
+
+// The notifications file is the user's, so it is put back afterwards
+struct NOTIFICATIONS_RESTORE
+{
+    explicit NOTIFICATIONS_RESTORE( const wxString& aPath ) :
+            m_path( aPath ),
+            m_didExist( wxFileExists( aPath ) )
+    {
+        if( m_didExist )
+            wxCopyFile( m_path, m_path + wxS( ".qa" ) );
+    }
+
+    ~NOTIFICATIONS_RESTORE()
+    {
+        if( m_didExist )
+            wxRenameFile( m_path + wxS( ".qa" ), m_path, true );
+        else if( wxFileExists( m_path ) )
+            wxRemoveFile( m_path );
+    }
+
+    wxString m_path;
+    bool     m_didExist;
+};
+
+
+// The text of the stored notification of this key once the pending report has run, or nothing
+std::string noticeFor( const wxString& aStore, const wxString& aKey )
+{
+    wxAppConsole::GetInstance()->ProcessPendingEvents();
+
+    if( !wxFileExists( aStore ) )
+        return std::string();
+
+    for( const nlohmann::json& entry : nlohmann::json::parse( readTextFile( aStore ) ) )
+    {
+        if( entry.at( "key" ) == std::string( aKey.utf8_str() ) )
+            return entry.at( "description" ).get<std::string>();
+    }
+
+    return std::string();
+}
 } // namespace
 
 
@@ -1632,43 +1674,11 @@ BOOST_AUTO_TEST_CASE( UnusableHistoryIsSaidOnceUntilABackupSucceeds )
     const wxString key = wxS( "local-history:" ) + projectPath;
     const wxString store = wxFileName( PATHS::GetUserCachePath(), wxS( "notifications.json" ) ).GetFullPath();
 
-    // The notifications file is the user's, so it is put back afterwards
-    struct FILE_RESTORE
-    {
-        explicit FILE_RESTORE( const wxString& aPath ) :
-                m_path( aPath ),
-                m_didExist( wxFileExists( aPath ) )
-        {
-            if( m_didExist )
-                wxCopyFile( m_path, m_path + wxS( ".qa" ) );
-        }
-
-        ~FILE_RESTORE()
-        {
-            if( m_didExist )
-                wxRenameFile( m_path + wxS( ".qa" ), m_path, true );
-            else if( wxFileExists( m_path ) )
-                wxRemoveFile( m_path );
-        }
-
-        wxString m_path;
-        bool     m_didExist;
-    } restoreStore( store );
+    NOTIFICATIONS_RESTORE restoreStore( store );
 
     auto isReported = [&]()
     {
-        wxAppConsole::GetInstance()->ProcessPendingEvents();
-
-        if( !wxFileExists( store ) )
-            return false;
-
-        const nlohmann::json saved = nlohmann::json::parse( readTextFile( store ) );
-
-        return std::any_of( saved.begin(), saved.end(),
-                            [&]( const nlohmann::json& aEntry )
-                            {
-                                return aEntry.at( "key" ) == std::string( key.utf8_str() );
-                            } );
+        return !noticeFor( store, key ).empty();
     };
 
     LOCAL_HISTORY history;
@@ -1779,6 +1789,33 @@ BOOST_AUTO_TEST_CASE( LostBranchDoesNotRestartTheHistory )
 
     BOOST_CHECK( !history.CommitFullProjectSnapshot( project.m_path, wxS( "Full" ) ) );
     BOOST_CHECK_MESSAGE( headHash( project.m_historyPath ).empty(), "a full snapshot started the history again" );
+}
+
+
+// The way out which the notice about a lost history names
+BOOST_AUTO_TEST_CASE( RenamingALostHistoryStartsANewOne )
+{
+    LIBGIT2_SCOPE              libgit;
+    SCOPED_PGM_BACKUP_SETTINGS backupSettings;
+    HISTORY_PROJECT            project( wxS( "kicad_qa_lost_renamed" ) );
+    LOCAL_HISTORY              history;
+
+    const wxString        key = wxS( "local-history:" ) + project.m_path;
+    const wxString        store = wxFileName( PATHS::GetUserCachePath(), wxS( "notifications.json" ) ).GetFullPath();
+    NOTIFICATIONS_RESTORE restoreStore( store );
+
+    project.Register( history );
+    project.Save( history, "(kicad_pcb first)\n", wxS( "pcb" ) );
+    removeBranch( project.m_historyPath );
+
+    project.Save( history, "(kicad_pcb second)\n", wxS( "pcb" ) );
+    BOOST_CHECK( noticeFor( store, key ).find( project.m_historyPath.ToStdString() ) != std::string::npos );
+
+    BOOST_REQUIRE( wxRenameFile( project.m_historyPath, project.m_historyPath + wxS( "-lost" ), false ) );
+    project.Save( history, "(kicad_pcb third)\n", wxS( "pcb" ) );
+
+    BOOST_CHECK( !headHash( project.m_historyPath ).empty() );
+    BOOST_CHECK( noticeFor( store, key ).empty() );
 }
 
 

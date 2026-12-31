@@ -472,9 +472,12 @@ static bool wasHeadLost( git_repository* aRepo )
 }
 
 
-static wxString lostHistoryMessage()
+// Backups stay off until the user acts, so the message says how
+static wxString lostHistoryMessage( const wxString& aHistoryPath )
 {
-    return _( "The history repository has lost its current snapshot." );
+    return wxString::Format( _( "The history repository has lost its current snapshot. The older snapshots are kept. "
+                                "To start a new history, close the project and rename the folder '%s'." ),
+                             aHistoryPath );
 }
 
 
@@ -1385,7 +1388,7 @@ SNAPSHOT_COMMIT_RESULT LOCAL_HISTORY::commitInBackground( const wxString& aProje
     }
     else if( wasHeadLost( repo ) )
     {
-        aError = lostHistoryMessage();
+        aError = lostHistoryMessage( hist );
         return SNAPSHOT_COMMIT_RESULT::Error;
     }
 
@@ -1542,9 +1545,9 @@ bool LOCAL_HISTORY::Init( const wxString& aProjectPath )
 
 
 static SNAPSHOT_COMMIT_RESULT commitSnapshotWithLock( git_repository* repo, git_index* index,
-                                                      const wxString& aHistoryPath [[maybe_unused]],
-                                                      const wxString& aProjectPath, const std::vector<wxString>& aFiles,
-                                                      const wxString& aTitle )
+                                                      const wxString& aHistoryPath, const wxString& aProjectPath,
+                                                      const std::vector<wxString>& aFiles, const wxString& aTitle,
+                                                      wxString* aError = nullptr )
 {
     std::vector<std::string> filesArrStr;
 
@@ -1624,6 +1627,9 @@ static SNAPSHOT_COMMIT_RESULT commitSnapshotWithLock( git_repository* repo, git_
     }
     else if( wasHeadLost( repo ) )
     {
+        if( aError )
+            *aError = lostHistoryMessage( aHistoryPath );
+
         return SNAPSHOT_COMMIT_RESULT::Error;
     }
 
@@ -1703,10 +1709,11 @@ static bool commitSnapshotForProject( const wxString& aProjectPath, const std::v
         return false;
     }
 
+    wxString                     error;
     const SNAPSHOT_COMMIT_RESULT result =
-            commitSnapshotWithLock( lock.GetRepository(), lock.GetIndex(), hist, aProjectPath, aFiles, aTitle );
+            commitSnapshotWithLock( lock.GetRepository(), lock.GetIndex(), hist, aProjectPath, aFiles, aTitle, &error );
 
-    reportCommitResult( aProjectPath, result, lastGitError() );
+    reportCommitResult( aProjectPath, result, error.IsEmpty() ? lastGitError() : error );
 
     return result == SNAPSHOT_COMMIT_RESULT::Committed;
 }
@@ -2001,7 +2008,8 @@ bool LOCAL_HISTORY::CommitDuplicateOfLastSave( const wxString& aProjectPath, con
     if( git_reference_name_to_id( &headOid, repo, "HEAD" ) != 0
         || git_commit_lookup( &headCommit, repo, &headOid ) != 0 )
     {
-        reportCommitResult( aProjectPath, SNAPSHOT_COMMIT_RESULT::Error, lostHistoryMessage() );
+        reportCommitResult( aProjectPath, SNAPSHOT_COMMIT_RESULT::Error,
+                            lostHistoryMessage( historyPath( aProjectPath ) ) );
         return false;
     }
 
