@@ -923,12 +923,51 @@ void PlotLayerOutlines( BOARD* aBoard, PLOTTER* aPlotter, const LSET& aLayerMask
 
     int smallDrill = pcbIUScale.mmToIU( ADVANCED_CFG::GetCfg().m_SmallDrillMarkSize );
 
+    const wxString variantName = aBoard->GetCurrentVariant();
+
+    // The rules of BRDITEMS_PLOTTER::PlotFootprintTextItems() and PlotFootprintGraphicItems()
+    auto isFootprintItemPlotted = [&]( const BOARD_ITEM& aItem )
+    {
+        const FOOTPRINT* footprint = aItem.GetParentFootprint();
+
+        if( itemplotter.hideDNPItems( aItem.GetLayer() ) && footprint && footprint->GetDNPForVariant( variantName ) )
+            return false;
+
+        if( aItem.Type() != PCB_TEXT_T && aItem.Type() != PCB_FIELD_T )
+            return true;
+
+        if( !aPlotOpt.GetPlotFPText() )
+            return false;
+
+        if( aItem.Type() == PCB_FIELD_T )
+        {
+            const PCB_FIELD& field = static_cast<const PCB_FIELD&>( aItem );
+
+            if( field.IsReference() )
+                return aPlotOpt.GetPlotReference();
+
+            if( field.IsValue() )
+                return aPlotOpt.GetPlotValue();
+        }
+
+        const wxString& text = static_cast<const PCB_TEXT&>( aItem ).GetText();
+
+        if( text == wxT( "${REFERENCE}" ) )
+            return aPlotOpt.GetPlotReference();
+
+        if( text == wxT( "${VALUE}" ) )
+            return aPlotOpt.GetPlotValue();
+
+        return true;
+    };
+
     SHAPE_POLY_SET outlines;
 
     for( PCB_LAYER_ID layer : aLayerMask.Seq( aLayerMask.SeqStackupForPlotting() ) )
     {
         outlines.RemoveAllContours();
-        aBoard->ConvertBrdLayerToPolygonalContours( layer, outlines, aPlotter->RenderSettings() );
+        aBoard->ConvertBrdLayerToPolygonalContours( layer, outlines, aPlotter->RenderSettings(),
+                                                    isFootprintItemPlotted );
 
         outlines.Simplify();
 
