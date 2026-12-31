@@ -63,9 +63,11 @@ public:
     /**
      * Create strands of zero-width between elements of SHAPE_POLY_SET that are within
      * aDistance of each other.  When we inflate these strands, they will create minimum
-     * width bands.  Public for its unit test.
+     * width bands.  Where \a aHoles would pinch a band below that width, a disk sized by \a aMinWidth is added to
+     * them instead.  Public for its unit test.
      */
-    void connect_nearby_polys( SHAPE_POLY_SET& aPolys, double aDistance );
+    void connect_nearby_polys( SHAPE_POLY_SET& aPolys, double aDistance, SHAPE_POLY_SET* aHoles = nullptr,
+                               int aMinWidth = 0 );
 
 private:
     void addKnockout( BOARD_ITEM* aItem, PCB_LAYER_ID aLayer, int aGap, SHAPE_POLY_SET& aHoles );
