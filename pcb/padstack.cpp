@@ -18,6 +18,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <algorithm>
 #include <utility> // std::as_const
 
 #include <convert_basic_shapes_to_polygon.h> // RECT_CHAMFER_POSITIONS
@@ -179,6 +180,20 @@ bool PADSTACK::operator==( const PADSTACK& aOther ) const
 
     if( m_backPostMachining != aOther.m_backPostMachining )
         return false;
+
+    // A custom padstack stores some layers and reads the rest through, so compare what every copper
+    // layer resolves to: walking one side's stored layers would make equality one-sided
+    if( m_mode == MODE::CUSTOM )
+    {
+        if( m_copperProps.empty() || aOther.m_copperProps.empty() )
+            return m_copperProps.empty() == aOther.m_copperProps.empty();
+
+        return std::ranges::all_of( LSET::AllCuMask().Seq(),
+                                    [&]( PCB_LAYER_ID aLayer )
+                                    {
+                                        return CopperLayer( aLayer ) == aOther.CopperLayer( aLayer );
+                                    } );
+    }
 
     bool copperMatches = true;
 
