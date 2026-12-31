@@ -37,6 +37,7 @@
 #include <erc/erc_settings.h>
 #include <schematic.h>
 #include <schematic_settings.h>
+#include <string_utils.h>
 #include <sch_bus_entry.h>
 #include <sch_junction.h>
 #include <sch_label.h>
@@ -421,8 +422,8 @@ private:
         record.AddInt( "FontID", 1 );
         record.AddBool( "IsHidden", true );
 
-        record.AddString( "Text", aText.IsEmpty() ? wxString( wxS( "*" ) ) : aText );
-        record.AddString( "Name", aName );
+        record.AddString( "Text", aText.IsEmpty() ? wxString( wxS( "*" ) ) : UnescapeString( aText ) );
+        record.AddString( "Name", UnescapeString( aName ) );
         record.AddRaw( "ReadOnlyState", "1" );
         addRecord( record );
     }
@@ -849,9 +850,9 @@ private:
                 isResolved = isResolved && isSheetParameter( name );
 
             if( isResolved )
-                record.AddSpecialText( "Text", special );
+                record.AddSpecialText( "Text", UnescapeString( special ) );
             else
-                record.AddString( "Text", text.GetText() );
+                record.AddString( "Text", UnescapeString( text.GetText() ) );
 
             addRecord( record );
             break;
@@ -1008,7 +1009,7 @@ private:
 
         record.AddInt( "Color", colorToAltium( aLabel.GetTextColor() ) );
         record.AddInt( "FontID", m_fonts.IdFor( style ) );
-        record.AddSpecialText( "Text", overbarToAltium( aLabel.GetText() ) );
+        record.AddSpecialText( "Text", overbarToAltium( UnescapeString( aLabel.GetText() ) ) );
         addRecord( record );
     }
 
@@ -1031,7 +1032,7 @@ private:
         default: break;
         }
 
-        int width = portWidthFor( aLabel.GetText() );
+        int width = portWidthFor( UnescapeString( aLabel.GetText() ) );
 
         for( int extra = 0; extra <= 40; extra++ )
         {
@@ -1075,7 +1076,7 @@ private:
         record.AddInt( "AreaColor", PORT_FILL_COLOR );
         record.AddInt( "TextColor", colorToAltium( aLabel.GetTextColor() ) );
         record.AddInt( "FontID", m_fonts.IdFor( style ) );
-        record.AddString( "Name", overbarToAltium( aLabel.GetText() ) );
+        record.AddString( "Name", overbarToAltium( UnescapeString( aLabel.GetText() ) ) );
         addRecord( record );
     }
 
@@ -1141,7 +1142,7 @@ private:
         if( fontId != SYSTEM_FONT_ID )
             record.AddInt( "FontID", fontId );
 
-        record.AddSpecialText( "Text", overbarToAltium( value.GetText() ) );
+        record.AddSpecialText( "Text", overbarToAltium( UnescapeString( value.GetText() ) ) );
         addRecord( record );
     }
 
@@ -1172,10 +1173,10 @@ private:
             placement.m_componentIndex = static_cast<int>( m_recordCount );
             placement.m_sheetHeight = m_sheetHeight;
             placement.m_libraryNickname = symbol.GetLibId().GetLibNickname().wx_str();
-            placement.m_libraryReference = symbol.GetLibId().GetLibItemName().wx_str();
+            placement.m_libraryReference = UnescapeString( symbol.GetLibId().GetLibItemName().wx_str() );
 
             if( placement.m_libraryReference.IsEmpty() )
-                placement.m_libraryReference = symbol.GetLibSymbolRef()->GetName();
+                placement.m_libraryReference = UnescapeString( symbol.GetLibSymbolRef()->GetName() );
 
             SYMBOL_WRITER writer( *symbol.GetLibSymbolRef(), m_fonts, placement.m_libraryReference, &placement );
             writer.Build();
@@ -1207,7 +1208,7 @@ private:
             int symbolIndex = addRecord( record );
 
             const SCH_FIELD* nameField = sheet.GetField( FIELD_T::SHEET_NAME );
-            addSheetField( RECORD_SHEET_NAME, symbolIndex, *nameField, nameField->GetText(), true );
+            addSheetField( RECORD_SHEET_NAME, symbolIndex, *nameField, UnescapeString( nameField->GetText() ), true );
 
             wxString fileName = sheet.GetFileName();
 
@@ -1293,7 +1294,7 @@ private:
         record.AddRaw( "ArrowKind", "Block & Triangle" );
         record.AddInt( "TextColor", colorToAltium( aPin.GetTextColor() ) );
         record.AddInt( "TextFontID", m_fonts.IdFor( style ) );
-        record.AddString( "Name", overbarToAltium( aPin.GetText() ) );
+        record.AddString( "Name", overbarToAltium( UnescapeString( aPin.GetText() ) ) );
         addRecord( record );
     }
 
@@ -1333,7 +1334,7 @@ private:
 
             record.AddInt( "Color", colorToAltium( text.GetTextColor() ) );
             record.AddInt( "FontID", m_fonts.IdFor( style ) );
-            record.AddSpecialText( "Text", text.GetText() );
+            record.AddSpecialText( "Text", UnescapeString( text.GetText() ) );
             addRecord( record );
         }
 
@@ -1348,7 +1349,7 @@ private:
         VECTOR2I topLeft = aBox.GetStart();
         VECTOR2I bottomRight = aBox.GetEnd();
 
-        wxString text = aBox.GetText();
+        wxString text = UnescapeString( aBox.GetText() );
         text.Replace( wxS( "\r\n" ), wxS( "\n" ) );
         text.Replace( wxS( "\n" ), wxS( "~1" ) );
 

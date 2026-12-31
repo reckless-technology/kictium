@@ -50,6 +50,7 @@
 #include <board.h>
 #include <board_design_settings.h>
 #include <netinfo.h>
+#include <string_utils.h>
 #include <footprint.h>
 #include <io/altium/compound_file_writer.h>
 #include <ki_exception.h>
@@ -197,6 +198,26 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
     std::map<int, int>    netIndex;
     std::vector<wxString> netNames;
 
+    // A net's name is saved with some characters escaped ("{slash}"), which Altium would take as the name itself; the
+    // schematic's export writes the plain name too. Should the plain name be another net's, this one keeps its own, as
+    // Altium would join the two
+    std::set<wxString> savedNames;
+    std::set<wxString> writtenNames;
+
+    for( const NETINFO_ITEM* net : aBoard.GetNetInfo() )
+        savedNames.insert( net->GetNetname() );
+
+    auto writtenName = [&]( const wxString& aSaved )
+    {
+        wxString plain = UnescapeString( aSaved );
+
+        if( plain != aSaved && ( savedNames.count( plain ) || writtenNames.count( plain ) ) )
+            plain = aSaved;
+
+        writtenNames.insert( plain );
+        return plain;
+    };
+
     for( const NETINFO_ITEM* net : aBoard.GetNetInfo() )
     {
         if( net->GetNetCode() <= 0 )
@@ -215,7 +236,7 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
         }
 
         netIndex[net->GetNetCode()] = static_cast<int>( netNames.size() );
-        netNames.push_back( net->GetNetname() );
+        netNames.push_back( writtenName( net->GetNetname() ) );
     }
 
     writer.SetBoardMode( netIndex );
@@ -844,7 +865,7 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
                     isMember |= constituent == netclass.get();
 
                 if( isMember )
-                    record.members.push_back( net->GetNetname() );
+                    record.members.push_back( netNames[netIndex.at( net->GetNetCode() )] );
             }
 
             classes.Raw( classRecord( record ) );

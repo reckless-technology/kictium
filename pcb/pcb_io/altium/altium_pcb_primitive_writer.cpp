@@ -54,6 +54,7 @@
 #include <geometry/shape_line_chain.h>
 #include <geometry/shape_poly_set.h>
 #include <geometry/shape_segment.h>
+#include <string_utils.h>
 #include <trigo.h>
 #include <layer_ids.h>
 #include <math/vector2d.h>
@@ -1050,7 +1051,7 @@ void WRITER::writePad( const PAD& aPad )
     // Subrecords one to four
     BYTES record;
     record.U8( RECORD_PAD );
-    record.Raw( stringBlock( aPad.GetNumber() ) );
+    record.Raw( stringBlock( UnescapeString( aPad.GetNumber() ) ) );
     record.Raw( stringBlock( wxEmptyString ) );
     record.Raw( stringBlock( wxS( "|&|0" ) ) );
     record.Block( std::vector<uint8_t>( 1, 0 ) );

@@ -1097,6 +1097,40 @@ BOOST_AUTO_TEST_CASE( NamesAltiumCannotKeyAStorageBy )
 }
 
 
+/// A symbol's and its pins' names are saved with some characters escaped, which a library must not say (#1227)
+BOOST_AUTO_TEST_CASE( EscapedNamesAreWrittenAsTheyRead )
+{
+    std::unique_ptr<LIB_SYMBOL> symbol = makeSymbol( wxS( "Gate{colon}1" ) );
+
+    SCH_PIN* added = new SCH_PIN( symbol.get() );
+    added->SetNumber( wxS( "7{slash}8" ) );
+    added->SetName( wxS( "RD{slash}WR" ) );
+    added->SetUnit( 1 );
+    symbol->AddDrawItem( added, false );
+
+    wxFileName path = tempLibrary( wxS( "kictium_rt_escaped" ) );
+    ALTIUM_SCHLIB_WRITER().Write( path.GetFullPath(), { symbol.get() } );
+
+    SCH_IO_ALTIUM reader;
+    wxArrayString names;
+    reader.EnumerateSymbolLib( names, path.GetFullPath() );
+
+    BOOST_REQUIRE_EQUAL( names.size(), 1u );
+    BOOST_CHECK_EQUAL( names[0], wxS( "Gate:1" ) );
+
+    LIB_SYMBOL* read = reader.LoadSymbol( path.GetFullPath(), names[0] );
+    BOOST_REQUIRE( read );
+
+    bool hasPin = false;
+
+    for( const SCH_PIN* pin : sortedPins( *read ) )
+        hasPin |= pin->GetNumber() == wxS( "7/8" ) && pin->GetName() == wxS( "RD/WR" );
+
+    BOOST_CHECK( hasPin );
+    wxRemoveFile( path.GetFullPath() );
+}
+
+
 BOOST_AUTO_TEST_CASE( PluginSavesAndDeletesSymbols )
 {
     wxFileName path = tempLibrary( wxS( "kictium_rt_plugin" ) );

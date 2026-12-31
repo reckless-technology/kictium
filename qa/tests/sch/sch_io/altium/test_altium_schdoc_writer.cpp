@@ -2051,6 +2051,141 @@ BOOST_AUTO_TEST_CASE( JunctionsAreLockedAsAltiumsAre )
 }
 
 
+/// A name is saved with some characters escaped, a slash as "{slash}", and Altium takes what the file says for the
+/// name: two labels that are one net here, one typed and one saved plain, were two nets there (#1227)
+BOOST_AUTO_TEST_CASE( NamesAreWrittenAsTheyReadNotAsTheyAreSaved )
+{
+    constexpr int GRID = SYNTHETIC_DESIGN::GRID;
+
+    std::unique_ptr<LIB_SYMBOL> library = std::make_unique<LIB_SYMBOL>( wxS( "Odd{colon}part" ) );
+    library->GetReferenceField().SetText( wxS( "U" ) );
+
+    for( int number = 1; number <= 3; number++ )
+    {
+        SCH_PIN* pin = new SCH_PIN( library.get() );
+        pin->SetNumber( number == 3 ? wxString( wxS( "3{slash}4" ) ) : wxString::Format( wxS( "%d" ), number ) );
+        pin->SetName( number == 3 ? wxString( wxS( "RD{slash}~{WR}" ) ) : wxString( wxS( "~" ) ) );
+        pin->SetPosition( VECTOR2I( 0, number * 4 * GRID ) );
+        pin->SetOrientation( PIN_ORIENTATION::PIN_RIGHT );
+        pin->SetType( ELECTRICAL_PINTYPE::PT_PASSIVE );
+        pin->SetLength( 2 * GRID );
+        library->AddDrawItem( pin, false );
+    }
+
+    auto prepare = [&]( SCHEMATIC& aSchematic )
+    {
+        SCH_SHEET*  root = aSchematic.GetTopLevelSheets()[0];
+        SCH_SCREEN* screen = root->GetScreen();
+
+        SCH_SHEET_PATH path;
+        path.push_back( root );
+
+        SCH_SYMBOL* symbol = new SCH_SYMBOL( *library, LIB_ID( wxS( "synthetic" ), library->GetName() ), &path, 1 );
+        symbol->SetPosition( VECTOR2I( 40 * GRID, 160 * GRID ) );
+        symbol->SetRef( &path, wxS( "U9" ) );
+        symbol->GetField( FIELD_T::VALUE )->SetText( wxS( "V{slash}W {as typed}" ) );
+        screen->Append( symbol );
+
+        // a wire from each pin to a label: two spellings of one name, and a name with a bar in an escaped text
+        const wxString names[] = { wxS( "A{slash}B" ), wxS( "A/B" ), wxS( "~{C{slash}D}" ) };
+
+        for( SCH_PIN* pin : symbol->GetPins( &path ) )
+        {
+            long number = 0;
+            pin->GetNumber().BeforeFirst( '{' ).ToLong( &number );
+
+            VECTOR2I   end = pin->GetPosition() - VECTOR2I( 6 * GRID, 0 );
+            SCH_LINE*  line = new SCH_LINE( pin->GetPosition(), LAYER_WIRE );
+            SCH_LABEL* label = new SCH_LABEL( end, names[number - 1] );
+
+            line->SetEndPoint( end );
+            label->SetSpinStyle( SPIN_STYLE::LEFT );
+            screen->Append( line );
+            screen->Append( label );
+        }
+
+        for( SCH_ITEM* item : screen->Items().OfType( SCH_SHEET_T ) )
+        {
+            SCH_SHEET* sheet = static_cast<SCH_SHEET*>( item );
+            sheet->GetField( FIELD_T::SHEET_NAME )->SetText( wxS( "In{slash}Out" ) );
+
+            for( SCH_SHEET_PIN* pin : sheet->GetPins() )
+                pin->SetText( pin->GetText() + wxS( "{slash}E" ) );
+
+            for( SCH_ITEM* inner : sheet->GetScreen()->Items().OfType( SCH_HIER_LABEL_T ) )
+            {
+                SCH_HIERLABEL* label = static_cast<SCH_HIERLABEL*>( inner );
+                label->SetText( label->GetText() + wxS( "{slash}E" ) );
+            }
+        }
+
+        for( SCH_ITEM* item : screen->Items().OfType( SCH_SYMBOL_T ) )
+        {
+            SCH_SYMBOL* power = static_cast<SCH_SYMBOL*>( item );
+
+            if( power->IsPower() )
+                power->GetField( FIELD_T::VALUE )
+                        ->SetText( power->GetField( FIELD_T::VALUE )->GetText() + wxS( "{slash}P" ) );
+        }
+
+        aSchematic.RefreshHierarchy();
+    };
+
+    WRITTEN_DESIGN written( {}, wxEmptyString, prepare );
+
+    std::vector<SCHDOC_RECORD> records = written.Records( wxS( "synthetic.SchDoc" ) );
+    std::multiset<std::string> texts;
+
+    for( const SCHDOC_RECORD& record : records )
+    {
+        for( const wxString& key : { wxS( "TEXT" ), wxS( "NAME" ), wxS( "DESIGNATOR" ), wxS( "LIBREFERENCE" ) } )
+        {
+            wxString value = valueOf( record, key );
+
+            if( value.Contains( wxS( "{slash}" ) ) || value.Contains( wxS( "{colon}" ) ) )
+                BOOST_ERROR( "an escaped character in " << utf8( key ) << "=" << utf8( value ) );
+
+            texts.insert( utf8( key + wxS( "=" ) + value ) );
+        }
+    }
+
+    BOOST_CHECK_EQUAL( texts.count( "TEXT=A/B" ), 2u );
+    BOOST_CHECK_EQUAL( texts.count( "TEXT=~{C/D}" ), 1u );
+    BOOST_CHECK_EQUAL( texts.count( "TEXT=In/Out" ), 1u );
+    BOOST_CHECK_EQUAL( texts.count( "TEXT=V/W {as typed}" ), 1u );
+    BOOST_CHECK_EQUAL( texts.count( "NAME=RD/~{WR}" ), 1u );
+    BOOST_CHECK_EQUAL( texts.count( "DESIGNATOR=3/4" ), 1u );
+    BOOST_CHECK_EQUAL( texts.count( "LIBREFERENCE=Odd:part" ), 1u );
+
+    // Read back, the pins are on the nets they were on
+    SNAPSHOT before = takeSnapshot( written.m_design->Schematic() );
+
+    SETTINGS_MANAGER           settings;
+    std::unique_ptr<SCHEMATIC> second = load( written.m_directory + wxS( "/synthetic.PrjPcb" ), settings, true );
+    SNAPSHOT                   after = takeSnapshot( *second );
+
+    int checked = 0;
+
+    for( const auto& [pin, net] : before.m_pinNets )
+    {
+        if( pin.find( "|U9|" ) == std::string::npos )
+            continue;
+
+        // The pin's number too comes back as it reads
+        std::string key = pin;
+        size_t      escaped = key.find( "{slash}" );
+
+        if( escaped != std::string::npos )
+            key.replace( escaped, 7, "/" );
+
+        BOOST_CHECK_EQUAL( after.m_pinNets[key], net );
+        checked++;
+    }
+
+    BOOST_CHECK_EQUAL( checked, 3 );
+}
+
+
 /// The project the writer makes carries Altium's electrical rules, so that it is checked as the originals are
 BOOST_AUTO_TEST_CASE( ProjectCarriesTheElectricalRules )
 {
