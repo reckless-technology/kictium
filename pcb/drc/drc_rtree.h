@@ -86,9 +86,9 @@ public:
      * Items are staged into per-layer builders; call Build() to finalize.
      */
     void Insert( BOARD_ITEM* aItem, PCB_LAYER_ID aLayer, DRC_CONSTRAINT_T aConstraintType, int aWorstClearance = 0,
-                 bool aAtomicTables = false )
+                 bool aAtomicTables = false, FLASHING aFlash = FLASHING::DEFAULT )
     {
-        Insert( aItem, aLayer, aLayer, aConstraintType, aWorstClearance, aAtomicTables );
+        Insert( aItem, aLayer, aLayer, aConstraintType, aWorstClearance, aAtomicTables, aFlash );
     }
 
     /**
@@ -96,7 +96,7 @@ public:
      * source layer to be different from the tree layer.
      */
     void Insert( BOARD_ITEM* aItem, PCB_LAYER_ID aRefLayer, PCB_LAYER_ID aTargetLayer, DRC_CONSTRAINT_T aConstraintType,
-                 int aWorstClearance, bool aAtomicTables = false )
+                 int aWorstClearance, bool aAtomicTables = false, FLASHING aFlash = FLASHING::DEFAULT )
     {
         if( aItem->Type() == PCB_FIELD_T && !static_cast<PCB_FIELD*>( aItem )->IsVisible() )
             return;
@@ -106,7 +106,7 @@ public:
         if( aAtomicTables && aItem->Type() == PCB_TABLECELL_T )
             parent = aItem->GetParent();
 
-        std::shared_ptr<SHAPE> shape = aItem->GetEffectiveShape( aRefLayer, FLASHING::DEFAULT, aConstraintType );
+        std::shared_ptr<SHAPE> shape = aItem->GetEffectiveShape( aRefLayer, aFlash, aConstraintType );
 
         insertShape( aItem, parent, shape, aTargetLayer, aWorstClearance );
     }

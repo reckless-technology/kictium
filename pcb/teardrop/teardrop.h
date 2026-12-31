@@ -140,6 +140,13 @@ private:
     /// a copper graphic in a footprint answers false to it and still carries a net.
     static int copperNetcode( const BOARD_ITEM* aItem );
 
+    /**
+     * @return how the pad of a via or a footprint's pad counts beside a teardrop. Whether a conditional pad is there
+     *         is for the next fill to say, so any which may be there is taken to be: the same teardrop then comes out
+     *         whatever fill the board had before.
+     */
+    static FLASHING teardropFlashing( const BOARD_ITEM* aItem, PCB_LAYER_ID aLayer );
+
     /// @return the clearance aSourceTrack owes aItem on aLayer, less the DRC epsilon, so that
     /// geometry sitting exactly at the limit is not rejected where DRC would pass it.
     int pairClearance( PCB_TRACK* aSourceTrack, BOARD_ITEM* aItem, PCB_LAYER_ID aLayer ) const;
