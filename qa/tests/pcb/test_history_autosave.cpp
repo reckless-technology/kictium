@@ -269,6 +269,18 @@ GIT_REPOSITORY_PTR openHistory( const wxString& aHistoryPath )
 }
 
 
+std::string headHash( const wxString& aHistoryPath )
+{
+    GIT_REPOSITORY_PTR repo = openHistory( aHistoryPath );
+    git_oid            oid;
+
+    if( git_reference_name_to_id( &oid, repo.get(), "HEAD" ) != 0 )
+        return std::string();
+
+    return git_oid_tostr_s( &oid );
+}
+
+
 }
 } // namespace
 
@@ -1712,6 +1724,35 @@ BOOST_AUTO_TEST_CASE( NewDocumentAtAFreedAddressReachesHistory )
     history.WaitForPendingSave();
 
     BOOST_CHECK_EQUAL( *runs, 1 );
+}
+
+
+// The source of a history entry which cannot be read threw out of the pool task, and no later autosave ran
+BOOST_AUTO_TEST_CASE( UnreadableSourceFailsTheSaveAlone )
+{
+    LIBGIT2_SCOPE              libgit;
+    SCOPED_PGM_BACKUP_SETTINGS backupSettings;
+    HISTORY_PROJECT            project( wxS( "kicad_qa_unreadable" ) );
+    LOCAL_HISTORY              history;
+
+    wxString source = project.m_path; // a folder opens as a file and fails at the first read
+
+    history.RegisterSaver( &source,
+                           [&source]( const wxString&, std::vector<HISTORY_FILE_DATA>& aFileData, bool )
+                           {
+                               HISTORY_FILE_DATA entry;
+                               entry.relativePath = wxS( "p.kicad_pcb" );
+                               entry.sourcePath = source;
+                               aFileData.push_back( std::move( entry ) );
+                               return HISTORY_SAVER_RESULT::Produced;
+                           } );
+
+    BOOST_CHECK_NO_THROW( history.RunRegisteredSaversAndCommit( project.m_path, wxS( "Test" ), wxEmptyString ) );
+    BOOST_CHECK_NO_THROW( history.WaitForPendingSave() );
+
+    source = project.m_path + wxS( "/p.kicad_pcb" );
+    BOOST_CHECK( history.RunRegisteredSaversAndCommit( project.m_path, wxS( "Test" ), wxS( "pcb" ) ) );
+    BOOST_CHECK( !headHash( project.m_historyPath ).empty() );
 }
 
 
