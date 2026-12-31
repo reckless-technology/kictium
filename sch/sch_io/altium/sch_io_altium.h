@@ -193,7 +193,7 @@ private:
      * each, and a wire passing through the point counts twice. Wires are broken at each junction
      * added, as KiCad joins wires only at their ends.
      */
-    void AddAutomaticJunctions();
+    void AddAutomaticJunctions( SCH_SCREEN* aScreen );
 
     wxFileName ResolveSheetFileName( const wxString& aParentPath, const wxString& aSheetFileName ) const;
     void       NormalizeRepeatedSheetInstances();
