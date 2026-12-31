@@ -528,16 +528,9 @@ wxString DescribeRef( const wxString& aRef )
 //
 // Stolen from wxExpandEnvVars and then heavily optimized
 //
-wxString KIwxExpandEnvVars( const wxString& str, const PROJECT* aProject, std::set<wxString>* aSet = nullptr,
-                            bool aAllowEscapes = true )
+// One pass over the string: a value which holds a reference of its own is left for the next pass
+static wxString KIwxExpandEnvVars( const wxString& str, const PROJECT* aProject, bool aAllowEscapes )
 {
-    // If the same string is inserted twice, we have a loop
-    if( aSet )
-    {
-        if( auto [_, result] = aSet->insert( str ); !result )
-            return str;
-    }
-
     size_t strlen = str.length();
 
     wxString strResult;
@@ -767,13 +760,6 @@ wxString KIwxExpandEnvVars( const wxString& str, const PROJECT* aProject, std::s
         }
     }
 
-    std::set<wxString> loop_check;
-    size_t             first_pos = strResult.find_first_of( wxS( "{(%" ) );
-    size_t             last_pos = strResult.find_last_of( wxS( "})%" ) );
-
-    if( first_pos != strResult.npos && last_pos != strResult.npos && first_pos != last_pos )
-        strResult = KIwxExpandEnvVars( strResult, aProject, aSet ? aSet : &loop_check, aAllowEscapes );
-
     return strResult;
 }
 
@@ -787,7 +773,27 @@ const wxString ExpandEnvVarSubstitutions( const wxString& aString, const PROJECT
     std::lock_guard<std::mutex> lock( getenv_mutex );
 
     // We reserve the right to do this another way, by providing our own member function.
-    return KIwxExpandEnvVars( aString, aProject, nullptr, aAllowEscapes );
+    wxString           result = KIwxExpandEnvVars( aString, aProject, aAllowEscapes );
+    std::set<wxString> seen;
+
+    for( ;; )
+    {
+        const size_t first_pos = result.find_first_of( wxS( "{(%" ) );
+        const size_t last_pos = result.find_last_of( wxS( "})%" ) );
+
+        // Done when nothing looks like a reference, or a pass comes back to a string it has had
+        if( first_pos == result.npos || last_pos == result.npos || first_pos == last_pos
+            || !seen.insert( result ).second )
+        {
+            return result;
+        }
+
+        // A variable which names itself grows at every pass and never repeats, so it is left as written
+        if( seen.size() > 256 || result.length() > aString.length() + 65536 )
+            return aString;
+
+        result = KIwxExpandEnvVars( result, aProject, aAllowEscapes );
+    }
 }
 
 
