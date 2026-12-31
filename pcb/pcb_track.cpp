@@ -2179,7 +2179,8 @@ PCB_VIA::ValidateViaParameters( std::optional<int> aDiameter,
     std::optional<LSET> copperMask;
 
     auto validateLayer =
-            [&]( std::optional<PCB_LAYER_ID> aLayer, VIA_PARAMETER_ERROR::FIELD aField ) -> bool
+            [&]( std::optional<PCB_LAYER_ID> aLayer, VIA_PARAMETER_ERROR::FIELD aField,
+                 const wxString& aMessageIfUndefined = wxEmptyString ) -> bool
             {
                 if( !aLayer.has_value() )
                     return true;
@@ -2187,7 +2188,14 @@ PCB_VIA::ValidateViaParameters( std::optional<int> aDiameter,
                 PCB_LAYER_ID layer = aLayer.value();
 
                 if( layer == UNDEFINED_LAYER )
-                    return true;
+                {
+                    if( aMessageIfUndefined.IsEmpty() )
+                        return true;
+
+                    error.m_Message = aMessageIfUndefined;
+                    error.m_Field = aField;
+                    return false;
+                }
 
                 if( !IsCopperLayer( layer ) )
                 {
@@ -2212,10 +2220,12 @@ PCB_VIA::ValidateViaParameters( std::optional<int> aDiameter,
                 return true;
             };
 
-    if( !validateLayer( aPrimaryStartLayer, VIA_PARAMETER_ERROR::FIELD::START_LAYER ) )
+    if( !validateLayer( aPrimaryStartLayer, VIA_PARAMETER_ERROR::FIELD::START_LAYER,
+                        _( "Via start layer must be defined." ) ) )
         return error;
 
-    if( !validateLayer( aPrimaryEndLayer, VIA_PARAMETER_ERROR::FIELD::END_LAYER ) )
+    if( !validateLayer( aPrimaryEndLayer, VIA_PARAMETER_ERROR::FIELD::END_LAYER,
+                        _( "Via end layer must be defined." ) ) )
         return error;
 
     if( aPrimaryStartLayer.has_value() && aPrimaryEndLayer.has_value()
@@ -2238,7 +2248,8 @@ PCB_VIA::ValidateViaParameters( std::optional<int> aDiameter,
         if( !validateLayer( aSecondaryStartLayer, VIA_PARAMETER_ERROR::FIELD::SECONDARY_START_LAYER ) )
             return error;
 
-        if( !validateLayer( aSecondaryEndLayer, VIA_PARAMETER_ERROR::FIELD::SECONDARY_END_LAYER ) )
+        if( !validateLayer( aSecondaryEndLayer, VIA_PARAMETER_ERROR::FIELD::SECONDARY_END_LAYER,
+                            _( "Backdrill must-cut layer must be defined." ) ) )
             return error;
     }
 
@@ -2254,7 +2265,8 @@ PCB_VIA::ValidateViaParameters( std::optional<int> aDiameter,
         if( !validateLayer( aTertiaryStartLayer, VIA_PARAMETER_ERROR::FIELD::TERTIARY_START_LAYER ) )
             return error;
 
-        if( !validateLayer( aTertiaryEndLayer, VIA_PARAMETER_ERROR::FIELD::TERTIARY_END_LAYER ) )
+        if( !validateLayer( aTertiaryEndLayer, VIA_PARAMETER_ERROR::FIELD::TERTIARY_END_LAYER,
+                            _( "Backdrill must-cut layer must be defined." ) ) )
             return error;
     }
 

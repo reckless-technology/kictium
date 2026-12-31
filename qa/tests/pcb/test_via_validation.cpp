@@ -43,6 +43,39 @@ BOOST_AUTO_TEST_CASE( WellFormedViaPasses )
 }
 
 
+// A layer selector with nothing chosen gives UNDEFINED_LAYER, which must not be saved as a via's end
+BOOST_AUTO_TEST_CASE( UndefinedLayersFail )
+{
+    const int diameter = pcbIUScale.mmToIU( 0.8 );
+    const int drill = pcbIUScale.mmToIU( 0.4 );
+    const int backdrill = pcbIUScale.mmToIU( 0.5 );
+
+    auto start = PCB_VIA::ValidateViaParameters( diameter, drill, UNDEFINED_LAYER, B_Cu );
+
+    BOOST_REQUIRE( start.has_value() );
+    BOOST_CHECK( start->m_Field == FIELD::START_LAYER );
+
+    auto end = PCB_VIA::ValidateViaParameters( diameter, drill, F_Cu, UNDEFINED_LAYER );
+
+    BOOST_REQUIRE( end.has_value() );
+    BOOST_CHECK( end->m_Field == FIELD::END_LAYER );
+
+    auto secondary = PCB_VIA::ValidateViaParameters( diameter, drill, F_Cu, B_Cu, backdrill, F_Cu, UNDEFINED_LAYER );
+
+    BOOST_REQUIRE( secondary.has_value() );
+    BOOST_CHECK( secondary->m_Field == FIELD::SECONDARY_END_LAYER );
+
+    auto tertiary = PCB_VIA::ValidateViaParameters( diameter, drill, F_Cu, B_Cu, std::nullopt, std::nullopt,
+                                                    std::nullopt, backdrill, B_Cu, UNDEFINED_LAYER );
+
+    BOOST_REQUIRE( tertiary.has_value() );
+    BOOST_CHECK( tertiary->m_Field == FIELD::TERTIARY_END_LAYER );
+
+    // A layer which is not given at all stands for one which differs between the selected vias
+    BOOST_CHECK( !PCB_VIA::ValidateViaParameters( diameter, drill ).has_value() );
+}
+
+
 // Drill equal to or larger than the diameter leaves no annular ring and must be
 // flagged against the drill field.
 BOOST_AUTO_TEST_CASE( DrillNotSmallerThanDiameterFails )
