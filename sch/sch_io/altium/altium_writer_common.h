@@ -78,6 +78,10 @@ constexpr int FRACTION_DIVISOR = 100000;
 
 constexpr int RECORD_COMPONENT = 1;
 constexpr int RECORD_PIN = 2;
+
+/// What a library's export reports of the hidden pins it has to show: see SYMBOL_WRITER
+inline const wxString HIDDEN_PIN_LOSS =
+        wxS( "hidden pins (written as pins of no length, as Altium connects nothing to a hidden pin)" );
 constexpr int RECORD_LABEL = 4;
 constexpr int RECORD_BEZIER = 5;
 constexpr int RECORD_POLYLINE = 6;
@@ -915,8 +919,17 @@ private:
 
     void addPin( const SCH_PIN& aPin, int aMode, int aPart )
     {
+        // Altium connects nothing to a hidden pin, not even a power port lying on its end. So one that can be on a net
+        // is not hidden there: it is a pin with no length, name or number, which draws nothing. A hidden pin of no
+        // connection stays hidden, as shown it would be one Altium finds unconnected
+        const bool isShownToConnect = !aPin.IsVisible() && aPin.GetType() != ELECTRICAL_PINTYPE::PT_NC;
+
+        // a power symbol's own pin is no pin to whoever draws with it
+        if( isShownToConnect && !m_symbol.IsPower() )
+            m_losses[HIDDEN_PIN_LOSS]++;
+
         // Altium's location is the end of the pin at the body; KiCad's the end that connects
-        int      length = aPin.GetLength();
+        int      length = isShownToConnect ? 0 : aPin.GetLength();
         int      orientation = 0;
         VECTOR2I connectionOnSheet = place( aPin.GetPosition() );
         VECTOR2I connection( connectionOnSheet.x, -connectionOnSheet.y ); // in Altium's y up
@@ -991,20 +1004,30 @@ private:
         default: break;
         }
 
+        // nor has it a clock or an inversion mark to show
+        if( isShownToConnect )
+        {
+            innerEdge = 0;
+            outerEdge = 0;
+        }
+
         int conglomerate = orientation;
 
-        if( !aPin.IsVisible() )
+        if( !aPin.IsVisible() && !isShownToConnect )
             conglomerate |= 0x04;
 
         // The symbol says whether its pins show names and numbers; a pin with no text size or no name shows none
-        if( m_symbol.GetShowPinNames() && aPin.GetNameTextSize() > 0 && !aPin.GetName().IsEmpty()
+        if( !isShownToConnect && m_symbol.GetShowPinNames() && aPin.GetNameTextSize() > 0 && !aPin.GetName().IsEmpty()
             && aPin.GetName() != wxS( "~" ) )
         {
             conglomerate |= 0x08;
         }
 
-        if( m_symbol.GetShowPinNumbers() && aPin.GetNumberTextSize() > 0 && !aPin.GetNumber().IsEmpty() )
+        if( !isShownToConnect && m_symbol.GetShowPinNumbers() && aPin.GetNumberTextSize() > 0
+            && !aPin.GetNumber().IsEmpty() )
+        {
             conglomerate |= 0x10;
+        }
 
         if( m_placement )
         {
