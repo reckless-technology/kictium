@@ -46,6 +46,7 @@ enum class SNAPSHOT_COMMIT_RESULT
 {
     Error,
     NoChanges,
+    Skipped, ///< Nothing was stored or compared with a snapshot, so the history's health is still unknown
     Committed
 };
 
@@ -385,7 +386,8 @@ private:
 
     /** Execute file writes and git commit on a background thread. */
     SNAPSHOT_COMMIT_RESULT commitInBackground( const wxString& aProjectPath, const wxString& aTitle,
-                                               const std::vector<HISTORY_FILE_DATA>& aFileData, bool aIsManualSave );
+                                               const std::vector<HISTORY_FILE_DATA>& aFileData, bool aIsManualSave,
+                                               wxString& aError );
 
     /** Start packing loose history objects on a background thread once they exceed @p aLooseLimit
      *  bytes, so the close-time size check rarely finds anything to do. */

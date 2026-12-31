@@ -26,6 +26,8 @@
 #include <board_history_text.h>
 #include <drc/drc_item.h>
 #include <local_history.h>
+#include <notifications_manager.h>
+#include <paths.h>
 #include <pcb_io/kicad_sexpr/pcb_io_kicad_sexpr.h>
 #include <pcb_utils/board_file_utils.h>
 #include <pcb_utils/board_test_utils.h>
@@ -48,6 +50,7 @@
 #include <zone_filler.h>
 
 #include <git2.h>
+#include <json_common.h>
 
 #include <algorithm>
 #include <atomic>
@@ -57,6 +60,7 @@
 #include <optional>
 #include <vector>
 
+#include <wx/app.h>
 #include <wx/datetime.h>
 #include <wx/dir.h>
 #include <wx/ffile.h>
@@ -211,6 +215,9 @@ std::string snapshotProjectBytes( PROJECT& aProject )
     BOOST_REQUIRE( it != fileData.end() );
 
     return historyEntryBytes( *it );
+}
+
+
 }
 } // namespace
 
@@ -1514,5 +1521,85 @@ BOOST_AUTO_TEST_CASE( EveryProjectSettingIsStoredInOneStepAsInTwo )
 
     board.ClearProject();
 }
+
+// A history which cannot be written was only traced, so the user went on believing there were backups (#1179)
+BOOST_AUTO_TEST_CASE( UnusableHistoryIsSaidOnceUntilABackupSucceeds )
+{
+    LIBGIT2_SCOPE              libgit;
+    SCOPED_PGM_BACKUP_SETTINGS backupSettings;
+    SNAPSHOT_PROJECT           project( wxS( "kicad_qa_history_report" ), wxS( "report.kicad_pro" ) );
+
+    const wxString projectPath = project.Project().GetProjectPath();
+    const wxString key = wxS( "local-history:" ) + projectPath;
+    const wxString store = wxFileName( PATHS::GetUserCachePath(), wxS( "notifications.json" ) ).GetFullPath();
+
+    // The notifications file is the user's, so it is put back afterwards
+    struct FILE_RESTORE
+    {
+        explicit FILE_RESTORE( const wxString& aPath ) :
+                m_path( aPath ),
+                m_didExist( wxFileExists( aPath ) )
+        {
+            if( m_didExist )
+                wxCopyFile( m_path, m_path + wxS( ".qa" ) );
+        }
+
+        ~FILE_RESTORE()
+        {
+            if( m_didExist )
+                wxRenameFile( m_path + wxS( ".qa" ), m_path, true );
+            else if( wxFileExists( m_path ) )
+                wxRemoveFile( m_path );
+        }
+
+        wxString m_path;
+        bool     m_didExist;
+    } restoreStore( store );
+
+    auto isReported = [&]()
+    {
+        wxAppConsole::GetInstance()->ProcessPendingEvents();
+
+        if( !wxFileExists( store ) )
+            return false;
+
+        const nlohmann::json saved = nlohmann::json::parse( readTextFile( store ) );
+
+        return std::any_of( saved.begin(), saved.end(),
+                            [&]( const nlohmann::json& aEntry )
+                            {
+                                return aEntry.at( "key" ) == std::string( key.utf8_str() );
+                            } );
+    };
+
+    LOCAL_HISTORY history;
+    history.RegisterProjectSaver( &project.Project() );
+
+    // A file where the history's folder belongs
+    const wxString historyDir = projectPath + wxS( ".history" );
+    writeTextFile( historyDir, wxS( "not a folder\n" ) );
+
+    history.RunRegisteredSaversAndCommit( projectPath, wxS( "PCB Save" ), wxS( "pcb" ) );
+    BOOST_CHECK( isReported() );
+
+    // A lasting fault stays dismissed
+    Pgm().GetNotificationsManager().Remove( key );
+    history.RunRegisteredSaversAndCommit( projectPath, wxS( "PCB Save" ), wxS( "pcb" ) );
+    BOOST_CHECK( !isReported() );
+
+    // A backup which works withdraws the notification, and the next fault is said again
+    BOOST_REQUIRE( wxRemoveFile( historyDir ) );
+    history.RunRegisteredSaversAndCommit( projectPath, wxS( "PCB Save" ), wxS( "pcb" ) );
+    BOOST_CHECK( !isReported() );
+
+    BOOST_REQUIRE( wxFileName::Rmdir( historyDir, wxPATH_RMDIR_RECURSIVE ) );
+    writeTextFile( historyDir, wxS( "not a folder\n" ) );
+    history.RunRegisteredSaversAndCommit( projectPath, wxS( "PCB Save" ), wxS( "pcb" ) );
+    BOOST_CHECK( isReported() );
+
+    Pgm().GetNotificationsManager().Remove( key );
+    BOOST_REQUIRE( wxRemoveFile( historyDir ) );
+}
+
 
 BOOST_AUTO_TEST_SUITE_END()

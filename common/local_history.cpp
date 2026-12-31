@@ -31,6 +31,9 @@
 #include <project.h>
 #include <wildcards_and_files_ext.h>
 #include <confirm.h>
+#include <notifications_manager.h>
+#include <ui_events.h>
+#include <widgets/kistatusbar.h>
 #include <progress_reporter.h>
 #include <kiid.h>
 
@@ -40,7 +43,9 @@
 #include <git2/sys/odb_backend.h>
 #include <gestfich.h>
 #include <wx/filename.h>
+#include <wx/app.h>
 #include <wx/filefn.h>
+#include <wx/frame.h>
 #include <wx/ffile.h>
 #include <wx/dir.h>
 #include <wx/datetime.h>
@@ -55,6 +60,7 @@
 #include <memory>
 #include <algorithm>
 #include <set>
+#include <mutex>
 #include <map>
 #include <functional>
 #include <chrono>
@@ -352,6 +358,98 @@ static bool commitSnapshotForProject( const wxString& aProjectPath, const std::v
                                       const wxString& aTitle );
 
 
+static wxString lastGitError()
+{
+    const git_error* error = git_error_last();
+
+    return error && error->message ? wxString::FromUTF8( error->message ) : wxString();
+}
+
+
+// The manager keeps a notification; editors, which have no notification list, get an infobar
+static void showCommitFailure( const wxString& aKey, const wxString& aProjectPath, const wxString& aError )
+{
+    const wxString message = wxString::Format( _( "No local history backup was saved. %s" ), aError );
+
+    Pgm().GetNotificationsManager().CreateOrUpdate( aKey, _( "Local history backup failed" ),
+                                                    aProjectPath + wxS( "\n" ) + message );
+
+    // Another project may have been loaded since the commit ran
+    if( !Pgm().GetSettingsManager().GetProjectForPath( aProjectPath ) )
+        return;
+
+    for( wxWindow* window : wxTopLevelWindows )
+    {
+        wxFrame*     frame = dynamic_cast<wxFrame*>( window );
+        KISTATUSBAR* statusBar = frame ? dynamic_cast<KISTATUSBAR*>( frame->GetStatusBar() ) : nullptr;
+
+        if( !statusBar )
+            continue;
+
+        wxCommandEvent warning( EDA_EVT_SHOW_WARNING_INFOBAR );
+        warning.SetString( message );
+        frame->GetEventHandler()->ProcessEvent( warning );
+
+        // The next save dismisses the infobar and a busy one refuses it, so also keep a record
+        statusBar->AddWarningMessages( aKey, message );
+    }
+}
+
+
+// Says once that a project's history takes no snapshots, and withdraws that once it takes one.  Any thread may call.
+static void reportCommitResult( const wxString& aProjectPath, SNAPSHOT_COMMIT_RESULT aResult, const wxString& aError )
+{
+    static std::mutex         mutex;
+    static std::set<wxString> reported; // projects whose failure has been said
+
+    if( aResult == SNAPSHOT_COMMIT_RESULT::Skipped )
+        return;
+
+    const bool    hasFailed = aResult == SNAPSHOT_COMMIT_RESULT::Error;
+    bool          hasRecovered = false;
+    wxAppConsole* app = wxAppConsole::GetInstance();
+
+    // Held while queuing, so the interface sees results in the order they were recorded
+    std::lock_guard<std::mutex> guard( mutex );
+
+    // Autosave retries constantly, so a lasting fault is only said once
+    if( !hasFailed )
+        hasRecovered = reported.erase( aProjectPath ) > 0;
+    else if( !reported.insert( aProjectPath ).second )
+        return;
+
+    if( !app )
+        return;
+
+    // A commit can run on a pool thread, and the interface belongs to the main thread
+    app->CallAfter(
+            [hasFailed, hasRecovered, projectPath = aProjectPath, error = aError]()
+            {
+                const wxString key = wxS( "local-history:" ) + projectPath;
+
+                if( hasFailed )
+                {
+                    showCommitFailure( key, projectPath, error );
+                    return;
+                }
+
+                // Also withdraws a notification left over from an earlier session
+                Pgm().GetNotificationsManager().Remove( key );
+
+                if( !hasRecovered )
+                    return;
+
+                for( wxWindow* window : wxTopLevelWindows )
+                {
+                    wxFrame* frame = dynamic_cast<wxFrame*>( window );
+
+                    if( KISTATUSBAR* bar = frame ? dynamic_cast<KISTATUSBAR*>( frame->GetStatusBar() ) : nullptr )
+                        bar->ClearWarningMessages( key );
+                }
+            } );
+}
+
+
 // Single point of control: git local history is active only when backups are enabled and
 // the backup format is incremental.  In zip mode we leave any pre-existing .history
 // dormant on disk and skip all write/commit operations so we do not keep extending a
@@ -599,7 +697,16 @@ bool LOCAL_HISTORY::RunRegisteredSaversAndCommit( const wxString& aProjectPath, 
     const bool isOpened = isInitialized( aProjectPath, historyPath( aProjectPath ) );
 
     if( !isOpened && !isProjectDirectory( aProjectPath ) )
+    {
+        // An unplugged drive must not pass for the deliberate skip of a folder without a project
+        if( !aProjectPath.IsEmpty() && !wxDirExists( aProjectPath ) )
+        {
+            reportCommitResult( aProjectPath, SNAPSHOT_COMMIT_RESULT::Error,
+                                wxString::Format( _( "Cannot access project folder: %s" ), aProjectPath ) );
+        }
+
         return false;
+    }
 
     wxLogTrace( traceAutoSave,
                 wxS( "[history] RunRegisteredSaversAndCommit start project='%s' title='%s' savers=%zu tag='%s'" ),
@@ -671,7 +778,11 @@ bool LOCAL_HISTORY::RunRegisteredSaversAndCommit( const wxString& aProjectPath, 
                 if( !isOpened )
                     Init( projectPath );
 
-                SNAPSHOT_COMMIT_RESULT result = commitInBackground( projectPath, title, data, !tagFileType.IsEmpty() );
+                wxString               error;
+                SNAPSHOT_COMMIT_RESULT result =
+                        commitInBackground( projectPath, title, data, !tagFileType.IsEmpty(), error );
+
+                reportCommitResult( projectPath, result, error.IsEmpty() ? lastGitError() : error );
 
                 // Only a kept entry counts as stored: a failed commit leaves its savers to offer it again
                 if( result != SNAPSHOT_COMMIT_RESULT::Error )
@@ -1005,16 +1116,20 @@ void LOCAL_HISTORY::RemoveAutosaveFiles( const wxString& aProjectPath, const std
 
 SNAPSHOT_COMMIT_RESULT LOCAL_HISTORY::commitInBackground( const wxString& aProjectPath, const wxString& aTitle,
                                                           const std::vector<HISTORY_FILE_DATA>& aFileData,
-                                                          bool                                  aIsManualSave )
+                                                          bool aIsManualSave, wxString& aError )
 {
     wxLogTrace( traceAutoSave, wxS( "[history] background: writing %zu entries for '%s'" ), aFileData.size(),
                 aProjectPath );
 
     wxString hist = historyPath( aProjectPath );
 
+    // wxWidgets would raise its own dialog for a folder it cannot create, at every autosave
+    wxLogNull noPopups;
+
     if( !PATHS::EnsurePathExists( hist ) )
     {
         wxLogTrace( traceAutoSave, wxS( "[history] background: cannot create history root '%s'" ), hist );
+        aError = wxString::Format( _( "Cannot create history directory: %s" ), hist );
         return SNAPSHOT_COMMIT_RESULT::Error;
     }
 
@@ -1046,6 +1161,7 @@ SNAPSHOT_COMMIT_RESULT LOCAL_HISTORY::commitInBackground( const wxString& aProje
         case ENTRY_BYTES::Failed:
             // Committing the rest would record a snapshot that silently lacks this file
             wxLogTrace( traceAutoSave, wxS( "[history] background: cannot read '%s'" ), entry.sourcePath );
+            aError = wxString::Format( _( "Cannot read file: %s" ), entry.sourcePath );
             return SNAPSHOT_COMMIT_RESULT::Error;
         }
 
@@ -1058,6 +1174,7 @@ SNAPSHOT_COMMIT_RESULT LOCAL_HISTORY::commitInBackground( const wxString& aProje
     if( !lock.IsLocked() )
     {
         wxLogTrace( traceAutoSave, wxS( "[history] background: failed to acquire lock: %s" ), lock.GetLockError() );
+        aError = lock.GetLockError();
         return SNAPSHOT_COMMIT_RESULT::Error;
     }
 
@@ -1215,7 +1332,7 @@ SNAPSHOT_COMMIT_RESULT LOCAL_HISTORY::commitInBackground( const wxString& aProje
             }
         }
 
-        return SNAPSHOT_COMMIT_RESULT::NoChanges;
+        return headExists ? SNAPSHOT_COMMIT_RESULT::NoChanges : SNAPSHOT_COMMIT_RESULT::Skipped;
     }
 
     git_signature* rawSig = nullptr;
@@ -1535,11 +1652,16 @@ static bool commitSnapshotForProject( const wxString& aProjectPath, const std::v
     {
         wxLogTrace( traceAutoSave, wxS( "[history] commitSnapshotForProject failed to acquire lock: %s" ),
                     lock.GetLockError() );
+        reportCommitResult( aProjectPath, SNAPSHOT_COMMIT_RESULT::Error, lock.GetLockError() );
         return false;
     }
 
-    return commitSnapshotWithLock( lock.GetRepository(), lock.GetIndex(), hist, aProjectPath, aFiles, aTitle )
-           == SNAPSHOT_COMMIT_RESULT::Committed;
+    const SNAPSHOT_COMMIT_RESULT result =
+            commitSnapshotWithLock( lock.GetRepository(), lock.GetIndex(), hist, aProjectPath, aFiles, aTitle );
+
+    reportCommitResult( aProjectPath, result, lastGitError() );
+
+    return result == SNAPSHOT_COMMIT_RESULT::Committed;
 }
 
 
