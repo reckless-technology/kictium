@@ -267,4 +267,42 @@ BOOST_AUTO_TEST_CASE( CadstarMissingParentGroup )
 }
 
 
+// A power plane layer whose name is no net's still has copper in CADSTAR: the plane is imported with no net
+BOOST_AUTO_TEST_CASE( PowerPlaneWithoutANetKeepsItsZone )
+{
+    std::ifstream in( KI_TEST::GetPcbnewTestDataDir()
+                      + "plugins/cadstar/route_offset/minimal_route_offset_curved_track.cpa" );
+    BOOST_REQUIRE( in );
+
+    std::stringstream buffer;
+    buffer << in.rdbuf();
+    std::string content = buffer.str();
+
+    // Make the bottom electrical layer a power plane
+    const size_t layer = content.find( "(ELEC 2" );
+    BOOST_REQUIRE( layer != std::string::npos );
+    content.replace( layer, 7, "(POWER 2" );
+
+    KI_TEST::SCOPED_TEMP_DIR directory( wxS( "cadstar_netless_plane" ) );
+    const std::string        path = ( directory.Path() / "plane.cpa" ).string();
+    std::ofstream( path ) << content;
+
+    std::unique_ptr<BOARD> board( cstarPlugin.LoadBoard( wxString::FromUTF8( path ), nullptr ) );
+    BOOST_REQUIRE( board );
+
+    std::vector<ZONE*> planes;
+
+    for( ZONE* zone : board->Zones() )
+    {
+        if( zone->GetZoneName() == wxS( "Bottom Elec" ) )
+            planes.push_back( zone );
+    }
+
+    BOOST_REQUIRE_EQUAL( planes.size(), 1 );
+    BOOST_CHECK_EQUAL( planes.front()->GetLayer(), B_Cu );
+    BOOST_CHECK_EQUAL( planes.front()->GetNetCode(), NETINFO_LIST::UNCONNECTED );
+    BOOST_CHECK( planes.front()->Outline()->TotalVertices() >= 3 );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
