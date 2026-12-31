@@ -21,7 +21,10 @@ The notices a Kictium package carries (cmake/KictiumNotices.cmake): the generate
 and names the libraries the program is built with, the source offer names the tag and the repository, and the library
 notice carries the credit, the license and the exception.
 
-Usage: test_kictium_notices.py --notices <build>/kictium-notices --source <source tree>
+With the house fonts (--house-fonts ON) the list names each of them with its license, and the license text it points
+at is the one beside the font in the tree.
+
+Usage: test_kictium_notices.py --notices <build>/kictium-notices --source <source tree> [--house-fonts ON]
 """
 
 import argparse
@@ -47,6 +50,12 @@ REQUIRED_SOURCE_NOTICES = {
 
 # The bitmap font compiled into the OpenGL canvas: one of these, by KICAD_HOUSE_FONTS.
 GAL_BITMAP_FONTS = ( 'Monaspace Xenon, as the bitmap font', 'Ubuntu Mono, as the bitmap font' )
+
+# The fonts a build with KICAD_HOUSE_FONTS installs, each with its entry's heading and its license text.
+HOUSE_FONTS = {
+    'Noto Serif (house font)': 'OFL-NotoSerif.txt',
+    'Monaspace Xenon (house font)': 'OFL-MonaspaceXenon.txt',
+}
 
 # What a Linux build always links besides (libs/kiplatform, libwmf, libemf2svg, 3d-viewer), found after the notices file
 # is read or inside a subdirectory, so listed by a call deferred to the end of the configure (#568).
@@ -136,6 +145,34 @@ def check_source_notices( text ):
     return failures
 
 
+def check_house_fonts( text, source, has_house_fonts ):
+    failures = []
+    found = { heading: ( license, license_text ) for heading, license, license_text in entries( text ) }
+
+    for font, file_name in HOUSE_FONTS.items():
+        headings = [ heading for heading in found if heading.startswith( font ) ]
+
+        if not has_house_fonts:
+            if headings:
+                failures.append( '%s is listed, but KICAD_HOUSE_FONTS is OFF' % font )
+
+            continue
+
+        if not headings:
+            failures.append( 'THIRD-PARTY-LICENSES.txt does not list the house font %s' % font )
+            continue
+
+        license, license_text = found[headings[0]]
+
+        if license != 'OFL-1.1' or license_text.split( ',' )[0] != 'third-party/house-fonts/' + file_name:
+            failures.append( '%s is listed as %s with its text at %s' % ( font, license, license_text ) )
+
+        if not os.path.isfile( os.path.join( source, 'resources', 'fonts', 'house', file_name ) ):
+            failures.append( 'the license text of %s is not in resources/fonts/house' % font )
+
+    return failures
+
+
 def check_third_party( text, source, has_sentry ):
     failures = []
     names = set( re.findall( r'^(\S.*?)(?: [0-9][^\n]*)?$', text, re.MULTILINE ) )
@@ -219,6 +256,7 @@ def main():
     parser.add_argument( '--source', required = True )
     parser.add_argument( '--cmake', default = 'cmake' )
     parser.add_argument( '--sentry', default = 'OFF', help = 'the value of KICAD_USE_SENTRY' )
+    parser.add_argument( '--house-fonts', default = 'OFF', help = 'the value of KICAD_HOUSE_FONTS' )
     arguments = parser.parse_args()
     failures = []
 
@@ -231,6 +269,8 @@ def main():
         failures += check_third_party( third_party, arguments.source, has_sentry )
         failures += check_license_names( third_party )
         failures += check_source_notices( third_party )
+        has_house_fonts = arguments.house_fonts.upper() in ( 'ON', 'TRUE', 'YES', '1' )
+        failures += check_house_fonts( third_party, arguments.source, has_house_fonts )
 
     if offer:
         if '@' in offer:
