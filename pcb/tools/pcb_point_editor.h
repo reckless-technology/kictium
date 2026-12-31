@@ -90,6 +90,9 @@ public:
      */
     bool HasBlockHandle() const;
 
+    /// True while a block drag is running, started by the mouse or from the keyboard
+    bool IsDraggingBlock() const { return static_cast<bool>( m_blockDragAbort ); }
+
     /// True while handles are shown for the members of a multi-selection or group.
     bool HasBlockHandles() const { return !m_blockHandles.empty(); }
 
