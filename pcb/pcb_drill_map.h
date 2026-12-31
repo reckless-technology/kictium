@@ -132,6 +132,15 @@ public:
 
     std::vector<int> ViewGetLayers() const override;
 
+    /**
+     * The marks, each as a square, and the moved board outline: what a click on the map answers for.
+     */
+    std::shared_ptr<SHAPE> GetEffectiveShape( PCB_LAYER_ID     aLayer = UNDEFINED_LAYER,
+                                              FLASHING         aFlash = FLASHING::DEFAULT,
+                                              DRC_CONSTRAINT_T aUsage = NULL_CONSTRAINT ) const override;
+
+    double GetCoverageArea( int aTextMargin ) const override;
+
     wxString GetItemDescription( UNITS_PROVIDER* aUnitsProvider, bool aFull ) const override;
 
     void GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PANEL_ITEM>& aList ) override;

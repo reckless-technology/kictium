@@ -307,6 +307,29 @@ BOOST_AUTO_TEST_CASE( MapIsHitAtItsMarksAndNowhereElse )
 }
 
 
+// Choosing what a click means asks every item under it for its shape and its area
+BOOST_AUTO_TEST_CASE( MapHasAShapeAndAnArea )
+{
+    BOARD board;
+    buildHoles( board );
+
+    PCB_DRILL_MAP* map = new PCB_DRILL_MAP( &board );
+    map->SetLayer( F_Fab );
+    board.Add( map );
+
+    const VECTOR2I hole = board.DrillSymbolCache()->m_ByItem.begin()->second.front().m_Position;
+    const VECTOR2I offset( pcbIUScale.mmToIU( 50 ), pcbIUScale.mmToIU( 40 ) );
+    map->SetOffset( offset );
+
+    std::shared_ptr<SHAPE> shape = map->GetEffectiveShape();
+
+    BOOST_REQUIRE( shape );
+    BOOST_CHECK( shape->Collide( hole + offset, 0 ) );
+    BOOST_CHECK( !shape->Collide( hole, 0 ) );
+    BOOST_CHECK_GT( map->GetCoverageArea( 0 ), 0.0 );
+}
+
+
 BOOST_AUTO_TEST_CASE( MapIgnoresRotateAndFlipsOnlyItsLayer )
 {
     BOARD board;
