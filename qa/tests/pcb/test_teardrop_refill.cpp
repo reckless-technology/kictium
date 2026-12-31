@@ -188,6 +188,37 @@ struct TEARDROP_BOARD
 BOOST_AUTO_TEST_SUITE( TeardropRefill )
 
 
+// A reference image and a point are never manufactured, so neither is in a teardrop's way.
+BOOST_AUTO_TEST_CASE( ImagesAndPointsAreNotTeardropObstacles )
+{
+    for( bool inFootprint : { false, true } )
+    {
+        TEARDROP_BOARD made;
+
+        PAD* pad = made.AddPad( 1, PAD_SHAPE::CIRCLE, at( 10, 10 ), 1.5, 1.5 );
+        made.AddTrack( 1, at( 10, 10 ), at( 14, 10 ), 0.25 );
+
+        if( inFootprint )
+        {
+            PCB_POINT* point = new PCB_POINT( pad->GetParentFootprint() );
+            point->SetLayer( F_Cu );
+            point->SetPosition( at( 11, 10.3 ) );
+            pad->GetParentFootprint()->Add( point );
+        }
+        else
+        {
+            PCB_REFERENCE_IMAGE* image = new PCB_REFERENCE_IMAGE( made.m_board.get(), at( 11, 10 ), F_Cu );
+            BOOST_REQUIRE( image->GetReferenceImage().SetImage( wxImage( 100, 100 ) ) );
+            made.m_board->Add( image );
+        }
+
+        made.UpdateTeardrops();
+
+        BOOST_CHECK_MESSAGE( made.Teardrops().size() == 1, "in a footprint: " << inFootprint );
+    }
+}
+
+
 // The fill remembers which of its outlines are copper with no connection; deleting others must not move that note.
 BOOST_AUTO_TEST_CASE( IslandNotesStayOnTheirOutlines )
 {
