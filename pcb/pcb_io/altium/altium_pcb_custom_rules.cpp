@@ -54,7 +54,7 @@ namespace
             AND,
             OR,
             NOT,
-            COMPARE,   ///< a property of A or of B with a value
+            COMPARE,   ///< a property of A or of B with a value, or a test of it such as A.hasNetclass()
             SAME_NETS, ///< A.NetName == B.NetName
         };
 
@@ -127,7 +127,7 @@ namespace
 
             const wxString pair = m_text.Mid( m_position, 2 );
 
-            if( pair == wxS( "&&" ) || pair == wxS( "||" ) || pair == wxS( "==" ) )
+            if( pair == wxS( "&&" ) || pair == wxS( "||" ) || pair == wxS( "==" ) || pair == wxS( "!=" ) )
             {
                 m_token = pair;
                 m_position += 2;
@@ -139,8 +139,6 @@ namespace
                 m_token = wxString( first );
                 m_position++;
 
-                // "!=" is not read
-                m_failed = m_failed || ( first == '!' && m_position < m_text.length() && m_text[m_position] == '=' );
                 return;
             }
 
@@ -214,7 +212,28 @@ namespace
                 return node;
             }
 
-            if( !property( node.object, node.field ) || !take( wxS( "==" ) ) )
+            if( !property( node.object, node.field ) )
+            {
+                m_failed = true;
+                return node;
+            }
+
+            // "A.hasNetclass('x')"
+            if( take( wxS( "(" ) ) )
+            {
+                node.type = NODE::TYPE::COMPARE;
+                node.value = m_token;
+                m_failed = m_failed || !m_isString;
+                next();
+                m_failed = m_failed || !take( wxS( ")" ) );
+                return node;
+            }
+
+            const bool isNegated = take( wxS( "!=" ) );
+
+            // Only of a net does "is not" say what "not is" does: other properties are undefined on some objects
+            if( ( isNegated && node.field != wxS( "netname" ) && node.field != wxS( "type" ) )
+                || ( !isNegated && !take( wxS( "==" ) ) ) )
             {
                 m_failed = true;
                 return node;
@@ -226,13 +245,22 @@ namespace
             {
                 node.value = m_token;
                 next();
+
+                if( isNegated )
+                {
+                    NODE negation;
+                    negation.type = NODE::TYPE::NOT;
+                    negation.children.push_back( std::move( node ) );
+                    return negation;
+                }
+
                 return node;
             }
 
             wxString other, otherField;
 
-            if( property( other, otherField ) && node.field == wxS( "netname" ) && otherField == node.field
-                && other != node.object )
+            if( !isNegated && property( other, otherField ) && node.field == wxS( "netname" )
+                && otherField == node.field && other != node.object )
             {
                 node.type = NODE::TYPE::SAME_NETS;
             }
@@ -392,7 +420,8 @@ namespace
     class SCOPE_WRITER
     {
     public:
-        explicit SCOPE_WRITER( wxString aRuleName ) :
+        SCOPE_WRITER( const CUSTOM_RULE_CONTEXT& aContext, wxString aRuleName ) :
+                m_context( aContext ),
                 m_ruleName( std::move( aRuleName ) )
         {
         }
@@ -414,6 +443,7 @@ namespace
         }
 
         const std::vector<CLASS_RECORD>& PadClasses() const { return m_padClasses; }
+        const wxString&                  RuleName() const { return m_ruleName; }
 
     private:
         std::optional<wxString> expression( const NODE& aNode )
@@ -421,20 +451,202 @@ namespace
             if( std::optional<std::vector<wxString>> pads = namedPads( aNode ) )
                 return padClass( *pads );
 
-            if( aNode.type == NODE::TYPE::COMPARE )
-                return comparison( aNode );
+            switch( aNode.type )
+            {
+            case NODE::TYPE::COMPARE: return comparison( aNode );
+
+            case NODE::TYPE::NOT:
+            {
+                std::optional<wxString> inner = expression( aNode.children.front() );
+
+                if( !inner )
+                    return std::nullopt;
+
+                const bool isCompound = inner->Contains( wxS( " And " ) ) || inner->Contains( wxS( " Or " ) )
+                                        || inner->StartsWith( wxS( "Not " ) );
+
+                return wxS( "Not " ) + ( isCompound ? wxS( "(" ) + *inner + wxS( ")" ) : *inner );
+            }
+
+            case NODE::TYPE::AND: return conjunction( aNode.children );
+            case NODE::TYPE::OR: return joined( aNode.children, wxS( " Or " ) );
+            default: return std::nullopt;
+            }
+        }
+
+        std::optional<wxString> joined( const std::vector<NODE>& aNodes, const wxString& aWord )
+        {
+            wxString result;
+
+            for( const NODE& child : aNodes )
+            {
+                std::optional<wxString> part = expression( child );
+
+                if( !part )
+                    return std::nullopt;
+
+                if( !result.IsEmpty() )
+                    result += aWord;
+
+                // "And" binds before "Or", so an "or" inside an "and" is put in parentheses
+                result += child.type == NODE::TYPE::OR && !namedPads( child ) ? wxS( "(" ) + *part + wxS( ")" ) : *part;
+            }
+
+            return result;
+        }
+
+        /// The terms of an "and"; a zone's name, and a pad's reference and number, make one test between them
+        std::optional<wxString> conjunction( std::vector<NODE> aTerms )
+        {
+            auto find = [&]( const wxString& aField )
+            {
+                return std::find_if( aTerms.begin(), aTerms.end(),
+                                     [&]( const NODE& aTerm )
+                                     {
+                                         return aTerm.type == NODE::TYPE::COMPARE && aTerm.field == aField;
+                                     } );
+            };
+
+            wxString combined;
+
+            if( auto name = find( wxS( "name" ) ); name != aTerms.end() )
+            {
+                auto type = find( wxS( "type" ) );
+
+                if( type == aTerms.end() || !type->value.IsSameAs( wxS( "Zone" ), false ) )
+                    return std::nullopt;
+
+                std::optional<wxString> quoted = quotedName( name->value );
+
+                if( !quoted )
+                    return std::nullopt;
+
+                combined = wxS( "InNamedPolygon(" ) + *quoted + wxS( ")" );
+                aTerms.erase( type );
+                aTerms.erase( find( wxS( "name" ) ) );
+            }
+            else if( find( wxS( "padnumber" ) ) != aTerms.end() )
+            {
+                auto reference = find( wxS( "reference" ) );
+
+                if( reference == aTerms.end() )
+                    return std::nullopt;
+
+                NODE pad;
+                pad.type = NODE::TYPE::AND;
+                pad.children = { *reference, *find( wxS( "padnumber" ) ) };
+
+                std::optional<std::vector<wxString>> pads = namedPads( pad );
+
+                if( !pads )
+                    return std::nullopt;
+
+                combined = padClass( *pads );
+                aTerms.erase( reference );
+                aTerms.erase( find( wxS( "padnumber" ) ) );
+            }
+
+            if( aTerms.empty() )
+                return combined;
+
+            std::optional<wxString> rest = joined( aTerms, wxS( " And " ) );
+
+            if( !rest || combined.IsEmpty() )
+                return rest;
+
+            return combined + wxS( " And " ) + *rest;
+        }
+
+        std::optional<wxString> call( const wxString& aFunction, const std::map<wxString, wxString>& aNames,
+                                      const wxString& aValue )
+        {
+            auto found = aNames.find( aValue.Lower() );
+
+            if( found == aNames.end() )
+                return std::nullopt;
+
+            std::optional<wxString> name = quotedName( found->second );
+
+            if( !name || hasWildcard( aValue ) )
+                return std::nullopt;
+
+            return aFunction + wxS( "(" ) + *name + wxS( ")" );
+        }
+
+        /// One test of a property; a name that is not on the board is not written, for it cannot be told what it means
+        std::optional<wxString> comparison( const NODE& aNode )
+        {
+            const wxString& field = aNode.field;
+            const wxString& value = aNode.value;
+
+            if( field == wxS( "netname" ) )
+                return call( wxS( "InNet" ), m_context.nets, value );
+
+            if( field == wxS( "netclass" ) || field == wxS( "hasnetclass" ) )
+                return call( wxS( "InNetClass" ), m_context.netClasses, value );
+
+            if( field == wxS( "componentclass" ) || field == wxS( "hascomponentclass" ) )
+                return call( wxS( "InComponentClass" ), m_context.componentClasses, value );
+
+            if( field == wxS( "reference" ) )
+            {
+                std::optional<wxString> name = quotedName( value );
+
+                if( !name )
+                    return std::nullopt;
+
+                return wxS( "InComponent(" ) + *name + wxS( ")" );
+            }
+
+            if( field == wxS( "librarylink" ) )
+                return footprint( value );
+
+            if( field == wxS( "type" ) )
+            {
+                static const std::map<wxString, wxString> types = {
+                    { wxS( "pad" ), wxS( "IsPad" ) },
+                    { wxS( "via" ), wxS( "IsVia" ) },
+                    { wxS( "zone" ), wxS( "InPolygon" ) },
+                    { wxS( "text" ), wxS( "IsText" ) },
+                    { wxS( "footprint" ), wxS( "IsComponent" ) },
+                    { wxS( "track" ), wxS( "(IsTrack Or IsArc)" ) },
+                };
+
+                auto found = types.find( value.Lower() );
+                return found == types.end() ? std::nullopt : std::optional<wxString>( found->second );
+            }
+
+            if( field == wxS( "layer" ) )
+                return call( wxS( "OnLayer" ), m_context.copperLayers, value );
 
             return std::nullopt;
         }
 
-        std::optional<wxString> comparison( const NODE& aNode )
+        /// "*:name", or "library:name" when no other library has a footprint of the name on the board: Altium's
+        /// HasFootprint() looks at the name alone, which is what the file's footprints are called
+        std::optional<wxString> footprint( const wxString& aLibraryLink )
         {
-            std::optional<wxString> name = quotedName( aNode.value );
+            const wxString library = aLibraryLink.BeforeFirst( ':' );
+            const wxString name = aLibraryLink.AfterFirst( ':' );
+            auto           found = m_context.footprints.find( name.Lower() );
 
-            if( name && aNode.field == wxS( "reference" ) )
-                return wxS( "InComponent(" ) + *name + wxS( ")" );
+            if( !aLibraryLink.Contains( wxS( ":" ) ) || found == m_context.footprints.end() || hasWildcard( name ) )
+                return std::nullopt;
 
-            return std::nullopt;
+            if( library != wxS( "*" ) )
+            {
+                const std::set<wxString>& libraries = found->second.libraries;
+
+                if( libraries.size() != 1 || !libraries.begin()->IsSameAs( library, false ) )
+                    return std::nullopt;
+            }
+
+            std::optional<wxString> quoted = quotedName( found->second.name );
+
+            if( !quoted )
+                return std::nullopt;
+
+            return wxS( "HasFootprint(" ) + *quoted + wxS( ")" );
         }
 
         /// The same pads make one class, whichever side names them
@@ -446,23 +658,21 @@ namespace
                     return wxS( "InPadClass(" ) + *quotedName( existing.name ) + wxS( ")" );
             }
 
-            wxString base = m_ruleName;
-
-            base.StartsWith( wxS( "Altium Clearance " ), &base );
-            base.Replace( wxS( "|" ), wxS( "_" ) );
-            base.Replace( wxS( "*" ), wxS( "_" ) );
-            base.Replace( wxS( "?" ), wxS( "_" ) );
-            base += wxS( " pads" );
-
+            // A stand-in which says the members: the record that is written gives the class its name
             CLASS_RECORD record;
-            record.name =
-                    m_padClasses.empty() ? base : base + wxString::Format( wxS( " %zu" ), m_padClasses.size() + 1 );
+            record.name = wxS( "\x01" );
+
+            for( const wxString& pad : aPads )
+                record.name += pad + wxS( "," );
+
             record.kind = 3;
             record.members = aPads;
             m_padClasses.push_back( record );
 
             return wxS( "InPadClass(" ) + *quotedName( record.name ) + wxS( ")" );
         }
+
+        const CUSTOM_RULE_CONTEXT& m_context;
 
         wxString                  m_ruleName;
         std::vector<CLASS_RECORD> m_padClasses;
@@ -479,23 +689,30 @@ namespace
     class RULE_TRANSLATOR
     {
     public:
-        explicit RULE_TRANSLATOR( CUSTOM_RULES& aResult ) :
+        RULE_TRANSLATOR( const CUSTOM_RULE_CONTEXT& aContext, std::vector<const DRC_RULE*> aRules,
+                         CUSTOM_RULES& aResult ) :
+                m_context( aContext ),
+                m_rules( std::move( aRules ) ),
                 m_result( aResult )
         {
         }
 
-        void Translate( const DRC_RULE& aRule )
+        void TranslateAll()
         {
-            std::set<ALTIUM_PCB_LOSS> lost;
-
-            for( const DRC_CONSTRAINT& constraint : aRule.m_Constraints )
+            for( m_index = 0; m_index < m_rules.size(); m_index++ )
             {
-                if( std::optional<ALTIUM_PCB_LOSS> loss = translate( aRule, constraint ) )
-                    lost.insert( *loss );
-            }
+                const DRC_RULE&           rule = *m_rules[m_index];
+                std::set<ALTIUM_PCB_LOSS> lost;
 
-            for( ALTIUM_PCB_LOSS loss : lost )
-                m_result.losses[AltiumPcbLossText( loss ) + wxS( ": " ) + aRule.m_Name]++;
+                for( const DRC_CONSTRAINT& constraint : rule.m_Constraints )
+                {
+                    if( std::optional<ALTIUM_PCB_LOSS> loss = translate( rule, constraint ) )
+                        lost.insert( *loss );
+                }
+
+                for( ALTIUM_PCB_LOSS loss : lost )
+                    m_result.losses[AltiumPcbLossText( loss ) + wxS( ": " ) + rule.m_Name]++;
+            }
         }
 
     private:
@@ -507,39 +724,160 @@ namespace
             if( aRule.m_LayerCondition != LSET::AllLayersMask() )
                 return ALTIUM_PCB_LOSS::CUSTOM_RULE_ON_LAYERS;
 
-            if( aConstraint.m_Type != CLEARANCE_CONSTRAINT )
+            const bool isPhysical = aConstraint.m_Type == PHYSICAL_CLEARANCE_CONSTRAINT;
+
+            if( aConstraint.m_Type != CLEARANCE_CONSTRAINT && !isPhysical )
                 return ALTIUM_PCB_LOSS::CUSTOM_RULE_CONSTRAINT;
 
             std::optional<SIDES> sides = sidesOf( aRule.m_Condition ? aRule.m_Condition->GetExpression() : wxString() );
 
-            if( !sides || sides->areNetsSame || !aConstraint.GetValue().HasMin() || aConstraint.GetValue().Min() < 0 )
+            // A clearance is never asked of two objects of one net, so only a physical one can name them
+            if( !sides || ( sides->areNetsSame && !isPhysical ) )
                 return ALTIUM_PCB_LOSS::CUSTOM_RULE_CONDITION;
 
-            SCOPE_WRITER            writer( aRule.m_Name );
+            SCOPE_WRITER            writer( m_context, aRule.m_Name );
             std::optional<wxString> first = writer.Scope( sides->first );
             std::optional<wxString> second = writer.Scope( sides->second );
 
             if( !first || !second )
                 return ALTIUM_PCB_LOSS::CUSTOM_RULE_CONDITION;
 
-            const std::string gap = milText( aConstraint.GetValue().Min() );
+            if( !aConstraint.GetValue().HasMin() )
+                return ALTIUM_PCB_LOSS::CUSTOM_RULE_VALUE;
+
+            const int minimum = aConstraint.GetValue().Min();
+
+            // A negative clearance is how a short circuit is allowed; Altium keeps the allowance apart from clearance, so
+            // one that a clearance rule of higher priority overrides here cannot be written
+            if( minimum < 0 && !isPhysical )
+            {
+                if( m_isClearanceAbove )
+                    return ALTIUM_PCB_LOSS::CUSTOM_RULE_VALUE;
+
+                add( writer, "ShortCircuit", *first, *second, "|ALLOWED=TRUE", "DifferentNets" );
+                return std::nullopt;
+            }
+
+            std::string netScope = "DifferentNets";
+            int         gap = std::max( minimum, 0 );
+
+            if( isPhysical )
+            {
+                if( sides->areNetsSame )
+                    netScope = "SameNet";
+                else if( std::optional<std::string> scopeOfPairs = netScopeOfPhysical( gap ) )
+                    netScope = *scopeOfPairs;
+                else
+                    return ALTIUM_PCB_LOSS::CUSTOM_RULE_VALUE;
+            }
+            else
+            {
+                m_isClearanceAbove = true;
+            }
 
             add( writer, "Clearance", *first, *second,
-                 "|GAP=" + gap + "|GENERICCLEARANCE=" + gap
+                 "|GAP=" + milText( gap ) + "|GENERICCLEARANCE=" + milText( gap )
                          + "|IGNOREPADTOPADCLEARANCEINFOOTPRINT=FALSE|OBJECTCLEARANCES=",
-                 "DifferentNets" );
+                 netScope );
             return std::nullopt;
         }
 
-        void add( const SCOPE_WRITER& aWriter, const std::string& aKind, const wxString& aScope1,
-                  const wxString& aScope2, const std::string& aExtra, const std::string& aNetScope )
+        /// The name of the class of \a aMembers: the one those pads already make, or else one after the rule which no
+        /// other class of the board has
+        wxString padClassName( const std::vector<wxString>& aMembers, const wxString& aRuleName )
         {
-            for( const CLASS_RECORD& padClass : aWriter.PadClasses() )
+            for( const CLASS_RECORD& existing : m_result.padClasses )
             {
+                if( existing.members == aMembers )
+                    return existing.name;
+            }
+
+            wxString base = aRuleName;
+
+            base.StartsWith( wxS( "Altium Clearance " ), &base );
+            base.Replace( wxS( "|" ), wxS( "_" ) );
+            base.Replace( wxS( "*" ), wxS( "_" ) );
+            base.Replace( wxS( "?" ), wxS( "_" ) );
+            base += wxS( " pads" );
+
+            auto isTaken = [&]( const wxString& aName )
+            {
+                return m_context.netClasses.count( aName.Lower() ) || m_context.componentClasses.count( aName.Lower() )
+                       || std::any_of( m_result.padClasses.begin(), m_result.padClasses.end(),
+                                       [&]( const CLASS_RECORD& aOther )
+                                       {
+                                           return aOther.name.IsSameAs( aName, false );
+                                       } );
+            };
+
+            wxString name = base;
+
+            for( int number = 2; isTaken( name ); number++ )
+                name = base + wxString::Format( wxS( " %d" ), number );
+
+            return name;
+        }
+
+        /**
+         * Altium takes one clearance for a pair, the one of highest priority; DRC the larger of the clearance and the
+         * physical clearance.  A physical clearance is written for every pair when every clearance Altium tries before
+         * it is as large and every one it would hide is no larger, and for the pairs of one net alone when no clearance
+         * is smaller, so that the clearance holds every other pair to more.
+         */
+        std::optional<std::string> netScopeOfPhysical( int aGap ) const
+        {
+            bool isForAll = true;
+            bool isForOneNet = true;
+
+            auto weigh = [&]( int aClearance, bool aIsAbove, bool aIsBelow )
+            {
+                if( ( aIsAbove && aClearance < aGap ) || ( aIsBelow && aClearance > aGap ) )
+                    isForAll = false;
+
+                if( aClearance < aGap )
+                    isForOneNet = false;
+            };
+
+            for( size_t i = 0; i < m_rules.size(); i++ )
+            {
+                for( const DRC_CONSTRAINT& other : m_rules[i]->m_Constraints )
+                {
+                    // A negative clearance allows a short circuit, which Altium keeps apart
+                    if( other.m_Type == CLEARANCE_CONSTRAINT && other.GetValue().HasMin()
+                        && other.GetValue().Min() >= 0 )
+                        weigh( other.GetValue().Min(), i <= m_index, i >= m_index );
+                }
+            }
+
+            for( int clearanceValue : m_context.otherClearances )
+                weigh( clearanceValue, false, true );
+
+            if( isForAll )
+                return "AnyNet";
+
+            if( isForOneNet )
+                return "SameNet";
+
+            return std::nullopt;
+        }
+
+        void add( const SCOPE_WRITER& aWriter, const std::string& aKind, wxString aScope1, wxString aScope2,
+                  const std::string& aExtra, const std::string& aNetScope )
+        {
+            for( CLASS_RECORD padClass : aWriter.PadClasses() )
+            {
+                const wxString standIn = *quotedName( padClass.name );
+                const wxString name = padClassName( padClass.members, aWriter.RuleName() );
+
+                aScope1.Replace( standIn, *quotedName( name ) );
+                aScope2.Replace( standIn, *quotedName( name ) );
+
+                padClass.name = name;
+
                 const bool isKnown = std::any_of( m_result.padClasses.begin(), m_result.padClasses.end(),
                                                   [&]( const CLASS_RECORD& aOther )
                                                   {
-                                                      return aOther.name == padClass.name;
+                                                      return aOther.name == name;
                                                   } );
 
                 if( !isKnown )
@@ -549,7 +887,11 @@ namespace
             m_result.records.push_back( { aKind, utf8( aScope1 ), utf8( aScope2 ), aExtra, aNetScope } );
         }
 
-        CUSTOM_RULES& m_result;
+        const CUSTOM_RULE_CONTEXT&   m_context;
+        std::vector<const DRC_RULE*> m_rules; ///< highest priority first
+        CUSTOM_RULES&                m_result;
+        size_t                       m_index = 0;
+        bool                         m_isClearanceAbove = false; ///< a clearance rule of higher priority was written
     };
 
 
@@ -610,7 +952,7 @@ namespace
 } // namespace
 
 
-CUSTOM_RULES customRules( const BOARD& aBoard )
+CUSTOM_RULES customRules( const BOARD& aBoard, const CUSTOM_RULE_CONTEXT& aContext )
 {
     CUSTOM_RULES result;
 
@@ -622,7 +964,7 @@ CUSTOM_RULES customRules( const BOARD& aBoard )
         return result;
     }
 
-    RULE_TRANSLATOR translator( result );
+    std::vector<const DRC_RULE*> byPriority;
 
     for( auto it = rules->rbegin(); it != rules->rend(); ++it )
     {
@@ -630,8 +972,10 @@ CUSTOM_RULES customRules( const BOARD& aBoard )
         if( ( *it )->IsRejected() )
             result.losses[AltiumPcbLossText( ALTIUM_PCB_LOSS::CUSTOM_RULE_REJECTED ) + wxS( ": " ) + ( *it )->m_Name]++;
         else
-            translator.Translate( **it );
+            byPriority.push_back( it->get() );
     }
+
+    RULE_TRANSLATOR( aContext, std::move( byPriority ), result ).TranslateAll();
 
     return result;
 }

@@ -52,9 +52,9 @@ public:
         std::string properties = "|SELECTION=FALSE|LAYER=TOP|LOCKED=FALSE|POLYGONOUTLINE=FALSE|USERROUTED=TRUE"
                                  "|KEEPOUT=FALSE|UNIONINDEX=0|RULEKIND="
                                  + aKind + "|NETSCOPE=" + aNetScope + "|LAYERKIND=SameLayer"
-                                 + textProperty( "SCOPE1EXPRESSION", wxString::FromUTF8( aScope ) )
-                                 + textProperty( "SCOPE2EXPRESSION", wxString::FromUTF8( aScope2 ) ) + "|NAME=" + name
-                                 + "|ENABLED=" + ( aIsEnabled ? "TRUE" : "FALSE" )
+                                 + longTextProperty( "SCOPE1EXPRESSION", wxString::FromUTF8( aScope ) )
+                                 + longTextProperty( "SCOPE2EXPRESSION", wxString::FromUTF8( aScope2 ) )
+                                 + "|NAME=" + name + "|ENABLED=" + ( aIsEnabled ? "TRUE" : "FALSE" )
                                  + "|PRIORITY=" + std::to_string( priority ) + "|COMMENT=|UNIQUEID="
                                  + uniqueIdText( name + aScope + aScope2 ) + "|DEFINEDBYLOGICALDOCUMENT=FALSE" + aExtra;
 
@@ -74,6 +74,7 @@ public:
     {
         static const std::map<std::string, uint16_t> numbers = { { "Clearance", 0 },
                                                                  { "Width", 2 },
+                                                                 { "ShortCircuit", 15 },
                                                                  { "PlaneConnect", 6 },
                                                                  { "RoutingVias", 11 },
                                                                  { "PlaneClearance", 12 },
