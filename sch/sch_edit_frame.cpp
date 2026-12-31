@@ -1359,6 +1359,12 @@ void SCH_EDIT_FRAME::doCloseWindow()
         m_diffSymbolDialog = nullptr;
     }
 
+    if( m_ercDialog )
+    {
+        m_ercDialog->Destroy();
+        m_ercDialog = nullptr;
+    }
+
     if( m_symbolFieldsTableDialog )
     {
         m_symbolFieldsTableDialog->Destroy();

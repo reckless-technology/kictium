@@ -1093,7 +1093,10 @@ protected:
     void onPluginAvailabilityChanged( wxCommandEvent& aEvt );
 
 private:
-    /// Drop the sheets copied to the clipboard before the schematic which owns their screens is replaced.
+    /**
+     * Destroy the ERC window, which shows the schematic's items, and drop the sheets copied to the clipboard.
+     * Called before the schematic is replaced, while it still exists.
+     */
     void releaseSchematic();
 
     /// Register the loaded schematic and its project for autosave history. A no-op when they already are.
