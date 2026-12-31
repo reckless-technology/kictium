@@ -205,6 +205,7 @@ kicad_add_ui_test( ui_sch_edits_justify_then_turn case_sch_edits.py --scenario j
 kicad_add_ui_test( ui_sch_edits_symbol_turn case_sch_edits.py --scenario symbol_turn )
 kicad_add_ui_test( ui_sch_edits_symbol_turn_clockwise case_sch_edits.py --scenario symbol_turn_clockwise )
 kicad_add_ui_test( ui_sch_edits_symbol_mirror case_sch_edits.py --scenario symbol_mirror )
+kicad_add_ui_test( ui_board_edits_append_locked case_board_edits.py --scenario append_locked )
 kicad_add_ui_test( ui_nudge_keys_sch     case_nudge_keys.py --editor sch )
 kicad_add_ui_test( ui_nudge_keys_pcb        case_nudge_keys.py --editor pcb )
 kicad_add_ui_test( ui_find_similar_pcb     case_find_similar_pcb.py )
