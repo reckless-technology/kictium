@@ -33,9 +33,9 @@ CI sets `KICAD_UI_NO_SKIP=1`, which turns a skip into a failure: on the gate, a 
   sit where their settings put them.
 - **Software OpenGL** (`LIBGL_ALWAYS_SOFTWARE`, llvmpipe, Mesa's GLX even where a vendor driver is installed).
 - **A scratch home.** `HOME`, the XDG directories, `KICAD_CONFIG_HOME`, `KICAD_DOCUMENTS_HOME` and
-  `KICAD_CACHE_HOME` are all in a temporary directory that is deleted afterwards. A fixed `kicad_common.json` turns the
-  first-run questions off, empty global library
-  tables stop the first-run wizard, and the editor's own settings file fixes the window at 1600x1000 at the origin.
+  `KICAD_CACHE_HOME` are all in a scratch folder of the case's own that is deleted afterwards. A fixed
+  `kicad_common.json` turns the first-run questions off, empty global library tables stop the first-run wizard, and
+  the editor's own settings file fixes the window at 1600x1000 at the origin.
   Fixed locale and language (`C.UTF-8`, English).
 - **The same fonts and chrome on every machine.** fontconfig is given a configuration of the harness's own
   (`FONTCONFIG_FILE`): it lists only the house fonts in `resources/fonts/house` (no system font), maps the fixed-width
@@ -77,6 +77,12 @@ shares nothing with another:
   another job's writes can hold a write for seconds. Nothing is written to the source tree or the build tree except
   the pictures and logs of a failure, in `<build>/qa/tests/ui/output/`, named for the case (each case has a name of
   its own).
+- **Where the scratch folders are** (#1223): in `eda-ui-cases` under the user's cache folder (`$XDG_CACHE_HOME`, or
+  `~/.cache`), never in the temporary folder. A case which types a full path makes the file chooser list and sort
+  every folder along it while the editor waits, so none of them may be one that others fill, and the build tree is
+  no place either: the editors would find the source's git repository from a project inside it. A case removes its
+  folder when it ends. One that was killed outright leaves it behind, and the next case to start removes it: a live
+  case holds a lock on its folder.
 - **Ports and sockets**: Xvfb listens on a Unix socket of its own (`-nolisten tcp`), and no case opens a port. No
   session bus either: `DBUS_SESSION_BUS_ADDRESS` names a socket that does not exist, so GTK launches no `dbus-daemon`
   that would outlive the case.
