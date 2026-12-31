@@ -6,7 +6,9 @@ Type=Application
 Categories=Science;Electronics;
 Exec=@KICAD_DESKTOP_EXEC_ENV@@KICAD_PROGRAM_GERBVIEW@ %F
 StartupWMClass=@KICAD_APP_PREFIX@.gbr
-MimeType=application/x-gerber;application/x-excellon;application/x-gerber-job
+MimeType=application/x-kictium-gerber;application/x-kictium-excellon;application/x-kictium-gerber-job;
+# KDE: ahead of a text editor, which prefers itself at 9; an installed KiCad, asked for its own type, still comes first.
+InitialPreference=10
 Name=@KICAD_DISPLAY_NAME@ Gerber Viewer
 GenericName=Gerber File Viewer
 Comment=View Gerber files

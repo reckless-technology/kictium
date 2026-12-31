@@ -30,6 +30,8 @@ from an unmodified KiCad source tree built and installed the same way.  Then:
   2. every Kictium file type has its icon: each MIME type the package declares has a generic-icon, the icon is installed
      as a PNG at 16, 32, 48 and 128 px and as a scalable SVG in the hicolor theme, and none of KiCad's own MIME icons
      (other sizes) is left beside them;
+  and no launcher takes a file type of KiCad's: each takes a type of Kictium's own, of which KiCad's is declared a
+     subclass, so that an installed KiCad keeps its files (packaging/linux/test-in-container.sh asks a desktop);
   3. with --run, the Kictium install works from where it was installed: kictium-cli reports its version and exports
      from a schematic and a board (which loads the eeschema and pcbnew kiface modules by their own names), every
      program starts under a private Xvfb with a scratch home and has its kiface mapped, and each is stopped by its pid.
@@ -195,6 +197,72 @@ def check_file_icons( prefix, kictium_files ):
             failures.append( '%s is an icon no installed MIME type names' % path )
         elif size != 'scalable' and int( size.split( 'x' )[0] ) not in FILE_ICON_SIZES:
             failures.append( '%s is at a size Kictium does not draw (a KiCad icon left over)' % path )
+
+    return failures
+
+
+# KiCad's file types that a Kictium launcher could open. The launchers take types of Kictium's own, never these, and
+# each of these is declared a subclass of one: an installed KiCad then stays the default for its files, and Kictium
+# opens them where there is none (#1190).
+SHARED_FILE_TYPES = (
+    'application/x-kicad-project', 'application/x-kicad-schematic', 'application/x-kicad-pcb',
+    'application/x-gerber', 'application/x-gerber-job', 'application/x-excellon' )
+
+# of those, the ones shared-mime-info declares itself, by its names: a parent from Kictium comes before its own parents
+# (and so before a text editor) only from a file that update-mime-database reads before freedesktop.org.xml
+SYSTEM_FILE_TYPES = {
+    'application/vnd.gerber': 'application/x-kictium-gerber',
+    'application/x-gerber-job': 'application/x-kictium-gerber-job',
+    'application/x-excellon': 'application/x-kictium-excellon' }
+
+
+def check_file_associations( prefix, kictium_files ):
+    failures = []
+    subclasses = {}
+    handled = set()
+    early = {}
+
+    for path in sorted( kictium_files ):
+        if re.fullmatch( r'share/mime/packages/[^/]+\.xml', path ):
+            with open( os.path.join( prefix, path ), encoding = 'utf-8' ) as handle:
+                text = handle.read()
+
+            for mime_type in re.finditer( r'<mime-type type="([^"]+)">(.*?)</mime-type>', text, re.S ):
+                parents = re.findall( r'<sub-class-of type="([^"]+)"', mime_type.group( 2 ) )
+                subclasses.setdefault( mime_type.group( 1 ), [] ).extend( parents )
+
+                if os.path.basename( path ) < 'freedesktop.org.xml':
+                    early.setdefault( mime_type.group( 1 ), set() ).update( parents )
+        elif re.fullmatch( r'share/applications/[^/]+\.desktop', path ):
+            with open( os.path.join( prefix, path ), encoding = 'utf-8' ) as handle:
+                keys = dict( line.strip().split( '=', 1 ) for line in handle if '=' in line and line[0] != '#' )
+
+            if 'MimeType' in keys:
+                handled.update( name for name in keys['MimeType'].split( ';' ) if name )
+
+                # KDE orders the programs of a type and of its parents by this; a text editor takes 9
+                if int( keys.get( 'InitialPreference', '0' ) ) < 10:
+                    failures.append( '%s has no InitialPreference of 10: KDE would open its files in a text editor'
+                                     % path )
+
+    for mime_type in SHARED_FILE_TYPES:
+        if mime_type in handled:
+            failures.append( 'a launcher takes %s, which is KiCad\'s too' % mime_type )
+
+        own = sorted( { name for name in subclasses.get( mime_type, [] )
+                        if name.startswith( 'application/x-kictium-' ) } )
+
+        if len( own ) != 1:
+            failures.append( '%s is not a subclass of one type of Kictium\'s own' % mime_type )
+        elif own[0] not in subclasses:
+            failures.append( '%s, a parent of %s, is not declared' % ( own[0], mime_type ) )
+        elif own[0] not in handled:
+            failures.append( 'no launcher takes %s, so nothing of Kictium\'s opens %s' % ( own[0], mime_type ) )
+
+    for mime_type, parent in SYSTEM_FILE_TYPES.items():
+        if parent not in early.get( mime_type, set() ):
+            failures.append( '%s takes no parent from Kictium before shared-mime-info\'s: a text editor would open '
+                             'it' % mime_type )
 
     return failures
 
@@ -422,7 +490,8 @@ def main():
         + check_translations( kictium_files ) + check_kictium_names( kictium_files ) \
         + check_notices( arguments.kictium_prefix, kictium_files ) \
         + check_data_files( arguments.kictium_prefix, kictium_files, not arguments.demo ) \
-        + check_file_icons( arguments.kictium_prefix, kictium_files )
+        + check_file_icons( arguments.kictium_prefix, kictium_files ) \
+        + check_file_associations( arguments.kictium_prefix, kictium_files )
     print( 'files in common: %d' % len( [ p for p in kictium_files & kicad_files if not p.endswith( '/' ) ] ) )
 
     if arguments.run and not failures:

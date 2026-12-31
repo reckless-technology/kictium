@@ -101,6 +101,11 @@ elseif( UNIX )
                                 ${PROJECT_BINARY_DIR}/resources/linux/mime/${KICAD_MIME_FILE_PREFIX}-kicad.xml
                                 ${PROJECT_SOURCE_DIR}/translation/pofiles )
 
+    # Installed under a name that sorts before freedesktop.org.xml: the file says why.
+    configure_file( ${PROJECT_SOURCE_DIR}/resources/linux/mime/kictium-gerber-parents.xml
+                    ${PROJECT_BINARY_DIR}/resources/linux/mime/${KICAD_APP_ID}-gerber-parents.xml
+                    COPYONLY )
+
     add_custom_target( metadata ALL
                        DEPENDS ${PROJECT_BINARY_DIR}/resources/linux/metainfo/${KICAD_APP_NAME}.metainfo.xml
                                ${PROJECT_BINARY_DIR}/resources/linux/launchers/${KICAD_APP_PREFIX}.sch.desktop
