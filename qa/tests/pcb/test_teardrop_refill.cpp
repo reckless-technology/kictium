@@ -71,6 +71,7 @@ struct TEARDROP_BOARD
 
         m_board->Add( new NETINFO_ITEM( m_board.get(), wxT( "A" ), 1 ) );
         m_board->Add( new NETINFO_ITEM( m_board.get(), wxT( "B" ), 2 ) );
+        m_board->Add( new NETINFO_ITEM( m_board.get(), wxT( "C" ), 3 ) );
 
         m_toolMgr.SetEnvironment( m_board.get(), nullptr, nullptr, nullptr, nullptr );
         m_dummyTool = new KI_TEST::DUMMY_TOOL();
@@ -182,10 +183,81 @@ struct TEARDROP_BOARD
     KI_TEST::DUMMY_TOOL*   m_dummyTool = nullptr;
 };
 
+
+/// Every copper fill of the zones that are not teardrops, in the order of the board's zones
+std::vector<std::vector<VECTOR2I>> fills( const BOARD& aBoard )
+{
+    std::vector<std::vector<VECTOR2I>> result;
+
+    for( ZONE* zone : aBoard.Zones() )
+    {
+        if( zone->IsTeardropArea() )
+            continue;
+
+        const SHAPE_POLY_SET& polys = *zone->GetFilledPolysList( F_Cu );
+
+        for( int ii = 0; ii < polys.OutlineCount(); ++ii )
+            result.push_back( polys.COutline( ii ).CPoints() );
+    }
+
+    return result;
+}
+
 } // namespace
 
 
 BOOST_AUTO_TEST_SUITE( TeardropRefill )
+
+
+// A pad which its net's zone joins to the track wants no teardrop. The first fill must see that as the second does.
+BOOST_AUTO_TEST_CASE( FirstFillGivesTheTeardropsOfTheSecond )
+{
+    TEARDROP_BOARD made;
+
+    // In its net's zone
+    made.AddPad( 1, PAD_SHAPE::CIRCLE, at( 10, 10 ), 1.5, 1.5 );
+    made.AddTrack( 1, at( 10, 10 ), at( 14, 10 ), 0.25 );
+    made.AddZone( 1, 5, 5, 16, 15 );
+
+    // Outside any zone: this one keeps its teardrop
+    made.AddPad( 2, PAD_SHAPE::CIRCLE, at( 30, 10 ), 1.5, 1.5 );
+    made.AddTrack( 2, at( 30, 10 ), at( 34, 10 ), 0.25 );
+
+    made.FillAll();
+
+    std::map<KIID, std::vector<VECTOR2I>> first = made.Teardrops();
+    std::vector<std::vector<VECTOR2I>>    firstFills = fills( *made.m_board );
+
+    made.FillAll();
+
+    BOOST_CHECK_EQUAL( first.size(), 1 );
+    BOOST_CHECK( first == made.Teardrops() );
+    BOOST_CHECK( firstFills == fills( *made.m_board ) );
+}
+
+
+// An outline which only a teardrop joined to its net is isolated copper once that teardrop is dropped.
+BOOST_AUTO_TEST_CASE( CopperReachedOnlyByADroppedTeardropIsRemoved )
+{
+    TEARDROP_BOARD made;
+
+    made.AddPad( 1, PAD_SHAPE::CIRCLE, at( 10, 10 ), 2, 2 );
+    made.AddTrack( 1, at( 10, 10 ), at( 14, 10 ), 0.25 );
+
+    // Joins the pad and the track from below
+    made.AddZone( 1, 5, 10, 16, 15 );
+
+    // Beside the track, under the teardrop's flank alone, and a second outline which a pad holds
+    ZONE* flank = made.AddZone( 1, 11.05, 8.6, 12.4, 9.75 );
+    flank->SetPadConnection( ZONE_CONNECTION::FULL );
+    TEARDROP_BOARD::AddRectangle( flank, 20, 5, 24, 8 );
+    made.AddPad( 1, PAD_SHAPE::CIRCLE, at( 22, 6.5 ), 1, 1 );
+
+    made.FillAll();
+
+    BOOST_CHECK( !flank->GetFilledPolysList( F_Cu )->Collide( at( 11.2, 9.5 ) ) );
+    BOOST_CHECK( flank->GetFilledPolysList( F_Cu )->Collide( at( 21, 6 ) ) );
+}
 
 
 // A via which drops its pad where nothing connects is flashed by the zone around it only once that has filled. The
@@ -461,6 +533,95 @@ BOOST_AUTO_TEST_CASE( IslandNotesStayOnTheirOutlines )
             BOOST_CHECK_MESSAGE( wrong == 0,
                                  wrong << " wrong notes, upright " << upright << ", pad first " << padFirst );
         }
+    }
+}
+
+
+// Plot and the other outputs check the zones by filling them again with the teardrops as they stand. A teardrop which
+// was dropped must have left no trace in a pour of another net, or every check finds a board just poured out of date.
+BOOST_AUTO_TEST_CASE( ADroppedTeardropLeavesNoNotchInAPourOfAnotherNet )
+{
+    std::vector<std::vector<VECTOR2I>> without;
+
+    for( bool teardrops : { false, true } )
+    {
+        TEARDROP_BOARD made;
+
+        PAD* pad = made.AddPad( 1, PAD_SHAPE::CIRCLE, at( 10, 10 ), 2, 2 );
+        pad->GetTeardropParams().m_Enabled = teardrops;
+        pad->GetTeardropParams().m_BestLengthRatio = 1.0;
+        pad->GetTeardropParams().m_TdMaxLen = pcbIUScale.mmToIU( 3 );
+        made.AddTrack( 1, at( 10, 10 ), at( 15, 10 ), 0.25 );
+
+        // The pad's net joins it from below; the other net's pour, which outranks it, comes up to the track
+        made.AddZone( 1, 5, 10, 17, 15 );
+        made.AddZone( 2, 5, 5, 17, 9.8 )->SetAssignedPriority( 1 );
+        made.AddPad( 2, PAD_SHAPE::CIRCLE, at( 6, 6 ), 1, 1 )->GetTeardropParams().m_Enabled = false;
+
+        made.FillAll();
+
+        BOOST_REQUIRE_EQUAL( made.Teardrops().size(), 0 );
+
+        std::vector<std::vector<VECTOR2I>> poured = fills( *made.m_board );
+
+        KI_TEST::FillZones( made.m_board.get() );
+        BOOST_CHECK_MESSAGE( poured == fills( *made.m_board ), "a second fill gives other copper" );
+
+        if( !teardrops )
+            without = poured;
+        else
+            BOOST_CHECK_MESSAGE( poured == without, "the dropped teardrop shows in the fill" );
+    }
+}
+
+
+// Here the notch would part the pour: its far end would be taken as an island, and a lower pour would fill the place
+BOOST_AUTO_TEST_CASE( APourWhichADroppedTeardropPartedIsFilledAgain )
+{
+    std::vector<std::vector<VECTOR2I>> without;
+
+    for( bool teardrops : { false, true } )
+    {
+        TEARDROP_BOARD made;
+
+        PAD* pad = made.AddPad( 1, PAD_SHAPE::CIRCLE, at( 10, 10 ), 2, 2 );
+        pad->GetTeardropParams().m_Enabled = teardrops;
+        pad->GetTeardropParams().m_BestLengthRatio = 1.0;
+        pad->GetTeardropParams().m_TdMaxLen = pcbIUScale.mmToIU( 3 );
+        made.AddTrack( 1, at( 10, 10 ), at( 15, 10 ), 0.25 );
+        made.AddZone( 1, 5, 10, 24, 15 );
+
+        // A strip along the track, reached from its pad only past the pad which has the teardrop
+        ZONE* strip = made.AddZone( 2, 11.2, 5, 12, 9.8 );
+        strip->SetAssignedPriority( 2 );
+        strip->SetPadConnection( ZONE_CONNECTION::FULL );
+        strip->Outline()->RemoveAllContours();
+        strip->Outline()->NewOutline();
+
+        for( const VECTOR2I& corner :
+             { at( 11.2, 5 ), at( 12, 5 ), at( 12, 9 ), at( 22, 9 ), at( 22, 9.8 ), at( 11.2, 9.8 ) } )
+        {
+            strip->Outline()->Append( corner );
+        }
+
+        made.AddPad( 2, PAD_SHAPE::CIRCLE, at( 11.6, 6 ), 0.5, 0.5 )->GetTeardropParams().m_Enabled = false;
+
+        made.AddZone( 3, 15, 5, 22, 9.8 )->SetAssignedPriority( 1 );
+        made.AddPad( 3, PAD_SHAPE::CIRCLE, at( 21, 6 ), 0.5, 0.5 )->GetTeardropParams().m_Enabled = false;
+
+        made.FillAll();
+
+        BOOST_REQUIRE_EQUAL( made.Teardrops().size(), 0 );
+
+        std::vector<std::vector<VECTOR2I>> poured = fills( *made.m_board );
+
+        KI_TEST::FillZones( made.m_board.get() );
+        BOOST_CHECK_MESSAGE( poured == fills( *made.m_board ), "a second fill gives other copper" );
+
+        if( !teardrops )
+            without = poured;
+        else
+            BOOST_CHECK_MESSAGE( poured == without, "the dropped teardrop shows in the fill" );
     }
 }
 

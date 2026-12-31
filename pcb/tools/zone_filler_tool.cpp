@@ -220,6 +220,8 @@ bool ZONE_FILLER_TOOL::FillAllZones( wxWindow* aCaller, PROGRESS_REPORTER* aRepo
     TEARDROP_MANAGER                      teardropMgr( board(), m_toolMgr );
     std::vector<ZONE*>                    toFill;
 
+    // Whether a zone joins a pad to its track is asked of the new fill, never of the one it replaces
+    teardropMgr.SetDeferZoneTest( true );
     teardropMgr.UpdateTeardrops( commit, nullptr, nullptr, true /* forceFullUpdate */ );
 
     board()->IncrementTimeStamp(); // Clear caches
@@ -256,7 +258,33 @@ bool ZONE_FILLER_TOOL::FillAllZones( wxWindow* aCaller, PROGRESS_REPORTER* aRepo
 
     bool filled = false;
 
-    if( m_filler->Fill( toFill ) )
+    bool isCompleted = m_filler->Fill( toFill );
+
+    if( isCompleted )
+    {
+        std::vector<DROPPED_TEARDROP> dropped = teardropMgr.PruneTeardropsInZones( commit );
+
+        if( !dropped.empty() )
+        {
+            std::vector<ZONE*> again = m_filler->ZonesToFillAgain( dropped );
+
+            // toFill still points to the teardrops which have been deleted
+            toFill.assign( board()->Zones().begin(), board()->Zones().end() );
+
+            if( !again.empty() )
+            {
+                if( m_filler->GetProgressReporter() )
+                    m_filler->GetProgressReporter()->AddPhases( 3 );
+
+                board()->IncrementTimeStamp(); // Clear caches
+
+                // Cancelling this one gives up the whole repour, like cancelling the first
+                isCompleted = m_filler->Fill( again );
+            }
+        }
+    }
+
+    if( isCompleted )
     {
         if( m_filler->GetProgressReporter() )
             m_filler->GetProgressReporter()->AdvancePhase();

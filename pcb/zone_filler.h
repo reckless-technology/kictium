@@ -38,6 +38,15 @@ class FOOTPRINT;
 class SHAPE_LINE_CHAIN;
 
 
+/// Where a teardrop stood which a fill was made around and which was then taken off the board
+struct DROPPED_TEARDROP
+{
+    BOX2I        m_box;
+    PCB_LAYER_ID m_layer;
+    int          m_netCode;
+};
+
+
 class ZONE_FILLER
 {
 public:
@@ -62,6 +71,15 @@ public:
     bool IsDebug() const { return m_debugZoneFiller; }
 
     /**
+     * Settle the fills of the last Fill() after teardrops have been taken off the board: take out copper which only
+     * they connected, and say which zones are left to fill again. Those are the zones of another net which were
+     * filled around one of them or which have lost copper, and every zone whose fill follows from theirs.
+     *
+     * @return the zones to give to Fill(), empty if no fill has to change
+     */
+    std::vector<ZONE*> ZonesToFillAgain( const std::vector<DROPPED_TEARDROP>& aDropped );
+
+    /**
      * Create strands of zero-width between elements of SHAPE_POLY_SET that are within
      * aDistance of each other.  When we inflate these strands, they will create minimum
      * width bands.  Where \a aHoles would pinch a band below that width, a disk sized by \a aMinWidth is added to
@@ -77,7 +95,15 @@ private:
      * @return true if any outline was deleted
      */
     static bool removeIsolatedIslands( ZONE* aZone, PCB_LAYER_ID aLayer, const ISOLATED_ISLANDS& aIslands );
-    void        addKnockout( BOARD_ITEM* aItem, PCB_LAYER_ID aLayer, int aGap, SHAPE_POLY_SET& aHoles );
+
+    /**
+     * Look again for isolated copper on the zones of @a aNets, after copper which joined some of it has been taken
+     * off the board since Fill().
+     *
+     * @return the zones which lost copper
+     */
+    std::set<ZONE*> removeIslandsOfNets( const std::set<int>& aNets );
+    void            addKnockout( BOARD_ITEM* aItem, PCB_LAYER_ID aLayer, int aGap, SHAPE_POLY_SET& aHoles );
 
     void addKnockout( BOARD_ITEM* aItem, PCB_LAYER_ID aLayer, int aGap, bool aIgnoreLineWidth, SHAPE_POLY_SET& aHoles );
 

@@ -27,9 +27,11 @@
 #include <board.h>
 #include <drc/drc_rtree.h>
 #include <geometry/rtree/dynamic_rtree.h>
+#include <zone_filler.h>
 #include "teardrop_parameters.h"
 
 class BOARD;
+class PAD;
 class PCB_TRACK;
 class ZONE;
 
@@ -104,6 +106,21 @@ public:
      */
     void UpdateTeardrops( BOARD_COMMIT& aCommit, const std::vector<BOARD_ITEM*>* dirtyPadsAndVias,
                           const std::set<PCB_TRACK*>* dirtyTracks, bool aForceFullUpdate = false );
+
+    /**
+     * Build the teardrops of pads which prefer a zone connection without asking the zones, so that a pass which runs
+     * ahead of a fill does not judge them by the fill about to be replaced. PruneTeardropsInZones() asks afterwards.
+     */
+    void SetDeferZoneTest( bool aDefer ) { m_deferZoneTest = aDefer; }
+
+    /**
+     * Drop the teardrops built under SetDeferZoneTest() whose pad and track the new fill joins. They were never
+     * pushed, so they leave nothing on the board or the undo stack. ZONE_FILLER::ZonesToFillAgain() says which zones
+     * were filled around them and need filling again.
+     *
+     * @return where the dropped teardrops stood, empty if there were none
+     */
+    std::vector<DROPPED_TEARDROP> PruneTeardropsInZones( BOARD_COMMIT& aCommit );
 
     /**
      * Add teardrop on tracks of different sizes connected by their end
@@ -328,6 +345,16 @@ private:
     DRC_RTREE          m_tracksRTree;
     TRACK_BUFFER       m_trackLookupList;
     std::vector<ZONE*> m_createdTdList; // list of new created teardrops
+
+    struct DEFERRED_ZONE_TEST
+    {
+        ZONE*      m_teardrop;
+        PAD*       m_pad;
+        PCB_TRACK* m_track;
+    };
+
+    bool                            m_deferZoneTest = false;
+    std::vector<DEFERRED_ZONE_TEST> m_deferredZoneTests;
 
     /// The teardrops of this pass by layer, since m_copperRTree cannot take inserts once built.
     std::map<PCB_LAYER_ID, KIRTREE::DYNAMIC_RTREE<ZONE*, int, 2>> m_createdTdRTree;
