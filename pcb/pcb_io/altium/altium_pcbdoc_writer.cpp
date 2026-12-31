@@ -543,13 +543,18 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
                 // does not open the board
                 const std::string netField = net == ALTIUM_NET_UNCONNECTED ? "" : "|NET=" + std::to_string( net );
 
+                // Copper of no net is all dead to Altium, so it must not remove it: KiCad's filler keeps a fill whose
+                // every outline is an island
+                const bool isRemovingDead =
+                        net != ALTIUM_NET_UNCONNECTED && zone->GetIslandRemovalMode() == ISLAND_REMOVAL_MODE::ALWAYS;
+
                 std::string properties =
                         "|SELECTION=FALSE|LAYER=" + layerName + "|LAYER_V7=" + layerName + std::string( "|LOCKED=" )
                         + ( zone->IsLocked() ? "TRUE" : "FALSE" )
                         + "|POLYGONOUTLINE=FALSE|USERROUTED=TRUE|KEEPOUT=FALSE|UNIONINDEX=0" + netField
                         + "|POLYGONTYPE=Polygon|POURINDEX="
-                        + std::to_string( highestPriority - zone->GetAssignedPriority() ) + "|REMOVEDEAD="
-                        + ( zone->GetIslandRemovalMode() == ISLAND_REMOVAL_MODE::ALWAYS ? "TRUE" : "FALSE" )
+                        + std::to_string( highestPriority - zone->GetAssignedPriority() )
+                        + "|REMOVEDEAD=" + ( isRemovingDead ? "TRUE" : "FALSE" )
                         + "|REMOVENECKS=TRUE|NECKWIDTHTHRESHOLD=" + milText( zone->GetMinThickness() )
                         + "|USEOCTAGONS=FALSE|MINPRIMLENGTH=3.0000mil"
                           "|AVOIDOBSTACLES=TRUE|POUROVER=TRUE|POUROVERSTYLE=1"; // over all of its own net

@@ -4163,4 +4163,37 @@ BOOST_AUTO_TEST_CASE( PolygonPoursOverItsOwnNet )
 }
 
 
+/// Copper of no net is all dead to Altium, so removing dead copper would take the whole pour away. KiCad's filler
+/// keeps the fill of a zone whose every outline is an island, whatever the zone's island removal mode says
+BOOST_AUTO_TEST_CASE( PolygonOfNoNetKeepsItsDeadCopper )
+{
+    std::unique_ptr<BOARD> board = std::make_unique<BOARD>();
+    board->SetCopperLayerCount( 2 );
+    addRectangleOutline( *board );
+    NETINFO_ITEM* gnd = addNet( *board, wxS( "GND" ) );
+
+    ZONE* netless = addPourZone( *board, wxS( "netless" ), nullptr, rectangleChain( 0, 0, 5 * MM, 5 * MM ) );
+    ZONE* always = addPourZone( *board, wxS( "always" ), gnd, rectangleChain( 10 * MM, 0, 5 * MM, 5 * MM ) );
+    ZONE* never = addPourZone( *board, wxS( "never" ), gnd, rectangleChain( 20 * MM, 0, 5 * MM, 5 * MM ) );
+
+    netless->SetIslandRemovalMode( ISLAND_REMOVAL_MODE::ALWAYS );
+    always->SetIslandRemovalMode( ISLAND_REMOVAL_MODE::ALWAYS );
+    never->SetIslandRemovalMode( ISLAND_REMOVAL_MODE::NEVER );
+
+    KI_TEST::FillZones( board.get() );
+    BOOST_REQUIRE_EQUAL( netless->GetFilledPolysList( F_Cu )->OutlineCount(), 1 );
+
+    const auto records = polygonRecords( *board );
+    BOOST_REQUIRE_EQUAL( records.size(), 3u );
+
+    for( const auto& record : records )
+    {
+        BOOST_TEST_CONTEXT( record.at( "NAME" ) )
+        {
+            BOOST_CHECK_EQUAL( record.at( "REMOVEDEAD" ), record.at( "NAME" ) == "always" ? "TRUE" : "FALSE" );
+        }
+    }
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
