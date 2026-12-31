@@ -39,7 +39,8 @@ class BOARD;
  * poured copper as regions on it) and keep-outs; the net classes and the component classes; the design rules the
  * reader turns back into the board's minimums, net classes, masks and zone connection (clearance, width, routing vias,
  * hole size, hole to hole, board outline clearance, solder and paste mask expansion, polygon connect, plane
- * clearance); the 3D models, embedded or linked, with their placement; and aligned, radial and center dimensions.
+ * clearance); the 3D models with their placement, a linked one's STEP file embedded; and aligned, radial and center
+ * dimensions.
  * Unions, orthogonal and leader dimensions, microvias (written as blind vias), text boxes, tables, groups, teardrop
  * zones and the other settings of a zone are not written; they are counted as losses.
  *

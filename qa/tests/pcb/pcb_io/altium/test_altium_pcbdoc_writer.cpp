@@ -50,6 +50,7 @@
 #include <geometry/shape_poly_set.h>
 #include <compoundfilereader.h>
 #include <embedded_files.h>
+#include <io/altium/altium_writer_primitives.h>
 #include <ki_exception.h>
 #include <layer_ids.h>
 #include <lseq.h>
@@ -61,16 +62,20 @@
 #include <pcb_shape.h>
 #include <pcb_text.h>
 #include <pcb_track.h>
+#include <project.h>
 #include <project/net_settings.h>
+#include <settings/settings_manager.h>
 #include <zone.h>
 
 #include <wx/dir.h>
 #include <wx/filename.h>
+#include <wx/utils.h>
 
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
+#include <fstream>
 #include <iostream>
 #include <map>
 #include <memory>
@@ -464,9 +469,11 @@ BOARD_FACTS measure( BOARD& aBoard )
     {
         for( const FP_3DMODEL& model : footprint->Models() )
         {
+            // A linked model is embedded on export (#1184), so the file's name is what stays the same
+            const wxString name = model.m_Filename.AfterLast( '/' ).AfterLast( '\\' );
+
             facts.m_models.push_back(
-                    { std::string( footprint->GetReference().utf8_str() ) + "|"
-                              + std::string( model.m_Filename.utf8_str() ),
+                    { std::string( footprint->GetReference().utf8_str() ) + "|" + std::string( name.utf8_str() ),
                       { model.m_Offset.x * MM, model.m_Offset.y * MM, model.m_Offset.z * MM,
                         normalizedDegrees( model.m_Rotation.x ) * 1e6, normalizedDegrees( model.m_Rotation.y ) * 1e6,
                         normalizedDegrees( model.m_Rotation.z ) * 1e6, model.m_Opacity * 1e6 } } );
@@ -746,6 +753,16 @@ FOOTPRINT* addFootprint( BOARD& aBoard, const wxString& aReference, const wxStri
 
 /// A four-layer board with an outline of straight edges and a round corner, three footprints on both sides, tracks, arcs,
 /// every kind of via and some free text
+/// A STEP file for a model the synthetic board links, in the temporary directory
+wxString syntheticModelFile( const wxString& aName )
+{
+    const wxString path = wxFileName( wxFileName::GetTempDir(), aName ).GetFullPath();
+    std::ofstream  file( path.fn_str(), std::ios::binary );
+    file << "ISO-10303-21;\nHEADER;\nENDSEC;\nDATA;\nENDSEC;\nEND-ISO-10303-21;\n";
+    return path;
+}
+
+
 std::unique_ptr<BOARD> syntheticBoard()
 {
     std::unique_ptr<BOARD> board = std::make_unique<BOARD>();
@@ -1005,7 +1022,7 @@ std::unique_ptr<BOARD> syntheticBoard()
     // 3D models: one linked, one embedded, one on a part that is turned and on the bottom
     {
         FP_3DMODEL linked;
-        linked.m_Filename = wxS( "${KIPRJMOD}/models/R_0603.step" );
+        linked.m_Filename = syntheticModelFile( wxS( "R_0603.step" ) );
         linked.m_Offset = VECTOR3D( 1.0, 0.5, 0.3 );
         linked.m_Rotation = VECTOR3D( 0, 0, 90 );
         linked.m_Opacity = 0.75;
@@ -1026,7 +1043,7 @@ std::unique_ptr<BOARD> syntheticBoard()
         capacitor->Models().push_back( embedded );
 
         FP_3DMODEL bottom;
-        bottom.m_Filename = wxS( "${KIPRJMOD}/models/PinHeader_1x03.step" );
+        bottom.m_Filename = syntheticModelFile( wxS( "PinHeader_1x03.step" ) );
         bottom.m_Offset = VECTOR3D( 2.54, -1.27, 0.0 );
         bottom.m_Rotation = VECTOR3D( 0, 0, 30 );
         header->Models().push_back( bottom );
@@ -3502,6 +3519,218 @@ BOOST_AUTO_TEST_CASE( BoardWithAnOutlineOrNothingGetsNoGeneratedShape )
         BOOST_CHECK_EQUAL( writer.GetLosses().count( AltiumPcbLossText( ALTIUM_PCB_LOSS::BOARD_SHAPE_GENERATED ) ),
                            0u );
     }
+}
+
+
+namespace
+{
+
+/// A directory of model files for one test, removed with the object
+struct MODEL_DIRECTORY
+{
+    explicit MODEL_DIRECTORY( const wxString& aName ) :
+            m_path( wxFileName( wxFileName::GetTempDir(), aName ).GetFullPath() )
+    {
+        wxFileName::Rmdir( m_path, wxPATH_RMDIR_RECURSIVE );
+        BOOST_REQUIRE( wxFileName::Mkdir( m_path ) );
+    }
+
+    ~MODEL_DIRECTORY() { wxFileName::Rmdir( m_path, wxPATH_RMDIR_RECURSIVE ); }
+
+    wxString Add( const wxString& aName, const std::string& aContent ) const
+    {
+        const wxString path = wxFileName( m_path, aName ).GetFullPath();
+        std::ofstream  file( path.fn_str(), std::ios::binary );
+        file << aContent;
+        return path;
+    }
+
+    wxString m_path;
+};
+
+
+std::string stepContent( const std::string& aName )
+{
+    return "ISO-10303-21;\nHEADER;\n/* " + aName + " */\nENDSEC;\nDATA;\nENDSEC;\nEND-ISO-10303-21;\n";
+}
+
+
+/// A footprint of one pad and one linked model, on \a aBoard
+FOOTPRINT* addPartWithModel( BOARD& aBoard, const wxString& aReference, const wxString& aLink,
+                             const VECTOR2I& aPosition, bool aIsFlipped )
+{
+    FOOTPRINT* footprint = new FOOTPRINT( &aBoard );
+    footprint->SetFPID( LIB_ID( wxS( "test" ), aReference ) );
+    footprint->SetReference( aReference );
+    footprint->SetPosition( aPosition );
+
+    PAD* pad = new PAD( footprint );
+    pad->SetAttribute( PAD_ATTRIB::SMD );
+    pad->SetLayerSet( PAD::SMDMask() );
+    pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::RECTANGLE );
+    pad->SetSize( PADSTACK::ALL_LAYERS, VECTOR2I( MM, MM ) );
+    pad->SetPosition( aPosition );
+    pad->SetNumber( wxS( "1" ) );
+    footprint->Add( pad );
+
+    FP_3DMODEL model;
+    model.m_Filename = aLink;
+    footprint->Models().push_back( model );
+
+    if( aIsFlipped )
+        footprint->Flip( aPosition, FLIP_DIRECTION::LEFT_RIGHT );
+
+    footprint->SetOrientationDegrees( 30 );
+    aBoard.Add( footprint );
+    return footprint;
+}
+
+
+/// The number of times \a aText occurs in \a aBytes
+size_t occurrences( const std::vector<uint8_t>& aBytes, const std::string& aText )
+{
+    const std::string bytes( aBytes.begin(), aBytes.end() );
+    size_t            count = 0;
+
+    for( size_t at = bytes.find( aText ); at != std::string::npos; at = bytes.find( aText, at + 1 ) )
+        count++;
+
+    return count;
+}
+
+} // namespace
+
+
+/// A board's linked models are found as a library's are and embedded, one copy for each STEP file however many
+/// footprints use it, and read back with their places and turns (#1184)
+BOOST_AUTO_TEST_CASE( LinkedModelsOfABoardAreEmbeddedOnceForEachStepFile )
+{
+    MODEL_DIRECTORY directory( wxS( "kictium_1184_linked" ) );
+    directory.Add( wxS( "resistor.step" ), stepContent( "resistor" ) );
+    directory.Add( wxS( "capacitor.step" ), stepContent( "capacitor" ) );
+    directory.Add( wxS( "capacitor.wrl" ), "#VRML V2.0 utf8\n" );
+    directory.Add( wxS( "kictium_1184.kicad_pro" ), "{}\n" );
+
+    SETTINGS_MANAGER settingsManager;
+    settingsManager.LoadProject( wxFileName( directory.m_path, wxS( "kictium_1184.kicad_pro" ) ).GetFullPath() );
+    PROJECT& project = settingsManager.Prj();
+    project.GetTextVars()[wxS( "KICTIUM_1184_VARIABLE" )] = directory.m_path;
+
+    const wxString variable = wxS( "KICAD10_3DMODEL_DIR" );
+    wxString       previous;
+    const bool     hadVariable = wxGetEnv( variable, &previous );
+    wxSetEnv( variable, directory.m_path );
+
+    BOARD board;
+    board.SetProject( &project );
+
+    // One STEP file under four kinds of link, on both sides
+    FOOTPRINT* r1 = addPartWithModel( board, wxS( "R1" ), wxS( "${KIPRJMOD}/resistor.step" ),
+                                      VECTOR2I( 10 * MM, 10 * MM ), false );
+    FOOTPRINT* r2 = addPartWithModel( board, wxS( "R2" ), wxS( "${KICAD10_3DMODEL_DIR}/resistor.step" ),
+                                      VECTOR2I( 20 * MM, 10 * MM ), true );
+    addPartWithModel( board, wxS( "R3" ), wxS( "${KICTIUM_1184_VARIABLE}/resistor.step" ), VECTOR2I( 30 * MM, 10 * MM ),
+                      false );
+    FOOTPRINT* c1 = addPartWithModel( board, wxS( "C1" ), wxS( "capacitor.wrl" ), VECTOR2I( 40 * MM, 10 * MM ), true );
+
+    r1->Models()[0].m_Offset = VECTOR3D( 1.0, 0.5, 0.3 );
+    r1->Models()[0].m_Rotation = VECTOR3D( 0, 0, 90 );
+    r2->Models()[0].m_Offset = VECTOR3D( 2.0, -1.0, 0.1 );
+    r2->Models()[0].m_Rotation = VECTOR3D( 10, 20, 30 );
+    r2->Models()[0].m_Scale = VECTOR3D( 2, 2, 2 );
+    c1->Models()[0].m_Show = false;
+
+    ALTIUM_PCBDOC_WRITER       writer;
+    const std::vector<uint8_t> bytes = writer.Serialize( board );
+    ALTIUM_PCB_COMPOUND_FILE   file( bytes.data(), bytes.size() );
+
+    const std::vector<uint8_t> bodies = streamBytes( file, "ComponentBodies6", "Data" );
+    BOOST_CHECK_EQUAL( u32At( streamBytes( file, "ComponentBodies6", "Header" ), 0 ), 4u );
+    BOOST_CHECK_EQUAL( occurrences( bodies, "|MODEL.EMBED=TRUE|MODEL.NAME=resistor.step|" ), 3u );
+    BOOST_CHECK_EQUAL( occurrences( bodies, "|MODEL.EMBED=TRUE|MODEL.NAME=capacitor.step|" ), 1u );
+    BOOST_CHECK_EQUAL( occurrences( bodies, "MODEL.EMBED=FALSE" ), 0u );
+
+    BOOST_CHECK_EQUAL( u32At( streamBytes( file, "Models", "Header" ), 0 ), 2u );
+    BOOST_CHECK_EQUAL( u32At( streamBytes( file, "ModelsNoEmbed", "Header" ), 0 ), 0u );
+
+    // One of each file's content, in either order
+    std::set<std::vector<uint8_t>> listed = { streamBytes( file, "Models", "0" ), streamBytes( file, "Models", "1" ) };
+    std::set<std::vector<uint8_t>> expected;
+
+    for( const char* name : { "resistor", "capacitor" } )
+    {
+        const std::string content = stepContent( name );
+        expected.insert( ALTIUM_WRITING::zlibCompress( content.data(), content.size() ) );
+    }
+
+    BOOST_CHECK( listed == expected );
+
+    BOOST_CHECK_EQUAL( writer.GetLosses().count( AltiumPcbLossText( ALTIUM_PCB_LOSS::MODEL_STEP_FILE_NOT_FOUND ) ),
+                       0u );
+
+    // Read back: every part has its model, embedded, where it was and turned as it was
+    std::unique_ptr<BOARD> back;
+    roundTripBoard( board, wxS( "kictium_1184_linked" ), nullptr, &back );
+    BOOST_REQUIRE( back );
+
+    for( const FOOTPRINT* before : board.Footprints() )
+    {
+        BOOST_TEST_CONTEXT( before->GetReference() )
+        {
+            const FOOTPRINT* after = back->FindFootprintByReference( before->GetReference() );
+            BOOST_REQUIRE( after );
+            BOOST_REQUIRE_EQUAL( after->Models().size(), 1u );
+
+            const FP_3DMODEL& was = before->Models()[0];
+            const FP_3DMODEL& is = after->Models()[0];
+            const wxString    name =
+                    before->GetReference() == wxS( "C1" ) ? wxS( "capacitor.step" ) : wxS( "resistor.step" );
+
+            BOOST_CHECK_EQUAL( is.m_Filename, wxS( "kicad-embed://" ) + name );
+            BOOST_CHECK_SMALL( is.m_Offset.x - was.m_Offset.x, 0.001 );
+            BOOST_CHECK_SMALL( is.m_Offset.y - was.m_Offset.y, 0.001 );
+            BOOST_CHECK_SMALL( is.m_Offset.z - was.m_Offset.z, 0.001 );
+            BOOST_CHECK_SMALL( std::remainder( is.m_Rotation.x - was.m_Rotation.x, 360.0 ), 0.001 );
+            BOOST_CHECK_SMALL( std::remainder( is.m_Rotation.y - was.m_Rotation.y, 360.0 ), 0.001 );
+            BOOST_CHECK_SMALL( std::remainder( is.m_Rotation.z - was.m_Rotation.z, 360.0 ), 0.001 );
+        }
+    }
+
+    board.ClearProject();
+
+    if( hadVariable )
+        wxSetEnv( variable, previous );
+    else
+        wxUnsetEnv( variable );
+}
+
+
+/// A linked model with no STEP file is an extruded outline with no link, and the report counts each such model once,
+/// not once for each footprint that uses it (#1184)
+BOOST_AUTO_TEST_CASE( LinkedModelsWithNoStepFileAreCountedOnceEach )
+{
+    MODEL_DIRECTORY directory( wxS( "kictium_1184_missing" ) );
+    const wxString  alone = directory.Add( wxS( "alone.wrl" ), "#VRML V2.0 utf8\n" );
+    const wxString  missing = wxFileName( directory.m_path, wxS( "missing.step" ) ).GetFullPath();
+
+    BOARD board;
+    addPartWithModel( board, wxS( "R1" ), missing, VECTOR2I( 10 * MM, 10 * MM ), false );
+    addPartWithModel( board, wxS( "R2" ), missing, VECTOR2I( 20 * MM, 10 * MM ), true );
+    addPartWithModel( board, wxS( "R3" ), alone, VECTOR2I( 30 * MM, 10 * MM ), false );
+
+    ALTIUM_PCBDOC_WRITER       writer;
+    const std::vector<uint8_t> bytes = writer.Serialize( board );
+    ALTIUM_PCB_COMPOUND_FILE   file( bytes.data(), bytes.size() );
+
+    const std::vector<uint8_t> bodies = streamBytes( file, "ComponentBodies6", "Data" );
+    BOOST_CHECK_EQUAL( u32At( streamBytes( file, "ComponentBodies6", "Header" ), 0 ), 3u );
+    BOOST_CHECK_EQUAL( occurrences( bodies, "|MODEL.MODELTYPE=0|" ), 3u );
+    BOOST_CHECK_EQUAL( occurrences( bodies, "missing.step" ), 0u );
+    BOOST_CHECK_EQUAL( u32At( streamBytes( file, "Models", "Header" ), 0 ), 0u );
+
+    const auto loss = writer.GetLosses().find( AltiumPcbLossText( ALTIUM_PCB_LOSS::MODEL_STEP_FILE_NOT_FOUND ) );
+    BOOST_REQUIRE( loss != writer.GetLosses().end() );
+    BOOST_CHECK_EQUAL( loss->second, 2 );
 }
 
 

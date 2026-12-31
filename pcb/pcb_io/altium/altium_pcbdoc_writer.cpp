@@ -1125,8 +1125,8 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
         }
     }
 
-    // The 3D models, embedded or linked, and the bodies that place them on their components
-    MODEL_BODIES modelBodies;
+    // The 3D models, a linked one's file embedded, and the bodies that place them on their components
+    MODEL_BODIES modelBodies( aBoard.GetProject() );
 
     for( const auto& [footprint, index] : componentFootprints )
         modelBodies.Add( footprint, index, m_losses );

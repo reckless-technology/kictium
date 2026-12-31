@@ -1982,6 +1982,21 @@ BOOST_AUTO_TEST_CASE( LinkedModelIsLeftOutOfTheLibraryAndReported )
 }
 
 
+/// A model that several footprints link and that is not found is reported once, as on a board (#1184)
+BOOST_AUTO_TEST_CASE( ModelNotFoundIsReportedOnceForAllItsFootprints )
+{
+    std::unique_ptr<FOOTPRINT> first = footprintWithModel( wxS( "FIRST" ) );
+    std::unique_ptr<FOOTPRINT> second = footprintWithModel( wxS( "SECOND" ) );
+
+    ALTIUM_PCBLIB_WRITER writer;
+    writer.Serialize( { first.get(), second.get() } );
+
+    const auto loss = writer.GetLosses().find( AltiumPcbLossText( ALTIUM_PCB_LOSS::MODEL_STEP_FILE_NOT_FOUND ) );
+    BOOST_REQUIRE( loss != writer.GetLosses().end() );
+    BOOST_CHECK_EQUAL( loss->second, 1 );
+}
+
+
 /// A file in the temporary directory that is removed with the object
 struct TEMPORARY_MODEL_FILE
 {
