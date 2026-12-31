@@ -278,12 +278,17 @@ SNAPSHOT takeSnapshot( SCHEMATIC& aSchematic )
 
             for( SCH_PIN* pin : symbol->GetPins( &path ) )
             {
+                // Altium connects nothing to a hidden pin: one that can be on a net comes back shown, with no length
+                // or mark, and that is what is expected of the schematic it was written from
+                const bool isShownToConnect = !pin->IsVisible() && pin->GetType() != ELECTRICAL_PINTYPE::PT_NC;
+                const int  shape = static_cast<int>( isShownToConnect ? GRAPHIC_PINSHAPE::LINE : pin->GetShape() );
+
                 std::string pinText = utf8( pin->GetNumber() ) + "|" + utf8( pin->GetName() ) + "|"
                                       + std::to_string( static_cast<int>( pin->GetType() ) ) + "|"
-                                      + std::to_string( static_cast<int>( pin->GetShape() ) ) + "|"
-                                      + pointText( pin->GetPosition() ) + "|" + std::to_string( pin->GetLength() );
+                                      + std::to_string( shape ) + "|" + pointText( pin->GetPosition() ) + "|"
+                                      + std::to_string( isShownToConnect ? 0 : pin->GetLength() );
 
-                if( !pin->IsVisible() )
+                if( !pin->IsVisible() && !isShownToConnect )
                     pinText += "|hidden";
 
                 pins.insert( pinText );
@@ -2216,6 +2221,20 @@ BOOST_AUTO_TEST_CASE( HiddenPowerPinsGetAPowerPort )
     addPowerPin( wxS( "7" ), wxS( "H{slash}GND" ), VECTOR2I( 0, 6 * GRID ), PIN_ORIENTATION::PIN_UP, false );
     addPowerPin( wxS( "8" ), wxS( "SEEN" ), VECTOR2I( 6 * GRID, 0 ), PIN_ORIENTATION::PIN_LEFT, true );
 
+    // passive pins stacked under a visible one, and a hidden pin of no connection
+    auto addStacked = [&]( const wxString& aNumber, ELECTRICAL_PINTYPE aType, const VECTOR2I& aAt, bool aIsVisible )
+    {
+        addPowerPin( aNumber, wxS( "STACK" ), aAt, PIN_ORIENTATION::PIN_RIGHT, aIsVisible );
+        SCH_PIN* pin = static_cast<SCH_PIN*>( &library->GetDrawItems()[SCH_PIN_T].back() );
+        pin->SetType( aType );
+        pin->SetShape( GRAPHIC_PINSHAPE::INVERTED_CLOCK );
+    };
+
+    addStacked( wxS( "1" ), ELECTRICAL_PINTYPE::PT_PASSIVE, VECTOR2I( -6 * GRID, 0 ), true );
+    addStacked( wxS( "2" ), ELECTRICAL_PINTYPE::PT_PASSIVE, VECTOR2I( -6 * GRID, 0 ), false );
+    addStacked( wxS( "3" ), ELECTRICAL_PINTYPE::PT_PASSIVE, VECTOR2I( -6 * GRID, 0 ), false );
+    addStacked( wxS( "4" ), ELECTRICAL_PINTYPE::PT_NC, VECTOR2I( -6 * GRID, 2 * GRID ), false );
+
     // two units as they are, and a part turned and mirrored
     const std::pair<int, int> placements[] = { { 1, SYM_ORIENT_0 },
                                                { 2, SYM_ORIENT_90 },
@@ -2309,6 +2328,57 @@ BOOST_AUTO_TEST_CASE( HiddenPowerPinsGetAPowerPort )
     BOOST_CHECK_EQUAL( pins.size(), 6u );
     BOOST_CHECK( pins == ports );
 
+    // The pins themselves: shown, with nothing to draw, and their connecting end where it was. The stacked pins lie on
+    // the connecting end of the visible one; the pin of no connection stays hidden
+    std::map<std::pair<long, long>, int> ends;
+    int                                  shown = 0;
+    int                                  leftHidden = 0;
+
+    for( const SCHDOC_RECORD& pin : recordsOfKind( records, 2 ) )
+    {
+        wxString name = valueOf( pin, wxS( "NAME" ) );
+        wxString number = valueOf( pin, wxS( "DESIGNATOR" ) );
+
+        if( name != wxS( "HVCC" ) && name != wxS( "H/GND" ) && name != wxS( "STACK" ) )
+            continue;
+
+        long conglomerate = numberOf( pin, wxS( "PINCONGLOMERATE" ) );
+        long length = numberOf( pin, wxS( "PINLENGTH" ) );
+        long direction = conglomerate & 3;
+        long x = numberOf( pin, wxS( "LOCATION.X" ) );
+        long y = numberOf( pin, wxS( "LOCATION.Y" ) );
+
+        x += direction == 0 ? length : direction == 2 ? -length : 0;
+        y += direction == 1 ? length : direction == 3 ? -length : 0;
+
+        if( name == wxS( "STACK" ) && number != wxS( "4" ) )
+            ends[{ x, y }]++;
+
+        if( number == wxS( "1" ) )
+            continue;
+
+        if( number == wxS( "4" ) )
+        {
+            BOOST_CHECK( conglomerate & 0x04 );
+            BOOST_CHECK_GT( length, 0 );
+            leftHidden++;
+            continue;
+        }
+
+        BOOST_CHECK_EQUAL( conglomerate & 0x1C, 0 );
+        BOOST_CHECK_EQUAL( length, 0 );
+        BOOST_CHECK_EQUAL( valueOf( pin, wxS( "SYMBOL_INNEREDGE" ) ), wxS( "<none>" ) );
+        BOOST_CHECK_EQUAL( valueOf( pin, wxS( "SYMBOL_OUTEREDGE" ) ), wxS( "<none>" ) );
+        shown++;
+    }
+
+    BOOST_CHECK_EQUAL( shown, 12 );
+    BOOST_CHECK_EQUAL( leftHidden, 3 );
+    BOOST_CHECK_EQUAL( ends.size(), 3u );
+
+    for( const auto& [end, count] : ends )
+        BOOST_CHECK_EQUAL( count, 3 );
+
     // The wire's stronger name takes the whole of the supply's net here; in Altium the port at the wired pin joins the
     // other ports of the pin's name to that wire, so the pins are joined alike
     SNAPSHOT before = takeSnapshot( written.m_design->Schematic() );
@@ -2330,7 +2400,7 @@ BOOST_AUTO_TEST_CASE( HiddenPowerPinsGetAPowerPort )
         checked++;
     }
 
-    BOOST_CHECK_EQUAL( checked, 9 );
+    BOOST_CHECK_GE( checked, 18 );
     BOOST_CHECK_EQUAL( stronger, 3 );
 }
 

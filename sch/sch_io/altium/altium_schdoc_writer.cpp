@@ -1128,8 +1128,9 @@ private:
     }
 
     /**
-     * A hidden power input pin of an ordinary part makes a global net of its name here. Altium joins a hidden pin to
-     * nothing, so a power port of that name is written at its end, pointing away from the part
+     * A hidden power input pin of an ordinary part makes a global net of its name here. Altium makes none of it, so a
+     * power port of that name is written at its end, pointing away from the part. The port joins the pin only as the
+     * pin itself is written shown, with no length: Altium connects nothing to a hidden pin
      */
     void addHiddenPowerPorts( const SCH_SYMBOL& aSymbol )
     {
@@ -1246,6 +1247,10 @@ private:
             writer.Build();
 
             addBytes( writer.Data(), writer.RecordCount() - static_cast<size_t>( placement.m_componentIndex ) );
+
+            if( auto hidden = writer.Losses().find( HIDDEN_PIN_LOSS ); hidden != writer.Losses().end() )
+                omit( "pin.hidden", hidden->second );
+
             addHiddenPowerPorts( symbol );
         }
     }

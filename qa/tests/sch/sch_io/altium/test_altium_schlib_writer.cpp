@@ -191,22 +191,27 @@ void comparePins( const LIB_SYMBOL& aBefore, const LIB_SYMBOL& aAfter, COMPARISO
         if( a.GetOrientation() != b.GetOrientation() )
             aResult.Differ( "pin.orientation" );
 
-        if( a.GetLength() != b.GetLength() )
+        // Altium connects nothing to a hidden pin: one that can be on a net comes back shown, with no length, name,
+        // number or mark
+        const bool isShownToConnect = !a.IsVisible() && a.GetType() != ELECTRICAL_PINTYPE::PT_NC;
+
+        if( ( isShownToConnect ? 0 : a.GetLength() ) != b.GetLength() )
             aResult.Differ( "pin.length" );
 
         if( a.GetType() != b.GetType() )
             aResult.Differ( "pin.electricalType" );
 
-        if( a.GetShape() != b.GetShape() )
+        if( ( isShownToConnect ? GRAPHIC_PINSHAPE::LINE : a.GetShape() ) != b.GetShape() )
             aResult.Differ( "pin.shape" );
 
-        if( a.IsVisible() != b.IsVisible() )
+        if( ( a.IsVisible() || isShownToConnect ) != b.IsVisible() )
             aResult.Differ( "pin.visible" );
 
-        if( ( a.GetNameTextSize() > 0 ) != ( b.GetNameTextSize() > 0 ) )
+        // where no pin of the symbol shows a name the reader hides them for the symbol and gives the pins their size
+        if( !isShownToConnect && ( a.GetNameTextSize() > 0 ) != ( b.GetNameTextSize() > 0 ) )
             aResult.Differ( "pin.nameShown" );
 
-        if( ( a.GetNumberTextSize() > 0 ) != ( b.GetNumberTextSize() > 0 ) )
+        if( !isShownToConnect && ( a.GetNumberTextSize() > 0 ) != ( b.GetNumberTextSize() > 0 ) )
             aResult.Differ( "pin.numberShown" );
 
         if( pinUnitOf( a, aBefore ) != pinUnitOf( b, aAfter ) )
@@ -775,6 +780,12 @@ std::vector<LIBRARY_RECORD> streamRecords( const ALTIUM_COMPOUND_FILE& aFile, co
 struct BINARY_PIN
 {
     int         m_ownerPart = 0;
+    int         m_innerEdge = 0;
+    int         m_outerEdge = 0;
+    int         m_conglomerate = 0;
+    int         m_length = 0;
+    VECTOR2I    m_location;
+    std::string m_name;
     std::string m_designator;
     std::string m_afterPartAndSequence;
 };
@@ -789,7 +800,11 @@ BINARY_PIN binaryPinOf( const std::string& aBytes )
     int16_t ownerPart = 0;
     std::memcpy( &ownerPart, aBytes.data() + position, 2 );
     pin.m_ownerPart = ownerPart;
-    position += 2 + 1 + 4; // the owner part, the display mode, the four symbols
+    position += 2 + 1; // the owner part, the display mode
+    BOOST_REQUIRE( aBytes.size() >= position + 4 );
+    pin.m_innerEdge = static_cast<uint8_t>( aBytes[position] );
+    pin.m_outerEdge = static_cast<uint8_t>( aBytes[position + 1] );
+    position += 4; // the four symbols
 
     auto readShortString = [&]()
     {
@@ -801,10 +816,22 @@ BINARY_PIN binaryPinOf( const std::string& aBytes )
         return text;
     };
 
-    readShortString();             // description
+    readShortString(); // description
+    BOOST_REQUIRE( aBytes.size() >= position + 3 + 2 + 2 + 2 + 4 );
+
+    auto readShort = [&]( size_t aAt )
+    {
+        int16_t value = 0;
+        std::memcpy( &value, aBytes.data() + aAt, 2 );
+        return static_cast<int>( value );
+    };
+
+    pin.m_conglomerate = static_cast<uint8_t>( aBytes[position + 2] );
+    pin.m_length = readShort( position + 3 );
+    pin.m_location = VECTOR2I( readShort( position + 5 ), readShort( position + 7 ) );
     position += 3 + 2 + 2 + 2 + 4; // formal type, electrical type, conglomerate, length, x, y, color
 
-    readShortString(); // name
+    pin.m_name = readShortString();
     pin.m_designator = readShortString();
     readShortString(); // swap group
     readShortString(); // part and sequence
@@ -1052,6 +1079,13 @@ BOOST_AUTO_TEST_CASE( LossesAreCounted )
         boxedToo->AddDrawItem( new SCH_TEXTBOX( LAYER_DEVICE ) );
     }
 
+    // hidden pins are their own loss: these symbols have theirs shown
+    for( const std::unique_ptr<LIB_SYMBOL>* symbol : { &plain, &boxed, &boxedToo } )
+    {
+        for( SCH_ITEM& item : ( *symbol )->GetDrawItems()[SCH_PIN_T] )
+            static_cast<SCH_PIN&>( item ).SetVisible( true );
+    }
+
     ALTIUM_SCHLIB_WRITER writer;
 
     // The synthetic symbol uses only what the writer has records for
@@ -1127,6 +1161,69 @@ BOOST_AUTO_TEST_CASE( EscapedNamesAreWrittenAsTheyRead )
         hasPin |= pin->GetNumber() == wxS( "7/8" ) && pin->GetName() == wxS( "RD/WR" );
 
     BOOST_CHECK( hasPin );
+    wxRemoveFile( path.GetFullPath() );
+}
+
+
+/// Altium connects nothing to a hidden pin, so a library's are shown, with no length, name or number to draw: a part
+/// updated from the library would else come apart again. A hidden pin of no connection stays hidden (#1228)
+BOOST_AUTO_TEST_CASE( HiddenPinsAreShownWithNothingToDraw )
+{
+    constexpr int MIL_10 = 2540; // Altium's unit of length, in KiCad's
+
+    auto symbol = std::make_unique<LIB_SYMBOL>( wxS( "Stacked" ) );
+
+    auto addPin = [&]( const wxString& aNumber, ELECTRICAL_PINTYPE aType, int aAcross, bool aIsVisible )
+    {
+        SCH_PIN* pin = new SCH_PIN( symbol.get() );
+        pin->SetNumber( aNumber );
+        pin->SetName( wxS( "GND" ) );
+        pin->SetPosition( VECTOR2I( aAcross * MIL_10, 40 * MIL_10 ) );
+        pin->SetOrientation( PIN_ORIENTATION::PIN_UP );
+        pin->SetType( aType );
+        pin->SetShape( GRAPHIC_PINSHAPE::INVERTED_CLOCK );
+        pin->SetLength( 20 * MIL_10 );
+        pin->SetVisible( aIsVisible );
+        symbol->AddDrawItem( pin, false );
+    };
+
+    addPin( wxS( "1" ), ELECTRICAL_PINTYPE::PT_PASSIVE, 0, true );
+    addPin( wxS( "2" ), ELECTRICAL_PINTYPE::PT_PASSIVE, 0, false );
+    addPin( wxS( "3" ), ELECTRICAL_PINTYPE::PT_POWER_IN, 0, false );
+    addPin( wxS( "4" ), ELECTRICAL_PINTYPE::PT_NC, 10, false );
+
+    ALTIUM_SCHLIB_WRITER writer;
+    wxFileName           path = tempLibrary( wxS( "kictium_rt_hidden" ) );
+    writer.Write( path.GetFullPath(), { symbol.get() } );
+
+    BOOST_REQUIRE_EQUAL( writer.GetLosses().size(), 1u );
+    BOOST_CHECK_EQUAL( writer.GetLosses().begin()->second, 2 );
+
+    std::vector<char>          bytes = bytesOfFile( path.GetFullPath() );
+    ALTIUM_COMPOUND_FILE       file( bytes.data(), bytes.size() );
+    std::map<std::string, int> seen;
+
+    for( const LIBRARY_RECORD& record : streamRecords( file, { "Stacked", "Data" } ) )
+    {
+        if( !record.m_isBinary )
+            continue;
+
+        BINARY_PIN pin = binaryPinOf( record.m_bytes );
+        bool       isShownToConnect = pin.m_designator == "2" || pin.m_designator == "3";
+        seen[pin.m_designator]++;
+
+        // the hidden bit, and the two that show the name and the number
+        BOOST_CHECK_EQUAL( pin.m_conglomerate & 0x1C, isShownToConnect ? 0 : pin.m_designator == "1" ? 0x18 : 0x1C );
+        BOOST_CHECK_EQUAL( pin.m_length, isShownToConnect ? 0 : 20 );
+        BOOST_CHECK_EQUAL( pin.m_innerEdge, isShownToConnect ? 0 : 3 );
+        BOOST_CHECK_EQUAL( pin.m_outerEdge, isShownToConnect ? 0 : 1 );
+
+        // the end that connects stays where it was: the location, and the pin's length down from it
+        BOOST_CHECK_EQUAL( pin.m_location.x, pin.m_designator == "4" ? 10 : 0 );
+        BOOST_CHECK_EQUAL( pin.m_location.y - pin.m_length, -40 );
+    }
+
+    BOOST_CHECK_EQUAL( seen.size(), 4u );
     wxRemoveFile( path.GetFullPath() );
 }
 

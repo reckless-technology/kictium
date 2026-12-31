@@ -55,6 +55,8 @@ static wxString omissionName( const std::string& aKind )
         { "ruleArea", wxS( "rule areas (not written)" ) },
         { "busToBusEntry", wxS( "bus to bus entries (not written)" ) },
         { "directiveLabel", wxS( "directive labels (not written)" ) },
+        { "pin.hidden", wxS( "hidden pins (written as pins of no length, as Altium connects nothing to a hidden "
+                             "pin)" ) },
         { "drawingSheet.image", wxS( "drawing sheet images, such as a logo (not written)" ) },
         { "drawingSheet.shape", wxS( "drawing sheet shapes (not written)" ) },
         { "symbol.withoutLibrarySymbol", wxS( "symbols with no library symbol (not written)" ) },
