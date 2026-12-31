@@ -1,0 +1,13 @@
+(kicad_sch
+	(version 20261113)
+	(generator "eeschema")
+	(generator_version "10.99")
+	(uuid "10000000-0000-0000-0000-000000000001")
+	(paper "A4")
+	(lib_symbols)
+	(wire (pts (xy 101.6 101.6) (xy 102.87 101.6)) (stroke (width 0) (type default)) (uuid "20000000-0000-0000-0000-000000000039"))
+	(wire (pts (xy 101.6 104.14) (xy 102.87 104.14)) (stroke (width 0) (type default)) (uuid "20000000-0000-0000-0000-000000000040"))
+	(group "G" (uuid "20000000-0000-0000-0000-000000000042") (members "20000000-0000-0000-0000-000000000039" "20000000-0000-0000-0000-000000000040"))
+	(sheet_instances (path "/" (page "1")))
+	(embedded_fonts no)
+)
