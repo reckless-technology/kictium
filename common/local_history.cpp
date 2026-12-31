@@ -531,7 +531,14 @@ std::vector<LOCAL_HISTORY::SAVER_ENTRY>::iterator LOCAL_HISTORY::findSaver( cons
 void LOCAL_HISTORY::RegisterSaver( const void* aSaverObject, const HISTORY_SAVER& aSaver,
                                    const std::weak_ptr<void>& aLifetime, bool aIsAlwaysReady )
 {
-    if( findSaver( aSaverObject ) != m_savers.end() )
+    const auto existing = findSaver( aSaverObject );
+
+    // An expired entry belongs to a freed document whose address has been reused
+    if( existing != m_savers.end() && existing->tracked && existing->lifetime.expired() )
+    {
+        m_savers.erase( existing );
+    }
+    else if( existing != m_savers.end() )
     {
         wxLogTrace( traceAutoSave, wxS( "[history] Saver %p already registered, skipping" ), aSaverObject );
         return;
