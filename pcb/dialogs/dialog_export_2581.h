@@ -62,6 +62,7 @@ private:
 
     PCB_EDIT_FRAME*         m_parent;
     JOB_EXPORT_PCB_IPC2581* m_job;
+    wxString                m_browsedPath; ///< The path the file dialog was last answered with
 };
 
 #endif // IPC2581_EXPORT_DIALOG_H

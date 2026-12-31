@@ -24,6 +24,7 @@
 #include <kiplatform/ui.h>
 
 #include <bitmaps.h>
+#include <confirm.h>
 #include <board.h>
 #include <pcb_edit_frame.h>
 #include <project.h>
@@ -125,7 +126,8 @@ void DIALOG_EXPORT_2581::onBrowseClicked( wxCommandEvent& event [[maybe_unused]]
     if( dlg.ShowModal() == wxID_CANCEL )
         return;
 
-    m_outputFileName->SetValue( dlg.GetPath() );
+    m_browsedPath = dlg.GetPath();
+    m_outputFileName->SetValue( m_browsedPath );
 }
 
 void DIALOG_EXPORT_2581::onCompressCheck( wxCommandEvent& event [[maybe_unused]] )
@@ -184,6 +186,14 @@ void DIALOG_EXPORT_2581::onOKClick( wxCommandEvent& event [[maybe_unused]] )
         reporter.Report(
                 wxString::Format( _( "Insufficient permissions to write file '%s'." ), pcbFileName.GetFullPath() ),
                 RPT_SEVERITY_ERROR );
+        return;
+    }
+
+    // The file dialog asked about the name it was given, and "Compress output" changes that name afterwards
+    if( !m_browsedPath.IsEmpty()
+        && !ConfirmAddedExtensionOverwrite( this, m_browsedPath,
+                                            job.GetFullOutputPath( m_parent->GetBoard()->GetProject() ) ) )
+    {
         return;
     }
 
