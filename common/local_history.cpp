@@ -115,7 +115,15 @@ static bool readFileContent( const wxString& aPath, std::string& aContent )
     if( !file )
         return false;
 
-    aContent.assign( std::istreambuf_iterator<char>( file ), std::istreambuf_iterator<char>() );
+    // libstdc++ throws from the iterator on a failed read, which would strand the background save
+    try
+    {
+        aContent.assign( std::istreambuf_iterator<char>( file ), std::istreambuf_iterator<char>() );
+    }
+    catch( const std::ios_base::failure& )
+    {
+        return false;
+    }
 
     return !file.bad();
 }
