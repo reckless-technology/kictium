@@ -244,6 +244,17 @@ BOOST_AUTO_TEST_CASE( AThrowingTaskIsRethrownAfterEveryTaskHasEnded )
 }
 
 
+// A run which failed is told from one which did not by its message, so there is one whatever was thrown
+BOOST_AUTO_TEST_CASE( EveryFailureHasAMessage )
+{
+    BOOST_CHECK_EQUAL( DRC_ENGINE::DescribeFailure( std::make_exception_ptr( std::runtime_error( "full" ) ) ),
+                       wxString( wxS( "full" ) ) );
+    BOOST_CHECK( !DRC_ENGINE::DescribeFailure( std::make_exception_ptr( std::runtime_error( "" ) ) ).empty() );
+    BOOST_CHECK( !DRC_ENGINE::DescribeFailure( std::make_exception_ptr( std::runtime_error( "\xE9t\xE9" ) ) ).empty() );
+    BOOST_CHECK( !DRC_ENGINE::DescribeFailure( std::make_exception_ptr( 42 ) ).empty() );
+}
+
+
 // The two providers which hung: the run ends with what the task threw, and the next run is a whole one again
 BOOST_AUTO_TEST_CASE( AClearanceTaskWhichThrowsFailsTheRun )
 {
