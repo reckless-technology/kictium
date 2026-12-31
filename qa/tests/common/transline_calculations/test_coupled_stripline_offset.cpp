@@ -113,6 +113,32 @@ BOOST_AUTO_TEST_CASE( CenteredSymmetric )
 }
 
 
+// A TEM line in a homogeneous dielectric has its air impedance over sqrt( er ), whatever its shape.  Gaps under five
+// strip thicknesses take Cohn's Eq. 22 ( "Shielded Coupled-Strip Transmission Line", 1955 ), wider ones Eq. 20
+BOOST_AUTO_TEST_CASE( OddModeImpedanceScalesWithTheDielectric )
+{
+    for( double gapInThicknesses : { 1.0, 2.0, 4.0, 8.0 } )
+    {
+        Geometry g{ 1.0 * TC::UNIT_MM,
+                    0.4 * TC::UNIT_MM,
+                    gapInThicknesses * 0.05 * TC::UNIT_MM,
+                    0.05 * TC::UNIT_MM,
+                    1.0,
+                    1.0e9,
+                    100.0 * TC::UNIT_MM };
+
+        COUPLED_STRIPLINE air = MakeCalc( g, -1.0 );
+        const double      airImpedance = Run( air ).z0o;
+
+        g.er = 4.5;
+        COUPLED_STRIPLINE dielectric = MakeCalc( g, -1.0 );
+
+        BOOST_TEST_INFO( "gap of " << gapInThicknesses << " strip thicknesses" );
+        BOOST_TEST( Run( dielectric ).z0o * std::sqrt( 4.5 ) == airImpedance, boost::test_tools::tolerance( 1e-9 ) );
+    }
+}
+
+
 // Writing STRIPLINE_A = H/2 must be indistinguishable from leaving it unset.  Regression guard
 // for the default-to-centred branch in Analyse().
 BOOST_AUTO_TEST_CASE( OffsetWithExplicitCenter )
