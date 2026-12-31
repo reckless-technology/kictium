@@ -1345,6 +1345,12 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
     std::unique_ptr<CREEPAGE_OVERLAY> creepage_on_move =
             std::make_unique<CREEPAGE_OVERLAY>( board, drcEngine, m_toolMgr->GetView() );
 
+    auto reportCreepageFailure = [editFrame]( const wxString& aFailure )
+    {
+        if( !aFailure.empty() )
+            editFrame->ShowInfoBarError( wxString::Format( _( "Live creepage display stopped: %s" ), aFailure ) );
+    };
+
     auto configureAngleSnap = [&]( LEADER_MODE aMode )
     {
         std::vector<VECTOR2I> directions;
@@ -1913,7 +1919,7 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
                     drc_on_move->UpdateConflicts( m_toolMgr->GetView(), true );
                 }
 
-                creepage_on_move->Update();
+                reportCreepageFailure( creepage_on_move->Update() );
 
                 pourHandles.Follow();
 
@@ -2013,7 +2019,7 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
                     }
                 }
 
-                creepage_on_move->Start( sel_items );
+                reportCreepageFailure( creepage_on_move->Start( sel_items ) );
 
                 if( selection.HasReferencePoint() )
                 {
