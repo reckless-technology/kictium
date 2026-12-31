@@ -15,8 +15,8 @@
 #
 # SPDX-License-Identifier: GPL-3.0-only
 """
-Placing what is not on the board or the sheet yet (#1193): a board with locked items appends, and Delete while pasted
-items are still on the pointer cancels the paste, leaving nothing to undo.
+Edits to a board and a sheet (#1193): a board with locked items appends; Delete while pasted items are still on the
+pointer cancels the paste, leaving nothing to undo; and a tuning pattern deleted with its tracks comes back with them.
 """
 
 import os
@@ -36,6 +36,10 @@ SYMBOL_R1 = ( 570, 455, 670, 520 )
 
 # The "Open" button of the file dialog
 OPEN = ( 1298, 889 )
+
+# "Tracks & vias" and "OK" of the Global Deletions dialog
+DELETE_TRACKS = ( 664, 480 )
+DELETE_OK = ( 907, 679 )
 
 
 def send( session, *arguments ):
@@ -70,6 +74,26 @@ def append_locked( session ):
                    'the board with a locked item was not appended' )
 
 
+def tuning_delete_undo( session ):
+    original = save( session )
+    session.check( '(generated' in original, 'the board has no tuning pattern to delete' )
+    session.key( 'F6' )
+    session.wait_idle()
+    session.click( *DELETE_TRACKS )
+    session.wait_idle()
+    session.click( *DELETE_OK )
+    session.wait_idle()
+    deleted = save( session )
+    session.check( '(generated' not in deleted and '(segment' not in deleted,
+                   'Global Deletions left the tuning pattern or its tracks' )
+    session.key( 'ctrl+z' )
+    session.wait_idle()
+    session.check( save( session ) == original, 'Undo did not give back the file as it was' )
+    session.key( 'ctrl+y' )
+    session.wait_idle()
+    session.check( save( session ) == deleted, 'Redo did not delete the pattern and its tracks again' )
+
+
 def paste_then_delete( session, select, pattern ):
     before = len( re.findall( pattern, save( session ) ) )
     select()
@@ -99,6 +123,7 @@ SCENARIOS = {
     'append_locked': ( append_locked, 'pcb', 'board_edits', 'board_edits.kicad_pcb' ),
     'paste_then_delete_pcb': ( paste_then_delete_pcb, 'pcb', 'board_edits', 'board_edits.kicad_pcb' ),
     'paste_then_delete_sch': ( paste_then_delete_sch, 'sch', 'sch_edits', 'sch_edits.kicad_sch' ),
+    'tuning_delete_undo': ( tuning_delete_undo, 'pcb', 'board_tuning', 'board_tuning.kicad_pcb' ),
 }
 
 
@@ -112,12 +137,12 @@ def case( session, arguments ):
     os.makedirs( os.path.dirname( keys ), exist_ok = True )
 
     with open( keys, 'w' ) as handle:
-        handle.write( 'pcb.EditorControl.appendBoard\tF7\n' )
+        handle.write( 'pcb.EditorControl.appendBoard\tF7\npcb.GlobalEdit.globalDeletions\tF6\n' )
 
     session.start_editor( editor, is_infobar_shown = False, project_file = name )
     scenario( session )
 
 
 if __name__ == '__main__':
-    demo = 'sch_edits' if 'paste_then_delete_sch' in sys.argv else 'board_edits'
+    demo = next( ( SCENARIOS[argument][2] for argument in sys.argv if argument in SCENARIOS ), 'board_edits' )
     sys.exit( harness.run_case( case, 'board_edits', extra_arguments, demo = demo ) )

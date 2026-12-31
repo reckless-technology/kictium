@@ -19,6 +19,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <map>
+
 #include <macros.h>
 #include <pgm_base.h>
 #include <settings/settings_manager.h>
@@ -447,6 +449,9 @@ void BOARD_COMMIT::Push( const wxString& aMessage, int aCommitFlags )
     if( enteredGroup && GetStatus( enteredGroup ) == 0 )
         Modify( enteredGroup );
 
+    // What this push takes out of a generator, which undo has to give back to one which goes with them
+    std::map<EDA_GROUP*, std::vector<KIID>> removedFromGenerators;
+
     for( COMMIT_LINE& entry : m_entries )
     {
         if( !entry.m_item || !entry.m_item->IsBOARD_ITEM() )
@@ -535,7 +540,12 @@ void BOARD_COMMIT::Push( const wxString& aMessage, int aCommitFlags )
             removedItems.insert( boardItem );
 
             if( parentGroup && !( parentGroup->AsEdaItem()->GetFlags() & STRUCT_DELETED ) )
+            {
+                if( parentGroup->AsEdaItem()->Type() == PCB_GENERATOR_T )
+                    removedFromGenerators[parentGroup].push_back( boardItem->m_Uuid );
+
                 parentGroup->RemoveItem( boardItem );
+            }
 
             if( boardItem->Type() != PCB_MARKER_T )
                 propagateDamage( boardItem, staleZones, staleRuleAreas );
@@ -790,8 +800,21 @@ void BOARD_COMMIT::Push( const wxString& aMessage, int aCommitFlags )
             if( view )
                 view->Remove( generator );
 
+            // Not Removed(): its image would be of the generator as it is now, with nothing in it
+            if( !( aCommitFlags & SKIP_UNDO ) )
+            {
+                ITEM_PICKER picker( nullptr, generator, UNDO_REDO::DELETED );
+                EDA_ITEM*   image = makeImage( generator );
+
+                image->SetFlags( UR_TRANSIENT );
+                picker.SetLink( image );
+                picker.SetGroupState( picker.GetGroupId(), removedFromGenerators[generator] );
+                undoList.PushItem( picker );
+            }
+
             board->Remove( generator );
-            Removed( generator );
+            bulkRemovedItems.push_back( generator );
+            drcTreesEdit.Changed( generator );
         }
 
         if( aCommitFlags & SKIP_CONNECTIVITY )
