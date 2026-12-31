@@ -1340,6 +1340,9 @@ void IFACE::PreloadLibraries( KIWAY* aKiway )
     if( !m_libraryPreloadInProgress.compare_exchange_strong( expected, true ) )
         return;
 
+    // A cancel meant for the preload before this one may have arrived as it ended
+    m_libraryPreloadAbort.store( false );
+
     Pgm().ClearLibraryLoadMessages();
 
     m_libraryPreloadBackgroundJob = Pgm().GetBackgroundJobMonitor().Create( _( "Loading Footprint Libraries" ) );
