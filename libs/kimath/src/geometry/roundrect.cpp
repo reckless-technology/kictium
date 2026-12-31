@@ -101,9 +101,9 @@ void ROUNDRECT::TransformToPolygon( SHAPE_POLY_SET& aBuffer, int aMaxError ) con
     const int x_edge = m_rect.GetWidth() - 2 * m_radius;
     const int y_edge = m_rect.GetHeight() - 2 * m_radius;
 
-    // Handle degenerate cases where dimensions are invalid
-    // This can happen with negative inflate values or zero-size rectangles
-    if( x_edge < 0 || y_edge < 0 || m_radius < 0 || w <= 0 || h <= 0 )
+    // A negative inflate can leave nothing.  A rectangle of no width or height still has its corners: an editor makes a
+    // polygon of one, and code which reads a polygon expects an outline
+    if( x_edge < 0 || y_edge < 0 || m_radius < 0 )
         return;
 
     const VECTOR2I& m_p0 = m_rect.GetPosition();
