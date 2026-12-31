@@ -536,8 +536,12 @@ void TEARDROP_MANAGER::UpdateTeardrops( BOARD_COMMIT& aCommit, const std::vector
 
             // Skip case where pad and the track are within a copper zone with the same net
             // (and the pad can be connected to the zone)
-            if( !tdParams.m_TdOnPadsInZones && areItemsInSameZone( pad, track ) )
+            bool isZoneTestDeferred = !tdParams.m_TdOnPadsInZones && m_deferZoneTest;
+
+            if( !tdParams.m_TdOnPadsInZones && !isZoneTestDeferred && areItemsInSameZone( pad, track ) )
                 continue;
+
+            size_t firstCreated = m_createdTdList.size();
 
             // A track crossing the pad earns one teardrop per side, not one over the whole track.
             if( !startHitsPad && !endHitsPad && track->HitTest( pad->GetPosition() ) )
@@ -557,6 +561,12 @@ void TEARDROP_MANAGER::UpdateTeardrops( BOARD_COMMIT& aCommit, const std::vector
             {
                 tryCreateTrackTeardrop( aCommit, tdParams, TEARDROP_MANAGER::TD_TYPE_PADVIA, track, track, pad,
                                         pad->GetPosition(), teardropUuid( track, pad, 0 ) );
+            }
+
+            if( isZoneTestDeferred )
+            {
+                for( size_t ii = firstCreated; ii < m_createdTdList.size(); ++ii )
+                    m_deferredZoneTests.push_back( { m_createdTdList[ii], pad, track } );
             }
         }
 
@@ -629,6 +639,60 @@ void TEARDROP_MANAGER::UpdateTeardrops( BOARD_COMMIT& aCommit, const std::vector
 
     // Now set priority of teardrops now all teardrops are added
     setTeardropPriorities();
+}
+
+
+std::vector<DROPPED_TEARDROP> TEARDROP_MANAGER::PruneTeardropsInZones( BOARD_COMMIT& aCommit )
+{
+    std::set<ZONE*>               dropped;
+    std::unordered_set<KIID>      droppedMasks;
+    std::vector<DROPPED_TEARDROP> stood;
+
+    // What was cached is of the fill which has just been replaced
+    m_zoneConnectionCache.clear();
+
+    for( const DEFERRED_ZONE_TEST& test : m_deferredZoneTests )
+    {
+        if( !areItemsInSameZone( test.m_pad, test.m_track ) )
+            continue;
+
+        stood.push_back( { test.m_teardrop->GetBoundingBox(), test.m_teardrop->GetFirstLayer(),
+                           test.m_teardrop->GetNetCode() } );
+        dropped.insert( test.m_teardrop );
+        droppedMasks.insert( maskUuidFor( test.m_teardrop->m_Uuid ) );
+    }
+
+    m_deferredZoneTests.clear();
+
+    if( dropped.empty() )
+        return stood;
+
+    for( ZONE* zone : m_board->Zones() )
+    {
+        if( zone->IsTeardropArea() && droppedMasks.contains( zone->m_Uuid ) )
+            dropped.insert( zone );
+    }
+
+    std::erase_if( m_createdTdList,
+                   [&]( ZONE* aZone )
+                   {
+                       return dropped.contains( aZone );
+                   } );
+
+    for( ZONE* zone : dropped )
+    {
+        wxCHECK2( ( aCommit.GetStatus( zone ) & CHT_TYPE ) == CHT_ADD, continue );
+
+        m_board->Remove( zone, REMOVE_MODE::BULK );
+        aCommit.Unstage( zone, nullptr ); // deletes it
+    }
+
+    m_createdTdRTree.clear();
+
+    // Numbered as though the dropped ones had never been built
+    setTeardropPriorities();
+
+    return stood;
 }
 
 

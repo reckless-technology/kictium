@@ -514,6 +514,131 @@ bool ZONE_FILLER::mayHoldOutOfBoardCopper( const ZONE* aZone ) const
 }
 
 
+std::vector<ZONE*> ZONE_FILLER::ZonesToFillAgain( const std::vector<DROPPED_TEARDROP>& aDropped )
+{
+    std::set<int> nets;
+
+    for( const DROPPED_TEARDROP& teardrop : aDropped )
+        nets.insert( teardrop.m_netCode );
+
+    std::set<ZONE*> again = removeIslandsOfNets( nets );
+
+    // A pour of another net was cleared around each teardrop which stood in its reach
+    for( ZONE* zone : m_board->Zones() )
+    {
+        if( zone->GetIsRuleArea() || zone->IsTeardropArea() )
+            continue;
+
+        for( const DROPPED_TEARDROP& teardrop : aDropped )
+        {
+            BOX2I reach = teardrop.m_box;
+            reach.Inflate( m_worstClearance + m_zoneKnockoutSlack + zone->GetMinThickness() );
+
+            if( zone->GetLayerSet().test( teardrop.m_layer )
+                && ( zone->GetNetCode() != teardrop.m_netCode || teardrop.m_netCode <= 0 )
+                && reach.Intersects( zone->GetBoundingBox() ) )
+            {
+                again.insert( zone );
+                break;
+            }
+        }
+    }
+
+    // A fill follows from those of higher priority around it, and the islands of a net from all its zones
+    std::vector<ZONE*> toVisit( again.begin(), again.end() );
+
+    while( !toVisit.empty() )
+    {
+        ZONE* changing = toVisit.back();
+        toVisit.pop_back();
+
+        for( ZONE* zone : m_board->Zones() )
+        {
+            if( zone->GetIsRuleArea() || zone->IsTeardropArea() || again.contains( zone ) )
+                continue;
+
+            bool isOfSameNet = changing->GetNetCode() > 0 && zone->GetNetCode() == changing->GetNetCode();
+            bool isFilledAround = ( zone->GetLayerSet() & changing->GetLayerSet() ).any()
+                                  && changing->HigherPriority( zone ) && zoneKnockoutMayInteract( zone, changing );
+
+            if( isOfSameNet || isFilledAround )
+            {
+                again.insert( zone );
+                toVisit.push_back( zone );
+            }
+        }
+    }
+
+    // In the board's order, so that two runs do the same
+    std::vector<ZONE*> zones;
+
+    for( ZONE* zone : m_board->Zones() )
+    {
+        if( again.contains( zone ) )
+            zones.push_back( zone );
+    }
+
+    return zones;
+}
+
+
+std::set<ZONE*> ZONE_FILLER::removeIslandsOfNets( const std::set<int>& aNets )
+{
+    LSET cuMask = LSET::AllCuMask( m_board->GetCopperLayerCount() );
+    std::map<ZONE*, std::map<PCB_LAYER_ID, ISOLATED_ISLANDS>> islandsMap;
+
+    // An orphan can reach other zones of its net through vias, so every one of them is looked at again
+    for( ZONE* zone : m_board->Zones() )
+    {
+        if( zone->GetIsRuleArea() || zone->IsTeardropArea() || zone->IsCopperThieving()
+            || !aNets.contains( zone->GetNetCode() ) )
+        {
+            continue;
+        }
+
+        LSET layers = zone->GetLayerSet() & cuMask;
+
+        for( PCB_LAYER_ID layer : layers )
+            islandsMap[zone][layer] = ISOLATED_ISLANDS();
+    }
+
+    std::set<ZONE*> changed;
+
+    if( islandsMap.empty() )
+        return changed;
+
+    m_board->GetConnectivity()->FillIsolatedIslandsMap( islandsMap, false, m_commit );
+
+    for( const auto& [zone, zoneIslands] : islandsMap )
+    {
+        // As Fill() does, keep a pour which is connected on no layer at all
+        bool isConnected =
+                std::any_of( zoneIslands.begin(), zoneIslands.end(),
+                             [&]( const auto& aLayerIslands )
+                             {
+                                 const auto& [layer, islands] = aLayerIslands;
+
+                                 return islands.m_IsolatedOutlines.size()
+                                        != static_cast<size_t>( zone->GetFilledPolysList( layer )->OutlineCount() );
+                             } );
+
+        if( !isConnected )
+            continue;
+
+        for( const auto& [layer, layerIslands] : zoneIslands )
+        {
+            if( !( m_debugZoneFiller && LSET::InternalCuMask().Contains( layer ) )
+                && removeIsolatedIslands( zone, layer, layerIslands ) )
+            {
+                changed.insert( zone );
+            }
+        }
+    }
+
+    return changed;
+}
+
+
 bool ZONE_FILLER::removeIsolatedIslands( ZONE* aZone, PCB_LAYER_ID aLayer, const ISOLATED_ISLANDS& aIslands )
 {
     std::vector<int> islands = aIslands.m_IsolatedOutlines;
