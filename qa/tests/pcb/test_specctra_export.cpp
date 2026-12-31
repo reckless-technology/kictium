@@ -31,6 +31,7 @@
 #include <footprint.h>
 #include <layer_ids.h>
 #include <locale_io.h>
+#include <netinfo.h>
 #include <pcb_shape.h>
 #include <pcb_track.h>
 #include <zone.h>
@@ -383,4 +384,30 @@ BOOST_AUTO_TEST_CASE( SpecctraExportReporterCapturesOutlineWarning )
     BOOST_REQUIRE_NO_THROW( ExportBoardToSpecctraFile( board.get(), out.WxStr(), &reporter ) );
 
     BOOST_CHECK( reporter.GetMessages().Contains( wxT( "Board outline is malformed" ) ) );
+}
+
+
+// Coordinates are written to the nanometre the board holds, not rounded to six digits
+BOOST_AUTO_TEST_CASE( SpecctraExportKeepsCoordinatePrecision )
+{
+    LOCALE_IO toggle;
+
+    std::unique_ptr<BOARD> board = makeSquareBoard( VECTOR2I( 150000000, 90000000 ), 30000000 );
+    NETINFO_ITEM*          net = new NETINFO_ITEM( board.get(), wxS( "TEST" ), 1 );
+    board->Add( net );
+
+    PCB_TRACK* track = new PCB_TRACK( board.get() );
+    track->SetStart( VECTOR2I( 165647545, 100123456 ) );
+    track->SetEnd( VECTOR2I( 167647545, 100123456 ) );
+    track->SetWidth( 150000 );
+    track->SetLayer( F_Cu );
+    track->SetNet( net );
+    board->Add( track );
+
+    TEMP_FILE out( wxS( "kicad_specctra_precision_" ) );
+    BOOST_REQUIRE_NO_THROW( ExportBoardToSpecctraFile( board.get(), out.Str() ) );
+
+    const std::string dsn = slurp( out.Path() );
+
+    BOOST_CHECK( dsn.find( "165647.545 -100123.456  167647.545 -100123.456" ) != std::string::npos );
 }
