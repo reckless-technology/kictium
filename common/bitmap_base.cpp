@@ -170,6 +170,7 @@ bool BITMAP_BASE::ReadImageFile( wxInputStream& aInStream )
 {
     // Store the original image data in m_imageData
     size_t dataSize = aInStream.GetLength();
+    dropImageData();
     m_imageData.SetBufSize( dataSize );
     aInStream.Read( m_imageData.GetData(), dataSize );
     m_imageData.SetDataLen( dataSize );
@@ -547,7 +548,7 @@ void BITMAP_BASE::Mirror( FLIP_DIRECTION aFlipDirection )
             m_isMirroredX = !m_isMirroredX;
 
         m_bitmapDirty = true;
-        m_imageData.Clear();
+        dropImageData();
     }
 }
 
@@ -571,7 +572,7 @@ void BITMAP_BASE::Rotate( bool aRotateCCW )
 
         m_rotation += ( aRotateCCW ? ANGLE_90 : -ANGLE_90 );
         m_bitmapDirty = true;
-        m_imageData.Clear();
+        dropImageData();
     }
 }
 
@@ -628,7 +629,7 @@ void BITMAP_BASE::ConvertToGreyscale()
         *m_image = m_image->ConvertToGreyscale();
         *m_originalImage = m_originalImage->ConvertToGreyscale();
         m_bitmapDirty = true;
-        m_imageData.Clear();
+        dropImageData();
         m_imageId = KIID();
     }
 }
@@ -641,7 +642,7 @@ void BITMAP_BASE::InvertColors()
         invertImageInPlace( *m_image );
         invertImageInPlace( *m_originalImage );
         m_bitmapDirty = true;
-        m_imageData.Clear();
+        dropImageData();
         m_imageId = KIID();
     }
 }
@@ -654,7 +655,7 @@ void BITMAP_BASE::ConvertColourToAlpha( const wxColour& aColour )
         ConvertColourToAlphaInPlace( *m_image, aColour );
         ConvertColourToAlphaInPlace( *m_originalImage, aColour );
         m_bitmapDirty = true;
-        m_imageData.Clear();
+        dropImageData();
         m_imageId = KIID();
     }
 }
@@ -684,6 +685,7 @@ void BITMAP_BASE::updateImageDataBuffer()
         if( !m_image->SaveFile( stream, type ) )
             return;
 
+        dropImageData();
         m_imageData.GetWriteBuf( stream.GetLength() );
         stream.CopyTo( m_imageData.GetData(), stream.GetLength() );
         m_imageData.SetDataLen( stream.GetLength() );
