@@ -22,6 +22,7 @@
 #ifndef EE_GRID_HELPER_H
 #define EE_GRID_HELPER_H
 
+#include <optional>
 #include <math/vector2d.h>
 #include <origin_viewitem.h>
 #include <settings/snap_settings.h>
@@ -57,6 +58,13 @@ public:
     GRID_HELPER_GRIDS GetItemGrid( const EDA_ITEM* aItem ) const override;
 
     VECTOR2I BestDragOrigin( const VECTOR2I& aMousePos, GRID_HELPER_GRIDS aGrid, const SCH_SELECTION& aItems );
+
+    /**
+     * The half grid step point near aCenter which keeps the items on grid when mirrored about it, or when turned about
+     * it in the direction of aTurnClockwise.
+     */
+    VECTOR2I GetHalfGridCenter( const SCH_SELECTION& aItems, const VECTOR2I& aCenter,
+                                std::optional<bool> aTurnClockwise = std::nullopt );
 
     SNAP_RESULT ResolveSnap( const VECTOR2I& aOrigin, GRID_HELPER_GRIDS aGrid, SCH_ITEM* aSkip );
     SNAP_RESULT ResolveSnap( const VECTOR2I& aOrigin, GRID_HELPER_GRIDS aGrid, const SCH_SELECTION& aSkip = {},
