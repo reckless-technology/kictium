@@ -122,6 +122,8 @@ public:
 
     wxString GetGeneratorType() const override { return GENERATOR_TYPE; }
 
+    bool RequiresMembers() const override { return true; }
+
     wxString GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]],
                                  bool            aFull [[maybe_unused]] ) const override
     {

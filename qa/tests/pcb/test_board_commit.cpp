@@ -30,6 +30,8 @@
 #include <pcb_text.h>
 #include <pcb_group.h>
 #include <pcb_board_outline.h>
+#include <pcb_track.h>
+#include <generators/pcb_tuning_pattern.h>
 #include <lset.h>
 #include <generators/pcb_via_stack.h>
 #include <pcb_view.h>
@@ -138,6 +140,39 @@ BOOST_AUTO_TEST_CASE( FootprintChildAddedInBoardEditorStaysInItsFootprint )
     BOOST_CHECK_EQUAL( fp->GraphicalItems().size(), 1u );
     BOOST_CHECK( board.Drawings().empty() );
     BOOST_CHECK_EQUAL( board.GetConnectivity()->GetNetItems( 1, { PCB_PAD_T } ).size(), 1u );
+}
+
+
+// Deleting every track of a tuning pattern, however it is done, must not leave the empty pattern behind
+BOOST_AUTO_TEST_CASE( TuningPatternIsRemovedWithItsLastTrack )
+{
+    BOARD        board;
+    TOOL_MANAGER mgr;
+    mgr.SetEnvironment( &board, nullptr, nullptr, nullptr, nullptr );
+
+    PCB_TUNING_PATTERN* pattern = new PCB_TUNING_PATTERN( &board, F_Cu, SINGLE );
+    PCB_TRACK*          first = new PCB_TRACK( &board );
+    PCB_TRACK*          second = new PCB_TRACK( &board );
+
+    board.Add( first );
+    board.Add( second );
+    board.Add( pattern );
+    pattern->AddItem( first );
+    pattern->AddItem( second );
+
+    BOARD_COMMIT commit( &mgr, true /* board editor */, false );
+    commit.Remove( first );
+    commit.Push( wxT( "Delete" ), SKIP_UNDO | SKIP_TEARDROPS );
+
+    BOOST_CHECK_EQUAL( board.Generators().size(), 1u );
+
+    commit.Remove( second );
+    commit.Push( wxT( "Delete" ), SKIP_UNDO | SKIP_TEARDROPS );
+
+    BOOST_CHECK_EQUAL( board.Generators().size(), 0u );
+
+    delete first;
+    delete second;
 }
 
 
