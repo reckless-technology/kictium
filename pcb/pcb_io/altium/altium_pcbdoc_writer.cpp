@@ -1049,7 +1049,10 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
             for( const CUSTOM_RECORD& record : custom.records )
             {
                 rules.Add( record.kind, record.scope1, record.extra, record.netScope, true, record.scope2 );
-                customScopes.insert( { record.kind, record.scope1, record.scope2 } );
+
+                // A rule of one net's own pairs takes the place of no general rule
+                if( record.netScope != "SameNet" )
+                    customScopes.insert( { record.kind, record.scope1, record.scope2 } );
             }
         }
 

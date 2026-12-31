@@ -47,6 +47,8 @@
 #include <component_classes/component_class_manager.h>
 #include <drc/drc_engine.h>
 #include <drc/drc_rule.h>
+#include <drc/drc_rule_condition.h>
+#include <drc/drc_rule_parser.h>
 #include <footprint.h>
 #include <geometry/shape_arc.h>
 #include <geometry/shape_compound.h>
@@ -3100,6 +3102,242 @@ BOOST_AUTO_TEST_CASE( PolygonConnectRulesSurviveTheRoundTrip )
 
     const std::vector<std::string> expected = { "InComponent('R1') | InPolygon", "IsVia | All", "All | All" };
     BOOST_CHECK_EQUAL_COLLECTIONS( scopes.begin(), scopes.end(), expected.begin(), expected.end() );
+}
+
+
+namespace
+{
+
+/// What one constraint of one rule of a rules file says, as text that two files of one meaning share
+std::vector<std::string> ruleStatements( const wxString& aRules )
+{
+    std::vector<std::shared_ptr<DRC_RULE>> rules;
+
+    if( !aRules.IsEmpty() )
+        DRC_RULES_PARSER( aRules, wxS( "rules" ) ).Parse( rules, nullptr );
+
+    std::vector<std::string> statements;
+
+    for( const std::shared_ptr<DRC_RULE>& rule : rules )
+    {
+        for( const DRC_CONSTRAINT& constraint : rule->m_Constraints )
+        {
+            const MINOPTMAX<int>& value = constraint.GetValue();
+            std::ostringstream    text;
+            text << constraint.m_Type;
+
+            // Rounded to a micron, which is finer than Altium's lengths are told apart
+            for( int v : { value.HasMin() ? value.Min() : -1, value.HasOpt() ? value.Opt() : -1,
+                           value.HasMax() ? value.Max() : -1 } )
+            {
+                text << " " << ( v >= 200 * MM ? -1 : ( v + 500 ) / 1000 );
+            }
+
+            text << " " << static_cast<int>( constraint.m_ZoneConnection ) << " " << rule->m_LayerSource.utf8_str()
+                 << " | " << ( rule->m_Condition ? rule->m_Condition->GetExpression().utf8_str().data() : "" ) << " | "
+                 << rule->m_Name.utf8_str();
+            statements.push_back( text.str() );
+        }
+    }
+
+    return statements;
+}
+
+
+struct RULES_KEPT
+{
+    int                        m_rules = 0; ///< enabled rules the import gave
+    int                        m_same = 0;  ///< those the second import gives the same
+    std::map<std::string, int> m_lost;      ///< the writer's reasons, the rules' names taken off
+    std::vector<std::string>   m_unmatched; ///< statements of the first import that the second lacks
+};
+
+
+/// Import \a aPath, write it, import the result, and compare the rules of the two imports
+RULES_KEPT rulesKept( const wxString& aPath )
+{
+    RULES_KEPT             kept;
+    PCB_IO_ALTIUM_DESIGNER plugin;
+    std::unique_ptr<BOARD> board = plugin.LoadBoard( aPath, nullptr );
+    BOOST_REQUIRE( board );
+    const wxString first = plugin.GetImportedDesignRules();
+
+    const wxFileName path = tempBoard( wxS( "kictium_pcbdoc_ruleskept" ) );
+    board->SetFileName( path.GetFullPath() );
+    wxFileName rulesPath( path );
+    rulesPath.SetExt( wxS( "kicad_dru" ) );
+
+    {
+        FILE* out = wxFopen( rulesPath.GetFullPath(), wxS( "wb" ) );
+        BOOST_REQUIRE( out );
+        const std::string text( first.utf8_str() );
+        fwrite( text.data(), 1, text.size(), out );
+        fclose( out );
+    }
+
+    ALTIUM_PCBDOC_WRITER writer;
+    writer.Write( path.GetFullPath(), *board );
+    wxRemoveFile( rulesPath.GetFullPath() );
+
+    for( const auto& [reason, count] : writer.GetLosses() )
+    {
+        if( reason.StartsWith( wxS( "custom" ) ) )
+            kept.m_lost[std::string( reason.BeforeFirst( ':' ).utf8_str() )] += count;
+    }
+
+    PCB_IO_ALTIUM_DESIGNER secondPlugin;
+    std::unique_ptr<BOARD> back = secondPlugin.LoadBoard( path.GetFullPath(), nullptr );
+    wxRemoveFile( path.GetFullPath() );
+    BOOST_REQUIRE( back );
+
+    // The names number the rules of one file, so they are not compared
+    auto withoutName = []( const std::string& aStatement )
+    {
+        return aStatement.substr( 0, aStatement.rfind( " | " ) );
+    };
+
+    std::multiset<std::string> second;
+
+    for( const std::string& statement : ruleStatements( secondPlugin.GetImportedDesignRules() ) )
+        second.insert( withoutName( statement ) );
+
+    for( const std::string& statement : ruleStatements( first ) )
+    {
+        kept.m_rules++;
+
+        if( auto found = second.find( withoutName( statement ) ); found != second.end() )
+        {
+            kept.m_same++;
+            second.erase( found );
+        }
+        else
+        {
+            kept.m_unmatched.push_back( statement );
+        }
+    }
+
+    return kept;
+}
+
+} // namespace
+
+
+/// The rules of boards Altium wrote are the same after an import, an export and a second import
+BOOST_AUTO_TEST_CASE( RulesOfAltiumBoardsSurviveTheExport )
+{
+    wxString directory = wxString::FromUTF8( KI_TEST::GetPcbnewTestDataDir() ) + wxS( "plugins/altium" );
+
+    // Boards of one's own may be measured the same way; counts alone are printed
+    wxString   own;
+    const bool isOwn = wxGetEnv( wxS( "KICTIUM_ALTIUM_RULES_DIR" ), &own );
+
+    wxArrayString files;
+    wxDir::GetAllFiles( isOwn ? own : directory, &files, wxS( "*.PcbDoc" ) );
+    files.Sort();
+    BOOST_REQUIRE( !files.IsEmpty() );
+
+    int rules = 0;
+    int same = 0;
+
+    for( const wxString& file : files )
+    {
+        const RULES_KEPT kept = rulesKept( file );
+        rules += kept.m_rules;
+        same += kept.m_same;
+
+        if( kept.m_rules == 0 )
+            continue;
+
+        // Altium's plane rules name layers, which the file writes as signal layers, and its differential pair rules
+        // name pairs, which the file does not hold; the writer names both
+        for( const std::string& statement : kept.m_unmatched )
+        {
+            BOOST_CHECK_MESSAGE( isOwn || statement.find( "| Altium Plane" ) != std::string::npos
+                                         || statement.find( "| Altium DiffPair" ) != std::string::npos,
+                                 statement );
+        }
+
+        BOOST_CHECK( isOwn || kept.m_unmatched.empty() || !kept.m_lost.empty() );
+
+        std::cout << "rules of "
+                  << ( isOwn ? std::string( "a board" ) : std::string( wxFileName( file ).GetName().utf8_str() ) )
+                  << ": " << kept.m_same << " of " << kept.m_rules << " the same" << std::endl;
+
+        for( const auto& [reason, count] : kept.m_lost )
+            std::cout << "    not written: " << reason << ": " << count << std::endl;
+
+        if( std::getenv( "KICTIUM_ALTIUM_RULES_SHOW" ) )
+        {
+            for( const std::string& statement : kept.m_unmatched )
+                std::cout << "    differs: " << statement << std::endl;
+        }
+    }
+
+    std::cout << "rules of all boards: " << same << " of " << rules << " the same" << std::endl;
+}
+
+
+/// A rule is written whole or not at all, and names are quoted as Altium's scopes quote them
+BOOST_AUTO_TEST_CASE( RulesAltiumCannotSayAreNamedAndNamesAreQuoted )
+{
+    std::unique_ptr<BOARD> board = ruleBoard();
+
+    // Two libraries with a footprint of one name
+    board->Footprints().front()->SetFPID( LIB_ID( wxS( "Other" ), wxS( "R_0603" ) ) );
+
+    NETINFO_ITEM* odd = addNet( *board, wxString::FromUTF8( "D'\xC3\xA9\xCE\xA9" ) );
+    board->Tracks().front()->SetNet( odd );
+
+    const std::string rules =
+            "(version 1)\n"
+            "(rule \"library\" (constraint clearance (min 0.2mm)) (condition \"A.Library_Link == 'Library:R_0603'\"))\n"
+            "(rule \"wild\" (constraint clearance (min 0.2mm)) (condition \"A.NetName == 'V*'\"))\n"
+            "(rule \"absent\" (constraint clearance (min 0.2mm)) (condition \"A.NetName == 'NONE'\"))\n"
+            "(rule \"sides\" (constraint clearance (min 0.2mm))\n"
+            "  (condition \"A.NetName == 'VCC' || B.NetName == 'GND'\"))\n"
+            "(rule \"ignored\" (severity ignore) (constraint clearance (min 0.2mm)))\n"
+            "(rule \"large\" (constraint clearance (min 0.5mm)) (condition \"A.NetName == 'SIG'\"))\n"
+            "(rule \"between\" (constraint physical_clearance (min 0.25mm)) (condition \"A.NetName == 'SIG'\"))\n"
+            "(rule \"same\" (constraint physical_clearance (min 0.01mm))\n"
+            "  (condition \"A.NetName == B.NetName\"))\n"
+            "(rule \"quoted\" (constraint clearance (min 0.2mm))\n"
+            "  (condition \"A.NetName == 'D\\'\xC3\xA9\xCE\xA9'\"))\n";
+
+    const RULES_WRITTEN written = rulesWritten( *board, rules );
+
+    for( const char* name : { "library", "wild", "absent", "sides" } )
+        BOOST_CHECK_EQUAL( written.Lost( ALTIUM_PCB_LOSS::CUSTOM_RULE_CONDITION, name ), 1 );
+
+    BOOST_CHECK_EQUAL( written.Lost( ALTIUM_PCB_LOSS::CUSTOM_RULE_IGNORED, wxS( "ignored" ) ), 1 );
+    BOOST_CHECK_EQUAL( written.Lost( ALTIUM_PCB_LOSS::CUSTOM_RULE_VALUE, wxS( "between" ) ), 1 );
+
+    std::map<std::string, std::string> netScopes;
+
+    for( const auto& record : written.Of( "Clearance" ) )
+    {
+        // A scope with a letter Latin-1 does not have is written as UTF-8, as Altium writes it
+        const bool isWide = record.count( "%UTF8%SCOPE1EXPRESSION" ) > 0;
+        netScopes[record.at( isWide ? "%UTF8%SCOPE1EXPRESSION" : "SCOPE1EXPRESSION" )] = record.at( "NETSCOPE" );
+    }
+
+    BOOST_CHECK_EQUAL( netScopes["All"], "DifferentNets" );
+
+    const std::string quoted = "InNet('D''\xC3\xA9\xCE\xA9')";
+    BOOST_CHECK_MESSAGE( netScopes.count( quoted ), "the quoted net name is not among the scopes" );
+    BOOST_CHECK_EQUAL( written.Of( "Clearance" )[1].at( "NETSCOPE" ), "SameNet" );
+
+    const RULES_WRITTEN broken = rulesWritten( *board, "(version 1)\n(rule \"open\" (constraint\n" );
+    BOOST_CHECK_EQUAL( broken.losses.count( AltiumPcbLossText( ALTIUM_PCB_LOSS::CUSTOM_RULES_UNREADABLE ) ), 1u );
+
+    // A custom rule below the board's smallest clearance is what DRC applies, and what the file says
+    board->GetDesignSettings().m_MinClearance = 250000;
+    const std::string low = "(version 1)\n(rule \"low\" (constraint clearance (min 0.1mm)))\n";
+
+    const RULES_WRITTEN written2 = rulesWritten( *board, low );
+    BOOST_CHECK_LT( std::abs( std::stod( written2.Of( "Clearance" ).front().at( "GAP" ) ) - 0.1 / 0.0254 ), 0.01 );
+
+    for( const auto& [pair, value] : appliedRules( *board, low, { CLEARANCE_CONSTRAINT } ) )
+        BOOST_CHECK_EQUAL( value, 100000 );
 }
 
 
