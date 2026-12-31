@@ -174,6 +174,7 @@ set( QA_PCBNEW_SRCS
     test_reference_image_load.cpp
     test_complex_padstack_export.cpp
     test_padstack_clone.cpp
+    test_padstack_order.cpp
     test_gencad_export.cpp
     test_variant_jobs.cpp
     test_idf_export.cpp
