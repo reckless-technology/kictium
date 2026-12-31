@@ -10,6 +10,9 @@
 #   windows  Our Windows machine, MSVC /W4 /WX, vcpkg in manifest mode, ccache.
 #   macos    Our arm64 Mac, Xcode's Apple clang, Homebrew dependencies, ccache, built for macOS 15.0 whatever the
 #            machine runs.
+#   packages The Linux packages (packaging/linux, #1187) on a Linux machine with Docker: built, tested in a clean
+#            ubuntu:24.04 container and uploaded as artifacts. Once a night on reckless/main, and by hand only when
+#            asked for; never on a pull request. It signs and publishes nothing.
 # The Linux jobs run on any Linux runner: the runners are approximate equals.
 # Pull requests run the linux job only. macos runs by hand (workflow_dispatch), not on pull requests: the owner's
 # decision of 2026-11-30. windows runs once a night on reckless/main, and by hand only when asked for: the owner's
@@ -44,6 +47,10 @@ on:
         default: true
       windows:
         description: Run the windows job too (it runs nightly on reckless/main; by hand to prove a fix for a red night)
+        type: boolean
+        default: false
+      packages:
+        description: Build and test the Linux packages too (they are built nightly on reckless/main)
         type: boolean
         default: false
 
@@ -271,6 +278,67 @@ jobs:
           if [ "$CHANGES" != success ]; then exit 1; fi
           if [ "$BUILD" != true ]; then exit 0; fi
           [ "$TESTS" = success ] && [ "$UI" = success ]
+
+  # The Linux packages (#1187, docs/reckless/kictium-release.md): one build tree made fresh for them, since the
+  # packages' configuration (prefix /usr, translations, no tests) is not the test jobs' own, with the machine's ccache.
+  # The stock libraries are fetched once per pinned commit into the runner's home and kept there.
+  packages:
+    name: packages
+    needs: changes
+    if: (github.event_name == 'schedule' || inputs.packages) && needs.changes.outputs.build == 'true'
+    runs-on: [self-hosted, Linux, X64]
+    timeout-minutes: 240
+    steps:
+      # The whole history: the version is counted from the newest vMAJOR.MINOR tag
+      - name: Check out
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check Docker
+        run: docker info > /dev/null || { echo "::error::this runner's user cannot use Docker"; exit 1; }
+
+      - name: Install dependencies
+        uses: ./.github/actions/linux-dependencies
+
+      - name: Install the packaging tools
+        run: |
+          if ! command -v dpkg-shlibdeps > /dev/null; then
+            sudo apt-get -o DPkg::Lock::Timeout=600 install -y --no-install-recommends dpkg-dev
+          fi
+
+      - name: Build the packages
+        run: |
+          export CCACHE_DIR="$HOME/.cache/ccache/kictium" CCACHE_BASEDIR="$GITHUB_WORKSPACE" CCACHE_MAXSIZE=20G \
+            CCACHE_SLOPPINESS=pch_defines,time_macros,include_file_mtime,include_file_ctime CCACHE_DEPEND=true
+          packaging/linux/make-debs.sh --build-dir build/deb --jobs "$(nproc)"
+
+      - name: Test the packages in a clean container
+        run: |
+          set -o pipefail
+          TEST_CPUS="$(nproc)" packaging/linux/test-debs.sh build/deb/packages/*.deb 2>&1 | tee build/test-debs.log
+
+      - name: Test the test
+        run: packaging/linux/test-debs-selftest.sh build/deb/packages/kictium_*.deb
+
+      - name: Upload the packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-packages
+          path: build/deb/packages/*.deb
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+      - name: Upload the logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-packages-logs
+          if-no-files-found: ignore
+          path: |
+            build/test-debs.log
+            build/deb/packages/*.log
 
   # On the organization's own Windows machine (#602), which keeps its tools, caches and build tree between runs, so a
   # warm run restores nothing and installs nothing. Everything it keeps is beside the checkout, in the runner's work
