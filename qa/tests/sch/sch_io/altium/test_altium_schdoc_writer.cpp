@@ -2019,6 +2019,38 @@ BOOST_AUTO_TEST_CASE( NoConnectFlagsAreNoErcDirectivesAtPinEnds )
 }
 
 
+/// Altium joins crossing wires only by a junction that is locked, and writes every junction of its own so (#1230).
+/// Our importer takes any junction, so the netlist read back cannot tell and the record is what is checked
+BOOST_AUTO_TEST_CASE( JunctionsAreLockedAsAltiumsAre )
+{
+    int junctions = 0;
+
+    WRITTEN_DESIGN written( {}, wxEmptyString,
+                            [&]( SCHEMATIC& aSchematic )
+                            {
+                                SCH_SCREEN* screen = aSchematic.GetTopLevelSheets()[0]->GetScreen();
+
+                                for( const SCH_ITEM* item : screen->Items().OfType( SCH_JUNCTION_T ) )
+                                {
+                                    (void) item;
+                                    junctions++;
+                                }
+                            } );
+
+    std::vector<SCHDOC_RECORD> records = recordsOfKind( written.Records( wxS( "synthetic.SchDoc" ) ), 29 );
+
+    BOOST_REQUIRE_GT( junctions, 0 );
+    BOOST_REQUIRE_EQUAL( static_cast<int>( records.size() ), junctions );
+
+    for( const SCHDOC_RECORD& record : records )
+    {
+        BOOST_CHECK_EQUAL( valueOf( record, wxS( "SIZE" ) ), wxS( "1" ) );
+        BOOST_CHECK_EQUAL( valueOf( record, wxS( "COLOR" ) ), wxS( "128" ) );
+        BOOST_CHECK_EQUAL( valueOf( record, wxS( "LOCKED" ) ), wxS( "T" ) );
+    }
+}
+
+
 /// The project the writer makes carries Altium's electrical rules, so that it is checked as the originals are
 BOOST_AUTO_TEST_CASE( ProjectCarriesTheElectricalRules )
 {
