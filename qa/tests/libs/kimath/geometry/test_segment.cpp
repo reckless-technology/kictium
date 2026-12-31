@@ -992,6 +992,21 @@ static const std::vector<SEG_SEG_INTERSECT_CASE> seg_intersect_cases = {
         { 0, 0 }
     },
 
+    {
+        { "Zero-length inside a vertical segment, ignoring endpoints" },
+        { { 5, 5 }, { 5, 5 } },
+        { { 5, 0 }, { 5, 10 } },
+        true, false, true,
+        { 5, 5 }
+    },
+    {
+        { "Collinear overlap more than a meter from the origin" },
+        { { 0, 1200000000 }, { 0, 1500000000 } },
+        { { 0, 1300000000 }, { 0, 1600000000 } },
+        false, false, true,
+        { 0, 1400000000 }
+    },
+
     // Diagonal intersection cases
     {
         { "45-degree crossing" },
