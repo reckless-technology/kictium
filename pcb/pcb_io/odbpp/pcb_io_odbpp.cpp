@@ -27,6 +27,7 @@
 #include "odb_attribute.h"
 
 #include "odb_defines.h"
+#include <scoped_board_variant.h>
 #include "odb_feature.h"
 #include "odb_entity.h"
 #include "wx/log.h"
@@ -153,6 +154,9 @@ bool PCB_IO_ODBPP::GenerateFiles( ODB_TREE_WRITER& writer )
 
 bool PCB_IO_ODBPP::ExportODB( const wxString& aFileName )
 {
+    // Fields and text variables are read from the board's current variant, so make it the exported one
+    SCOPED_BOARD_VARIANT variantScope( *m_board, m_format.m_variantName );
+
     try
     {
         std::shared_ptr<ODB_TREE_WRITER> writer = std::make_shared<ODB_TREE_WRITER>( aFileName );
