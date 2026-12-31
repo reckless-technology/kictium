@@ -431,6 +431,40 @@ BOOST_AUTO_TEST_CASE( BasicSquareTriangulation )
     BOOST_TEST( validateTriangulation( fixture.GetResult(), square ) );
 }
 
+/**
+ * An outline which goes out along a stem, around a head and back along the same stem, as the negative power symbols
+ * do, has nothing to fill in its stem.  No triangle may reach across it, wherever the outline starts.
+ */
+BOOST_AUTO_TEST_CASE( StemOfNoWidthIsNotFilled )
+{
+    const std::vector<VECTOR2I> outline = { { 0, 0 },       { 0, -127000 },     { -76200, -127000 },
+                                            { 0, -254000 }, { 76200, -127000 }, { 0, -127000 } };
+    const double                headArea = 0.5 * 152400 * 127000;
+
+    for( size_t start = 0; start < outline.size(); ++start )
+    {
+        SHAPE_POLY_SET polygon;
+        polygon.NewOutline();
+
+        for( size_t ii = 0; ii < outline.size(); ++ii )
+            polygon.Append( outline[( start + ii ) % outline.size()] );
+
+        polygon.CacheTriangulation();
+
+        double area = 0.0;
+
+        for( unsigned int ii = 0; ii < polygon.TriangulatedPolyCount(); ++ii )
+        {
+            for( const auto& triangle : polygon.TriangulatedPolygon( ii )->Triangles() )
+                area += std::abs( triangle.Area() );
+        }
+
+        BOOST_CHECK_MESSAGE( std::abs( area - headArea ) < 1.0e-3 * headArea,
+                             "starting at point " << start << ": " << area << " filled, head is " << headArea );
+    }
+}
+
+
 BOOST_AUTO_TEST_CASE( SplitFirstFracturePartitionProducesMultipleLeaves )
 {
     TRIANGULATION_TEST_FIXTURE fixture;
