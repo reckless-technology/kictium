@@ -1210,6 +1210,9 @@ void DIALOG_DRC::OnSaveReport( wxCommandEvent& aEvent [[maybe_unused]] )
         fn.MakeAbsolute( prj_path );
     }
 
+    if( !ConfirmAddedExtensionOverwrite( this, dlg.GetPath(), fn.GetFullPath() ) )
+        return;
+
     DRC_REPORT reportWriter( m_frame->GetBoard(), GetUserUnits(), m_markersProvider, m_ratsnestProvider,
                              m_fpWarningsProvider );
 

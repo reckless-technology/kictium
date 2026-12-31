@@ -21,6 +21,7 @@
 #include <cstdio>
 #include <vector>
 
+#include <confirm.h>
 #include <wx/log.h>
 #include <wx/filedlg.h>
 #include <kiplatform/ui.h>
@@ -721,6 +722,9 @@ int BOARD_EDITOR_CONTROL::ExportHyperlynx( const TOOL_EVENT& aEvent [[maybe_unus
 
     // always enforce filename extension, user may not have entered it.
     fn.SetExt( FILEEXT::HyperlynxFileExtension );
+
+    if( !ConfirmAddedExtensionOverwrite( m_frame, dlg.GetPath(), fn.GetFullPath() ) )
+        return 0;
 
     ExportBoardToHyperlynxFile( board, fn.GetFullPath() );
 

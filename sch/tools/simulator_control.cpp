@@ -163,6 +163,13 @@ int SIMULATOR_CONTROL::SaveWorkbook( const TOOL_EVENT& aEvent )
             return -1;
 
         filename = saveAsDlg.GetPath();
+
+        // SaveWorkbook() sets the extension, which can name a file the dialog never asked about
+        wxFileName target( filename );
+        target.SetExt( FILEEXT::WorkbookFileExtension );
+
+        if( !ConfirmAddedExtensionOverwrite( m_simulatorFrame, filename, target.GetFullPath() ) )
+            return -1;
     }
 
     m_simulatorFrame->SaveWorkbook( m_simulatorFrame->Prj().AbsolutePath( filename ) );
