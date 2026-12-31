@@ -153,17 +153,27 @@ private:
      * @param aFilePath path to the archive
      * @param aPackageId id of the package
      * @param isMultiThreaded MUST be set to true if the caller is not running in the main thread
+     * @param aRoot directory to extract into, in place of the 3rd party directory
      * @return true if archive was extracted successfuly
      */
-    bool extract( const wxString& aFilePath, const wxString& aPackageId, bool isMultiThreaded );
+    bool extract( const wxString& aFilePath, const wxString& aPackageId, bool isMultiThreaded, const wxString& aRoot );
+
+    /**
+     * @brief Extracts a package beside the installed one and puts it in its place only when whole
+     *
+     * @param isUpdate true to drop the installed files which the archive does not hold
+     * @param aKeep list of regex indicating which of those files an update keeps
+     * @return false with the installed package untouched
+     */
+    bool installArchive( const wxString& aFilePath, const wxString& aPackageId, bool isMultiThreaded, bool isUpdate,
+                         const std::forward_list<wxRegEx>& aKeep );
 
     /**
      * @brief Delete all package files
      *
      * @param aPackageId id of the package
-     * @param aKeep list of regex indicating which files should not be deleted
      */
-    void deletePackageDirectories( const wxString& aPackageId, const std::forward_list<wxRegEx>& aKeep = {} );
+    void deletePackageDirectories( const wxString& aPackageId );
 
     std::unique_ptr<DIALOG_PCM_PROGRESS>    m_reporter;
     SYNC_QUEUE<PCM_TASK>                    m_download_queue;
