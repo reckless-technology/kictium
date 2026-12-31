@@ -2107,12 +2107,10 @@ int SCH_SELECTION_TOOL::SelectAll( const TOOL_EVENT& aEvent [[maybe_unused]] )
     view->Query( selectionBox,
                  [&]( KIGFX::VIEW_ITEM* viewItem ) -> bool
                  {
-                     SCH_ITEM* item = static_cast<SCH_ITEM*>( viewItem );
+                     // The view also holds the drawing sheet, the previews and the edit points
+                     if( viewItem->IsSCH_ITEM() )
+                         collection.Append( static_cast<SCH_ITEM*>( viewItem ) );
 
-                     if( !item )
-                         return true;
-
-                     collection.Append( item );
                      return true;
                  } );
 
