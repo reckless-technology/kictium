@@ -161,3 +161,25 @@ BOOST_FIXTURE_TEST_CASE( SymbolTextVariablesFollowTheVariantSymbol, VARIANT_SYMB
     BOOST_CHECK_EQUAL( resolve( wxS( "SYMBOL_NAME" ) ), wxString( wxS( "R_ALT" ) ) );
     BOOST_CHECK_EQUAL( resolve( wxS( "SYMBOL_DESCRIPTION" ) ), wxString( wxS( "Alternate (filled circle with X)" ) ) );
 }
+
+
+BOOST_FIXTURE_TEST_CASE( VariantValueIsShownAsAFieldWouldBe, VARIANT_SYMBOL_PROJECT )
+{
+    LOCALE_IO                  locale;
+    SETTINGS_MANAGER           settings;
+    std::unique_ptr<SCHEMATIC> schematic;
+
+    KI_TEST::LoadSchematic( settings, "issue25868/issue25868", schematic );
+
+    const SCH_SHEET_PATH path = schematic->Hierarchy().at( 0 );
+    SCH_SYMBOL*          symbol = nullptr;
+
+    for( SCH_ITEM* item : path.LastScreen()->Items().OfType( SCH_SYMBOL_T ) )
+        symbol = static_cast<SCH_SYMBOL*>( item );
+
+    BOOST_REQUIRE( symbol );
+
+    symbol->SetFieldText( wxS( "Value" ), wxS( "literal \\${REFERENCE}" ), &path, wxS( "Alt" ) );
+
+    BOOST_CHECK_EQUAL( symbol->GetValue( &path, FOR_GUI, wxS( "Alt" ) ), wxString( wxS( "literal ${REFERENCE}" ) ) );
+}
