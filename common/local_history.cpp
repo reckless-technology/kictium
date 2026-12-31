@@ -1360,6 +1360,7 @@ SNAPSHOT_COMMIT_RESULT LOCAL_HISTORY::commitInBackground( const wxString& aProje
     {
         wxLogTrace( traceAutoSave, wxS( "[history] background: commit created %s (%s entries=%zu)" ),
                     wxString::FromUTF8( git_oid_tostr_s( &commit_id ) ), msg, aFileData.size() );
+        git_index_write( index );
     }
     else
     {
@@ -1369,7 +1370,6 @@ SNAPSHOT_COMMIT_RESULT LOCAL_HISTORY::commitInBackground( const wxString& aProje
     if( parent )
         git_commit_free( parent );
 
-    git_index_write( index );
     return rc == 0 ? SNAPSHOT_COMMIT_RESULT::Committed : SNAPSHOT_COMMIT_RESULT::Error;
 }
 

@@ -218,6 +218,57 @@ std::string snapshotProjectBytes( PROJECT& aProject )
 }
 
 
+// A project folder with a board on disk, and a history which takes what the test says the board holds
+struct HISTORY_PROJECT
+{
+    explicit HISTORY_PROJECT( const wxString& aPrefix ) :
+            m_dir( aPrefix ),
+            m_path( m_dir.PathStr() ),
+            m_historyPath( m_path + wxS( "/.history" ) )
+    {
+        writeTextFile( m_path + wxS( "/p.kicad_pro" ), wxS( "{}\n" ) );
+        writeTextFile( m_path + wxS( "/p.kicad_pcb" ), wxS( "(kicad_pcb)\n" ) );
+    }
+
+    void Register( LOCAL_HISTORY& aHistory )
+    {
+        aHistory.RegisterSaver( this,
+                                [this]( const wxString&, std::vector<HISTORY_FILE_DATA>& aFileData, bool )
+                                {
+                                    HISTORY_FILE_DATA entry;
+                                    entry.relativePath = wxS( "p.kicad_pcb" );
+                                    entry.content = m_board;
+                                    aFileData.push_back( std::move( entry ) );
+                                    return HISTORY_SAVER_RESULT::Produced;
+                                } );
+    }
+
+    void Save( LOCAL_HISTORY& aHistory, const std::string& aBoard, const wxString& aTag = wxEmptyString )
+    {
+        m_board = aBoard;
+        aHistory.RunRegisteredSaversAndCommit( m_path, wxS( "Test" ), aTag );
+        aHistory.WaitForPendingSave();
+    }
+
+    KI_TEST::SCOPED_TEMP_DIR m_dir;
+    wxString                 m_path;
+    wxString                 m_historyPath;
+    std::string              m_board;
+};
+
+
+using GIT_REPOSITORY_PTR = std::unique_ptr<git_repository, decltype( &git_repository_free )>;
+
+
+GIT_REPOSITORY_PTR openHistory( const wxString& aHistoryPath )
+{
+    git_repository* repo = nullptr;
+    BOOST_REQUIRE_EQUAL( git_repository_open( &repo, aHistoryPath.utf8_str() ), 0 );
+
+    return GIT_REPOSITORY_PTR( repo, &git_repository_free );
+}
+
+
 }
 } // namespace
 
@@ -1599,6 +1650,38 @@ BOOST_AUTO_TEST_CASE( UnusableHistoryIsSaidOnceUntilABackupSucceeds )
 
     Pgm().GetNotificationsManager().Remove( key );
     BOOST_REQUIRE( wxRemoveFile( historyDir ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( FailedCommitStaysOutOfTheIndex )
+{
+    LIBGIT2_SCOPE              libgit;
+    SCOPED_PGM_BACKUP_SETTINGS backupSettings;
+    HISTORY_PROJECT            project( wxS( "kicad_qa_history_index" ) );
+    LOCAL_HISTORY              history;
+
+    project.Register( history );
+    project.Save( history, "(kicad_pcb first)\n", wxS( "pcb" ) );
+
+    const std::string indexPath = ( project.m_historyPath + wxS( "/.git/index" ) ).ToStdString();
+    const std::string before = readTextFile( indexPath );
+
+    git_reference* head = nullptr;
+    std::string    branch;
+    {
+        GIT_REPOSITORY_PTR repo = openHistory( project.m_historyPath );
+        BOOST_REQUIRE_EQUAL( git_repository_head( &head, repo.get() ), 0 );
+        branch = git_reference_name( head );
+        git_reference_free( head );
+    }
+
+    // A lock on the branch makes the commit fail after the file is staged
+    const wxString lock = project.m_historyPath + wxS( "/.git/" ) + wxString( branch ) + wxS( ".lock" );
+    writeTextFile( lock, wxEmptyString );
+    project.Save( history, "(kicad_pcb second)\n" );
+    BOOST_REQUIRE( wxRemoveFile( lock ) );
+
+    BOOST_CHECK_MESSAGE( readTextFile( indexPath ) == before, "the failed save was written into the index" );
 }
 
 
