@@ -821,4 +821,22 @@ BOOST_AUTO_TEST_CASE( Pic12F629SmdPadPositions )
 }
 
 
+// A library which is a single macro file holds the one footprint named after it, and no other
+BOOST_AUTO_TEST_CASE( SingleMacroFileLoadsOnlyItsOwnName )
+{
+    const wxString libraryPath = KI_TEST::GetPcbnewTestDataDir() + "/plugins/sprint_layout/1N5819.LMK";
+    wxArrayString  names;
+
+    m_plugin.FootprintEnumerate( names, libraryPath, false );
+
+    BOOST_REQUIRE_EQUAL( names.size(), 1 );
+    BOOST_CHECK( m_plugin.FootprintLoad( libraryPath, names[0] ) );
+    BOOST_CHECK( m_plugin.FootprintExists( libraryPath, names[0] ) );
+
+    // Naming a duplicate probes name_1 and upward until a name does not exist
+    BOOST_CHECK( !m_plugin.FootprintLoad( libraryPath, wxEmptyString ) );
+    BOOST_CHECK( !m_plugin.FootprintExists( libraryPath, names[0] + wxS( "_1" ) ) );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
