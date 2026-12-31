@@ -18,18 +18,25 @@
 
 /**
  * @file test_variant_symbol_outputs.cpp
- * What the schematic jobs write for a variant that swaps one symbol for another.
+ * What the schematic jobs and text variables write for a variant that swaps one symbol for another.
  */
 
 #include <qa_utils/wx_utils/unit_test_utils.h>
+#include <schematic_utils/schematic_file_util.h>
 
 #include <cli/exit_codes.h>
 #include <eeschema_jobs_handler.h>
 #include <jobs/job_export_bom.h>
 #include <jobs/job_export_sch_netlist.h>
 #include <libraries/library_manager.h>
+#include <locale_io.h>
 #include <pgm_base.h>
+#include <project_sch.h>
 #include <reporter.h>
+#include <sch_screen.h>
+#include <sch_symbol.h>
+#include <schematic.h>
+#include <libraries/symbol_library_adapter.h>
 #include <settings/settings_manager.h>
 
 #include <wx/ffile.h>
@@ -119,4 +126,38 @@ BOOST_FIXTURE_TEST_CASE( NetlistJobLeavesNoVariantForTheNext, VARIANT_SYMBOL_PRO
     // The same handler keeps the loaded schematic, as a job set does
     const wxString base = Netlist( handler, wxEmptyString );
     BOOST_CHECK_MESSAGE( base.Contains( wxS( "<value>100R</value>" ) ), base );
+}
+
+
+BOOST_FIXTURE_TEST_CASE( SymbolTextVariablesFollowTheVariantSymbol, VARIANT_SYMBOL_PROJECT )
+{
+    LOCALE_IO                  locale;
+    SETTINGS_MANAGER           settings;
+    std::unique_ptr<SCHEMATIC> schematic;
+
+    KI_TEST::LoadSchematic( settings, "issue25868/issue25868", schematic );
+
+    SYMBOL_LIBRARY_ADAPTER* adapter = PROJECT_SCH::SymbolLibAdapter( &schematic->Project() );
+    BOOST_REQUIRE( adapter );
+    Pgm().GetLibraryManager().LoadProjectTables( schematic->Project().GetProjectDirectory() );
+    adapter->AsyncLoad();
+    adapter->BlockUntilLoaded();
+
+    const SCH_SHEET_PATH path = schematic->Hierarchy().at( 0 );
+    SCH_SYMBOL*          symbol = nullptr;
+
+    for( SCH_ITEM* item : path.LastScreen()->Items().OfType( SCH_SYMBOL_T ) )
+        symbol = static_cast<SCH_SYMBOL*>( item );
+
+    BOOST_REQUIRE( symbol );
+
+    auto resolve = [&]( const wxString& aToken )
+    {
+        wxString token = aToken;
+        BOOST_CHECK( symbol->ResolveTextVar( &path, &token, wxS( "Alt" ), 0 ) );
+        return token;
+    };
+
+    BOOST_CHECK_EQUAL( resolve( wxS( "SYMBOL_NAME" ) ), wxString( wxS( "R_ALT" ) ) );
+    BOOST_CHECK_EQUAL( resolve( wxS( "SYMBOL_DESCRIPTION" ) ), wxString( wxS( "Alternate (filled circle with X)" ) ) );
 }
