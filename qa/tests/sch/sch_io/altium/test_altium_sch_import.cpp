@@ -1836,6 +1836,86 @@ BOOST_AUTO_TEST_CASE( Issue26131_NetLabelsJoinAcrossSheets )
 }
 
 
+// How far a net label reaches follows the project's Net Identifier Scope: Global joins same-named labels of
+// different sheets always, Automatic only where no port or sheet entry joins sheets, and Flat, Hierarchical and
+// Strict Hierarchical never.
+BOOST_AUTO_TEST_CASE( AltiumNetIdentifierScope )
+{
+    KI_TEST::SCOPED_TEMP_DIR directory( "altium-net-scope" );
+    const wxString           projectFile = directory.PathStr() + wxS( "/scope.PrjPcb" );
+
+    // How many nets the two labels called SHARED, one on each sheet, make
+    auto netCount = [&]( int aMode, const wxString& aFirstSheet, SCH_IO_ALTIUM* aImporter = nullptr ) -> size_t
+    {
+        wxFFile project( projectFile, wxS( "w" ) );
+        BOOST_REQUIRE( project.Write( wxString::Format( wxS( "[Design]\nHierarchyMode=%d\n" ), aMode ) ) );
+        project.Close();
+
+        std::map<std::string, UTF8> properties;
+        properties.emplace( "project_file", UTF8( projectFile ) );
+        properties.emplace( "sch0", UTF8( issue1214DataFile( aFirstSheet ) ) );
+        properties.emplace( "sch1", UTF8( issue1214DataFile( wxT( "scope_second.SchDoc" ) ) ) );
+
+        SCHEMATIC schematic( &m_settingsManager.Prj() );
+        schematic.Reset();
+
+        SCH_IO_ALTIUM  ownPlugin;
+        SCH_IO_ALTIUM& plugin = aImporter ? *aImporter : ownPlugin;
+
+        BOOST_REQUIRE( plugin.LoadSchematicFile( wxEmptyString, &schematic, nullptr, &properties ) );
+        schematic.RefreshHierarchy();
+
+        CONNECTION_GRAPH graph;
+        graph.SetSchematic( &schematic );
+        graph.Recalculate( schematic.BuildSheetListSortedByPageNumbers(), true );
+
+        std::set<wxString> names;
+        int                pins = 0;
+
+        for( const SCH_SHEET_PATH& path : schematic.Hierarchy() )
+        {
+            // A label sits where a pin ends a wire, and is no third connection, global or not
+            BOOST_CHECK( path.LastScreen()->Items().OfType( SCH_JUNCTION_T ).empty() );
+
+            for( SCH_ITEM* item : path.LastScreen()->Items().OfType( SCH_SYMBOL_T ) )
+            {
+                for( SCH_PIN* pin : static_cast<SCH_SYMBOL*>( item )->GetPins( &path ) )
+                {
+                    CONNECTION_SUBGRAPH* subgraph = graph.GetSubgraphForItem( pin );
+                    BOOST_REQUIRE( subgraph );
+                    names.insert( subgraph->GetNetName() );
+                    pins++;
+                }
+            }
+        }
+
+        BOOST_CHECK_EQUAL( pins, 2 );
+        schematic.Reset();
+        return names.size();
+    };
+
+    const wxString withPort = wxT( "scope_with_port.SchDoc" );
+    const wxString noPort = wxT( "scope_no_port.SchDoc" );
+
+    BOOST_CHECK_EQUAL( netCount( 0, withPort ), 2 );
+    BOOST_CHECK_EQUAL( netCount( 1, withPort ), 2 );
+    BOOST_CHECK_EQUAL( netCount( 2, withPort ), 2 );
+    BOOST_CHECK_EQUAL( netCount( 3, withPort ), 1 );
+    BOOST_CHECK_EQUAL( netCount( 4, withPort ), 2 );
+
+    BOOST_CHECK_EQUAL( netCount( 0, noPort ), 1 );
+    BOOST_CHECK_EQUAL( netCount( 1, noPort ), 2 );
+    BOOST_CHECK_EQUAL( netCount( 2, noPort ), 2 );
+    BOOST_CHECK_EQUAL( netCount( 3, noPort ), 1 );
+    BOOST_CHECK_EQUAL( netCount( 4, noPort ), 2 );
+
+    // One importer for two projects: the first one's port does not count for the second
+    SCH_IO_ALTIUM reused;
+    BOOST_CHECK_EQUAL( netCount( 0, withPort, &reused ), 2 );
+    BOOST_CHECK_EQUAL( netCount( 0, noPort, &reused ), 1 );
+}
+
+
 // https://gitlab.com/kicad/code/kicad/-/issues/26128
 // Altium's standard sheet styles are its own sizes: its "A3" is 1550 x 1110 in 10 mil units,
 // not ISO A3, and the drawing fills it. The title block carries the document's own date, here

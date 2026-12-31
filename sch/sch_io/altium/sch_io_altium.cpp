@@ -583,6 +583,7 @@ SCH_SHEET* SCH_IO_ALTIUM::LoadSchematicFile( const wxString& aFileName, SCHEMATI
     m_sheetSpecialStrings.clear();
     m_unsetSheetParams.clear();
     m_sheets.clear();
+    m_hasPortsOrSheetEntries = false;
     m_sheetPath = SCH_SHEET_PATH();
     m_rootFilepath.clear();
 
@@ -2176,11 +2177,16 @@ void SCH_IO_ALTIUM::StyleLibraryText( EDA_TEXT* aText, TEXT_KIND aKind, const VE
 
 void SCH_IO_ALTIUM::JoinNetLabelsAcrossSheets( const wxString& aProjectFile )
 {
-    // Altium's net identifier scope. Only Automatic (0), the default, is handled: it makes net
-    // labels global when the project has neither sheet entries nor ports.
-    wxFileConfig config( wxEmptyString, wxEmptyString, wxEmptyString, aProjectFile, wxCONFIG_USE_NO_ESCAPE_CHARACTERS );
+    // Altium's Net Identifier Scope. Net labels reach other sheets in Global, and in Automatic, the default, when
+    // the project has neither sheet entries nor ports. Flat (1), Hierarchical (2) and Strict Hierarchical (4)
+    // keep them on their sheet
+    static constexpr long SCOPE_AUTOMATIC = 0;
+    static constexpr long SCOPE_GLOBAL = 3;
 
-    if( config.ReadLong( wxS( "Design/HierarchyMode" ), 0 ) != 0 || m_hasPortsOrSheetEntries )
+    wxFileConfig config( wxEmptyString, wxEmptyString, wxEmptyString, aProjectFile, wxCONFIG_USE_NO_ESCAPE_CHARACTERS );
+    const long   scope = config.ReadLong( wxS( "Design/HierarchyMode" ), SCOPE_AUTOMATIC );
+
+    if( scope != SCOPE_GLOBAL && ( scope != SCOPE_AUTOMATIC || m_hasPortsOrSheetEntries ) )
         return;
 
     SCH_SCREENS                               screens( m_rootSheet );

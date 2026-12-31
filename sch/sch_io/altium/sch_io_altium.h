@@ -282,10 +282,10 @@ private:
     /**
      * Join net labels across sheets where the project's net identifier scope does.
      *
-     * With Altium's Automatic scope, the default, a project with neither sheet entries nor ports
-     * connects same-named net labels on every sheet, and a net label named like a power port joins
-     * that power net. KiCad joins only global labels across sheets, so those labels become global
-     * labels; the rest stay local.
+     * With Altium's Global scope, and with its Automatic scope, the default, in a project with
+     * neither sheet entries nor ports, same-named net labels connect across sheets, and a net label
+     * named like a power port joins that power net. KiCad joins only global labels across sheets, so
+     * those labels become global labels; the rest stay local.
      *
      * @param aProjectFile is the Altium project (.PrjPcb) the sheets were imported from.
      */
