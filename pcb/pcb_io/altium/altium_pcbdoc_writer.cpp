@@ -539,11 +539,15 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
                 const uint16_t    net = writer.NetOf( zone->GetNetCode() );
                 const std::string layerName = altiumLayerName( altiumLayer );
 
+                // A polygon of no net has no NET field. The binary records' 65535 is taken for a net here, and Altium
+                // does not open the board
+                const std::string netField = net == ALTIUM_NET_UNCONNECTED ? "" : "|NET=" + std::to_string( net );
+
                 std::string properties =
                         "|SELECTION=FALSE|LAYER=" + layerName + "|LAYER_V7=" + layerName + std::string( "|LOCKED=" )
                         + ( zone->IsLocked() ? "TRUE" : "FALSE" )
-                        + "|POLYGONOUTLINE=FALSE|USERROUTED=TRUE|KEEPOUT=FALSE|UNIONINDEX=0|NET="
-                        + std::to_string( net ) + "|POLYGONTYPE=Polygon|POURINDEX="
+                        + "|POLYGONOUTLINE=FALSE|USERROUTED=TRUE|KEEPOUT=FALSE|UNIONINDEX=0" + netField
+                        + "|POLYGONTYPE=Polygon|POURINDEX="
                         + std::to_string( highestPriority - zone->GetAssignedPriority() ) + "|REMOVEDEAD="
                         + ( zone->GetIslandRemovalMode() == ISLAND_REMOVAL_MODE::ALWAYS ? "TRUE" : "FALSE" )
                         + "|REMOVENECKS=TRUE|NECKWIDTHTHRESHOLD=" + milText( zone->GetMinThickness() )
