@@ -2945,7 +2945,8 @@ void ZONE_FILLER::appendSameNetPourClearance( const ZONE* aZone, const ZONE* aOt
 }
 
 
-void ZONE_FILLER::connect_nearby_polys( SHAPE_POLY_SET& aPolys, double aDistance )
+void ZONE_FILLER::connect_nearby_polys( SHAPE_POLY_SET& aPolys, double aDistance, SHAPE_POLY_SET* aHoles,
+                                        int aMinWidth )
 {
     if( aPolys.OutlineCount() < 1 )
         return;
@@ -2954,17 +2955,41 @@ void ZONE_FILLER::connect_nearby_polys( SHAPE_POLY_SET& aPolys, double aDistance
 
     vs.FindResults();
 
+    const std::set<RESULTS> results = vs.GetResults();
+
+    // How far to each side of a bridge's middle the knockouts have to reach to cut it below the minimum width
+    const int           halfNeck = KiROUND( aDistance / 2 ) - m_board->GetDesignSettings().GetDRCEpsilon() - m_maxError
+                                   - pcbIUScale.mmToIU( ADVANCED_CFG::GetCfg().m_ExtraClearance );
+    POLY_YSTRIPES_INDEX holeIndex;
+
+    if( aHoles && halfNeck > 0 && !results.empty() )
+        holeIndex.Build( *aHoles );
+
     // This cannot be a reference because we need to do the comparison below while
     // changing the values
     std::map<int, std::vector<std::pair<int, VECTOR2I>>> insertion_points;
 
-    for( const RESULTS& result : vs.GetResults() )
+    for( const RESULTS& result : results )
     {
         SHAPE_LINE_CHAIN& line1 = aPolys.Outline( result.m_outline1 );
         SHAPE_LINE_CHAIN& line2 = aPolys.Outline( result.m_outline2 );
 
         VECTOR2I pt1 = line1.CPoint( result.m_vertex1 );
         VECTOR2I pt2 = line2.CPoint( result.m_vertex2 );
+
+        // A bridge pinched from both sides would be left narrower than the minimum width: cut a hole there instead
+        if( aHoles && halfNeck > 0 )
+        {
+            const VECTOR2I middle = pt1 + ( pt2 - pt1 ) / 2;
+            const VECTOR2I across = ( pt2 - pt1 ).Perpendicular().Resize( halfNeck );
+
+            if( holeIndex.Contains( middle + across ) && holeIndex.Contains( middle - across ) )
+            {
+                TransformCircleToPolygon( *aHoles, middle, KiROUND( aDistance + aMinWidth ) / 2, m_maxError,
+                                          ERROR_OUTSIDE );
+                continue;
+            }
+        }
 
         // We want to insert the existing point first so that we can place the new point
         // between the two points at the same location.
@@ -3388,8 +3413,12 @@ bool ZONE_FILLER::fillCopperZone( const ZONE* aZone, PCB_LAYER_ID aLayer, PCB_LA
          * Connect nearby polygons with zero-width lines in order to ensure correct
          * re-inflation.
          */
+        DRC_CONSTRAINT width = m_board->GetDesignSettings().m_DRCEngine->EvalRules( CONNECTION_WIDTH_CONSTRAINT, aZone,
+                                                                                    nullptr, aLayer );
+
         aFillPolys.Fracture();
-        connect_nearby_polys( aFillPolys, aZone->GetMinThickness() );
+        connect_nearby_polys( aFillPolys, aZone->GetMinThickness(), &clearanceHoles,
+                              std::max( aZone->GetMinThickness(), width.Value().Min() ) );
 
         DUMP_POLYS_TO_COPPER_LAYER( aFillPolys, In10_Cu, wxT( "connected-nearby-polys" ) );
     }

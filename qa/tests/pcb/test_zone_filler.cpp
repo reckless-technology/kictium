@@ -1763,6 +1763,33 @@ BOOST_AUTO_TEST_CASE( StackedPadsKeepTheirOwnClearance )
 }
 
 
+// The pieces of a fill that a narrow gap has parted are joined with a bridge of the minimum width.  Where knockouts on
+// both sides of the gap would cut the bridge back to less than that, there must be no bridge.
+BOOST_AUTO_TEST_CASE( NoBridgeNarrowerThanTheMinimumWidth )
+{
+    MADE_UP_BOARD made;
+    ZONE*         zone = made.AddZone( 1, 0, 0, 20, 20 );
+    FOOTPRINT*    footprint = made.AddFootprint();
+
+    zone->SetLocalClearance( pcbIUScale.mmToIU( 0.2 ) );
+    zone->SetMinThickness( pcbIUScale.mmToIU( 1.0 ) );
+
+    made.AddPad( footprint, 1, PAD_SHAPE::RECTANGLE, MADE_UP_BOARD::At( 2, 2 ), 1, 1 );
+
+    // Round pads of another net whose clearances leave 0.9 mm between them, a little less than the minimum width
+    made.AddPad( footprint, 2, PAD_SHAPE::CIRCLE, MADE_UP_BOARD::At( 8.35, 10 ), 2, 2 );
+    made.AddPad( footprint, 2, PAD_SHAPE::CIRCLE, MADE_UP_BOARD::At( 11.65, 10 ), 2, 2 );
+
+    KI_TEST::FillZones( made.m_board.get() );
+
+    std::shared_ptr<SHAPE_POLY_SET> fill = zone->GetFilledPolysList( F_Cu );
+
+    BOOST_REQUIRE( fill->Contains( MADE_UP_BOARD::At( 10, 5 ) ) );
+    BOOST_REQUIRE( fill->Contains( MADE_UP_BOARD::At( 10, 15 ) ) );
+    BOOST_CHECK_MESSAGE( !fill->Contains( MADE_UP_BOARD::At( 10, 10 ) ), "copper narrower than the minimum width" );
+}
+
+
 // A spoke whose end lies under the fill of a zone of higher priority is left out.  When that fill is then removed as
 // isolated copper, the spoke has to come back.
 BOOST_AUTO_TEST_CASE( SpokesReturnWhenTheFillTheyEndedInIsRemoved )
