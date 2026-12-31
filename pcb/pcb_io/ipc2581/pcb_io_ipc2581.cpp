@@ -21,6 +21,7 @@
 #include "ipc2581_avl_order.h"
 #include "ipc2581_types.h"
 
+#include <scoped_board_variant.h>
 #include <base_units.h>
 #include <bezier_curves.h>
 #include <board.h>
@@ -4699,6 +4700,9 @@ void PCB_IO_IPC2581::SaveBoard( const wxString& aFileName, BOARD& aBoard,
 
     if( auto it = aProperties->find( "variant" ); it != aProperties->end() )
         m_variantName = it->second.wx_str();
+
+    // Fields and text variables are read from the board's current variant, so make it the exported one
+    SCOPED_BOARD_VARIANT variantScope( aBoard, m_variantName );
 
     if( auto it = aProperties->find( "units" ); it != aProperties->end() )
     {

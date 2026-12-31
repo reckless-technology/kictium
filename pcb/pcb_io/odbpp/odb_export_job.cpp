@@ -34,6 +34,7 @@
 
 #include <board.h>
 #include <reporter.h>
+#include <scoped_board_variant.h>
 #include <confirm.h>
 #include <kidialog.h>
 #include <paths.h>
@@ -472,6 +473,9 @@ static ODB_EXPORT_RESULT generateOneODBPackage( const JOB_EXPORT_PCB_ODB& aJob, 
     bool     named = !aProductName.IsEmpty() || !aJob.m_productName.IsEmpty();
 
     ODB_EXPORT_OPTIONS options = odbJobOptions( aJob, aVariant, named ? product : wxString() );
+
+    // The board is shared with the editor, so its variant changes here and not on the worker thread
+    SCOPED_BOARD_VARIANT variantScope( *aBoard, aVariant );
 
     auto saveFile = [&]() -> bool
     {
