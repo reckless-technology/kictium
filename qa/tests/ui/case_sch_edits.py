@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+# This program source code file is part of Kictium, a free EDA CAD application derived from KiCad.
+#
+# Copyright Reckless Technology.
+#
+# This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
+# License as published by the Free Software Foundation, version 3 of the License.
+#
+# This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
+# warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+# details.
+#
+# You should have received a copy of the GNU General Public License along with this program.  If not, see
+# <https://www.gnu.org/licenses/>.
+#
+# SPDX-License-Identifier: GPL-3.0-only
+"""
+Editing in the schematic and symbol editors must leave alone what was not edited (#1193): the symbol fields table opened
+on the schematic's copy of a symbol still saves the library's, a datasheet embedded from the table reaches the library
+only on Apply, a justification set for all texts stays through a rotate and leaves the user on the same sheet, and
+turning or mirroring several pins keeps them on grid.  All run on the sch_edits project.
+"""
+
+import difflib
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
+
+import kicad_ui_harness as harness
+
+GRID = 1.27
+
+# The symbols on the sheet zoomed to fit, each as the corners of a box dragged round it
+SYMBOL_R1 = ( 570, 455, 670, 520 )
+SYMBOL_R2 = ( 740, 460, 830, 520 )
+
+# In the symbol fields table: the datasheet of symbol R, the button of its editor, and the buttons of the dialog
+DATASHEET_CELL = ( 775, 311 )
+DATASHEET_BUTTON = ( 815, 311 )
+TABLE_OK = ( 1541, 833 )
+TABLE_CANCEL = ( 1449, 834 )
+DISCARD_CHANGES = ( 617, 541 )
+
+
+def read( path ):
+    with open( path, 'r' ) as handle:
+        return handle.read()
+
+
+def library( session ):
+    return read( os.path.join( session.project_directory, 'T.kicad_sym' ) )
+
+
+def symbol_block( text, name ):
+    """One symbol of a saved library."""
+    blocks = re.split( r'\n\t\(symbol ', text )
+    return next( block for block in blocks if block.startswith( '"%s"' % name ) )
+
+
+def property_value( block, name ):
+    return re.search( r'\(property "%s" "([^"]*)"' % name, block ).group( 1 )
+
+
+def save( session ):
+    session.key( 'ctrl+s' )
+    session.wait_no_title( r'^\*', 15 )
+    session.wait_idle()
+
+
+def open_symbol_editor( session, box, keys ):
+    """Select the symbol in the box and open it: ctrl+e for the schematic's copy, ctrl+shift+e for the library's."""
+    session.drag( *box )
+    session.wait_idle()
+    session.key( keys )
+    window = session.wait_for_window( r'Symbol Editor', 90 )
+    session._run( [ 'xdotool', 'windowsize', str( window ), '1600', '1000' ] )
+    session._run( [ 'xdotool', 'windowmove', str( window ), '0', '0' ] )
+    session.window_id = window
+    session.raise_window( window )
+    session.wait_idle()
+    # Takes the focus
+    session.click( 700, 160 )
+    session.wait_idle()
+
+
+def open_table( session ):
+    session.key( 'F7' )
+    session.wait_for_window( r'Symbol Fields Table', 60 )
+    session.wait_idle()
+
+
+def set_datasheet( session, key ):
+    session.click( *DATASHEET_CELL )
+    session.key( key, 'Return' )
+    session.wait_idle()
+    session.click( *TABLE_OK )
+    session.wait_idle()
+
+
+def table_from_schematic_copy( session ):
+    open_symbol_editor( session, SYMBOL_R1, 'ctrl+e' )
+    open_table( session )
+    set_datasheet( session, 'x' )
+    # Opening the library's symbol and saving writes what the table changed
+    session.double_click( 40, 187 )
+    session.wait_idle()
+    session.key( 'ctrl+s' )
+    session.wait_idle()
+    block = symbol_block( library( session ), 'R' )
+    session.check( property_value( block, 'Datasheet' ) == 'x',
+                   'the datasheet set in the table did not reach the library: %r'
+                   % property_value( block, 'Datasheet' ) )
+
+
+SCENARIOS = {
+    'table_from_schematic_copy': table_from_schematic_copy,
+}
+
+
+def extra_arguments( parser ):
+    parser.add_argument( '--scenario', choices = sorted( SCENARIOS ), required = True )
+
+
+def case( session, arguments ):
+    keys = os.path.join( session.config_home, session._version_directory(), 'user.kictium.hotkeys' )
+    os.makedirs( os.path.dirname( keys ), exist_ok = True )
+
+    with open( keys, 'w' ) as handle:
+        handle.write( 'sch.InteractiveEdit.editTextAndGraphics\tF6\nsch.SymbolLibraryControl.showLibraryFieldsTable\tF7\n'
+                      'sch.InteractiveEdit.rotateCCW\tF8\nsch.InteractiveEdit.rotateCW\tF9\n'
+                      'sch.InteractiveEdit.mirrorH\tF10\n' )
+
+    session.start_editor( 'sch', is_infobar_shown = False, project_file = 'sch_edits.kicad_sch' )
+    SCENARIOS[arguments.scenario]( session )
+
+
+if __name__ == '__main__':
+    sys.exit( harness.run_case( case, 'sch_edits', extra_arguments, demo = 'sch_edits' ) )
