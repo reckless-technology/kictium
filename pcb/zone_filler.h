@@ -24,6 +24,7 @@
 
 #include <map>
 #include <mutex>
+#include <set>
 #include <vector>
 #include <zone.h>
 #include <geometry/rtree/packed_rtree.h>
@@ -70,7 +71,13 @@ public:
                                int aMinWidth = 0 );
 
 private:
-    void addKnockout( BOARD_ITEM* aItem, PCB_LAYER_ID aLayer, int aGap, SHAPE_POLY_SET& aHoles );
+    /**
+     * Delete the isolated outlines of a zone layer or note them as islands, as the zone's island removal mode asks.
+     *
+     * @return true if any outline was deleted
+     */
+    static bool removeIsolatedIslands( ZONE* aZone, PCB_LAYER_ID aLayer, const ISOLATED_ISLANDS& aIslands );
+    void        addKnockout( BOARD_ITEM* aItem, PCB_LAYER_ID aLayer, int aGap, SHAPE_POLY_SET& aHoles );
 
     void addKnockout( BOARD_ITEM* aItem, PCB_LAYER_ID aLayer, int aGap, bool aIgnoreLineWidth, SHAPE_POLY_SET& aHoles );
 

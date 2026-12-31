@@ -1,0 +1,242 @@
+/*
+ * This program source code file is part of Kictium, a free EDA CAD application derived from KiCad.
+ *
+ * Copyright Reckless Technology.
+ *
+ * This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
+ * License as published by the Free Software Foundation, version 3 of the License.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
+ * warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more
+ * details.
+ *
+ * You should have received a copy of the GNU General Public License along with this program. If not, see
+ * <https://www.gnu.org/licenses/>.
+ *
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+
+/**
+ * Teardrops come out the same from one fill, run or edit to the next: they are judged by the copper the board has,
+ * never by the fill being replaced or by the order items were added in.
+ */
+
+#include <qa_utils/wx_utils/unit_test_utils.h>
+
+#include <pcb_utils/board_test_utils.h>
+#include <board.h>
+#include <board_commit.h>
+#include <board_design_settings.h>
+#include <connectivity/connectivity_data.h>
+#include <drc/drc_engine.h>
+#include <footprint.h>
+#include <netinfo.h>
+#include <pad.h>
+#include <pcb_marker.h>
+#include <pcb_point.h>
+#include <pcb_reference_image.h>
+#include <pcb_track.h>
+#include <reference_image.h>
+#include <teardrop/teardrop.h>
+#include <tool/tool_manager.h>
+#include <tools/zone_filler_tool.h>
+#include <drc/drc_item.h>
+#include <trigo.h>
+#include <zone.h>
+
+#include <wx/image.h>
+
+#include <map>
+
+
+namespace
+{
+
+VECTOR2I at( double aX, double aY )
+{
+    return VECTOR2I( pcbIUScale.mmToIU( aX ), pcbIUScale.mmToIU( aY ) );
+}
+
+
+/// A board with a design rule engine and the nets "A" (1) and "B" (2); positions are in millimeters
+struct TEARDROP_BOARD
+{
+    TEARDROP_BOARD() :
+            m_board( std::make_unique<BOARD>() )
+    {
+        BOARD_DESIGN_SETTINGS& bds = m_board->GetDesignSettings();
+
+        bds.m_DRCEngine = std::make_shared<DRC_ENGINE>( m_board.get(), &bds );
+        bds.m_DRCEngine->InitEngine( wxFileName() );
+
+        m_board->Add( new NETINFO_ITEM( m_board.get(), wxT( "A" ), 1 ) );
+        m_board->Add( new NETINFO_ITEM( m_board.get(), wxT( "B" ), 2 ) );
+
+        m_toolMgr.SetEnvironment( m_board.get(), nullptr, nullptr, nullptr, nullptr );
+        m_dummyTool = new KI_TEST::DUMMY_TOOL();
+        m_toolMgr.RegisterTool( m_dummyTool );
+        m_toolMgr.RegisterTool( new ZONE_FILLER_TOOL );
+    }
+
+    static KIID Id( int aNumber )
+    {
+        return KIID( wxString::Format( wxT( "00000000-0000-0000-0000-%012d" ), aNumber ) );
+    }
+
+    PAD* AddPad( int aNet, PAD_SHAPE aShape, const VECTOR2I& aPosition, double aWidth, double aHeight,
+                 const EDA_ANGLE& aAngle = ANGLE_0, int aId = 0 )
+    {
+        FOOTPRINT* footprint = new FOOTPRINT( m_board.get() );
+        m_board->Add( footprint );
+
+        PAD* pad = new PAD( footprint );
+
+        if( aId )
+            pad->SetUuidDirect( Id( aId ) );
+
+        pad->SetAttribute( PAD_ATTRIB::SMD );
+        pad->SetLayerSet( PAD::SMDMask() );
+        pad->SetShape( PADSTACK::ALL_LAYERS, aShape );
+        pad->SetSize( PADSTACK::ALL_LAYERS, at( aWidth, aHeight ) );
+        pad->SetPosition( aPosition );
+        pad->SetOrientation( aAngle );
+        pad->GetTeardropParams().m_Enabled = true;
+        footprint->Add( pad );
+        pad->SetNetCode( aNet );
+        return pad;
+    }
+
+    PCB_TRACK* AddTrack( int aNet, const VECTOR2I& aStart, const VECTOR2I& aEnd, double aWidth, int aId = 0 )
+    {
+        PCB_TRACK* track = new PCB_TRACK( m_board.get() );
+
+        if( aId )
+            track->SetUuidDirect( Id( aId ) );
+
+        track->SetLayer( F_Cu );
+        track->SetStart( aStart );
+        track->SetEnd( aEnd );
+        track->SetWidth( pcbIUScale.mmToIU( aWidth ) );
+        m_board->Add( track );
+        track->SetNetCode( aNet );
+        return track;
+    }
+
+    static void AddRectangle( ZONE* aZone, double aLeft, double aTop, double aRight, double aBottom )
+    {
+        aZone->Outline()->NewOutline();
+
+        for( const VECTOR2I& corner :
+             { at( aLeft, aTop ), at( aRight, aTop ), at( aRight, aBottom ), at( aLeft, aBottom ) } )
+        {
+            aZone->Outline()->Append( corner );
+        }
+    }
+
+    ZONE* AddZone( int aNet, double aLeft, double aTop, double aRight, double aBottom )
+    {
+        ZONE* zone = new ZONE( m_board.get() );
+
+        zone->SetLayer( F_Cu );
+        zone->SetNetCode( aNet );
+        AddRectangle( zone, aLeft, aTop, aRight, aBottom );
+        m_board->Add( zone );
+        return zone;
+    }
+
+    /// Repour All, as the editor and the command line run it
+    void FillAll()
+    {
+        m_board->BuildConnectivity();
+        BOOST_REQUIRE( m_toolMgr.GetTool<ZONE_FILLER_TOOL>()->FillAllZones( nullptr, nullptr, true ) );
+    }
+
+    void UpdateTeardrops()
+    {
+        m_board->BuildConnectivity();
+
+        BOARD_COMMIT     commit( m_dummyTool );
+        TEARDROP_MANAGER manager( m_board.get(), &m_toolMgr );
+        manager.UpdateTeardrops( commit, nullptr, nullptr, true );
+
+        if( !commit.Empty() )
+            commit.Push( wxT( "Add teardrops" ), SKIP_UNDO | SKIP_SET_DIRTY );
+    }
+
+    /// The outline of every copper teardrop, by its identifier
+    std::map<KIID, std::vector<VECTOR2I>> Teardrops() const
+    {
+        std::map<KIID, std::vector<VECTOR2I>> teardrops;
+
+        for( ZONE* zone : m_board->Zones() )
+        {
+            if( zone->IsTeardropArea() && zone->IsOnCopperLayer() )
+                teardrops[zone->m_Uuid] = zone->Outline()->COutline( 0 ).CPoints();
+        }
+
+        return teardrops;
+    }
+
+    std::unique_ptr<BOARD> m_board;
+    TOOL_MANAGER           m_toolMgr;
+    KI_TEST::DUMMY_TOOL*   m_dummyTool = nullptr;
+};
+
+} // namespace
+
+
+BOOST_AUTO_TEST_SUITE( TeardropRefill )
+
+
+// The fill remembers which of its outlines are copper with no connection; deleting others must not move that note.
+BOOST_AUTO_TEST_CASE( IslandNotesStayOnTheirOutlines )
+{
+    // The fill's outlines come in an order of their own, so strips are tried both ways across, the pad at either end
+    for( bool upright : { false, true } )
+    {
+        for( bool padFirst : { false, true } )
+        {
+            TEARDROP_BOARD made;
+
+            auto place = [&]( double aAlong, double aAcross )
+            {
+                return upright ? at( aAcross, aAlong ) : at( aAlong, aAcross );
+            };
+
+            ZONE* zone = upright ? made.AddZone( 1, 0, 0, 4, 40 ) : made.AddZone( 1, 0, 0, 40, 4 );
+            zone->SetIslandRemovalMode( ISLAND_REMOVAL_MODE::AREA );
+            zone->SetMinIslandArea( static_cast<long long>( pcbIUScale.mmToIU( 3 ) ) * pcbIUScale.mmToIU( 3 ) );
+
+            // Tracks of the other net cut the zone into strips, alternately narrow (removed) and wide (kept)
+            for( double cut : { 7.0, 9.0, 14.0, 16.0, 21.0, 23.0, 28.0, 30.0, 35.0, 37.0 } )
+            {
+                double along = padFirst ? cut - 3 : cut;
+
+                made.AddTrack( 2, place( along, -1 ), place( along, 5 ), 0.2 );
+            }
+
+            PAD* pad = made.AddPad( 1, PAD_SHAPE::CIRCLE, place( padFirst ? 2 : 38.5, 2 ), 1, 1 );
+
+            made.FillAll();
+
+            const SHAPE_POLY_SET& polys = *zone->GetFilledPolysList( F_Cu );
+            int                   wrong = 0;
+
+            BOOST_REQUIRE_GT( polys.OutlineCount(), 1 );
+
+            for( int ii = 0; ii < polys.OutlineCount(); ++ii )
+            {
+                BOX2I box = polys.COutline( ii ).BBox();
+
+                box.Inflate( pcbIUScale.mmToIU( 1 ) );
+                wrong += zone->IsIsland( F_Cu, ii ) == box.Contains( pad->GetPosition() );
+            }
+
+            BOOST_CHECK_MESSAGE( wrong == 0,
+                                 wrong << " wrong notes, upright " << upright << ", pad first " << padFirst );
+        }
+    }
+}
+
+
+BOOST_AUTO_TEST_SUITE_END()
