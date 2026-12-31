@@ -108,6 +108,7 @@
 
 #include "KI_XCAFDoc_AssemblyGraph.hxx"
 
+#include <BRep_Builder.hxx>
 #include <BRep_Tool.hxx>
 #include <BRepMesh_IncrementalMesh.hxx>
 #include <BRepBuilderAPI_GTransform.hxx>
@@ -138,8 +139,12 @@
 #include <GProp_GProps.hxx>
 #include <BRepGProp.hxx>
 
+#include <Geom_BSplineCurve.hxx>
 #include <Geom_Curve.hxx>
 #include <Geom_TrimmedCurve.hxx>
+#include <NCollection_Array1.hxx>
+#include <Precision.hxx>
+#include <Standard_Failure.hxx>
 
 #include <gp_Ax2.hxx>
 #include <gp_Dir.hxx>
@@ -3628,6 +3633,130 @@ bool STEP_PCB_MODEL::WriteXAO( const wxString& aFileName )
 }
 
 
+/**
+ * OCC's writers turn a periodic curve into a non-periodic one before writing it.  For some curves, one of degree 3 with
+ * two poles among them, that step throws or returns another curve, and the writer then leaves the faces on it out of the
+ * file without a word.  Try the step on a copy and say whether it gives the same curve.
+ */
+static bool isWritablePeriodicCurve( const Handle( Geom_BSplineCurve ) & aSpline )
+{
+    try
+    {
+        Handle( Geom_BSplineCurve ) copy = Handle( Geom_BSplineCurve )::DownCast( aSpline->Copy() );
+        copy->SetNotPeriodic();
+
+        int flatKnots = 0;
+
+        for( int i = 1; i <= copy->NbKnots(); ++i )
+            flatKnots += copy->Multiplicity( i );
+
+        if( flatKnots != copy->NbPoles() + copy->Degree() + 1 )
+            return false;
+
+        const double first = aSpline->FirstParameter();
+        const double span = aSpline->LastParameter() - first;
+        const int    samples = 4 * ( aSpline->NbPoles() + aSpline->Degree() );
+
+        for( int i = 0; i <= samples; ++i )
+        {
+            const double u = first + span * i / samples;
+
+            if( aSpline->Value( u ).Distance( copy->Value( u ) ) > Precision::Confusion() )
+                return false;
+        }
+
+        return true;
+    }
+    catch( const Standard_Failure& )
+    {
+        return false;
+    }
+}
+
+
+/**
+ * Return the stretch from aFirst to aLast of a periodic curve which cannot be written as it stands, as a non-periodic
+ * curve with the same parameters.  The curve is first repeated until it has enough poles for OCC to cut it.
+ */
+static Handle( Geom_Curve ) cutPeriodicCurve( const Handle( Geom_BSplineCurve ) & aSpline, double aFirst, double aLast )
+{
+    const int    nbPoles = aSpline->NbPoles();
+    const int    nbSpans = aSpline->NbKnots() - 1;
+    const int    periods = ( aSpline->Degree() + nbPoles ) / nbPoles;
+    const double period = aSpline->Knot( nbSpans + 1 ) - aSpline->Knot( 1 );
+
+    NCollection_Array1<gp_Pnt> poles( 1, nbPoles * periods );
+    NCollection_Array1<double> weights( 1, nbPoles * periods );
+    NCollection_Array1<double> knots( 1, nbSpans * periods + 1 );
+    NCollection_Array1<int>    mults( 1, nbSpans * periods + 1 );
+
+    for( int i = 0; i < nbPoles * periods; ++i )
+    {
+        poles.SetValue( i + 1, aSpline->Pole( i % nbPoles + 1 ) );
+        weights.SetValue( i + 1, aSpline->Weight( i % nbPoles + 1 ) );
+    }
+
+    for( int i = 0; i <= nbSpans * periods; ++i )
+    {
+        knots.SetValue( i + 1, aSpline->Knot( i % nbSpans + 1 ) + ( i / nbSpans ) * period );
+        mults.SetValue( i + 1, aSpline->Multiplicity( i % nbSpans + 1 ) );
+    }
+
+    Handle( Geom_BSplineCurve ) repeated =
+            new Geom_BSplineCurve( poles, weights, knots, mults, aSpline->Degree(), true );
+
+    // The whole of the repeated curve would run round the loop more than once
+    repeated->Segment( aFirst, aLast );
+    return repeated;
+}
+
+
+/**
+ * Repair, in place so the XDE labels keep their topology, the edge curves which OCC's readers accept and its writers
+ * cannot write.  A shape whose curves can all be written is not touched.  Returns false, with the shape unchanged, if a
+ * curve cannot be repaired.
+ */
+static bool repairImportedShape( const TopoDS_Shape& aShape )
+{
+    std::vector<std::pair<TopoDS_Edge, Handle( Geom_Curve )>> repairs;
+
+    try
+    {
+        for( TopExp_Explorer edges( aShape, TopAbs_EDGE ); edges.More(); edges.Next() )
+        {
+            const TopoDS_Edge& edge = TopoDS::Edge( edges.Current() );
+            TopLoc_Location    loc;
+            double             first = 0.0;
+            double             last = 0.0;
+
+            Handle( Geom_BSplineCurve ) spline =
+                    Handle( Geom_BSplineCurve )::DownCast( BRep_Tool::Curve( edge, loc, first, last ) );
+
+            if( !spline.IsNull() && spline->IsPeriodic() && !isWritablePeriodicCurve( spline ) )
+                repairs.emplace_back( edge, cutPeriodicCurve( spline, first, last ) );
+        }
+    }
+    catch( const Standard_Failure& )
+    {
+        return false;
+    }
+
+    BRep_Builder builder;
+
+    for( const auto& [edge, curve] : repairs )
+    {
+        TopLoc_Location loc;
+        double          first = 0.0;
+        double          last = 0.0;
+
+        BRep_Tool::Curve( edge, loc, first, last );
+        builder.UpdateEdge( edge, curve, loc, BRep_Tool::Tolerance( edge ) );
+    }
+
+    return true;
+}
+
+
 bool STEP_PCB_MODEL::getModelLabel( const wxString& aBaseName, const wxString& aFileName,
                                     const std::vector<wxString>& aAltFilenames, VECTOR3D aScale, TDF_Label& aLabel,
                                     bool aSubstituteModels, wxString* aErrorMessage )
@@ -3874,6 +4003,15 @@ bool STEP_PCB_MODEL::getModelLabel( const wxString& aBaseName, const wxString& a
         m_reporter->Report( wxString::Format( _( "Cannot identify actual file type for '%s'." ), aFileName ),
                             RPT_SEVERITY_ERROR );
         return false;
+    }
+
+    // Repair before transferModel, which reparameterizes B-splines when scaling
+    if( !repairImportedShape( getOneShape( XCAFDoc_DocumentTool::ShapeTool( doc->Main() ) ) ) )
+    {
+        m_reporter->Report( wxString::Format( _( "Cannot repair unwritable geometry in '%s': faces may be missing from "
+                                                 "the export." ),
+                                              aFileName ),
+                            RPT_SEVERITY_WARNING );
     }
 
     aLabel = transferModel( doc, m_doc, aScale );
