@@ -24,6 +24,7 @@
 #include <io/altium/altium_project_file.h>
 
 #include <set>
+#include <tuple>
 
 #include <magic_enum.hpp>
 #include <wx/filename.h>
@@ -79,6 +80,7 @@ constexpr int WIRE_COLOR = 0x800000; // Altium's dark blue, the importer's defau
 constexpr int PORT_BORDER_COLOR = 0x000080; // Altium's dark red, the border of the ports and sheet entries it places
 constexpr int PORT_FILL_COLOR = 0x80FFFF;   // and the pale yellow it fills them with
 constexpr int JUNCTION_COLOR = 0x000080;    // and of its junctions
+constexpr int POWER_PORT_COLOR = 0x000080;  // and of its power ports
 
 /// The page sizes of Altium's standard sheets, in its units of 10 mil, by its sheet style number
 struct STANDARD_SHEET
@@ -1104,12 +1106,66 @@ private:
                 return static_cast<int>( *style );
         }
 
+        return powerStyleOfNet( aNet );
+    }
+
+    static int powerStyleOfNet( const wxString& aNet )
+    {
         wxString upper = aNet.Upper();
 
         if( upper.Contains( wxS( "GND" ) ) || upper.Contains( wxS( "VSS" ) ) || upper.Contains( wxS( "GROUND" ) ) )
             return static_cast<int>( ASCH_POWER_PORT_STYLE::POWER_GROUND );
 
         return static_cast<int>( ASCH_POWER_PORT_STYLE::BAR );
+    }
+
+    /**
+     * A hidden power input pin of an ordinary part makes a global net of its name here. Altium joins a hidden pin to
+     * nothing, so a power port of that name is written at its end, pointing away from the part
+     */
+    void addHiddenPowerPorts( const SCH_SYMBOL& aSymbol )
+    {
+        if( aSymbol.IsPower() )
+            return;
+
+        // several hidden pins of one name often lie on one point
+        std::set<std::tuple<int, int, wxString>> written;
+
+        for( const SCH_PIN* pin : aSymbol.GetPins( &m_path ) )
+        {
+            if( !pin->IsGlobalPower() || !pin->GetLibPin() )
+                continue;
+
+            const wxString name = pin->GetLibPin()->GetName();
+            const VECTOR2I end = pin->GetPosition();
+
+            if( name.IsEmpty() || !written.insert( { end.x, end.y, name } ).second )
+                continue;
+
+            // Altium's rightwards, upwards, leftwards and downwards, against the way the pin runs into the part
+            int orientation = 0;
+
+            switch( pin->PinDrawOrient( aSymbol.GetTransform() ) )
+            {
+            case PIN_ORIENTATION::PIN_DOWN: orientation = 1; break;
+            case PIN_ORIENTATION::PIN_RIGHT: orientation = 2; break;
+            case PIN_ORIENTATION::PIN_UP: orientation = 3; break;
+            default: break;
+            }
+
+            TEXT_RECORD record( RECORD_POWER_PORT );
+            record.AddInt( "OwnerPartId", -1 );
+            record.AddInt( "Style", powerStyleOfNet( UnescapeString( name ) ) );
+            record.AddBool( "ShowNetName", true );
+
+            if( orientation )
+                record.AddInt( "Orientation", orientation );
+
+            addPoint( record, "Location.X", "Location.Y", end );
+            record.AddInt( "Color", POWER_PORT_COLOR );
+            record.AddSpecialText( "Text", overbarToAltium( UnescapeString( name ) ) );
+            addRecord( record );
+        }
     }
 
     void addPowerPort( const SCH_SYMBOL& aSymbol )
@@ -1132,7 +1188,7 @@ private:
             record.AddInt( "Orientation", orientation );
 
         addPoint( record, "Location.X", "Location.Y", aSymbol.GetPosition() );
-        record.AddInt( "Color", 0x000080 );
+        record.AddInt( "Color", POWER_PORT_COLOR );
 
         // A power port is drawn in the font the sheet's system font names unless it says otherwise, so a text in
         // that font carries no number and one in any other font (a larger value text, say) carries its own
@@ -1182,6 +1238,7 @@ private:
             writer.Build();
 
             addBytes( writer.Data(), writer.RecordCount() - static_cast<size_t>( placement.m_componentIndex ) );
+            addHiddenPowerPorts( symbol );
         }
     }
 
