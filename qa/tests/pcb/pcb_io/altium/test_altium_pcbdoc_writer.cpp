@@ -3888,4 +3888,100 @@ BOOST_AUTO_TEST_CASE( FootprintTextKeptUprightIsDrawnWhereItWas )
 }
 
 
+namespace
+{
+
+/// The records of Polygons6 as written, each a length and then its properties
+std::vector<std::map<std::string, std::string>> polygonRecords( BOARD& aBoard )
+{
+    ALTIUM_PCBDOC_WRITER       writer;
+    const std::vector<uint8_t> bytes = writer.Serialize( aBoard );
+    ALTIUM_PCB_COMPOUND_FILE   file( bytes.data(), bytes.size() );
+    const std::vector<uint8_t> data = streamBytes( file, "Polygons6", "Data" );
+
+    std::vector<std::map<std::string, std::string>> records;
+
+    for( size_t at = 0; at + 4 <= data.size(); )
+    {
+        const uint32_t length = u32At( data, at ) & 0x00FFFFFF;
+        records.push_back( propertiesAt( data, at + 4, length ) );
+        at += 4 + length;
+    }
+
+    BOOST_CHECK_EQUAL( records.size(), u32At( streamBytes( file, "Polygons6", "Header" ), 0 ) );
+    return records;
+}
+
+
+ZONE* addPourZone( BOARD& aBoard, const wxString& aName, NETINFO_ITEM* aNet, const SHAPE_LINE_CHAIN& aOutline )
+{
+    ZONE* zone = new ZONE( &aBoard );
+    zone->SetLayerSet( LSET( { F_Cu } ) );
+    zone->SetZoneName( aName );
+
+    if( aNet )
+        zone->SetNet( aNet );
+
+    zone->Outline()->AddOutline( aOutline );
+    aBoard.Add( zone );
+    return zone;
+}
+
+
+SHAPE_LINE_CHAIN rectangleChain( int aLeft, int aTop, int aWidth, int aHeight )
+{
+    SHAPE_LINE_CHAIN chain;
+    chain.Append( aLeft, aTop );
+    chain.Append( aLeft + aWidth, aTop );
+    chain.Append( aLeft + aWidth, aTop + aHeight );
+    chain.Append( aLeft, aTop + aHeight );
+    chain.SetClosed( true );
+    return chain;
+}
+
+} // namespace
+
+
+/// A polygon of no net has no NET field, as Altium writes it: with NET=65535 Altium does not open the board
+BOOST_AUTO_TEST_CASE( PolygonOfNoNetHasNoNetField )
+{
+    std::unique_ptr<BOARD> board = std::make_unique<BOARD>();
+    board->SetCopperLayerCount( 2 );
+    addRectangleOutline( *board );
+    NETINFO_ITEM* gnd = addNet( *board, wxS( "GND" ) );
+    NETINFO_ITEM* unconnected = addNet( *board, wxS( "unconnected-(J1-PadSHLD)" ) );
+
+    addPourZone( *board, wxS( "grounded" ), gnd, rectangleChain( 0, 0, 5 * MM, 5 * MM ) );
+    addPourZone( *board, wxS( "netless" ), nullptr, rectangleChain( 10 * MM, 0, 6 * MM, 5 * MM ) );
+    addPourZone( *board, wxS( "unnamed pin" ), unconnected, rectangleChain( 20 * MM, 0, 7 * MM, 5 * MM ) );
+
+    const auto records = polygonRecords( *board );
+    BOOST_REQUIRE_EQUAL( records.size(), 3u );
+
+    for( const auto& record : records )
+    {
+        BOOST_TEST_CONTEXT( record.at( "NAME" ) )
+        {
+            if( record.at( "NAME" ) == "grounded" )
+                BOOST_CHECK_EQUAL( record.count( "NET" ) ? record.at( "NET" ) : "absent", "0" );
+            else
+                BOOST_CHECK_EQUAL( record.count( "NET" ) ? record.at( "NET" ) : "absent", "absent" );
+        }
+    }
+
+    std::unique_ptr<BOARD> back;
+    roundTripBoard( *board, wxS( "kictium_pcbdoc_polygonnets" ), nullptr, &back );
+
+    std::multiset<std::string> nets;
+
+    for( const ZONE* zone : back->Zones() )
+    {
+        if( !zone->GetIsRuleArea() )
+            nets.insert( zone->GetNetname().ToStdString() );
+    }
+
+    BOOST_CHECK( nets == std::multiset<std::string>( { "", "", "GND" } ) );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
