@@ -109,4 +109,19 @@ BOOST_AUTO_TEST_CASE( PlainRectangleCornerOrder )
     }
 }
 
+// A rectangle resized to no width or height keeps an outline: a polygon made from it must have one (#1173)
+BOOST_AUTO_TEST_CASE( CollapsedRectangle )
+{
+    for( const SHAPE_RECT& rect :
+         { SHAPE_RECT( VECTOR2I( 1000, 2000 ), 0, 10000 ), SHAPE_RECT( VECTOR2I( 1000, 2000 ), 10000, 0 ),
+           SHAPE_RECT( VECTOR2I( 1000, 2000 ), 0, 0 ) } )
+    {
+        SHAPE_POLY_SET poly;
+        ROUNDRECT( rect, 500 ).TransformToPolygon( poly, 100 );
+
+        BOOST_CHECK_EQUAL( poly.OutlineCount(), 1 );
+    }
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
