@@ -1685,4 +1685,34 @@ BOOST_AUTO_TEST_CASE( FailedCommitStaysOutOfTheIndex )
 }
 
 
+BOOST_AUTO_TEST_CASE( NewDocumentAtAFreedAddressReachesHistory )
+{
+    LIBGIT2_SCOPE              libgit;
+    SCOPED_PGM_BACKUP_SETTINGS backupSettings;
+    HISTORY_PROJECT            project( wxS( "kicad_qa_saver_reuse" ) );
+    LOCAL_HISTORY              history;
+
+    const int document = 0;
+    auto      runs = std::make_shared<int>( 0 );
+    auto      saver = [runs]( const wxString&, std::vector<HISTORY_FILE_DATA>&, bool )
+    {
+        ++( *runs );
+        return HISTORY_SAVER_RESULT::Produced;
+    };
+
+    auto token = std::make_shared<int>( 0 );
+    history.RegisterSaver( &document, saver, token );
+    token.reset();
+
+    // The next document is made where the freed one was, before anything pruned it
+    auto nextToken = std::make_shared<int>( 0 );
+    history.RegisterSaver( &document, saver, nextToken );
+
+    history.RunRegisteredSaversAndCommit( project.m_path, wxS( "Test" ), wxEmptyString );
+    history.WaitForPendingSave();
+
+    BOOST_CHECK_EQUAL( *runs, 1 );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
