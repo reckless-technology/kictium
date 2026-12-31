@@ -26,6 +26,7 @@
 #include <array>
 #include <cstdint>
 #include <deque>
+#include <exception>
 #include <stack>
 #include <limits>
 #include <tuple>
@@ -1582,8 +1583,26 @@ public:
     ~GAL_CONTEXT_LOCKER() { m_gal->UnlockContext( m_cookie ); }
 
 protected:
+    /// End a GAL scope from a derived destructor, dropping an error raised while another is already unwinding
+    void endScope( void ( GAL::*aEnd )() )
+    {
+        try
+        {
+            ( m_gal->*aEnd )();
+        }
+        catch( ... )
+        {
+            // A second exception leaving a destructor during unwinding would end the program
+            if( std::uncaught_exceptions() == m_uncaughtExceptions )
+                throw;
+        }
+    }
+
     GAL* m_gal;
     int  m_cookie;
+
+private:
+    int m_uncaughtExceptions = std::uncaught_exceptions();
 };
 
 
@@ -1598,10 +1617,10 @@ public:
             m_gal->beginUpdate();
     }
 
-    ~GAL_UPDATE_CONTEXT()
+    ~GAL_UPDATE_CONTEXT() noexcept( false )
     {
         if( m_updating )
-            m_gal->endUpdate();
+            endScope( &GAL::endUpdate );
     }
 
     /// @return False if the context could not be made current, so cached items must not be touched.
@@ -1626,7 +1645,7 @@ public:
     ~GAL_DRAWING_CONTEXT() noexcept( false )
     {
         if( m_drawing )
-            m_gal->EndDrawing();
+            endScope( &GAL::EndDrawing );
     }
 
     /// @return False if the context could not be made current, so no drawing was started.

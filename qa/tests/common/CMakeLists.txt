@@ -249,6 +249,7 @@ set( QA_COMMON_SRCS
     # GAL tests
     test_gal_cursor.cpp
     test_gal_xor_mode.cpp
+    test_gal_context_unwinding.cpp
     test_gal_resize_strategy.cpp
     test_overlay_font.cpp
     test_builtin_font_atlas.cpp
