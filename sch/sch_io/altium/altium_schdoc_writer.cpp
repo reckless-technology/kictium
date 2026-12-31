@@ -52,6 +52,7 @@
 #include <title_block.h>
 
 #include "altium_parser_sch.h"
+#include "altium_sheet_nets.h"
 #include "altium_writer_common.h"
 
 using namespace ALTIUM_WRITING;
@@ -293,6 +294,7 @@ public:
         addJunctions();
         addNoConnects();
         addLabels();
+        addJoinLabels();
         addSymbols();
         addSheetSymbols();
         addTexts();
@@ -995,6 +997,39 @@ private:
         {
             (void) item;
             omit( "directiveLabel" );
+        }
+    }
+
+    /// Net labels where a port or sheet entry is joined to others by its name alone, which Altium does not do
+    void addJoinLabels()
+    {
+        std::vector<const SCH_ITEM*> ports;
+
+        for( const SCH_ITEM* item : m_screen.Items().OfType( SCH_HIER_LABEL_T ) )
+            ports.push_back( item );
+
+        // where nothing but labels joins the sheets, global labels are net labels, else ports
+        if( !m_isFlat )
+        {
+            for( const SCH_ITEM* item : m_screen.Items().OfType( SCH_GLOBAL_LABEL_T ) )
+                ports.push_back( item );
+        }
+
+        for( const ALTIUM_JOIN_LABEL& label : AltiumJoinLabels( m_screen, ports ) )
+        {
+            const EDA_TEXT* port = dynamic_cast<const EDA_TEXT*>( label.m_port );
+
+            TEXT_RECORD record( RECORD_NET_LABEL );
+            record.AddInt( "OwnerPartId", -1 );
+            addPoint( record, "Location.X", "Location.Y", label.m_position );
+
+            if( label.m_isVertical )
+                record.AddInt( "Orientation", 1 );
+
+            record.AddInt( "Color", colorToAltium( port->GetTextColor() ) );
+            record.AddInt( "FontID", m_fonts.IdFor( styleOf( *port, m_fonts.DefaultFace() ) ) );
+            record.AddSpecialText( "Text", overbarToAltium( label.m_text ) );
+            addRecord( record );
         }
     }
 

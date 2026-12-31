@@ -799,6 +799,9 @@ struct SCHDOC_FIXTURE
             reader.LoadSchematicFile( aFile, schematic.get() );
         }
 
+        // as the program does on opening a schematic: the writer asks it for nets
+        schematic->RebuildConnectivity();
+
         return schematic;
     }
 
@@ -920,6 +923,18 @@ struct SCHDOC_FIXTURE
 
     LOAD_INFO_REPORTER_SCOPE m_loadInfoScope;
 };
+
+
+/// The design's two global labels of one name, on wires apart, are written as two ports with a net label on each wire,
+/// as Altium joins ports to nothing by name alone: they come back as local labels beside the ports' (#1241)
+void takeJoinLabels( SCH_COMPARISON& aResult )
+{
+    for( const char* kind : { "label.local.extra", "label.kind.extra" } )
+    {
+        BOOST_CHECK_EQUAL( aResult.m_differences[kind], 2 );
+        aResult.m_differences.erase( kind );
+    }
+}
 
 
 /// Builds the synthetic design: one of every element the writer carries, in a hierarchy of three sheets
@@ -1406,6 +1421,7 @@ BOOST_AUTO_TEST_CASE( SyntheticSheetsWithEveryElementKind )
 
     SCH_COMPARISON result = roundTripBuilt( design.Schematic(), directory );
     report( "synthetic design", result );
+    takeJoinLabels( result );
 
     // The files the writer made: one document per sheet and a project
     BOOST_CHECK( wxFileExists( directory + wxS( "/synthetic.SchDoc" ) ) );
@@ -1441,6 +1457,7 @@ BOOST_AUTO_TEST_CASE( SyntheticSheetsWithANamedFont )
 
     SCH_COMPARISON result = roundTripBuilt( design.Schematic(), directory, options );
     report( "synthetic design, font face named", result );
+    takeJoinLabels( result );
 
     checkNothingLost( result );
     wxFileName::Rmdir( directory, wxPATH_RMDIR_RECURSIVE );
@@ -3384,6 +3401,135 @@ BOOST_AUTO_TEST_CASE( TitleBlockSpecialStringsNameOnlyTheSheetsParameters )
     // The title, the date and the like stay special strings; the version and the paper size are text
     BOOST_CHECK_GT( specialStrings, 0 );
     BOOST_CHECK_GT( plainTexts, 0 );
+}
+
+
+/// A port and a net label of one name on wires that do not touch are one net to KiCad and two to Altium, which joins
+/// by name only net labels among themselves: the port's wire gets a net label too (#1241)
+BOOST_AUTO_TEST_CASE( PortsJoinedByNameGetANetLabel )
+{
+    constexpr int MIL_100 = 25400;
+
+    auto prepare = []( SCHEMATIC& aSchematic )
+    {
+        SCH_SCREEN* screen = aSchematic.GetTopLevelSheets()[0]->GetScreen();
+
+        // far from what the synthetic sheet holds
+        auto at = []( int aX, int aY )
+        {
+            return VECTOR2I( ( 200 + aX ) * MIL_100, ( 100 + aY ) * MIL_100 );
+        };
+
+        auto wire = [&]( const VECTOR2I& aStart, const VECTOR2I& aEnd )
+        {
+            SCH_LINE* line = new SCH_LINE( aStart, LAYER_WIRE );
+            line->SetEndPoint( aEnd );
+            screen->Append( line );
+        };
+
+        auto hierarchical = [&]( const VECTOR2I& aAt, const wxString& aName )
+        {
+            screen->Append( new SCH_HIERLABEL( aAt, aName ) );
+        };
+
+        auto local = [&]( const VECTOR2I& aAt, const wxString& aName )
+        {
+            screen->Append( new SCH_LABEL( aAt, aName ) );
+        };
+
+        // a port and a label apart: the port's wire is labelled
+        wire( at( 0, 0 ), at( 10, 0 ) );
+        hierarchical( at( 0, 0 ), wxS( "APART" ) );
+        wire( at( 0, 2 ), at( 10, 2 ) );
+        local( at( 10, 2 ), wxS( "APART" ) );
+
+        // a port and a label on one wire: nothing to add
+        wire( at( 0, 4 ), at( 10, 4 ) );
+        hierarchical( at( 0, 4 ), wxS( "TOGETHER" ) );
+        local( at( 10, 4 ), wxS( "TOGETHER" ) );
+
+        // two ports of one name: each wire is labelled
+        wire( at( 0, 6 ), at( 10, 6 ) );
+        hierarchical( at( 0, 6 ), wxS( "TWICE" ) );
+        wire( at( 0, 8 ), at( 10, 8 ) );
+        hierarchical( at( 0, 8 ), wxS( "TWICE" ) );
+
+        // a port with no wire, lying on nothing: the label is at its own point
+        hierarchical( at( 0, 10 ), wxS( "BARE" ) );
+        wire( at( 0, 12 ), at( 10, 12 ) );
+        local( at( 0, 12 ), wxS( "BARE" ) );
+
+        // a port alone, and a label alone
+        wire( at( 0, 14 ), at( 10, 14 ) );
+        hierarchical( at( 0, 14 ), wxS( "LONELY" ) );
+
+        // a sheet entry and a label apart are two nets to KiCad as well: nothing to add
+        for( SCH_ITEM* item : screen->Items().OfType( SCH_SHEET_T ) )
+        {
+            SCH_SHEET*     sheet = static_cast<SCH_SHEET*>( item );
+            const VECTOR2I entry( sheet->GetPosition().x + sheet->GetSize().x, sheet->GetPosition().y + 165100 );
+
+            SCH_SHEET_PIN* pin = new SCH_SHEET_PIN( sheet, entry, wxS( "ENTRY" ) );
+            pin->SetSide( SHEET_SIDE::RIGHT );
+            pin->SetPosition( entry );
+            sheet->AddPin( pin );
+            wire( entry, entry + VECTOR2I( 4 * MIL_100, 0 ) );
+        }
+
+        wire( at( 0, 16 ), at( 10, 16 ) );
+        local( at( 0, 16 ), wxS( "ENTRY" ) );
+
+        // a global label and a net label of one name on a sheet are one net to KiCad
+        wire( at( 0, 18 ), at( 10, 18 ) );
+        screen->Append( new SCH_GLOBALLABEL( at( 0, 18 ), wxS( "BOTH_KINDS" ) ) );
+        wire( at( 0, 20 ), at( 10, 20 ) );
+        local( at( 0, 20 ), wxS( "BOTH_KINDS" ) );
+
+        aSchematic.RebuildConnectivity();
+    };
+
+    WRITTEN_DESIGN             written( {}, wxEmptyString, prepare );
+    std::vector<SCHDOC_RECORD> records = written.Records( wxS( "synthetic.SchDoc" ) );
+
+    auto numberOf = []( const SCHDOC_RECORD& aRecord, const wxString& aKey )
+    {
+        long value = 0;
+        valueOf( aRecord, aKey ).ToLong( &value );
+        return value;
+    };
+
+    std::multimap<wxString, std::pair<long, long>> labels;
+
+    for( const SCHDOC_RECORD& record : recordsOfKind( records, 25 ) )
+    {
+        wxString text = valueOf( record, wxS( "TEXT" ) );
+
+        if( text == wxS( "APART" ) || text == wxS( "TOGETHER" ) || text == wxS( "TWICE" ) || text == wxS( "BARE" )
+            || text == wxS( "LONELY" ) || text == wxS( "ENTRY" ) || text == wxS( "BOTH_KINDS" ) )
+        {
+            labels.emplace( text, std::make_pair( numberOf( record, wxS( "LOCATION.X" ) ),
+                                                  numberOf( record, wxS( "LOCATION.Y" ) ) ) );
+        }
+    }
+
+    BOOST_CHECK_EQUAL( labels.count( wxS( "APART" ) ), 2u );
+    BOOST_CHECK_EQUAL( labels.count( wxS( "TOGETHER" ) ), 1u );
+    BOOST_CHECK_EQUAL( labels.count( wxS( "TWICE" ) ), 2u );
+    BOOST_CHECK_EQUAL( labels.count( wxS( "BARE" ) ), 2u );
+    BOOST_CHECK_EQUAL( labels.count( wxS( "LONELY" ) ), 0u );
+    BOOST_CHECK_EQUAL( labels.count( wxS( "ENTRY" ) ), 1u );
+    BOOST_CHECK_EQUAL( labels.count( wxS( "BOTH_KINDS" ) ), 2u );
+
+    // Each label is on a line of its own name's wires: no two of one name at one height
+    for( const wxString& name : { wxString( wxS( "APART" ) ), wxString( wxS( "TWICE" ) ), wxString( wxS( "BARE" ) ) } )
+    {
+        std::set<long> heights;
+
+        for( auto [it, end] = labels.equal_range( name ); it != end; ++it )
+            heights.insert( it->second.second );
+
+        BOOST_CHECK_EQUAL( heights.size(), 2u );
+    }
 }
 
 
