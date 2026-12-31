@@ -285,9 +285,14 @@ bool PROJECT_ARCHIVER::Archive( const wxString& aSrcDir, const wxString& aDestFi
     for( const wxString& fileName : traverser.GetFilesToArchive() )
     {
         wxFileName fn( fileName );
-        wxString   extLower = fn.GetExt().Lower();
-        wxString   fileNameLower = fn.GetName().Lower();
-        bool       archive = false;
+
+        // Unpacking one would offer to recover from it
+        if( fn.GetFullName().StartsWith( FILEEXT::AutoSaveFilePrefix ) )
+            continue;
+
+        wxString extLower = fn.GetExt().Lower();
+        wxString fileNameLower = fn.GetName().Lower();
+        bool     archive = false;
 
         if( !extLower.IsEmpty() )
         {

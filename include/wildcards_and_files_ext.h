@@ -111,7 +111,9 @@ public:
      */
     static const std::string BackupFileSuffix;
     static const std::string LockFilePrefix;
-    static const std::string LockFileExtension;
+    /// The start of the name of an autosave file.  A literal, so that other files' static objects can be made of it.
+    static constexpr const char* AutoSaveFilePrefix = "_autosave-";
+    static const std::string     LockFileExtension;
 
     static const std::string SchematicSymbolFileExtension;
     static const std::string LegacySymbolLibFileExtension;

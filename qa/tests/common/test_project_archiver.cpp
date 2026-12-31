@@ -196,6 +196,28 @@ BOOST_AUTO_TEST_CASE( Archive_KeepsPartialArchiveWhenAFileIsUnreadable )
     removeProjectDir( dir, sheet );
 }
 
+// An autosave file in a backup makes unpacking it offer a recovery (#1179)
+BOOST_AUTO_TEST_CASE( Archive_LeavesAutosaveFilesOut )
+{
+    wxString dir = makeProjectDir( wxT( "autosave" ) );
+    wxString zip = dir + wxT( ".zip" );
+
+    writeFile( dir + wxT( "/board.kicad_pcb" ), "(kicad_pcb)\n" );
+    writeFile( dir + wxT( "/_autosave-board.kicad_pcb" ), "(kicad_pcb)\n" );
+
+    wxLogNull          noLog;
+    WX_STRING_REPORTER reporter;
+
+    BOOST_REQUIRE( PROJECT_ARCHIVER::Archive( dir, zip, reporter ) );
+
+    std::set<wxString> names = zipEntryNames( zip );
+    BOOST_CHECK_EQUAL( names.count( wxT( "board.kicad_pcb" ) ), 1u );
+    BOOST_CHECK_EQUAL( names.count( wxT( "_autosave-board.kicad_pcb" ) ), 0u );
+
+    wxRemoveFile( zip );
+    wxFileName::Rmdir( dir, wxPATH_RMDIR_RECURSIVE );
+}
+
 #endif // !_WIN32
 
 BOOST_AUTO_TEST_SUITE_END()

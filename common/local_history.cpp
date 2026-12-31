@@ -101,7 +101,7 @@ static wxString joinHistoryDestination( const wxString& aHistoryRoot, const wxSt
 }
 
 
-static const wxString AUTOSAVE_PREFIX = wxS( "_autosave-" );
+static const wxString AUTOSAVE_PREFIX( FILEEXT::AutoSaveFilePrefix, wxConvUTF8 );
 
 // Loose bytes that trigger a background compaction when the history has no size limit
 static const size_t UNLIMITED_HISTORY_LOOSE_BYTES = 25 * 1024 * 1024;
