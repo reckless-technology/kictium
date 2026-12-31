@@ -228,11 +228,56 @@ def justify_then_turn( session ):
     session.check( read( session.project_path ) == turned, 'redo did not give back the edit' )
 
 
+def pins( session ):
+    """Where the pins of symbol G are in the saved library."""
+    block = symbol_block( library( session ), 'G' )
+    found = re.findall( r'\(pin passive line\s*\(at ([-\d.]+) ([-\d.]+) [-\d.]+\)', block )
+    return sorted( ( float( x ), float( y ) ) for x, y in found )
+
+
+def pins_on_grid( keys, reverse_keys ):
+    """Edit all of symbol G, then undo, redo, and edit it back, which must not leave it walked to another place."""
+    def scenario( session ):
+        open_symbol_editor( session, SYMBOL_R2, 'ctrl+shift+e' )
+        before = pins( session )
+        session.key( 'ctrl+a' )
+        session.wait_idle()
+        session.key( keys )
+        session.wait_idle()
+        session.key( 'ctrl+s' )
+        session.wait_idle()
+        after = pins( session )
+        off = [ pin for pin in after for value in pin if abs( value / GRID - round( value / GRID ) ) > 1e-6 ]
+        session.check( after != before and len( after ) == 2 and not off, 'the pins left the grid: %s' % after )
+        session.key( 'ctrl+z' )
+        session.wait_idle()
+        session.key( 'ctrl+s' )
+        session.wait_idle()
+        session.check( pins( session ) == before, 'undo did not put the pins back: %s' % pins( session ) )
+        session.key( 'ctrl+y' )
+        session.wait_idle()
+        session.key( 'ctrl+s' )
+        session.wait_idle()
+        session.check( pins( session ) == after, 'redo did not repeat the edit: %s' % pins( session ) )
+        session.key( 'ctrl+a' )
+        session.wait_idle()
+        session.key( reverse_keys )
+        session.wait_idle()
+        session.key( 'ctrl+s' )
+        session.wait_idle()
+        session.check( pins( session ) == before, 'the edit back did not put the pins back: %s' % pins( session ) )
+
+    return scenario
+
+
 SCENARIOS = {
     'table_from_schematic_copy': table_from_schematic_copy,
     'table_embed_discarded': table_embed_discarded,
     'table_embed_applied': table_embed_applied,
     'justify_then_turn': justify_then_turn,
+    'symbol_turn': pins_on_grid( 'F8', 'F9' ),
+    'symbol_turn_clockwise': pins_on_grid( 'F9', 'F8' ),
+    'symbol_mirror': pins_on_grid( 'F10', 'F10' ),
 }
 
 

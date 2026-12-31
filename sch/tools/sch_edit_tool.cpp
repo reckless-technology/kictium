@@ -967,45 +967,6 @@ static std::map<SCH_SHEET_PIN*, SCH_NO_CONNECT*> sheetNoConnects( const SCH_SELE
 }
 
 
-/// Half step point near aCenter which keeps the items on grid when mirrored about it, or when turned about it in the
-/// direction of aTurnClockwise
-static VECTOR2I gridCenter( TOOL_MANAGER* aToolMgr, const SCH_SELECTION& aItems, const VECTOR2I& aCenter,
-                            std::optional<bool> aTurnClockwise = std::nullopt )
-{
-    SCH_SELECTION connectable;
-
-    for( EDA_ITEM* item : aItems )
-    {
-        if( static_cast<SCH_ITEM*>( item )->IsConnectable() )
-            connectable.Add( item );
-    }
-
-    // A coarser text or graphic grid must not take connections off theirs
-    EE_GRID_HELPER       grid( aToolMgr );
-    const SCH_SELECTION& gridItems = connectable.Empty() ? aItems : connectable;
-    const VECTOR2D       halfGrid = grid.GetGridSize( grid.GetSelectionGrid( gridItems ) ) / 2.0;
-    const VECTOR2I       origin = grid.GetOrigin();
-
-    // Ties to even round the same way after a quarter turn, so repeated turns do not walk
-    int x = static_cast<int>( std::nearbyint( ( aCenter.x - origin.x ) / halfGrid.x ) );
-    int y = static_cast<int>( std::nearbyint( ( aCenter.y - origin.y ) / halfGrid.y ) );
-
-    // A quarter turn about the middle of a grid edge leaves items half a step off
-    if( aTurnClockwise && ( x + y ) % 2 != 0 )
-    {
-        // The side alternates so that turning again or turning back does not walk the items
-        const int step = x % 2 == 0 ? 1 : -1;
-
-        if( *aTurnClockwise )
-            y += step;
-        else
-            x += step;
-    }
-
-    return origin + KiROUND( x * halfGrid.x, y * halfGrid.y );
-}
-
-
 int SCH_EDIT_TOOL::Rotate( const TOOL_EVENT& aEvent )
 {
     bool           clockwise = ( aEvent.Matches( SCH_ACTIONS::rotateCW.MakeEvent() ) );
@@ -1165,7 +1126,7 @@ int SCH_EDIT_TOOL::Rotate( const TOOL_EVENT& aEvent )
             SCH_GROUP*          group = static_cast<SCH_GROUP*>( head );
             const SCH_SELECTION members = ungroupedSelection( selection );
 
-            rotPoint = gridCenter( m_toolMgr, members, group->GetPosition(), clockwise );
+            rotPoint = EE_GRID_HELPER( m_toolMgr ).GetHalfGridCenter( members, group->GetPosition(), clockwise );
             noConnects = sheetNoConnects( members );
 
             // Turned about its middle, the group stays where it is
@@ -1201,7 +1162,8 @@ int SCH_EDIT_TOOL::Rotate( const TOOL_EVENT& aEvent )
 
             noConnects = sheet->GetNoConnects();
 
-            rotPoint = gridCenter( m_toolMgr, selection, sheet->GetRotationCenter(), clockwise );
+            rotPoint =
+                    EE_GRID_HELPER( m_toolMgr ).GetHalfGridCenter( selection, sheet->GetRotationCenter(), clockwise );
             sheet->Rotate( rotPoint, !clockwise );
 
             break;
@@ -1219,7 +1181,7 @@ int SCH_EDIT_TOOL::Rotate( const TOOL_EVENT& aEvent )
         if( moving && selection.HasReferencePoint() )
             rotPoint = selection.GetReferencePoint();
         else
-            rotPoint = gridCenter( m_toolMgr, members, selection.GetCenter(), clockwise );
+            rotPoint = EE_GRID_HELPER( m_toolMgr ).GetHalfGridCenter( members, selection.GetCenter(), clockwise );
 
         noConnects = sheetNoConnects( members );
     }
@@ -1462,7 +1424,8 @@ int SCH_EDIT_TOOL::Mirror( const TOOL_EVENT& aEvent )
             noConnects = sheet->GetNoConnects();
 
             // Mirror the sheet on itself. Sheets do not have a anchor point.
-            VECTOR2I mirrorPoint = gridCenter( m_toolMgr, selection, sheet->GetBoundingBox().Centre() );
+            VECTOR2I mirrorPoint =
+                    EE_GRID_HELPER( m_toolMgr ).GetHalfGridCenter( selection, sheet->GetBoundingBox().Centre() );
 
             if( vertical )
                 sheet->MirrorVertically( mirrorPoint.y );
@@ -1476,7 +1439,9 @@ int SCH_EDIT_TOOL::Mirror( const TOOL_EVENT& aEvent )
         case SCH_GROUP_T:
         {
             // A group's position is the middle of its box, which need not be on the grid
-            const VECTOR2I mirrorPoint = gridCenter( m_toolMgr, ungroupedSelection( selection ), item->GetPosition() );
+            const VECTOR2I mirrorPoint =
+                    EE_GRID_HELPER( m_toolMgr )
+                            .GetHalfGridCenter( ungroupedSelection( selection ), item->GetPosition() );
 
             if( vertical )
                 item->MirrorVertically( mirrorPoint.y );
@@ -1504,7 +1469,7 @@ int SCH_EDIT_TOOL::Mirror( const TOOL_EVENT& aEvent )
     else if( selection.GetSize() > 1 )
     {
         const SCH_SELECTION members = ungroupedSelection( selection );
-        const VECTOR2I      mirrorPoint = gridCenter( m_toolMgr, members, selection.GetCenter() );
+        const VECTOR2I mirrorPoint = EE_GRID_HELPER( m_toolMgr ).GetHalfGridCenter( members, selection.GetCenter() );
 
         noConnects = sheetNoConnects( members );
 

@@ -243,6 +243,42 @@ std::vector<std::pair<const SCH_PIN*, VECTOR2I>> EE_GRID_HELPER::layoutPins( SCH
 }
 
 
+VECTOR2I EE_GRID_HELPER::GetHalfGridCenter( const SCH_SELECTION& aItems, const VECTOR2I& aCenter,
+                                            std::optional<bool> aTurnClockwise )
+{
+    SCH_SELECTION connectable;
+
+    for( EDA_ITEM* item : aItems )
+    {
+        if( static_cast<SCH_ITEM*>( item )->IsConnectable() )
+            connectable.Add( item );
+    }
+
+    // A coarser text or graphic grid must not take connections off theirs
+    const SCH_SELECTION& gridItems = connectable.Empty() ? aItems : connectable;
+    const VECTOR2D       halfGrid = GetGridSize( GetSelectionGrid( gridItems ) ) / 2.0;
+    const VECTOR2I       origin = GetOrigin();
+
+    // Ties to even round the same way after a quarter turn, so repeated turns do not walk
+    int x = static_cast<int>( std::nearbyint( ( aCenter.x - origin.x ) / halfGrid.x ) );
+    int y = static_cast<int>( std::nearbyint( ( aCenter.y - origin.y ) / halfGrid.y ) );
+
+    // A quarter turn about the middle of a grid edge leaves items half a step off
+    if( aTurnClockwise && ( x + y ) % 2 != 0 )
+    {
+        // The side alternates so that turning again or turning back does not walk the items
+        const int step = x % 2 == 0 ? 1 : -1;
+
+        if( *aTurnClockwise )
+            y += step;
+        else
+            x += step;
+    }
+
+    return origin + KiROUND( x * halfGrid.x, y * halfGrid.y );
+}
+
+
 VECTOR2I EE_GRID_HELPER::BestDragOrigin( const VECTOR2I& aMousePos, GRID_HELPER_GRIDS aGrid,
                                          const SCH_SELECTION& aItems )
 {

@@ -29,6 +29,7 @@
 #include <wx/dcmemory.h>
 
 #include <tool/picker_tool.h>
+#include <tools/ee_grid_helper.h>
 #include <tools/sch_selection_tool.h>
 #include <tools/sch_tool_utils.h>
 #include <tools/symbol_editor_pin_tool.h>
@@ -476,7 +477,7 @@ int SYMBOL_EDITOR_EDIT_TOOL::Rotate( const TOOL_EVENT& aEvent )
     if( selection.GetSize() == 1 )
         rotPoint = item->GetPosition();
     else
-        rotPoint = m_frame->GetNearestHalfGridPosition( selection.GetCenter() );
+        rotPoint = EE_GRID_HELPER( m_toolMgr ).GetHalfGridCenter( selection, selection.GetCenter(), !ccw );
 
     for( unsigned ii = 0; ii < selection.GetSize(); ii++ )
     {
@@ -548,7 +549,7 @@ int SYMBOL_EDITOR_EDIT_TOOL::Mirror( const TOOL_EVENT& aEvent )
     }
     else
     {
-        mirrorPoint = m_frame->GetNearestHalfGridPosition( selection.GetCenter() );
+        mirrorPoint = EE_GRID_HELPER( m_toolMgr ).GetHalfGridCenter( selection, selection.GetCenter() );
 
         for( unsigned ii = 0; ii < selection.GetSize(); ii++ )
         {
