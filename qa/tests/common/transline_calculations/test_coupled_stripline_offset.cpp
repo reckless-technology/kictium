@@ -139,6 +139,44 @@ BOOST_AUTO_TEST_CASE( OddModeImpedanceScalesWithTheDielectric )
 }
 
 
+// A track too wide to reach the target differential impedance at any gap has no gap to report
+BOOST_AUTO_TEST_CASE( GapSynthesisFailsWhenTargetUnreachable )
+{
+    const double top = 0.1 * TC::UNIT_MM;
+    const double signal = 0.035 * TC::UNIT_MM;
+    const double bottom = 0.25 * TC::UNIT_MM;
+
+    for( double widthInMillimeters : { 0.08, 0.1, 0.2 } )
+    {
+        Geometry g{
+            top + signal + bottom, widthInMillimeters * TC::UNIT_MM, 0.1 * TC::UNIT_MM, signal, 4.5, 1.0e9, 1.0
+        };
+
+        COUPLED_STRIPLINE calc = MakeCalc( g, top + 0.5 * signal );
+        calc.SetParameter( TCP::Z0_E, 50.0 );
+        calc.SetParameter( TCP::Z0_O, 50.0 );
+        calc.SetParameter( TCP::Z_DIFF, 100.0 );
+
+        const bool isConverged = calc.Synthesize( SYNTHESIZE_OPTS::FIX_WIDTH );
+        const auto [gap, status] = calc.GetSynthesisResults()[TCP::PHYS_S];
+
+        BOOST_TEST_INFO( "width " << widthInMillimeters << " mm, gap " << gap / TC::UNIT_MM << " mm, converged "
+                                  << isConverged );
+
+        if( widthInMillimeters < 0.085 )
+        {
+            BOOST_TEST( isConverged );
+            BOOST_TEST( ( status == TRANSLINE_STATUS::OK ) );
+        }
+        else
+        {
+            BOOST_TEST( !isConverged );
+            BOOST_TEST( ( status != TRANSLINE_STATUS::OK ) );
+        }
+    }
+}
+
+
 // Writing STRIPLINE_A = H/2 must be indistinguishable from leaving it unset.  Regression guard
 // for the default-to-centred branch in Analyse().
 BOOST_AUTO_TEST_CASE( OffsetWithExplicitCenter )
