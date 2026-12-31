@@ -219,6 +219,7 @@ set( QA_PCBNEW_SRCS
     test_variant.cpp
     test_text_variable_resolution.cpp
     test_zone.cpp
+    test_edit_faults.cpp
     test_zone_filler.cpp
     test_pcb_context_menu.cpp
     test_layer_stack_manager.cpp

@@ -959,7 +959,8 @@ bool ZONE_FILLER::Fill( const std::vector<ZONE*>& aRequestedZones, bool aCheck, 
         if( !aOtherZone->GetLayerSet().test( aLayer ) )
             return false;
 
-        if( aZone->HigherPriority( aOtherZone ) )
+        // Wait only for a zone which knocks this one out: two which tie would otherwise wait on each other
+        if( !aOtherZone->HigherPriority( aZone ) )
             return false;
 
         // Same-net zones always use outlines to produce determinate results
