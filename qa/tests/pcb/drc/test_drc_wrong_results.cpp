@@ -562,19 +562,19 @@ BOOST_AUTO_TEST_CASE( ViasAndPadsTooCloseAreReportedOnce )
     NETINFO_ITEM* first = b.Net( wxS( "A" ) );
     NETINFO_ITEM* second = b.Net( wxS( "B" ) );
     PCB_VIA*      via = b.Via( first, at( 0, 0 ), 0.6, 0.3 );
-    PCB_VIA*      near = b.Via( second, at( 0.7, 0 ), 0.6, 0.3 );
+    PCB_VIA*      nearVia = b.Via( second, at( 0.7, 0 ), 0.6, 0.3 );
     PAD*          pad = b.Pad( first, at( 10, 0 ), 1.0, 0.6 );
     PAD*          nearPad = b.Pad( second, at( 11.1, 0 ), 1.0, 0.6 );
 
     const std::vector<FOUND> found = b.Check();
 
-    BOOST_CHECK_EQUAL( count( found, DRCE_CLEARANCE, via, near ), 1 );
+    BOOST_CHECK_EQUAL( count( found, DRCE_CLEARANCE, via, nearVia ), 1 );
     BOOST_CHECK_EQUAL( count( found, DRCE_CLEARANCE, pad, nearPad ), 1 );
 
     // A rule for an inner layer alone is still checked there
     const std::vector<FOUND> inner = b.Check( "(rule inner (layer In1.Cu) (constraint clearance (min 1mm)))" );
 
-    BOOST_CHECK_EQUAL( count( inner, DRCE_CLEARANCE, via, near ), 2 );
+    BOOST_CHECK_EQUAL( count( inner, DRCE_CLEARANCE, via, nearVia ), 2 );
 }
 
 
