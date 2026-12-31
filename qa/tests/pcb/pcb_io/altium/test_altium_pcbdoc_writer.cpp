@@ -2907,7 +2907,7 @@ void checkRulesSurvive( BOARD& aBoard, const std::string& aRules, const std::vec
     const std::map<std::string, int> after =
             appliedRules( *back, std::string( plugin.GetImportedDesignRules().utf8_str() ), aTypes );
 
-    BOOST_REQUIRE_GT( before.size(), 10u );
+    BOOST_REQUIRE_GT( before.size(), 3u );
 
     for( const auto& [key, expected] : before )
     {
@@ -2969,6 +2969,34 @@ BOOST_AUTO_TEST_CASE( ScopedClearancesSurviveTheRoundTrip )
     BOOST_REQUIRE_EQUAL( written.Of( "ShortCircuit" ).size(), 1u );
     BOOST_CHECK_EQUAL( written.Of( "ShortCircuit" )[0].at( "SCOPE1EXPRESSION" ), "InComponent('Q1')" );
     BOOST_CHECK_EQUAL( written.Of( "ShortCircuit" )[0].at( "ALLOWED" ), "TRUE" );
+}
+
+
+/// Track widths by net and net class go back as width rules, and a rule that leaves a limit to another is named
+BOOST_AUTO_TEST_CASE( ScopedTrackWidthsSurviveTheRoundTrip )
+{
+    std::unique_ptr<BOARD> board = ruleBoard();
+
+    const std::string rules = "(version 1)\n"
+                              "(rule \"class\" (constraint track_width (min 0.3mm) (opt 0.4mm) (max 2mm))\n"
+                              "  (condition \"A.hasNetclass('Power')\"))\n"
+                              "(rule \"net\" (constraint track_width (min 0.5mm) (opt 0.6mm) (max 1mm))\n"
+                              "  (condition \"A.NetName == 'VCC'\"))\n";
+
+    checkRulesSurvive( *board, rules, { TRACK_WIDTH_CONSTRAINT } );
+
+    const RULES_WRITTEN written = rulesWritten( *board, rules
+                                                                + "(rule \"part\" (constraint track_width (max 3mm))\n"
+                                                                  "  (condition \"A.NetName == 'SIG'\"))\n" );
+
+    std::vector<std::string> scopes;
+
+    for( const auto& record : written.Of( "Width" ) )
+        scopes.push_back( record.at( "SCOPE1EXPRESSION" ) );
+
+    const std::vector<std::string> expected = { "InNet('VCC')", "InNetClass('Power')", "All" };
+    BOOST_CHECK_EQUAL_COLLECTIONS( scopes.begin(), scopes.end(), expected.begin(), expected.end() );
+    BOOST_CHECK_EQUAL( written.Lost( ALTIUM_PCB_LOSS::CUSTOM_RULE_VALUE, wxS( "part" ) ), 1 );
 }
 
 

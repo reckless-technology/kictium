@@ -936,8 +936,6 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
     std::set<std::tuple<std::string, std::string, std::string>> customScopes;
 
     {
-        constexpr int NO_LIMIT = 254000000; // 10000 mil: Altium rules want a limit, KiCad has none
-
         std::shared_ptr<NETCLASS> defaultClass = netSettings->GetDefaultNetclass();
 
         const int clearance = defaultClass->GetClearanceOpt().value_or( settings.m_MinClearance );
@@ -964,6 +962,8 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
         // The board's custom rules come first, so that they win, and the general rules and net classes after them
         {
             CUSTOM_RULE_CONTEXT context;
+            context.trackMinimum = settings.m_TrackMinWidth;
+            context.trackWidth = trackWidth;
             context.otherClearances = { clearance };
 
             if( zoneClearance > 0 )
