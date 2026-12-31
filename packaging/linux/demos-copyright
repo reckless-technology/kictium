@@ -34,12 +34,6 @@ Copyright: the authors of the project (see its files)
 License: Apache-2.0
  The text is in /usr/share/kictium/demos/tiny_tapeout/LICENSE.txt.
 
-Files: usr/share/kictium/demos/cm5_minima/3d_lib/LIB_B3U-3000PM-B/*
-Copyright: SamacSys
-License: SamacSys-terms
- SamacSys's terms, in /usr/share/kictium/demos/cm5_minima/3d_lib/LIB_B3U-3000PM-B/license.txt. They do not allow the
- model to be passed on in a form usable as a library component outside one company.
-
 Files: usr/share/kictium/demos/complex_hierarchy/*
  usr/share/kictium/demos/ecc83/*
  usr/share/kictium/demos/interf_u/*

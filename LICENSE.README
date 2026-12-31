@@ -109,8 +109,7 @@ Fonts, licensed under the SIL Open Font License 1.1 unless said otherwise:
   Symbols PS
 
 Demos, in demos/ (each is installed as an example, except constraints):
-- cm5_minima: CERN-OHL-S v2 (its LICENSE.txt); the 3D model in cm5_minima/3d_lib/LIB_B3U-3000PM-B is under
-  SamacSys's terms, in the license.txt beside it
+- cm5_minima: CERN-OHL-S v2 (its LICENSE.txt)
 - jetson-agx-thor-baseboard: Apache-2.0 (its LICENSE)
 - openair-max: CC BY-SA 4.0 (its LICENSE.txt)
 - royalblue54L_feather: CERN-OHL-P v2 (its LICENSE)
