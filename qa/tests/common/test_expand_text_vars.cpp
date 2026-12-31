@@ -246,6 +246,17 @@ BOOST_AUTO_TEST_CASE( QuotedBraceDoesNotEndMathExpression )
 }
 
 
+// A generated column may name a pin or pad
+BOOST_AUTO_TEST_CASE( GeneratedFieldsTakeAPinNumber )
+{
+    BOOST_CHECK( IsGeneratedField( wxS( "${QUANTITY}" ) ) );
+    BOOST_CHECK( IsGeneratedField( wxS( "${NET_NAME(1)}" ) ) );
+    BOOST_CHECK( IsGeneratedField( wxS( "${PIN_NAME(A1)}" ) ) );
+    BOOST_CHECK( !IsGeneratedField( wxS( "${}(1)" ) ) );
+    BOOST_CHECK( !IsGeneratedField( wxS( "plain (1)" ) ) );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
 
 
