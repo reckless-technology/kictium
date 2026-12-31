@@ -1548,13 +1548,16 @@ static SNAPSHOT_COMMIT_RESULT commitSnapshotWithLock( git_repository* repo, git_
 {
     std::vector<std::string> filesArrStr;
 
+    // PROJECT::GetProjectPath() ends in a separator and CommitSnapshot()'s root does not
+    const wxString root = wxFileName::DirName( aProjectPath ).GetPathWithSep();
+
     for( const wxString& file : aFiles )
     {
         wxFileName src( file );
         wxString   relPath;
 
-        if( src.GetFullPath().StartsWith( aProjectPath + wxFILE_SEP_PATH ) )
-            relPath = src.GetFullPath().Mid( aProjectPath.length() + 1 );
+        if( src.GetFullPath().StartsWith( root ) )
+            relPath = src.GetFullPath().Mid( root.length() );
         else
             relPath = src.GetFullName(); // Fallback (should not normally happen)
 

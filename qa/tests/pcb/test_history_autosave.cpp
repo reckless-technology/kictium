@@ -269,6 +269,34 @@ GIT_REPOSITORY_PTR openHistory( const wxString& aHistoryPath )
 }
 
 
+// The paths of every file of the tree at HEAD, and how many commits lead to it
+std::vector<std::string> headPaths( const wxString& aHistoryPath )
+{
+    GIT_REPOSITORY_PTR repo = openHistory( aHistoryPath );
+    git_object*        tree = nullptr;
+    BOOST_REQUIRE_EQUAL( git_revparse_single( &tree, repo.get(), "HEAD^{tree}" ), 0 );
+
+    std::vector<std::string> paths;
+
+    git_tree_walk(
+            reinterpret_cast<git_tree*>( tree ), GIT_TREEWALK_PRE,
+            []( const char* aRoot, const git_tree_entry* aEntry, void* aPaths )
+            {
+                if( git_tree_entry_type( aEntry ) == GIT_OBJECT_BLOB )
+                {
+                    static_cast<std::vector<std::string>*>( aPaths )->push_back( std::string( aRoot )
+                                                                                 + git_tree_entry_name( aEntry ) );
+                }
+
+                return 0;
+            },
+            &paths );
+
+    git_object_free( tree );
+    return paths;
+}
+
+
 std::string headHash( const wxString& aHistoryPath )
 {
     GIT_REPOSITORY_PTR repo = openHistory( aHistoryPath );
@@ -1818,6 +1846,26 @@ BOOST_AUTO_TEST_CASE( UnreadableSourceFailsTheSaveAlone )
     source = project.m_path + wxS( "/p.kicad_pcb" );
     BOOST_CHECK( history.RunRegisteredSaversAndCommit( project.m_path, wxS( "Test" ), wxS( "pcb" ) ) );
     BOOST_CHECK( !headHash( project.m_historyPath ).empty() );
+}
+
+
+// PROJECT::GetProjectPath() ends in a separator, and every sheet in a folder was stored at the history's root
+BOOST_AUTO_TEST_CASE( FullSnapshotKeepsSheetFolders )
+{
+    LIBGIT2_SCOPE              libgit;
+    SCOPED_PGM_BACKUP_SETTINGS backupSettings;
+    HISTORY_PROJECT            project( wxS( "kicad_qa_sheet_folders" ) );
+    LOCAL_HISTORY              history;
+
+    BOOST_REQUIRE( wxFileName::Mkdir( project.m_path + wxS( "/sheets" ) ) );
+    writeTextFile( project.m_path + wxS( "/sheets/power.kicad_sch" ), wxS( "(kicad_sch)\n" ) );
+
+    BOOST_REQUIRE( history.CommitFullProjectSnapshot( project.m_path + wxS( "/" ), wxS( "Full" ) ) );
+
+    const std::vector<std::string> paths = headPaths( project.m_historyPath );
+
+    BOOST_CHECK_MESSAGE( std::find( paths.begin(), paths.end(), "sheets/power.kicad_sch" ) != paths.end(),
+                         "the sheet is not stored in its folder" );
 }
 
 
