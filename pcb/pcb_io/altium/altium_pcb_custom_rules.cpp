@@ -685,7 +685,53 @@ namespace
     }
 
 
-    /// Makes the records of one rule's constraints
+    /// The sides of a rule's condition, or nothing when it cannot be read
+    std::optional<SIDES> sidesOf( const DRC_RULE& aRule )
+    {
+        return sidesOf( aRule.m_Condition ? aRule.m_Condition->GetExpression() : wxString() );
+    }
+
+
+    /// Removes the test that the first object is a via, which a via rule needs not say; true when there was one
+    bool takeViaTest( SIDES& aSides )
+    {
+        auto found = std::find_if( aSides.first.begin(), aSides.first.end(),
+                                   []( const NODE& aTerm )
+                                   {
+                                       return aTerm.type == NODE::TYPE::COMPARE && aTerm.field == wxS( "type" )
+                                              && aTerm.value.IsSameAs( wxS( "Via" ), false );
+                                   } );
+
+        if( found == aSides.first.end() )
+            return false;
+
+        aSides.first.erase( found );
+
+        if( aSides.first.empty() )
+            std::swap( aSides.first, aSides.second );
+
+        return true;
+    }
+
+
+    bool hasConstraint( const DRC_RULE& aRule, DRC_CONSTRAINT_T aType )
+    {
+        return std::any_of( aRule.m_Constraints.begin(), aRule.m_Constraints.end(),
+                            [&]( const DRC_CONSTRAINT& aConstraint )
+                            {
+                                return aConstraint.m_Type == aType;
+                            } );
+    }
+
+
+    bool isWrittenAsRule( const DRC_RULE& aRule )
+    {
+        return aRule.m_Severity != RPT_SEVERITY_IGNORE && aRule.m_Severity != RPT_SEVERITY_EXCLUSION
+               && aRule.m_LayerCondition == LSET::AllLayersMask();
+    }
+
+
+    /// Makes the records of one rule's constraints, the rules in the order of their priority
     class RULE_TRANSLATOR
     {
     public:
@@ -695,6 +741,7 @@ namespace
                 m_rules( std::move( aRules ) ),
                 m_result( aResult )
         {
+            pairHoleSizes();
         }
 
         void TranslateAll()
@@ -704,10 +751,21 @@ namespace
                 const DRC_RULE&           rule = *m_rules[m_index];
                 std::set<ALTIUM_PCB_LOSS> lost;
 
-                for( const DRC_CONSTRAINT& constraint : rule.m_Constraints )
+                if( rule.m_Severity == RPT_SEVERITY_IGNORE || rule.m_Severity == RPT_SEVERITY_EXCLUSION )
                 {
-                    if( std::optional<ALTIUM_PCB_LOSS> loss = translate( rule, constraint ) )
-                        lost.insert( *loss );
+                    lost.insert( ALTIUM_PCB_LOSS::CUSTOM_RULE_IGNORED );
+                }
+                else if( rule.m_LayerCondition != LSET::AllLayersMask() )
+                {
+                    lost.insert( ALTIUM_PCB_LOSS::CUSTOM_RULE_ON_LAYERS );
+                }
+                else
+                {
+                    for( const DRC_CONSTRAINT& constraint : rule.m_Constraints )
+                    {
+                        if( std::optional<ALTIUM_PCB_LOSS> loss = translate( rule, constraint ) )
+                            lost.insert( *loss );
+                    }
                 }
 
                 for( ALTIUM_PCB_LOSS loss : lost )
@@ -716,30 +774,127 @@ namespace
         }
 
     private:
-        std::optional<ALTIUM_PCB_LOSS> translate( const DRC_RULE& aRule, const DRC_CONSTRAINT& aConstraint )
+        using LOSS = std::optional<ALTIUM_PCB_LOSS>;
+
+        /// The hole size rules of vias that a via diameter rule of the same vias takes into its own record
+        void pairHoleSizes()
         {
-            if( aRule.m_Severity == RPT_SEVERITY_IGNORE || aRule.m_Severity == RPT_SEVERITY_EXCLUSION )
-                return ALTIUM_PCB_LOSS::CUSTOM_RULE_IGNORED;
+            for( const DRC_RULE* rule : m_rules )
+            {
+                if( !isWrittenAsRule( *rule ) || !hasConstraint( *rule, HOLE_SIZE_CONSTRAINT ) )
+                    continue;
 
-            if( aRule.m_LayerCondition != LSET::AllLayersMask() )
-                return ALTIUM_PCB_LOSS::CUSTOM_RULE_ON_LAYERS;
+                std::optional<SIDES> sides = sidesOf( *rule );
 
-            const bool isPhysical = aConstraint.m_Type == PHYSICAL_CLEARANCE_CONSTRAINT;
+                if( !sides || !takeViaTest( *sides ) )
+                    continue;
 
-            if( aConstraint.m_Type != CLEARANCE_CONSTRAINT && !isPhysical )
-                return ALTIUM_PCB_LOSS::CUSTOM_RULE_CONSTRAINT;
+                SCOPE_WRITER            writer( m_context, rule->m_Name );
+                std::optional<wxString> scope = writer.Scope( sides->first );
 
-            std::optional<SIDES> sides = sidesOf( aRule.m_Condition ? aRule.m_Condition->GetExpression() : wxString() );
+                if( !scope )
+                    continue;
 
-            // A clearance is never asked of two objects of one net, so only a physical one can name them
-            if( !sides || ( sides->areNetsSame && !isPhysical ) )
+                for( const DRC_CONSTRAINT& constraint : rule->m_Constraints )
+                {
+                    if( constraint.m_Type == HOLE_SIZE_CONSTRAINT )
+                        m_viaHoles.emplace( *scope, std::make_pair( rule, constraint.GetValue() ) );
+                }
+            }
+
+            for( const DRC_RULE* rule : m_rules )
+            {
+                if( !isWrittenAsRule( *rule ) || !hasConstraint( *rule, VIA_DIAMETER_CONSTRAINT ) )
+                    continue;
+
+                std::optional<SIDES> sides = sidesOf( *rule );
+
+                if( !sides )
+                    continue;
+
+                takeViaTest( *sides );
+
+                SCOPE_WRITER writer( m_context, rule->m_Name );
+
+                if( std::optional<wxString> scope = writer.Scope( sides->first ) )
+                {
+                    if( auto found = m_viaHoles.find( *scope ); found != m_viaHoles.end() )
+                        m_takenHoles.insert( found->second.first );
+                }
+            }
+        }
+
+        /// Whether a rule of lower priority sets a limit of \a aType that \a aValue lacks: DRC would take each limit from
+        /// the rule that last sets it, and an Altium rule sets them all
+        bool isLimitLeftToAnother( DRC_CONSTRAINT_T aType, const MINOPTMAX<int>& aValue ) const
+        {
+            for( size_t i = m_index + 1; i < m_rules.size(); i++ )
+            {
+                for( const DRC_CONSTRAINT& other : m_rules[i]->m_Constraints )
+                {
+                    if( other.m_Type == aType
+                        && ( ( other.GetValue().HasMin() && !aValue.HasMin() )
+                             || ( other.GetValue().HasMax() && !aValue.HasMax() ) ) )
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        LOSS translate( const DRC_RULE& aRule, const DRC_CONSTRAINT& aConstraint )
+        {
+            const DRC_CONSTRAINT_T type = aConstraint.m_Type;
+
+            // Written with the zone connection, or with the via diameter
+            if( ( type == THERMAL_RELIEF_GAP_CONSTRAINT || type == THERMAL_SPOKE_WIDTH_CONSTRAINT )
+                && hasConstraint( aRule, ZONE_CONNECTION_CONSTRAINT ) )
+            {
+                return std::nullopt;
+            }
+
+            if( type == HOLE_SIZE_CONSTRAINT && m_takenHoles.count( &aRule ) )
+                return std::nullopt;
+
+            std::optional<SIDES> sides = sidesOf( aRule );
+
+            if( !sides )
                 return ALTIUM_PCB_LOSS::CUSTOM_RULE_CONDITION;
 
-            SCOPE_WRITER            writer( m_context, aRule.m_Name );
-            std::optional<wxString> first = writer.Scope( sides->first );
-            std::optional<wxString> second = writer.Scope( sides->second );
+            // A clearance is never asked of two objects of one net, so only a physical one can name them
+            if( sides->areNetsSame && type != PHYSICAL_CLEARANCE_CONSTRAINT )
+                return ALTIUM_PCB_LOSS::CUSTOM_RULE_CONDITION;
+
+            switch( type )
+            {
+            case CLEARANCE_CONSTRAINT:
+            case PHYSICAL_CLEARANCE_CONSTRAINT: return clearance( aRule, aConstraint, *sides );
+            case TRACK_WIDTH_CONSTRAINT: return trackWidth( aRule, aConstraint, *sides );
+            default: return ALTIUM_PCB_LOSS::CUSTOM_RULE_CONSTRAINT;
+            }
+        }
+
+        /// The scopes of the two objects, when Altium can say both
+        std::optional<std::pair<wxString, wxString>> scopes( SCOPE_WRITER& aWriter, const SIDES& aSides )
+        {
+            std::optional<wxString> first = aWriter.Scope( aSides.first );
+            std::optional<wxString> second = aWriter.Scope( aSides.second );
 
             if( !first || !second )
+                return std::nullopt;
+
+            return std::make_pair( *first, *second );
+        }
+
+        LOSS clearance( const DRC_RULE& aRule, const DRC_CONSTRAINT& aConstraint, const SIDES& aSides )
+        {
+            const bool   isPhysical = aConstraint.m_Type == PHYSICAL_CLEARANCE_CONSTRAINT;
+            SCOPE_WRITER writer( m_context, aRule.m_Name );
+            auto         scope = scopes( writer, aSides );
+
+            if( !scope )
                 return ALTIUM_PCB_LOSS::CUSTOM_RULE_CONDITION;
 
             if( !aConstraint.GetValue().HasMin() )
@@ -754,7 +909,7 @@ namespace
                 if( m_isClearanceAbove )
                     return ALTIUM_PCB_LOSS::CUSTOM_RULE_VALUE;
 
-                add( writer, "ShortCircuit", *first, *second, "|ALLOWED=TRUE", "DifferentNets" );
+                add( writer, "ShortCircuit", scope->first, scope->second, "|ALLOWED=TRUE", "DifferentNets" );
                 return std::nullopt;
             }
 
@@ -763,7 +918,7 @@ namespace
 
             if( isPhysical )
             {
-                if( sides->areNetsSame )
+                if( aSides.areNetsSame )
                     netScope = "SameNet";
                 else if( std::optional<std::string> scopeOfPairs = netScopeOfPhysical( gap ) )
                     netScope = *scopeOfPairs;
@@ -775,47 +930,11 @@ namespace
                 m_isClearanceAbove = true;
             }
 
-            add( writer, "Clearance", *first, *second,
+            add( writer, "Clearance", scope->first, scope->second,
                  "|GAP=" + milText( gap ) + "|GENERICCLEARANCE=" + milText( gap )
                          + "|IGNOREPADTOPADCLEARANCEINFOOTPRINT=FALSE|OBJECTCLEARANCES=",
                  netScope );
             return std::nullopt;
-        }
-
-        /// The name of the class of \a aMembers: the one those pads already make, or else one after the rule which no
-        /// other class of the board has
-        wxString padClassName( const std::vector<wxString>& aMembers, const wxString& aRuleName )
-        {
-            for( const CLASS_RECORD& existing : m_result.padClasses )
-            {
-                if( existing.members == aMembers )
-                    return existing.name;
-            }
-
-            wxString base = aRuleName;
-
-            base.StartsWith( wxS( "Altium Clearance " ), &base );
-            base.Replace( wxS( "|" ), wxS( "_" ) );
-            base.Replace( wxS( "*" ), wxS( "_" ) );
-            base.Replace( wxS( "?" ), wxS( "_" ) );
-            base += wxS( " pads" );
-
-            auto isTaken = [&]( const wxString& aName )
-            {
-                return m_context.netClasses.count( aName.Lower() ) || m_context.componentClasses.count( aName.Lower() )
-                       || std::any_of( m_result.padClasses.begin(), m_result.padClasses.end(),
-                                       [&]( const CLASS_RECORD& aOther )
-                                       {
-                                           return aOther.name.IsSameAs( aName, false );
-                                       } );
-            };
-
-            wxString name = base;
-
-            for( int number = 2; isTaken( name ); number++ )
-                name = base + wxString::Format( wxS( " %d" ), number );
-
-            return name;
         }
 
         /**
@@ -861,6 +980,67 @@ namespace
             return std::nullopt;
         }
 
+        LOSS trackWidth( const DRC_RULE& aRule, const DRC_CONSTRAINT& aConstraint, const SIDES& aSides )
+        {
+            const MINOPTMAX<int>& value = aConstraint.GetValue();
+            SCOPE_WRITER          writer( m_context, aRule.m_Name );
+            auto                  scope = scopes( writer, aSides );
+
+            if( !scope || !aSides.second.empty() )
+                return ALTIUM_PCB_LOSS::CUSTOM_RULE_CONDITION;
+
+            if( isLimitLeftToAnother( TRACK_WIDTH_CONSTRAINT, value ) )
+                return ALTIUM_PCB_LOSS::CUSTOM_RULE_VALUE;
+
+            const int minimum = value.HasMin() ? value.Min() : m_context.trackMinimum;
+            const int maximum = value.HasMax() ? value.Max() : NO_LIMIT;
+            const int preferred = value.HasOpt()
+                                          ? value.Opt()
+                                          : std::clamp( m_context.trackWidth, minimum, std::max( minimum, maximum ) );
+
+            add( writer, "Width", scope->first, scope->second,
+                 "|MAXLIMIT=" + milText( maximum ) + "|MINLIMIT=" + milText( minimum )
+                         + "|PREFEREDWIDTH=" + milText( preferred ),
+                 "AnyNet" );
+            return std::nullopt;
+        }
+
+        /// The name of the class of \a aMembers: the one those pads already make, or else one after the rule which no
+        /// other class of the board has
+        wxString padClassName( const std::vector<wxString>& aMembers, const wxString& aRuleName )
+        {
+            for( const CLASS_RECORD& existing : m_result.padClasses )
+            {
+                if( existing.members == aMembers )
+                    return existing.name;
+            }
+
+            wxString base = aRuleName;
+
+            base.StartsWith( wxS( "Altium Clearance " ), &base );
+            base.Replace( wxS( "|" ), wxS( "_" ) );
+            base.Replace( wxS( "*" ), wxS( "_" ) );
+            base.Replace( wxS( "?" ), wxS( "_" ) );
+            base += wxS( " pads" );
+
+            auto isTaken = [&]( const wxString& aName )
+            {
+                return m_context.netClasses.count( aName.Lower() ) || m_context.componentClasses.count( aName.Lower() )
+                       || std::any_of( m_result.padClasses.begin(), m_result.padClasses.end(),
+                                       [&]( const CLASS_RECORD& aOther )
+                                       {
+                                           return aOther.name.IsSameAs( aName, false );
+                                       } );
+            };
+
+            wxString name = base;
+
+            for( int number = 2; isTaken( name ); number++ )
+                name = base + wxString::Format( wxS( " %d" ), number );
+
+            return name;
+        }
+
         void add( const SCOPE_WRITER& aWriter, const std::string& aKind, wxString aScope1, wxString aScope2,
                   const std::string& aExtra, const std::string& aNetScope )
         {
@@ -892,13 +1072,16 @@ namespace
         CUSTOM_RULES&                m_result;
         size_t                       m_index = 0;
         bool                         m_isClearanceAbove = false; ///< a clearance rule of higher priority was written
+
+        std::map<wxString, std::pair<const DRC_RULE*, MINOPTMAX<int>>> m_viaHoles;
+        std::set<const DRC_RULE*>                                      m_takenHoles;
     };
 
 
     /**
- * The rules of the board's rules file, read as DRC_ENGINE reads them: text variables expanded.  DRC uses none of a file
- * it cannot parse, and then nothing is returned.
- */
+     * The rules of the board's rules file, read as DRC_ENGINE reads them: text variables expanded.  DRC uses none of a file
+     * it cannot parse, and then nothing is returned.
+     */
     std::optional<std::vector<std::shared_ptr<DRC_RULE>>> readRules( const BOARD& aBoard )
     {
         std::vector<std::shared_ptr<DRC_RULE>> rules;

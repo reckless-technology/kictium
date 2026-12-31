@@ -34,6 +34,10 @@ class BOARD;
 namespace ALTIUM_PCB_WRITING
 {
 
+/// The largest value an Altium rule writes where the board has no limit: 10000 mil
+constexpr int NO_LIMIT = 254000000;
+
+
 /// The footprints of one name the file holds, by the libraries they come from
 struct FOOTPRINT_NAMES
 {
@@ -52,6 +56,9 @@ struct CUSTOM_RULE_CONTEXT
     std::map<wxString, wxString>        componentClasses;
     std::map<wxString, wxString>        copperLayers;
     std::map<wxString, FOOTPRINT_NAMES> footprints;
+
+    int trackMinimum = 0; ///< the board's smallest track width
+    int trackWidth = 0;   ///< the default net class's
 
     std::vector<int> otherClearances; ///< the clearances of the net classes, zones and board
 };
