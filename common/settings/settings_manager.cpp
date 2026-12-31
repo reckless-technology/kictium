@@ -289,6 +289,10 @@ COLOR_SETTINGS* SETTINGS_MANAGER::GetColorSettings( const wxString& aThemeName )
         return it->second;
     }
 
+    // Redraws look a theme up for every layer, so a miss is remembered
+    if( auto missing = m_missingColorSettings.find( aName ); missing != m_missingColorSettings.end() )
+        return missing->second.get();
+
     // No match? See if we can load it
     if( !aName.empty() )
     {
@@ -296,6 +300,16 @@ COLOR_SETTINGS* SETTINGS_MANAGER::GetColorSettings( const wxString& aThemeName )
 
         if( !ret )
         {
+            // Only the user's own theme is made on demand. A theme for another name would be saved as "user", over
+            // the user's, so such a name gets a copy of the default which is never written and never listed
+            if( aName != DEFAULT_THEME )
+            {
+                auto copy = std::make_unique<COLOR_SETTINGS>(
+                        *m_color_settings.at( COLOR_SETTINGS::DefaultBuiltinTheme() ) );
+                copy->SetReadOnly( true );
+                return m_missingColorSettings.emplace( aName, std::move( copy ) ).first->second.get();
+            }
+
             ret = registerColorSettings( aName );
             // A theme made here (the 3D viewer's "user", on a new configuration) starts from the build's default
             *ret = *m_color_settings.at( COLOR_SETTINGS::DefaultBuiltinTheme() );
@@ -378,12 +392,15 @@ public:
 };
 
 
-COLOR_SETTINGS* SETTINGS_MANAGER::registerColorSettings( const wxString& aName, bool aAbsolutePath )
+COLOR_SETTINGS* SETTINGS_MANAGER::registerColorSettings( const wxString& aName, bool aAbsolutePath, bool aReadOnly )
 {
     if( !m_color_settings.count( aName ) )
     {
-        COLOR_SETTINGS* colorSettings = RegisterSettings( new COLOR_SETTINGS( aName, aAbsolutePath ) );
-        m_color_settings[aName] = colorSettings;
+        COLOR_SETTINGS* colorSettings = new COLOR_SETTINGS( aName, aAbsolutePath );
+
+        // Before it is loaded, or bringing an older theme up to date writes over it
+        colorSettings->SetReadOnly( aReadOnly );
+        m_color_settings[aName] = RegisterSettings( colorSettings );
     }
 
     return m_color_settings.at( aName );
@@ -454,8 +471,7 @@ void SETTINGS_MANAGER::loadAllColorSettings()
     JSON_DIR_TRAVERSER readOnlyLoader(
             [&]( const wxFileName& aFilename )
             {
-                COLOR_SETTINGS* settings = registerColorSettings( aFilename.GetFullPath(), true );
-                settings->SetReadOnly( true );
+                registerColorSettings( aFilename.GetFullPath(), true, true );
             } );
 
     if( system_colors_dir.IsOpened() )
