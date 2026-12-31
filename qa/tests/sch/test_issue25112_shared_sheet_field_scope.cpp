@@ -816,6 +816,18 @@ BOOST_AUTO_TEST_CASE( EscapedExpressionsRemainLiteralInDisplayAndExport )
 }
 
 
+BOOST_AUTO_TEST_CASE( DroppedTabsAndLineBreaksKeepWordsApart )
+{
+    m_model.SetValue( 0, 3, wxS( "one\ttwo\nthree\r\nfour\rfive" ) );
+
+    BOM_FMT_PRESET format;
+    format.keepTabs = false;
+    format.keepLineBreaks = false;
+
+    BOOST_CHECK( m_model.Export( format ).Contains( wxS( "one two three four five" ) ) );
+}
+
+
 BOOST_AUTO_TEST_CASE( StagedVariableCyclesRemainBounded )
 {
     m_model.SetValue( 0, 1, wxS( "${PartNumber}" ) );
