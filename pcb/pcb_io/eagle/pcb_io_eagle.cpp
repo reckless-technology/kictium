@@ -46,6 +46,7 @@ Load() TODO's
 
 */
 
+#include <algorithm>
 #include <set>
 
 #include <wx/string.h>
@@ -654,6 +655,13 @@ void PCB_IO_EAGLE::loadLayerDefs( wxXmlNode* aLayers )
 
         layerNode = layerNode->GetNext();
     }
+
+    // The stackup order is the Eagle layer number, not the order the <layer> elements appear in
+    std::ranges::sort( cu, {},
+                       []( const ELAYER& aLayer )
+                       {
+                           return aLayer.number;
+                       } );
 
     // establish cu layer map:
     int ki_layer_count = 0;

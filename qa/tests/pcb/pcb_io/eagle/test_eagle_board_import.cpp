@@ -34,8 +34,13 @@
 #include <netinfo.h>
 #include <pcb_text.h>
 #include <pcb_track.h>
+#include <qa_utils/file_utils.h>
 
+#include <fstream>
 #include <map>
+#include <set>
+#include <sstream>
+#include <tuple>
 #include <vector>
 #include <wx/filename.h>
 
@@ -319,6 +324,84 @@ BOOST_AUTO_TEST_CASE( UserLayerMapping )
                                          + std::to_string( it->second ) );
         }
     }
+}
+
+
+/**
+ * The stackup order of an Eagle board is the layer number, not the order of the <layer> elements: with
+ * Bottom defined ahead of Top, every track stays on the layer it had.
+ */
+BOOST_AUTO_TEST_CASE( CopperLayerOrderIndependent )
+{
+    const std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "plugins/eagle/test_eagle_23016/test_eagle.brd";
+
+    std::ifstream in( dataPath );
+    BOOST_REQUIRE_MESSAGE( in, "Test board file not found: " + dataPath );
+
+    std::stringstream buffer;
+    buffer << in.rdbuf();
+    std::string content = buffer.str();
+
+    const std::string topDefinition = "<layer number=\"1\" name=\"Top\" color=\"4\" fill=\"1\" visible=\"no\" "
+                                      "active=\"yes\"/>\n";
+    const std::string bottomDefinition = "<layer number=\"16\" name=\"Bottom\" color=\"1\" fill=\"1\" "
+                                         "visible=\"yes\" active=\"yes\"/>\n";
+
+    const size_t position = content.find( topDefinition + bottomDefinition );
+    BOOST_REQUIRE( position != std::string::npos );
+    content.replace( position, topDefinition.size() + bottomDefinition.size(), bottomDefinition + topDefinition );
+
+    KI_TEST::SCOPED_TEMP_DIR directory( wxS( "eagle_layer_order" ) );
+    const std::string        shuffledPath = ( directory.Path() / "shuffled.brd" ).string();
+
+    std::ofstream( shuffledPath, std::ios::binary ) << content;
+
+    // Endpoints and layer of every track
+    using TRACE = std::tuple<int, int, int, int, int>;
+
+    auto loadTraces = []( const std::string& aPath )
+    {
+        PCB_IO_EAGLE eaglePlugin;
+
+        // What Auto-Match Layers does
+        eaglePlugin.RegisterCallback(
+                []( const std::vector<INPUT_LAYER_DESC>& aDescriptions )
+                {
+                    std::map<wxString, PCB_LAYER_ID> layerMap;
+
+                    for( const INPUT_LAYER_DESC& description : aDescriptions )
+                        layerMap.emplace( description.Name, description.AutoMapLayer );
+
+                    return layerMap;
+                } );
+
+        std::unique_ptr<BOARD> board = eaglePlugin.LoadBoard( aPath );
+        BOOST_REQUIRE( board );
+
+        std::multiset<TRACE> traces;
+
+        for( PCB_TRACK* track : board->Tracks() )
+        {
+            if( track->Type() == PCB_TRACE_T )
+            {
+                traces.emplace( track->GetStart().x, track->GetStart().y, track->GetEnd().x, track->GetEnd().y,
+                                track->GetLayer() );
+            }
+        }
+
+        return traces;
+    };
+
+    const std::multiset<TRACE> expected = loadTraces( dataPath );
+    const std::multiset<TRACE> shuffled = loadTraces( shuffledPath );
+
+    BOOST_REQUIRE( !expected.empty() );
+    BOOST_CHECK_EQUAL( std::count_if( shuffled.begin(), shuffled.end(),
+                                      [&]( const TRACE& aTrace )
+                                      {
+                                          return !expected.contains( aTrace );
+                                      } ),
+                       0 );
 }
 
 
