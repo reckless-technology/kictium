@@ -789,9 +789,12 @@ bool TOOL_MANAGER::dispatchInternal( TOOL_EVENT& aEvent )
             auto resumed = st->cofunc;
 
             setActiveState( st );
-            bool end = !st->cofunc->Resume();
+            bool end = !resumed->Resume();
 
-            if( end )
+            // A handler can start another handler of its own tool while it runs.  The live coroutine is then not the
+            // one which returned, and is left alone: deleting a suspended coroutine frees its stack without unwinding
+            // it, and whatever it registered elsewhere is left dangling.  finishTool() drops the ended one later
+            if( end && st->cofunc == resumed )
             {
                 it = finishTool( st );
                 increment = false;
@@ -1063,7 +1066,13 @@ TOOL_MANAGER::ID_LIST::iterator TOOL_MANAGER::finishTool( TOOL_STATE* aState )
 {
     auto it = std::find( m_activeTools.begin(), m_activeTools.end(), aState->theTool->GetId() );
 
-    if( !aState->Pop() )
+    bool wasRestored = aState->Pop();
+
+    // A context restored from under a nested one may have ended while it was set aside
+    while( wasRestored && aState->cofunc && !aState->cofunc->Running() )
+        wasRestored = aState->Pop();
+
+    if( !wasRestored )
     {
         // Deactivate the tool if there are no other contexts saved on the stack
         if( it != m_activeTools.end() )

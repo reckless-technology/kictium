@@ -106,7 +106,7 @@ def case( session, arguments ):
     session.wait_for_pixel( *FILTER_FOOTPRINTS_CORNER, CHECKED, 'Footprints to be checked' )
     session.wait_idle()
     nothing_selected = session.capture( 'nothing_selected_taken', session.region( 'properties' ) )
-    session.drag( 115, 598, 225, 640 )
+    session.drag( 128, 585, 225, 640 )
     session.wait_for_change( session.region( 'properties' ), nothing_selected )
     session.wait_idle()
     session.key( 'm', 's' )
