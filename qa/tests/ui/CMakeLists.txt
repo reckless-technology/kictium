@@ -305,8 +305,8 @@ kicad_add_ui_test( ui_board_insight_hover_first_motion case_board_insight_hover_
 
 # Checks of the suite's own code, which start no editor: a case imports only ui_common and the harness (#856), the
 # harness's relative luminance equals sRGB's for every 8-bit color, and the harness fails a case whose editor reported
-# its kept history text differing from the board (#897), and a wait on the editor that expires records its threads
-# (#739)
+# its kept history text differing from the board (#897), and an expired wait on the editor or the screen records the
+# editor's threads (#739)
 add_test( NAME ui_case_imports COMMAND ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/check_case_imports.py )
 add_test( NAME ui_history_text_scan
           COMMAND ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/check_history_text_scan.py )

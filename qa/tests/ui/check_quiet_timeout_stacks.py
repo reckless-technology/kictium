@@ -15,10 +15,11 @@
 #
 # SPDX-License-Identifier: GPL-3.0-only
 """
-When a wait on the editor expires, the harness records what the editor's threads were doing (#739). This checks that
-with a process of its own in the editor's place, one with two threads that never goes quiet: the failure names a file
-that lists both threads and, where gdb is installed and may attach, their call stacks. And where nothing can be
-recorded the failure is still the wait's own, with nothing else raised in its place.
+When a wait on the editor or on the screen expires, the harness records what the editor's threads were doing (#739).
+This checks that with a process of its own in the editor's place, one with two threads: the failure names a file that
+lists both threads and, where gdb is installed and may attach, their call stacks. Each expired wait of a case has its
+own file, up to three. And where nothing can be recorded the failure is still the wait's own, with nothing else raised
+in its place.
 """
 
 import os
@@ -44,21 +45,44 @@ def may_trace():
         return True
 
 
-def expired_wait( editor, directory ):
-    """The message of a wait that expires, on a session that has only what _wait_for_editor() reads."""
+def stand_in_session( editor, directory ):
+    """A session that has only what the waits read, with a screen that never settles."""
     session = object.__new__( harness.UiSession )
     session.editor = editor
     session.output_dir = directory
     session.case_name = 'stand_in'
     session.captures = []
-    session.grab = lambda region: b''
+    session.stack_records = 0
+    session.grab = lambda region: os.urandom( 8 )
+    return session
 
+
+def expired_wait( session, kind ):
+    """The message of a wait that expires: 'editor' for the waits on the editor, 'screen' for wait_idle()."""
     try:
-        session._wait_for_editor( lambda: False, 0, 'the stand-in to go quiet', 0.01, {} )
+        if kind == 'editor':
+            session._wait_for_editor( lambda: False, 0, 'the stand-in to go quiet', 0.01, {} )
+        else:
+            session.wait_idle( timeout = 0, interval = 0.01 )
     except harness.CaseFailure as failure:
         return str( failure )
 
     raise AssertionError( 'the wait did not expire' )
+
+
+def check_record( message, path ):
+    """The failure names the file, and the file holds both of the stand-in's threads."""
+    assert 'timed out' in message and path in message, message
+
+    with open( path ) as handle:
+        stacks = handle.read()
+
+    assert stacks.count( ', ticks ' ) == 2, stacks
+
+    if shutil.which( 'gdb' ) and may_trace():
+        assert stacks.count( '\n#0 ' ) == 2, stacks
+    else:
+        print( 'no call stacks checked: gdb is missing or tracing is not allowed here' )
 
 
 def main():
@@ -68,35 +92,37 @@ def main():
         editor = subprocess.Popen( [ sys.executable, '-c', STAND_IN ], stdout = subprocess.PIPE, text = True,
                                    preexec_fn = harness.die_with_harness() )
 
+        def path( name ):
+            return os.path.join( directory, 'stand_in.%s.txt' % name )
+
         try:
             assert editor.stdout.readline().strip() == 'ready'
-            message = expired_wait( editor, directory )
-            path = os.path.join( directory, 'stand_in.quiet_timeout.stacks.txt' )
-            assert 'timed out' in message and path in message, message
 
-            with open( path ) as handle:
-                stacks = handle.read()
+            # every expired wait of a case keeps its own file, and the fourth records none
+            session = stand_in_session( editor, directory )
+            check_record( expired_wait( session, 'editor' ), path( 'quiet_timeout.stacks-1' ) )
+            check_record( expired_wait( session, 'screen' ), path( 'idle_timeout.stacks-2' ) )
+            check_record( expired_wait( session, 'editor' ), path( 'quiet_timeout.stacks-3' ) )
+            recorded = sorted( os.listdir( directory ) )
 
-            assert stacks.count( ', ticks ' ) == 2, stacks
+            for kind in ( 'editor', 'screen' ):
+                message = expired_wait( session, kind )
+                assert 'timed out' in message and 'threads: not recorded' in message, message
 
-            if shutil.which( 'gdb' ) and may_trace():
-                assert stacks.count( '\n#0 ' ) == 2, stacks
-            else:
-                print( 'no call stacks checked: gdb is missing or tracing is not allowed here' )
+            assert sorted( os.listdir( directory ) ) == recorded
 
             # the file cannot be written: something else already has its name
-            os.remove( path )
-            os.mkdir( path )
-            message = expired_wait( editor, directory )
+            os.mkdir( path( 'idle_timeout.stacks-1' ) )
+            message = expired_wait( stand_in_session( editor, directory ), 'screen' )
             assert 'timed out' in message and 'threads: not recorded' in message, message
         finally:
             editor.kill()
             editor.wait()
 
         # the editor has already gone: there are no threads to read
-        os.rmdir( path )
-        message = expired_wait( editor, directory )
-        assert 'timed out' in message and 'threads: not recorded' in message, message
+        for kind in ( 'editor', 'screen' ):
+            message = expired_wait( stand_in_session( editor, directory ), kind )
+            assert 'timed out' in message and 'threads: not recorded' in message, message
 
     print( 'PASS' )
 
