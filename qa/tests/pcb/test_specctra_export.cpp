@@ -25,9 +25,11 @@
 #include <sstream>
 #include <string>
 #include <system_error>
+#include <vector>
 
 #include <board.h>
 #include <board_commit.h>
+#include <board_design_settings.h>
 #include <footprint.h>
 #include <layer_ids.h>
 #include <locale_io.h>
@@ -387,6 +389,79 @@ BOOST_AUTO_TEST_CASE( SpecctraExportReporterCapturesOutlineWarning )
 }
 
 
+namespace
+{
+// A square board of the given size at an offset, with its outline on Edge.Cuts
+std::unique_ptr<BOARD> makeSquareBoard( const VECTOR2I& aOrigin, int aSide )
+{
+    auto       board = std::make_unique<BOARD>();
+    PCB_SHAPE* outline = new PCB_SHAPE( board.get(), SHAPE_T::RECTANGLE );
+
+    outline->SetStart( aOrigin );
+    outline->SetEnd( aOrigin + VECTOR2I( aSide, aSide ) );
+    outline->SetLayer( Edge_Cuts );
+    board->Add( outline );
+
+    return board;
+}
+
+
+// Every "(name ...)" list in a DSN file, with its parentheses balanced
+std::vector<std::string> dsnLists( const std::string& aText, const std::string& aName )
+{
+    std::vector<std::string> lists;
+
+    for( size_t start = aText.find( "(" + aName ); start != std::string::npos;
+         start = aText.find( "(" + aName, start + 1 ) )
+    {
+        int    depth = 0;
+        size_t end = start;
+
+        do
+        {
+            if( aText[end] == '(' )
+                ++depth;
+            else if( aText[end] == ')' )
+                --depth;
+
+            ++end;
+        } while( depth > 0 && end < aText.size() );
+
+        lists.push_back( aText.substr( start, end - start ) );
+    }
+
+    return lists;
+}
+
+
+// The bounding box, in micrometres, of the points which follow the layer name and aperture width of a polygon
+BOX2D dsnPolygonBox( const std::string& aList )
+{
+    std::istringstream words( aList.substr( aList.find( "(polygon" ) + 8 ) );
+    std::string        layer;
+    double             width = 0;
+    double             x = 0;
+    double             y = 0;
+    BOX2D              box;
+    bool               isFirst = true;
+
+    words >> layer >> width;
+
+    while( words >> x >> y )
+    {
+        if( isFirst )
+            box = BOX2D( VECTOR2D( x, y ), VECTOR2D( 0, 0 ) );
+        else
+            box.Merge( VECTOR2D( x, y ) );
+
+        isFirst = false;
+    }
+
+    return box;
+}
+} // namespace
+
+
 // Coordinates are written to the nanometre the board holds, not rounded to six digits
 BOOST_AUTO_TEST_CASE( SpecctraExportKeepsCoordinatePrecision )
 {
@@ -410,4 +485,157 @@ BOOST_AUTO_TEST_CASE( SpecctraExportKeepsCoordinatePrecision )
     const std::string dsn = slurp( out.Path() );
 
     BOOST_CHECK( dsn.find( "165647.545 -100123.456  167647.545 -100123.456" ) != std::string::npos );
+}
+
+
+// A zone's windows are the areas where the board's rules forbid it to fill, whether or not it is filled
+BOOST_AUTO_TEST_CASE( SpecctraExportZoneWindowsAreTheNoFillRuleAreas )
+{
+    LOCALE_IO toggle;
+
+    std::unique_ptr<BOARD> board = makeSquareBoard( VECTOR2I( 0, 0 ), 30000000 );
+
+    auto addZone = [&]( int aFrom, int aTo, bool aIsNoFillRuleArea )
+    {
+        ZONE* zone = new ZONE( board.get() );
+        zone->SetLayer( F_Cu );
+        zone->AppendCorner( VECTOR2I( aFrom, aFrom ), -1 );
+        zone->AppendCorner( VECTOR2I( aTo, aFrom ), -1 );
+        zone->AppendCorner( VECTOR2I( aTo, aTo ), -1 );
+        zone->AppendCorner( VECTOR2I( aFrom, aTo ), -1 );
+
+        if( aIsNoFillRuleArea )
+        {
+            zone->SetIsRuleArea( true );
+            zone->SetDoNotAllowZoneFills( true );
+            zone->SetDoNotAllowTracks( false );
+            zone->SetDoNotAllowVias( false );
+        }
+
+        board->Add( zone );
+        return zone;
+    };
+
+    addZone( 2000000, 20000000, false );
+    addZone( 10000000, 25000000, true );
+
+    TEMP_FILE out( wxS( "kicad_specctra_windows_" ) );
+    BOOST_REQUIRE_NO_THROW( ExportBoardToSpecctraFile( board.get(), out.Str() ) );
+
+    const std::vector<std::string> windows = dsnLists( slurp( out.Path() ), "window" );
+
+    // Only where the rule area overlaps the zone
+    BOOST_REQUIRE_EQUAL( windows.size(), 1 );
+
+    const BOX2D box = dsnPolygonBox( windows.front() );
+
+    BOOST_CHECK_CLOSE( box.GetLeft(), 10000.0, 0.001 );
+    BOOST_CHECK_CLOSE( box.GetRight(), 20000.0, 0.001 );
+    BOOST_CHECK_CLOSE( box.GetTop(), -20000.0, 0.001 );
+    BOOST_CHECK_CLOSE( box.GetBottom(), -10000.0, 0.001 );
+}
+
+
+// A zone of another net which fills first is a window in the zone below, or a router would hold what is under it
+// connected to that zone
+BOOST_AUTO_TEST_CASE( SpecctraExportZoneWindowsCutOutHigherPriorityNets )
+{
+    LOCALE_IO toggle;
+
+    std::unique_ptr<BOARD> board = makeSquareBoard( VECTOR2I( 0, 0 ), 30000000 );
+    board->SetCopperLayerCount( 2 );
+
+    NETINFO_ITEM* ground = new NETINFO_ITEM( board.get(), wxS( "GND" ), 1 );
+    NETINFO_ITEM* supply = new NETINFO_ITEM( board.get(), wxS( "VCC" ), 2 );
+    board->Add( ground );
+    board->Add( supply );
+
+    std::vector<ZONE*> zones;
+
+    auto addZone = [&]( PCB_LAYER_ID aLayer, NETINFO_ITEM* aNet, unsigned aPriority, int aFrom, int aTo )
+    {
+        ZONE* zone = new ZONE( board.get() );
+        zone->SetLayer( aLayer );
+        zone->SetNet( aNet );
+        zone->SetAssignedPriority( aPriority );
+        zone->AppendCorner( VECTOR2I( aFrom, aFrom ), -1 );
+        zone->AppendCorner( VECTOR2I( aTo, aFrom ), -1 );
+        zone->AppendCorner( VECTOR2I( aTo, aTo ), -1 );
+        zone->AppendCorner( VECTOR2I( aFrom, aTo ), -1 );
+        board->Add( zone );
+        zones.push_back( zone );
+    };
+
+    addZone( F_Cu, ground, 0, 1000000, 29000000 );
+    addZone( F_Cu, supply, 2, 5000000, 10000000 );
+    addZone( F_Cu, ground, 1, 15000000, 20000000 );
+    addZone( B_Cu, ground, 0, 1000000, 29000000 );
+
+    for( bool isFilled : { false, true } )
+    {
+        if( isFilled )
+        {
+            for( ZONE* zone : zones )
+            {
+                zone->SetFilledPolysList( zone->GetFirstLayer(), *zone->Outline() );
+                zone->SetIsFilled( true );
+            }
+        }
+
+        TEMP_FILE out( wxS( "kicad_specctra_priority_" ) );
+        BOOST_REQUIRE_NO_THROW( ExportBoardToSpecctraFile( board.get(), out.Str() ) );
+
+        const std::string dsn = slurp( out.Path() );
+        int               windowed = 0;
+
+        for( const std::string& wire : dsnLists( dsn, "wire" ) )
+        {
+            const std::vector<std::string> windows = dsnLists( wire, "window" );
+
+            if( windows.empty() )
+                continue;
+
+            ++windowed;
+            BOOST_CHECK( wire.find( "(net GND)" ) != std::string::npos );
+            BOOST_CHECK( wire.find( "F.Cu" ) != std::string::npos );
+            BOOST_REQUIRE_EQUAL( windows.size(), 1 );
+
+            const BOX2D box = dsnPolygonBox( windows.front() );
+
+            BOOST_CHECK_CLOSE( box.GetLeft(), 5000.0, 0.001 );
+            BOOST_CHECK_CLOSE( box.GetRight(), 10000.0, 0.001 );
+        }
+
+        BOOST_CHECK_EQUAL( windowed, 1 );
+    }
+}
+
+
+// The router is told to stay the board's copper to edge clearance away from the outline
+BOOST_AUTO_TEST_CASE( SpecctraExportKeepsClearOfTheBoardEdge )
+{
+    LOCALE_IO toggle;
+
+    std::unique_ptr<BOARD> board = makeSquareBoard( VECTOR2I( 0, 0 ), 30000000 );
+    board->GetDesignSettings().m_CopperEdgeClearance = 800000;
+
+    TEMP_FILE out( wxS( "kicad_specctra_edge_" ) );
+    BOOST_REQUIRE_NO_THROW( ExportBoardToSpecctraFile( board.get(), out.Str() ) );
+
+    const std::vector<std::string> keepouts = dsnLists( slurp( out.Path() ), "keepout" );
+
+    // One along each side, reaching the clearance to either side of it
+    BOOST_REQUIRE_EQUAL( keepouts.size(), 4 );
+
+    BOX2D all = dsnPolygonBox( keepouts.front() );
+
+    for( const std::string& keepout : keepouts )
+        all.Merge( dsnPolygonBox( keepout ) );
+
+    BOOST_CHECK_CLOSE( all.GetLeft(), -800.0, 1.0 );
+    BOOST_CHECK_CLOSE( all.GetRight(), 30800.0, 1.0 );
+
+    board->GetDesignSettings().m_CopperEdgeClearance = 0;
+    BOOST_REQUIRE_NO_THROW( ExportBoardToSpecctraFile( board.get(), out.Str() ) );
+    BOOST_CHECK( dsnLists( slurp( out.Path() ), "keepout" ).empty() );
 }

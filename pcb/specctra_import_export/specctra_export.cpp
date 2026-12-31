@@ -1241,7 +1241,7 @@ PADSTACK* SPECCTRA_DB::makeVia( const PCB_VIA* aVia )
 }
 
 
-void SPECCTRA_DB::fillBOUNDARY( BOARD* aBoard [[maybe_unused]], BOUNDARY* boundary )
+void SPECCTRA_DB::fillBOUNDARY( BOARD* aBoard, BOUNDARY* boundary )
 {
     for( int cnt = 0; cnt < m_brd_outlines.OutlineCount(); cnt++ ) // Should be one outline
     {
@@ -1284,6 +1284,44 @@ void SPECCTRA_DB::fillBOUNDARY( BOARD* aBoard [[maybe_unused]], BOUNDARY* bounda
             VECTOR2I pos( hole.CPoint( 0 ).x, hole.CPoint( 0 ).y );
             poly_ko->AppendPoint( mapPt( pos ) );
         }
+    }
+
+    // The router knows the boundary but not the board's copper to edge clearance, so keep its copper that far
+    // from every edge with a keepout along each one.  Too small a clearance would only make useless slivers
+    const int edgeClearance = aBoard->GetDesignSettings().m_CopperEdgeClearance;
+
+    if( edgeClearance <= pcbIUScale.mmToIU( 0.01 ) )
+        return;
+
+    auto addEdgeKeepouts = [&]( const SHAPE_LINE_CHAIN& aChain )
+    {
+        for( int ii = 0; ii < aChain.SegmentCount(); ii++ )
+        {
+            const SEG      edge = aChain.CSegment( ii );
+            SHAPE_POLY_SET buffer;
+
+            TransformOvalToPolygon( buffer, edge.A, edge.B, 2 * edgeClearance, ARC_LOW_DEF, ERROR_OUTSIDE, 4 );
+
+            KEEPOUT* keepout = new KEEPOUT( nullptr, T_keepout );
+            PATH*    poly_ko = new PATH( nullptr, T_polygon );
+
+            keepout->SetShape( poly_ko );
+            poly_ko->SetLayerId( "signal" );
+            m_pcb->m_structure->m_keepouts.push_back( keepout );
+
+            const SHAPE_LINE_CHAIN& oval = buffer.COutline( 0 );
+
+            for( int jj = 0; jj <= oval.PointCount(); jj++ )
+                poly_ko->AppendPoint( mapPt( oval.CPoint( jj % oval.PointCount() ) ) );
+        }
+    };
+
+    for( int cnt = 0; cnt < m_brd_outlines.OutlineCount(); cnt++ )
+    {
+        addEdgeKeepouts( m_brd_outlines.COutline( cnt ) );
+
+        for( int ii = 0; ii < m_brd_outlines.HoleCount( cnt ); ii++ )
+            addEdgeKeepouts( m_brd_outlines.CHole( cnt, ii ) );
     }
 }
 
@@ -1418,7 +1456,9 @@ void SPECCTRA_DB::FromBOARD( BOARD* aBoard )
 
     //-----<zones (not keepout areas) become wiring polygons>-----------------------
     // Specctra treats (plane ...) as pins; export copper zones as (wire (polygon ...))
-    // instead. Top-level polygon = fractured zone outline; windows = outline − fill.
+    // instead. Top-level polygon = fractured zone outline; windows = where rule areas forbid
+    // zone fill, and where a zone of another net fills first.  The present fill is no guide: it
+    // is redone around whatever the router adds.
     {
         int     netlessZones = 0;
         WIRING* wiring = m_pcb->m_wiring;
@@ -1476,16 +1516,49 @@ void SPECCTRA_DB::FromBOARD( BOARD* aBoard )
                 mainPolygon->layer_id = layerId;
                 appendClosedChain( mainPolygon, zoneOutlineFractured.COutline( 0 ) );
 
-                SHAPE_POLY_SET* zoneFill = zone->GetFill( layer );
+                SHAPE_POLY_SET cutouts;
 
-                if( !zoneFill || zoneFill->IsEmpty() )
-                    continue;
+                auto addNoFillArea = [&]( const ZONE* aArea )
+                {
+                    if( aArea->GetIsRuleArea() && aArea->GetDoNotAllowZoneFills() && aArea->IsOnLayer( layer ) )
+                        cutouts.Append( *aArea->Outline() );
+                };
 
-                SHAPE_POLY_SET fill( *zoneFill );
-                fill.Unfracture();
+                for( const ZONE* area : aBoard->Zones() )
+                    addNoFillArea( area );
 
-                SHAPE_POLY_SET cutouts( *zoneOutline );
-                cutouts.BooleanSubtract( fill );
+                for( const FOOTPRINT* footprint : aBoard->Footprints() )
+                {
+                    for( const ZONE* area : footprint->Zones() )
+                        addNoFillArea( area );
+                }
+
+                // A zone of another net which fills first, as the filler decides it, takes its outline out of this
+                // one: a router would otherwise hold a via under it connected to this polygon.  Teardrops are such
+                // zones to the filler, and here
+                auto addOtherNetZone = [&]( const ZONE* aOther )
+                {
+                    if( aOther != zone && !aOther->GetIsRuleArea() && aOther->IsOnLayer( layer )
+                        && !aOther->SameNet( zone ) && aOther->HigherPriority( zone ) )
+                    {
+                        cutouts.Append( *aOther->Outline() );
+                    }
+                };
+
+                for( const ZONE* other : aBoard->Zones() )
+                    addOtherNetZone( other );
+
+                for( const FOOTPRINT* footprint : aBoard->Footprints() )
+                {
+                    for( const ZONE* other : footprint->Zones() )
+                        addOtherNetZone( other );
+                }
+
+                // Overlapping areas merge, and only what lies on the zone is a window in it.  A window is one
+                // outline, so a hole in an area is cut open into it
+                cutouts.Simplify();
+                cutouts.BooleanIntersection( *zoneOutline );
+                cutouts.Fracture();
 
                 for( int c = 0; c < cutouts.OutlineCount(); c++ )
                 {
