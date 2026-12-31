@@ -18,6 +18,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <algorithm>
+
 #include <io/easyeda/easyeda_parser_structs.h>
 #include <pcb_io/easyeda/pcb_io_easyeda_plugin.h>
 #include <pcb_io/easyeda/pcb_io_easyeda_parser.h>
@@ -165,8 +167,9 @@ void PCB_IO_EASYEDA::loadBoard( const wxString& aFileName, BOARD& aBoard, bool a
 
         EASYEDA::DOCUMENT_PCB pcbDoc = js.get<EASYEDA::DOCUMENT_PCB>();
 
+        // LayerToKi maps Inner1 to Inner30 to copper, which fills the 32 layers a board can have
         const int innerStart = 21;
-        const int innerEnd = 52;
+        const int innerEnd = 50;
 
         int                              maxLayer = innerStart;
         std::map<PCB_LAYER_ID, wxString> layerNames;
@@ -179,12 +182,15 @@ void PCB_IO_EASYEDA::loadBoard( const wxString& aFileName, BOARD& aBoard, bool a
             bool          enabled = parts[5] != wxS( "false" );
 
             if( layerId >= innerStart && layerId <= innerEnd && enabled )
-                maxLayer = layerId + 1;
+                maxLayer = std::max( maxLayer, layerId + 1 );
 
             layerNames[parser.LayerToKi( parts[0] )] = layerName;
         }
 
-        m_board->SetCopperLayerCount( 2 + maxLayer - innerStart );
+        const int copperCount = 2 + maxLayer - innerStart;
+
+        // A board holds an even number of copper layers, so an odd stackup gets an empty inner layer
+        m_board->SetCopperLayerCount( copperCount + copperCount % 2 );
 
         for( auto& [klayer, name] : layerNames )
             m_board->SetLayerName( klayer, name );
