@@ -378,6 +378,10 @@ void BOARD_COMMIT::Push( const wxString& aMessage, int aCommitFlags )
                         return;
                     }
 
+                    // These are on copper layers but are never copper, so none can be in a teardrop's way
+                    if( aItem->Type() == PCB_REFERENCE_IMAGE_T || aItem->Type() == PCB_POINT_T )
+                        return;
+
                     // A group and its members can both be in the commit.
                     if( ( aItem->GetLayerSet() & LSET::AllCuMask() ).any() && dirtyCopperSeen.insert( aItem ).second )
                     {
