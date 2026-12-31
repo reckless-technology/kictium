@@ -142,4 +142,26 @@ BOOST_AUTO_TEST_CASE( ZonesWithOneIdentifierFinishFilling )
 }
 
 
+// With one identifier, neither of two zones of one priority outranked the other, so both poured over the overlap
+BOOST_AUTO_TEST_CASE( ZonesWithOneIdentifierDoNotShortTheirNets )
+{
+    BOARD board;
+    ZONE* first = addSquareZone( board, wxS( "first" ), 0 );
+    ZONE* second = addSquareZone( board, wxS( "second" ), 10 );
+
+    const_cast<KIID&>( second->m_Uuid ) = first->m_Uuid;
+
+    BOOST_CHECK( first->HigherPriority( second ) != second->HigherPriority( first ) );
+
+    DEADLINE_REPORTER reporter;
+    ZONE_FILLER       filler( &board, nullptr );
+    filler.SetProgressReporter( &reporter );
+    BOOST_REQUIRE( filler.Fill( board.Zones() ) );
+
+    SHAPE_POLY_SET overlap = *first->GetFilledPolysList( F_Cu );
+    overlap.BooleanIntersection( *second->GetFilledPolysList( F_Cu ) );
+    BOOST_CHECK_EQUAL( overlap.OutlineCount(), 0 );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
