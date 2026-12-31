@@ -1330,6 +1330,45 @@ BOOST_AUTO_TEST_CASE( ClosedOutlineWithoutFillIsAPolygon )
 }
 
 
+/// An outline of only two different points has no area: it is a line, whatever its fill, and however many times a
+/// point is repeated (#1183; the BC307 of demos/pic_programmer)
+BOOST_AUTO_TEST_CASE( FilledOutlineOfTwoDifferentPointsIsALine )
+{
+    const VECTOR2I top( 0, 19050 );
+    const VECTOR2I bottom( 0, -19050 );
+
+    for( const std::vector<VECTOR2I>& points :
+         { std::vector<VECTOR2I>{ top, bottom, bottom }, std::vector<VECTOR2I>{ top, top, bottom },
+           std::vector<VECTOR2I>{ top, bottom, top } } )
+    {
+        std::unique_ptr<LIB_SYMBOL> symbol = std::make_unique<LIB_SYMBOL>( wxS( "Bar" ) );
+        SCH_SHAPE*                  bar = new SCH_SHAPE( SHAPE_T::POLY, LAYER_DEVICE );
+
+        for( const VECTOR2I& point : points )
+            bar->AddPoint( point );
+
+        bar->SetStroke( STROKE_PARAMS( 2540, LINE_STYLE::SOLID ) );
+        bar->SetFillMode( FILL_T::FILLED_SHAPE );
+        symbol->AddDrawItem( bar, false );
+
+        WRITTEN_LIBRARY written( *symbol );
+        int             lines = 0;
+        int             others = 0;
+
+        for( const LIBRARY_RECORD& record : streamRecords( *written.m_file, { "Bar", "Data" } ) )
+        {
+            if( record.Record() == 13 )
+                lines++;
+            else if( record.Record() == 6 || record.Record() == 7 )
+                others++;
+        }
+
+        BOOST_CHECK_EQUAL( lines, 1 );
+        BOOST_CHECK_EQUAL( others, 0 );
+    }
+}
+
+
 /// Altium's rectangle runs from its location, the lower left corner, to its corner, the upper right. The writer
 /// wrote KiCad's start and end as they were, so a rectangle drawn from its upper right came out inside out.
 BOOST_AUTO_TEST_CASE( RectanglesRunFromLowerLeftToUpperRightAsAltiumsDo )
