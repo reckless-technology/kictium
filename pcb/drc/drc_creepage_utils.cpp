@@ -19,6 +19,7 @@
 #include <optional>
 
 #include "drc/drc_creepage_utils.h"
+#include <drc/drc_task_wait.h>
 
 #include <geometry/intersection.h>
 #include <geometry/shape_ellipse.h>
@@ -2868,11 +2869,7 @@ void CREEPAGE_GRAPH::GeneratePaths( double aMaxWeight, PCB_LAYER_ID aLayer, cons
     {
         auto ret = tp.submit_loop( 0, parentEntries.size(), searchParent );
 
-        for( auto& r : ret )
-        {
-            if( r.valid() )
-                r.wait();
-        }
+        WaitForDrcTasks( ret );
     }
     else
     {
@@ -3011,17 +3008,7 @@ void CREEPAGE_GRAPH::GeneratePaths( double aMaxWeight, PCB_LAYER_ID aLayer, cons
     {
         auto ret = tp.submit_loop( 0, work_items.size(), processWorkItems );
 
-        for( size_t ii = 0; ii < ret.size(); ii++ )
-        {
-            auto& r = ret[ii];
-
-            if( !r.valid() )
-                continue;
-
-            while( r.wait_for( std::chrono::milliseconds( 100 ) ) != std::future_status::ready )
-            {
-            }
-        }
+        WaitForDrcTasks( ret );
     }
 
     // Clean up track entries

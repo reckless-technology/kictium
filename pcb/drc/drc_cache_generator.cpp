@@ -25,6 +25,7 @@
 #include <thread_pool.h>
 #include <zone.h>
 #include <connectivity/connectivity_data.h>
+#include <drc/drc_task_wait.h>
 #include <drc/drc_engine.h>
 #include <drc/drc_rtree.h>
 #include <drc/drc_cache_generator.h>
@@ -394,7 +395,6 @@ bool DRC_CACHE_GENERATOR::cacheZones( const std::vector<ZONE*>& aZones )
 {
     thread_pool&        tp = m_drcEngine->GetThreadPool();
     std::atomic<size_t> done( 1 );
-    std::future_status  status;
 
     std::vector<std::future<size_t>> returns;
 
@@ -454,16 +454,11 @@ bool DRC_CACHE_GENERATOR::cacheZones( const std::vector<ZONE*>& aZones )
 
     done.store( 1 );
 
-    for( const std::future<size_t>& ret : returns )
-    {
-        status = ret.wait_for( std::chrono::milliseconds( DRC_PROGRESS_INTERVAL_MS ) );
-
-        while( status != std::future_status::ready )
-        {
-            reportProgress( done, aZones.size() );
-            status = ret.wait_for( std::chrono::milliseconds( DRC_PROGRESS_INTERVAL_MS ) );
-        }
-    }
+    WaitForDrcTasks( returns,
+                     [&]()
+                     {
+                         reportProgress( done, aZones.size() );
+                     } );
 
     return !m_drcEngine->IsCancelled();
 }

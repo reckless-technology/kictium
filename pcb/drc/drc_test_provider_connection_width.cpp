@@ -28,6 +28,7 @@
 #include <board.h>
 #include <board_connected_item.h>
 #include <board_design_settings.h>
+#include <drc/drc_task_wait.h>
 #include <drc/drc_item.h>
 #include <drc/drc_test_provider.h>
 #include <drc/drc_copper_item_tree.h>
@@ -527,16 +528,11 @@ bool DRC_TEST_PROVIDER_CONNECTION_WIDTH::Run()
                 m_drcEngine->GetPoolPriority() ) );
     }
 
-    for( auto& ret : returns )
-    {
-        std::future_status status = ret.wait_for( std::chrono::milliseconds( 250 ) );
-
-        while( status != std::future_status::ready )
-        {
-            reportProgress( done, total_effort );
-            status = ret.wait_for( std::chrono::milliseconds( 250 ) );
-        }
-    }
+    WaitForDrcTasks( returns,
+                     [&]()
+                     {
+                         reportProgress( done, total_effort );
+                     } );
 
     returns.clear();
     returns.reserve( dataset.size() * distinctMinWidths.size() );
@@ -557,16 +553,11 @@ bool DRC_TEST_PROVIDER_CONNECTION_WIDTH::Run()
         }
     }
 
-    for( auto& ret : returns )
-    {
-        std::future_status status = ret.wait_for( std::chrono::milliseconds( 250 ) );
-
-        while( status != std::future_status::ready )
-        {
-            reportProgress( done, total_effort );
-            status = ret.wait_for( std::chrono::milliseconds( 250 ) );
-        }
-    }
+    WaitForDrcTasks( returns,
+                     [&]()
+                     {
+                         reportProgress( done, total_effort );
+                     } );
 
     return true;
 }

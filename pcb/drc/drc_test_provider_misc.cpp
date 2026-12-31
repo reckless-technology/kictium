@@ -19,6 +19,7 @@
 
 #include <board_design_settings.h>
 #include <project/net_settings.h>
+#include <drc/drc_task_wait.h>
 #include <drc/drc_engine.h>
 #include <drc/drc_item.h>
 #include <drc/drc_rule.h>
@@ -401,19 +402,12 @@ void DRC_TEST_PROVIDER_MISC::testAssertions()
     thread_pool& tp = m_drcEngine->GetThreadPool();
     auto         itemFutures = tp.submit_loop( 0, itemCount, checkItem, itemCount, m_drcEngine->GetPoolPriority() );
 
-    while( itemsDone < itemCount )
-    {
-        reportProgress( itemsDone, itemCount );
-
-        if( m_drcEngine->IsCancelled() )
-            break;
-
-        itemFutures.wait_for( std::chrono::milliseconds( 250 ) );
-    }
-
-    // Join every worker before the captured locals go out of scope, whether we finished or
-    // were cancelled.
-    itemFutures.wait();
+    // Joins every worker before the captured locals go out of scope, whether we finished or were cancelled
+    WaitForDrcTasks( itemFutures,
+                     [&]()
+                     {
+                         reportProgress( itemsDone, itemCount );
+                     } );
 }
 
 

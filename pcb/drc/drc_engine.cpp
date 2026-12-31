@@ -1105,6 +1105,23 @@ void DRC_ENGINE::RunTests( EDA_UNITS aUnits, bool aReportAllTrackErrors, bool aT
 }
 
 
+wxString DRC_ENGINE::DescribeFailure( std::exception_ptr aError )
+{
+    try
+    {
+        std::rethrow_exception( aError );
+    }
+    catch( const std::exception& error )
+    {
+        return wxString::FromUTF8( error.what() );
+    }
+    catch( ... )
+    {
+        return _( "unknown error" );
+    }
+}
+
+
 void DRC_ENGINE::resetErrorLimits()
 {
     std::lock_guard<std::mutex> lock( m_errorLimitsMutex );
@@ -2636,7 +2653,20 @@ bool DRC_ENGINE::runProviderBuffered( DRC_TEST_PROVIDER* aProvider, EDA_UNITS aU
         m_isBufferingViolations = true;
     }
 
-    bool isOk = aProvider->RunTests( aUnits );
+    bool isOk = false;
+
+    try
+    {
+        isOk = aProvider->RunTests( aUnits );
+    }
+    catch( ... )
+    {
+        // What a failed provider held is partial and in no fixed order: dropped, and the next run starts clean
+        std::lock_guard<std::mutex> lock( m_errorLimitsMutex );
+        m_isBufferingViolations = false;
+        m_pendingViolations.clear();
+        throw;
+    }
 
     flushPendingViolations();
     return isOk;

@@ -29,6 +29,7 @@
 
 #include <geometry/shape_line_chain.h>
 #include <geometry/shape_poly_set.h>
+#include <drc/drc_task_wait.h>
 #include <drc/drc_item.h>
 #include <drc/drc_test_provider.h>
 
@@ -347,16 +348,11 @@ bool DRC_TEST_PROVIDER_ZONE_CONNECTIONS::Run()
             },
             0, m_drcEngine->GetPoolPriority() );
 
-    for( auto& ret : returns )
-    {
-        std::future_status status = ret.wait_for( std::chrono::milliseconds( 250 ) );
-
-        while( status != std::future_status::ready )
-        {
-            reportProgress( done, total_effort );
-            status = ret.wait_for( std::chrono::milliseconds( 250 ) );
-        }
-    }
+    WaitForDrcTasks( returns,
+                     [&]()
+                     {
+                         reportProgress( done, total_effort );
+                     } );
 
     return !m_drcEngine->IsCancelled();
 }

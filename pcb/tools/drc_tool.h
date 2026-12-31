@@ -149,9 +149,11 @@ public:
 
     /**
      * Run the DRC tests.
+     *
+     * @return empty, or what made the run fail: its results are then incomplete and the caller says so.
      */
-    void RunTests( PROGRESS_REPORTER* aProgressReporter, bool aRefillZones, bool aReportAllTrackErrors,
-                   bool aTestFootprints );
+    [[nodiscard]] wxString RunTests( PROGRESS_REPORTER* aProgressReporter, bool aRefillZones,
+                                     bool aReportAllTrackErrors, bool aTestFootprints );
 
     int PrevMarker( const TOOL_EVENT& aEvent );
     int NextMarker( const TOOL_EVENT& aEvent );

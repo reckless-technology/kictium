@@ -20,6 +20,7 @@
 #include <atomic>
 #include <common.h>
 #include <board_design_settings.h>
+#include <drc/drc_task_wait.h>
 #include <drc/drc_rtree.h>
 #include <drc/drc_engine.h>
 #include <drc/drc_item.h>
@@ -164,16 +165,11 @@ bool DRC_TEST_PROVIDER_DISALLOW::Run()
     thread_pool& tp = m_drcEngine->GetThreadPool();
     auto futures = tp.submit_loop( 0, toCache.size(), query_keepouts, toCache.size(), m_drcEngine->GetPoolPriority() );
 
-    for( auto& ret : futures )
-    {
-        std::future_status status = ret.wait_for( std::chrono::milliseconds( 250 ) );
-
-        while( status != std::future_status::ready )
-        {
-            reportProgress( done, toCache.size() );
-            status = ret.wait_for( std::chrono::milliseconds( 250 ) );
-        }
-    }
+    WaitForDrcTasks( futures,
+                     [&]()
+                     {
+                         reportProgress( done, toCache.size() );
+                     } );
 
     if( m_drcEngine->IsCancelled() )
         return false;
@@ -364,20 +360,11 @@ bool DRC_TEST_PROVIDER_DISALLOW::Run()
 
     auto itemFutures = tp.submit_loop( 0, itemCount, processItem, itemCount, m_drcEngine->GetPoolPriority() );
 
-    while( itemsDone < itemCount )
-    {
-        reportProgress( itemsDone, itemCount );
-
-        if( m_drcEngine->IsCancelled() )
-        {
-            for( auto& f : itemFutures )
-                f.wait();
-
-            break;
-        }
-
-        itemFutures.wait_for( std::chrono::milliseconds( 250 ) );
-    }
+    WaitForDrcTasks( itemFutures,
+                     [&]()
+                     {
+                         reportProgress( itemsDone, itemCount );
+                     } );
 
     return !m_drcEngine->IsCancelled();
 }
