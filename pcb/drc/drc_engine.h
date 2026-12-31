@@ -313,7 +313,7 @@ public:
      */
     void SetViolationLimit( std::optional<int> aLimit );
 
-    /// What a run that threw says to the user
+    /// What a run that threw says to the user: never empty, which is how a caller tells it from one that did not
     static wxString DescribeFailure( std::exception_ptr aError );
 
     std::optional<int> GetViolationLimit() const { return m_violationLimit; }

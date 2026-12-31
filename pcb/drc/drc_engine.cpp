@@ -1113,12 +1113,15 @@ wxString DRC_ENGINE::DescribeFailure( std::exception_ptr aError )
     }
     catch( const std::exception& error )
     {
-        return wxString::FromUTF8( error.what() );
+        // Empty also when the text is not UTF-8
+        if( wxString message = wxString::FromUTF8( error.what() ); !message.empty() )
+            return message;
     }
     catch( ... )
     {
-        return _( "unknown error" );
     }
+
+    return _( "unknown error" );
 }
 
 
