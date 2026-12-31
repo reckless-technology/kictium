@@ -153,8 +153,6 @@ struct ALTIUM_EXPORT_REPORT
                 text << wxString::Format( wxS( "  %d  %s\n" ), count, reason );
         }
 
-        text << wxS( "\nThe files have not been opened in Altium Designer: that they open there without repair is "
-                     "not yet verified.\n" );
         return text;
     }
 
