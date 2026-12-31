@@ -1763,6 +1763,44 @@ BOOST_AUTO_TEST_CASE( StackedPadsKeepTheirOwnClearance )
 }
 
 
+// A spoke whose end lies under the fill of a zone of higher priority is left out.  When that fill is then removed as
+// isolated copper, the spoke has to come back.
+BOOST_AUTO_TEST_CASE( SpokesReturnWhenTheFillTheyEndedInIsRemoved )
+{
+    MADE_UP_BOARD  made;
+    FOOTPRINT*     footprint = made.AddFootprint();
+    const VECTOR2I center = MADE_UP_BOARD::At( 10, 10 );
+
+    made.AddPad( footprint, 1, PAD_SHAPE::RECTANGLE, center, 2, 2 )
+            ->SetThermalSpokeAngle( PADSTACK::ALL_LAYERS, ANGLE_90 );
+
+    ZONE* ground = made.AddZone( 1, 0, 0, 30, 20 );
+    ground->SetPadConnection( ZONE_CONNECTION::THERMAL );
+
+    // One outline around the pad, which reaches nothing of its net, and one with a pad of its net
+    ZONE* signal = made.AddZone( 2, 6, 6, 14, 14 );
+    MADE_UP_BOARD::AddRectangle( signal, 22, 6, 28, 14 );
+    signal->SetAssignedPriority( 1 );
+    made.AddPad( footprint, 2, PAD_SHAPE::RECTANGLE, MADE_UP_BOARD::At( 25, 10 ), 2, 2 );
+
+    KI_TEST::FillZones( made.m_board.get() );
+
+    BOOST_REQUIRE_EQUAL( signal->GetFilledPolysList( F_Cu )->OutlineCount(), 1 );
+
+    std::shared_ptr<SHAPE_POLY_SET> fill = ground->GetFilledPolysList( F_Cu );
+    const double                    middleOfGap = 1.0 + pcbIUScale.IUTomm( ground->GetThermalReliefGap() ) / 2;
+
+    BOOST_REQUIRE( fill->Contains( center + MADE_UP_BOARD::At( 3, 3 ) ) );
+
+    for( const VECTOR2I& direction : { VECTOR2I( 1, 0 ), VECTOR2I( -1, 0 ), VECTOR2I( 0, 1 ), VECTOR2I( 0, -1 ) } )
+    {
+        VECTOR2I inSpoke = center + direction * pcbIUScale.mmToIU( middleOfGap );
+
+        BOOST_CHECK_MESSAGE( fill->Contains( inSpoke ), "no spoke towards " << direction.x << ", " << direction.y );
+    }
+}
+
+
 // A footprint keeps its fields apart from its other graphics, and a field on the zone's layer is kept clear of like any
 // other text there.  A zone on another layer than copper keeps clear of knockout text alone.
 BOOST_AUTO_TEST_CASE( FillKeepsClearOfFootprintFields )
