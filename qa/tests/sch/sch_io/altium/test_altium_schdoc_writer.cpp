@@ -2186,6 +2186,155 @@ BOOST_AUTO_TEST_CASE( NamesAreWrittenAsTheyReadNotAsTheyAreSaved )
 }
 
 
+/// A hidden power input pin of an ordinary part makes a global net of its name here and none in Altium, where a power
+/// port of that name at its end does (#1228). Our importer joins the hidden pins by itself, so the netlist read back
+/// cannot tell and the records are checked
+BOOST_AUTO_TEST_CASE( HiddenPowerPinsGetAPowerPort )
+{
+    constexpr int GRID = SYNTHETIC_DESIGN::GRID;
+
+    std::unique_ptr<LIB_SYMBOL> library = std::make_unique<LIB_SYMBOL>( wxS( "7400" ) );
+    library->SetUnitCount( 2, false );
+    library->GetReferenceField().SetText( wxS( "U" ) );
+
+    auto addPowerPin = [&]( const wxString& aNumber, const wxString& aName, const VECTOR2I& aAt,
+                            PIN_ORIENTATION aOrientation, bool aIsVisible )
+    {
+        SCH_PIN* pin = new SCH_PIN( library.get() );
+        pin->SetNumber( aNumber );
+        pin->SetName( aName );
+        pin->SetPosition( aAt );
+        pin->SetOrientation( aOrientation );
+        pin->SetType( ELECTRICAL_PINTYPE::PT_POWER_IN );
+        pin->SetLength( 2 * GRID );
+        pin->SetVisible( aIsVisible );
+        pin->SetUnit( 0 );
+        library->AddDrawItem( pin, false );
+    };
+
+    addPowerPin( wxS( "14" ), wxS( "HVCC" ), VECTOR2I( 0, -6 * GRID ), PIN_ORIENTATION::PIN_DOWN, false );
+    addPowerPin( wxS( "7" ), wxS( "H{slash}GND" ), VECTOR2I( 0, 6 * GRID ), PIN_ORIENTATION::PIN_UP, false );
+    addPowerPin( wxS( "8" ), wxS( "SEEN" ), VECTOR2I( 6 * GRID, 0 ), PIN_ORIENTATION::PIN_LEFT, true );
+
+    // two units as they are, and a part turned and mirrored
+    const std::pair<int, int> placements[] = { { 1, SYM_ORIENT_0 },
+                                               { 2, SYM_ORIENT_90 },
+                                               { 1, SYM_ORIENT_180 + SYM_MIRROR_Y } };
+
+    auto prepare = [&]( SCHEMATIC& aSchematic )
+    {
+        SCH_SHEET*  root = aSchematic.GetTopLevelSheets()[0];
+        SCH_SCREEN* screen = root->GetScreen();
+
+        SCH_SHEET_PATH path;
+        path.push_back( root );
+
+        int column = 0;
+
+        for( const auto& [unit, orientation] : placements )
+        {
+            SCH_SYMBOL* symbol =
+                    new SCH_SYMBOL( *library, LIB_ID( wxS( "synthetic" ), library->GetName() ), &path, unit );
+            symbol->SetPosition( VECTOR2I( ( 40 + 30 * column ) * GRID, 160 * GRID ) );
+            symbol->SetOrientation( orientation );
+            symbol->SetRef( &path, column < 2 ? wxS( "U7" ) : wxS( "U8" ) );
+            symbol->SetUnit( unit );
+            screen->Append( symbol );
+
+            // the last part's supply pin is wired to a label of another name, which names the net
+            if( ++column == 3 )
+            {
+                SCH_PIN*         pin = symbol->GetPins( &path ).front();
+                VECTOR2I         end = pin->GetPosition() + VECTOR2I( 6 * GRID, 0 );
+                SCH_LINE*        line = new SCH_LINE( pin->GetPosition(), LAYER_WIRE );
+                SCH_GLOBALLABEL* label = new SCH_GLOBALLABEL( end, wxS( "STRONGER" ) );
+
+                line->SetEndPoint( end );
+                screen->Append( line );
+                screen->Append( label );
+            }
+        }
+
+        aSchematic.RefreshHierarchy();
+    };
+
+    WRITTEN_DESIGN written( {}, wxEmptyString, prepare );
+
+    std::vector<SCHDOC_RECORD> records = written.Records( wxS( "synthetic.SchDoc" ) );
+
+    auto numberOf = []( const SCHDOC_RECORD& aRecord, const wxString& aKey )
+    {
+        long value = 0;
+        valueOf( aRecord, aKey ).ToLong( &value );
+        return value;
+    };
+
+    // where each hidden pin of these parts ends, and which way it points out of its part
+    std::multiset<std::tuple<std::string, long, long, long>> pins;
+    std::multiset<std::tuple<std::string, long, long, long>> ports;
+
+    for( const SCHDOC_RECORD& pin : recordsOfKind( records, 2 ) )
+    {
+        wxString name = valueOf( pin, wxS( "NAME" ) );
+
+        if( name != wxS( "HVCC" ) && name != wxS( "H/GND" ) )
+            continue;
+
+        long x = numberOf( pin, wxS( "LOCATION.X" ) );
+        long y = numberOf( pin, wxS( "LOCATION.Y" ) );
+        long length = numberOf( pin, wxS( "PINLENGTH" ) );
+        long direction = numberOf( pin, wxS( "PINCONGLOMERATE" ) ) & 3;
+
+        x += direction == 0 ? length : direction == 2 ? -length : 0;
+        y += direction == 1 ? length : direction == 3 ? -length : 0;
+        pins.insert( { utf8( name ), x, y, direction } );
+    }
+
+    for( const SCHDOC_RECORD& port : recordsOfKind( records, 17 ) )
+    {
+        wxString name = valueOf( port, wxS( "TEXT" ) );
+
+        BOOST_CHECK( name != wxS( "SEEN" ) );
+
+        if( name != wxS( "HVCC" ) && name != wxS( "H/GND" ) )
+            continue;
+
+        long orientation =
+                valueOf( port, wxS( "ORIENTATION" ) ) == wxS( "<none>" ) ? 0 : numberOf( port, wxS( "ORIENTATION" ) );
+
+        ports.insert( { utf8( name ), numberOf( port, wxS( "LOCATION.X" ) ), numberOf( port, wxS( "LOCATION.Y" ) ),
+                        orientation } );
+    }
+
+    BOOST_CHECK_EQUAL( pins.size(), 6u );
+    BOOST_CHECK( pins == ports );
+
+    // The wire's stronger name takes the whole of the supply's net here; in Altium the port at the wired pin joins the
+    // other ports of the pin's name to that wire, so the pins are joined alike
+    SNAPSHOT before = takeSnapshot( written.m_design->Schematic() );
+
+    SETTINGS_MANAGER           settings;
+    std::unique_ptr<SCHEMATIC> second = load( written.m_directory + wxS( "/synthetic.PrjPcb" ), settings, true );
+    SNAPSHOT                   after = takeSnapshot( *second );
+
+    int stronger = 0;
+    int checked = 0;
+
+    for( const auto& [pin, net] : before.m_pinNets )
+    {
+        if( pin.find( "|U7|" ) == std::string::npos && pin.find( "|U8|" ) == std::string::npos )
+            continue;
+
+        BOOST_CHECK_EQUAL( after.m_pinNets[pin], net );
+        stronger += net == "STRONGER";
+        checked++;
+    }
+
+    BOOST_CHECK_EQUAL( checked, 9 );
+    BOOST_CHECK_EQUAL( stronger, 3 );
+}
+
+
 /// The project the writer makes carries Altium's electrical rules, so that it is checked as the originals are
 BOOST_AUTO_TEST_CASE( ProjectCarriesTheElectricalRules )
 {
