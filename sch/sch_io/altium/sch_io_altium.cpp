@@ -423,9 +423,6 @@ wxString SCH_IO_ALTIUM::getLibName()
 
 bool SCH_IO_ALTIUM::isForeignSymbolLibrary( const wxString& aNickname )
 {
-    if( m_sourceSymbolLibs.count( aNickname ) )
-        return false;
-
     if( auto it = m_foreignSymbolLibs.find( aNickname ); it != m_foreignSymbolLibs.end() )
         return it->second;
 
@@ -435,6 +432,11 @@ bool SCH_IO_ALTIUM::isForeignSymbolLibrary( const wxString& aNickname )
         adapter = PROJECT_SCH::SymbolLibAdapter( &m_schematic->Project() );
 
     bool isForeign = adapter && adapter->GetRow( aNickname ).has_value();
+
+    // A source library is registered in the project's table before the import. One the Altium project lists but
+    // does not have is not there, and another table's library of that name is not it
+    if( isForeign && m_sourceSymbolLibs.count( aNickname ) )
+        isForeign = !adapter->GetRow( aNickname, LIBRARY_TABLE_SCOPE::PROJECT ).has_value();
 
     m_foreignSymbolLibs[aNickname] = isForeign;
     return isForeign;
