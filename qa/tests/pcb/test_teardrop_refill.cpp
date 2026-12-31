@@ -327,6 +327,59 @@ BOOST_AUTO_TEST_CASE( ImagesAndPointsAreNotTeardropObstacles )
 }
 
 
+// A teardrop on a rotated pad is the teardrop of the upright pad, rotated.
+BOOST_AUTO_TEST_CASE( TeardropOfARotatedPadHasTheSameShape )
+{
+    for( PAD_SHAPE shape : { PAD_SHAPE::ROUNDRECT, PAD_SHAPE::OVAL } )
+    {
+        std::vector<VECTOR2I> upright;
+
+        for( double degrees : { 0.0, 90.0, 30.0 } )
+        {
+            TEARDROP_BOARD  made;
+            const VECTOR2I  center = at( 10, 10 );
+            const EDA_ANGLE angle( degrees, DEGREES_T );
+            VECTOR2I        end = at( 3, 1.5 );
+
+            RotatePoint( end, angle );
+
+            PAD* pad = made.AddPad( 1, shape, center, 2.0, 1.4, angle );
+            pad->SetRoundRectRadiusRatio( PADSTACK::ALL_LAYERS, 0.5 );
+            pad->GetTeardropParams().m_CurvedEdges = true;
+            made.AddTrack( 1, center, center + end, 0.25 );
+
+            made.UpdateTeardrops();
+
+            BOOST_REQUIRE_EQUAL( made.Teardrops().size(), 1 );
+            std::vector<VECTOR2I> points = made.Teardrops().begin()->second;
+
+            for( VECTOR2I& point : points )
+            {
+                point -= center;
+                RotatePoint( point, -angle );
+            }
+
+            if( upright.empty() )
+            {
+                upright = points;
+                continue;
+            }
+
+            SHAPE_LINE_CHAIN expected( upright, true );
+            int              worst = 0;
+
+            for( const VECTOR2I& point : points )
+                worst = std::max( worst,
+                                  static_cast<int>( ( expected.NearestPoint( point ) - point ).EuclideanNorm() ) );
+
+            BOOST_CHECK_MESSAGE( worst < pcbIUScale.mmToIU( 0.02 ), "shape " << static_cast<int>( shape ) << " at "
+                                                                             << degrees << " degrees is off by "
+                                                                             << pcbIUScale.IUTomm( worst ) << " mm" );
+        }
+    }
+}
+
+
 // The fill remembers which of its outlines are copper with no connection; deleting others must not move that note.
 BOOST_AUTO_TEST_CASE( IslandNotesStayOnTheirOutlines )
 {
