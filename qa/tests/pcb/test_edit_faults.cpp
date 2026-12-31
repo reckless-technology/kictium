@@ -1,0 +1,145 @@
+/*
+ * This program source code file is part of Kictium, a free EDA CAD application derived from KiCad.
+ *
+ * Copyright Reckless Technology.
+ *
+ * This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
+ * License as published by the Free Software Foundation, version 3 of the License.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
+ * warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+ * details.
+ *
+ * You should have received a copy of the GNU General Public License along with this program.  If not, see
+ * <https://www.gnu.org/licenses/>.
+ *
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+
+// Faults which ended the program or never let a zone fill or a rule check finish (#1173).
+
+#include <qa_utils/wx_utils/unit_test_utils.h>
+
+#include <chrono>
+#include <memory>
+#include <stdexcept>
+#include <thread>
+
+#include <wx/log.h>
+
+#include <board.h>
+#include <board_design_settings.h>
+#include <drc/drc_engine.h>
+#include <drc/drc_item.h>
+#include <drc/drc_rule.h>
+#include <geometry/shape_poly_set.h>
+#include <netinfo.h>
+#include <pcb_marker.h>
+#include <pcb_track.h>
+#include <progress_reporter.h>
+#include <zone.h>
+#include <zone_filler.h>
+
+
+namespace
+{
+
+/**
+ * Fails a fill which makes no progress for too long, so that a fill which never finishes is a failed test and not a
+ * stopped suite; and optionally throws from a fill task, which reports its progress here.
+ */
+class DEADLINE_REPORTER : public PROGRESS_REPORTER
+{
+public:
+    explicit DEADLINE_REPORTER( bool aThrowFromTasks = false ) :
+            m_throwFromTasks( aThrowFromTasks ),
+            m_deadline( std::chrono::steady_clock::now() + std::chrono::seconds( 20 ) )
+    {
+    }
+
+    void SetNumPhases( int ) override {}
+    void AddPhases( int ) override {}
+    void BeginPhase( int ) override {}
+    void AdvancePhase() override {}
+    void AdvancePhase( const wxString& ) override {}
+    void Report( const wxString& ) override {}
+    void SetCurrentProgress( double ) override {}
+    void SetMaxProgress( int ) override {}
+    void SetTitle( const wxString& ) override {}
+    bool IsCancelled() const override { return false; }
+
+    void AdvanceProgress() override
+    {
+        // The fill also reports progress from its own thread, between the tasks
+        if( m_throwFromTasks && std::this_thread::get_id() != m_testThread )
+            throw std::runtime_error( "a fill task failed" );
+    }
+
+    bool KeepRefreshing( bool ) override
+    {
+        if( std::chrono::steady_clock::now() > m_deadline )
+            throw std::runtime_error( "the fill did not finish" );
+
+        return true;
+    }
+
+private:
+    bool                                  m_throwFromTasks;
+    std::thread::id                       m_testThread = std::this_thread::get_id();
+    std::chrono::steady_clock::time_point m_deadline;
+};
+
+
+ZONE* addSquareZone( BOARD& aBoard, const wxString& aNetName, int aLeftMm )
+{
+    NETINFO_ITEM* net = aBoard.FindNet( aNetName );
+
+    if( !net )
+    {
+        net = new NETINFO_ITEM( &aBoard, aNetName );
+        aBoard.Add( net );
+    }
+
+    ZONE* zone = new ZONE( &aBoard );
+    zone->SetLayer( F_Cu );
+    zone->SetNet( net );
+    zone->SetIslandRemovalMode( ISLAND_REMOVAL_MODE::NEVER );
+
+    const VECTOR2I origin( pcbIUScale.mmToIU( aLeftMm ), 0 );
+    const int      side = pcbIUScale.mmToIU( 20 );
+
+    zone->AppendCorner( origin, -1 );
+    zone->AppendCorner( origin + VECTOR2I( side, 0 ), -1 );
+    zone->AppendCorner( origin + VECTOR2I( side, side ), -1 );
+    zone->AppendCorner( origin + VECTOR2I( 0, side ), -1 );
+
+    aBoard.Add( zone );
+    return zone;
+}
+
+} // namespace
+
+
+BOOST_AUTO_TEST_SUITE( EditFaults )
+
+
+// Old boards give their zones one identifier, which left two overlapping zones of one priority waiting on each other
+BOOST_AUTO_TEST_CASE( ZonesWithOneIdentifierFinishFilling )
+{
+    BOARD board;
+    ZONE* first = addSquareZone( board, wxS( "first" ), 0 );
+    ZONE* second = addSquareZone( board, wxS( "second" ), 10 );
+
+    const_cast<KIID&>( second->m_Uuid ) = first->m_Uuid;
+
+    DEADLINE_REPORTER reporter;
+    ZONE_FILLER       filler( &board, nullptr );
+    filler.SetProgressReporter( &reporter );
+
+    BOOST_CHECK( filler.Fill( board.Zones() ) );
+    BOOST_CHECK( first->IsFilled() );
+    BOOST_CHECK( second->IsFilled() );
+}
+
+
+BOOST_AUTO_TEST_SUITE_END()
