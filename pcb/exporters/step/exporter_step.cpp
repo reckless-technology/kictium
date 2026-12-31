@@ -1355,6 +1355,10 @@ bool EXPORTER_STEP::buildBoard3DShapes()
                 // Clip to board outline
                 poly.BooleanIntersection( pcbOutlinesNoArcs );
 
+                // The cut rounds each crossing to the nearest nanometer, which can leave two stretches of an outline a
+                // fraction of a nanometer apart: OpenCASCADE takes those for one edge and makes no face from the polygon
+                poly.SimplifyOutlines( pcbIUScale.mmToIU( 0.00005 ) );
+
                 m_pcbModel->AddPolygonShapes( &poly, pcblayer, origin, netname );
             }
         }

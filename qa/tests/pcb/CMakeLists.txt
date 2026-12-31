@@ -181,6 +181,7 @@ set( QA_PCBNEW_SRCS
     test_exporter_rectangular_holes.cpp
     test_d356_export.cpp
     test_specctra_export.cpp
+    test_step_export_clipped_copper.cpp
     test_step_export_degenerate_bspline.cpp
     test_step_model_color_transfer.cpp
     test_board_netlist_updater_fpid_change.cpp
