@@ -212,6 +212,7 @@ SCENARIOS = {
     'sheet_mirror_no_connect': ( sheet_no_connect, 'sheet_no_connect', 'F7' ),
     'turn_grid': ( turn_grid, 'turn_grid', None ),
     'turn_grid_group': ( turn_grid_group, 'turn_grid_group', None ),
+    'turn_grid_coarse': ( turn_grid, 'turn_grid', None ),
     'mirror_grid_group': ( mirror_grid_group, 'mirror_grid_group', None ),
     'align_label': ( align_label, 'align_label', None ),
     'pin_label': ( pin_label, 'pin_label', None ),
@@ -231,7 +232,11 @@ def case( session, arguments ):
         handle.write( 'sch.InteractiveEdit.rotateCCW\tF6\nsch.InteractiveEdit.mirrorV\tF7\nsch.AlignToGrid\tF8\n'
                       'sch.InteractiveEdit.toLabel\tF9\nsch.InteractiveEdit.mirrorH\tF10\n' )
 
-    session.start_editor( 'sch', is_infobar_shown = False, project_file = sheet + '.kicad_sch' )
+    # A grid the user has set: 100 mils, the first of the list, in place of the 50 mils the other scenarios have
+    settings = { 'window': { 'grid': { 'last_size': 0 } } } if arguments.scenario == 'turn_grid_coarse' else None
+
+    session.start_editor( 'sch', is_infobar_shown = False, project_file = sheet + '.kicad_sch',
+                          extra_editor = settings )
     scenario( session )
 
 

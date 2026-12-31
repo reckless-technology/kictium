@@ -194,6 +194,7 @@ kicad_add_ui_test( ui_sch_connections_sheet_turn_no_connect case_sch_connections
 kicad_add_ui_test( ui_sch_connections_sheet_mirror_no_connect case_sch_connections.py --scenario sheet_mirror_no_connect )
 kicad_add_ui_test( ui_sch_connections_turn_grid case_sch_connections.py --scenario turn_grid )
 kicad_add_ui_test( ui_sch_connections_turn_grid_group case_sch_connections.py --scenario turn_grid_group )
+kicad_add_ui_test( ui_sch_connections_turn_grid_coarse case_sch_connections.py --scenario turn_grid_coarse )
 kicad_add_ui_test( ui_sch_connections_mirror_grid_group case_sch_connections.py --scenario mirror_grid_group )
 kicad_add_ui_test( ui_sch_connections_align_label case_sch_connections.py --scenario align_label )
 kicad_add_ui_test( ui_sch_connections_pin_label case_sch_connections.py --scenario pin_label )
