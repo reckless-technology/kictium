@@ -4135,4 +4135,32 @@ BOOST_AUTO_TEST_CASE( PolygonOutlineEndsOnItsFirstCorner )
 }
 
 
+/// A KiCad zone covers the tracks of its own net: Altium's "pour over all same net objects", as it writes it
+BOOST_AUTO_TEST_CASE( PolygonPoursOverItsOwnNet )
+{
+    std::unique_ptr<BOARD> board = std::make_unique<BOARD>();
+    board->SetCopperLayerCount( 2 );
+    addRectangleOutline( *board );
+    NETINFO_ITEM* gnd = addNet( *board, wxS( "GND" ) );
+
+    addPourZone( *board, wxS( "solid" ), gnd, rectangleChain( 0, 0, 5 * MM, 5 * MM ) );
+    ZONE* hatched = addPourZone( *board, wxS( "hatched" ), gnd, rectangleChain( 10 * MM, 0, 6 * MM, 5 * MM ) );
+    hatched->SetFillMode( ZONE_FILL_MODE::HATCH_PATTERN );
+    hatched->SetHatchThickness( 300000 );
+    hatched->SetHatchGap( 700000 );
+
+    const auto records = polygonRecords( *board );
+    BOOST_REQUIRE_EQUAL( records.size(), 2u );
+
+    for( const auto& record : records )
+    {
+        BOOST_TEST_CONTEXT( record.at( "NAME" ) )
+        {
+            BOOST_CHECK_EQUAL( record.at( "POUROVER" ), "TRUE" );
+            BOOST_CHECK_EQUAL( record.count( "POUROVERSTYLE" ) ? record.at( "POUROVERSTYLE" ) : "absent", "1" );
+        }
+    }
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
