@@ -77,6 +77,7 @@ constexpr int WIRE_COLOR = 0x800000; // Altium's dark blue, the importer's defau
 
 constexpr int PORT_BORDER_COLOR = 0x000080; // Altium's dark red, the border of the ports and sheet entries it places
 constexpr int PORT_FILL_COLOR = 0x80FFFF;   // and the pale yellow it fills them with
+constexpr int JUNCTION_COLOR = 0x000080;    // and of its junctions
 
 /// The page sizes of Altium's standard sheets, in its units of 10 mil, by its sheet style number
 struct STANDARD_SHEET
@@ -922,7 +923,10 @@ private:
             TEXT_RECORD record( RECORD_JUNCTION );
             record.AddInt( "OwnerPartId", -1 );
             addPoint( record, "Location.X", "Location.Y", item->GetPosition() );
-            record.AddBool( "Locked", false );
+            // Altium ignores a junction that is not locked, and keeps apart the wires that cross under it
+            record.AddInt( "Size", 1 );
+            record.AddInt( "Color", JUNCTION_COLOR );
+            record.AddBool( "Locked", true );
             addRecord( record );
         }
     }
