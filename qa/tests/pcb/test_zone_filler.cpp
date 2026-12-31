@@ -1733,6 +1733,36 @@ struct MADE_UP_BOARD
 } // namespace
 
 
+// Coincident pads with the same shape and net may have different local clearances, so none of them can stand in for
+// the others when the fill keeps clear of them.
+BOOST_AUTO_TEST_CASE( StackedPadsKeepTheirOwnClearance )
+{
+    for( bool wideOneFirst : { false, true } )
+    {
+        MADE_UP_BOARD  made;
+        FOOTPRINT*     footprint = made.AddFootprint();
+        const VECTOR2I center = MADE_UP_BOARD::At( 10, 10 );
+
+        PAD* first = made.AddPad( footprint, 2, PAD_SHAPE::RECTANGLE, center, 2, 2 );
+        PAD* second = made.AddPad( footprint, 2, PAD_SHAPE::RECTANGLE, center, 2, 2 );
+
+        ( wideOneFirst ? first : second )->SetLocalClearance( pcbIUScale.mmToIU( 1.0 ) );
+
+        ZONE* zone = made.AddZone( 1, 0, 0, 20, 20 );
+        made.AddPad( made.AddFootprint(), 1, PAD_SHAPE::RECTANGLE, MADE_UP_BOARD::At( 2, 2 ), 1, 1 );
+
+        KI_TEST::FillZones( made.m_board.get() );
+
+        std::shared_ptr<SHAPE_POLY_SET> fill = zone->GetFilledPolysList( F_Cu );
+
+        // 1.9 mm from the center is 0.9 mm from the pads' edges, 2.2 mm is outside their clearance
+        BOOST_CHECK_MESSAGE( !fill->Contains( center + MADE_UP_BOARD::At( 1.9, 0 ) ),
+                             "the wider clearance is lost, wide pad first: " << wideOneFirst );
+        BOOST_CHECK( fill->Contains( center + MADE_UP_BOARD::At( 2.2, 0 ) ) );
+    }
+}
+
+
 // A footprint keeps its fields apart from its other graphics, and a field on the zone's layer is kept clear of like any
 // other text there.  A zone on another layer than copper keeps clear of knockout text alone.
 BOOST_AUTO_TEST_CASE( FillKeepsClearOfFootprintFields )

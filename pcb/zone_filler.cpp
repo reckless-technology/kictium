@@ -251,94 +251,62 @@ private:
 namespace
 {
 
-/// Key for deduplicating coincident pads.
-/// For circular pads: uses max of drill and pad size.
-/// For non-circular pads: uses pad size only.
-/// Net code is included so pads at the same position with different nets are not
-/// deduplicated, since they require different zone treatment (thermal vs clearance).
-struct PAD_KNOCKOUT_KEY
+/**
+ * Drops knockouts which repeat ones already made: coincident items often make the same one, and Clipper is slow over
+ * many repeated outlines.  Only the outlines themselves are compared, so coincident items which differ in anything
+ * their knockout depends on, a local clearance for one, each keep their own.
+ */
+class KNOCKOUT_DEDUP
 {
-    VECTOR2I  position;
-    VECTOR2I  effectiveSize; // For circular: max of drill and pad; otherwise pad size
-    int       shape;         // PAD_SHAPE enum value
-    EDA_ANGLE orientation;
-    int       netCode;
-
-    bool operator==( const PAD_KNOCKOUT_KEY& other ) const
+public:
+    explicit KNOCKOUT_DEDUP( SHAPE_POLY_SET& aHoles ) :
+            m_holes( aHoles )
     {
-        return position == other.position && effectiveSize == other.effectiveSize && shape == other.shape
-               && orientation == other.orientation && netCode == other.netCode;
     }
-};
 
-struct PAD_KNOCKOUT_KEY_HASH
-{
-    size_t operator()( const PAD_KNOCKOUT_KEY& key ) const
+    /**
+     * Run @p aKnockout, which appends one item's knockout to the holes, and drop the outlines seen before.
+     *
+     * @return false if it appended outlines and every one of them was a repeat.
+     */
+    template <typename FUNC>
+    bool Add( FUNC&& aKnockout )
     {
-        return hash_val( key.position.x, key.position.y, key.effectiveSize.x, key.effectiveSize.y, key.shape,
-                         key.orientation.AsDegrees(), key.netCode );
-    }
-};
+        const int first = m_holes.OutlineCount();
 
-/// Key for deduplicating coincident vias (circular, so use max of drill and width)
-/// Net code is included so vias at the same position with different nets are not
-/// deduplicated, since they require different zone treatment.
-struct VIA_KNOCKOUT_KEY
-{
-    VECTOR2I position;
-    int      effectiveSize; // max of drill and via width
-    int      netCode;
+        aKnockout();
 
-    bool operator==( const VIA_KNOCKOUT_KEY& other ) const
-    {
-        return position == other.position && effectiveSize == other.effectiveSize && netCode == other.netCode;
-    }
-};
+        const int appended = m_holes.OutlineCount() - first;
+        int       repeats = 0;
 
-struct VIA_KNOCKOUT_KEY_HASH
-{
-    size_t operator()( const VIA_KNOCKOUT_KEY& key ) const
-    {
-        return hash_val( key.position.x, key.position.y, key.effectiveSize, key.netCode );
-    }
-};
-
-/// Key for deduplicating coincident tracks (same endpoints, width)
-/// Endpoints are canonicalized so that start < end lexicographically
-struct TRACK_KNOCKOUT_KEY
-{
-    VECTOR2I start;
-    VECTOR2I end;
-    int      width;
-
-    TRACK_KNOCKOUT_KEY( const VECTOR2I& aStart, const VECTOR2I& aEnd, int aWidth ) :
-            width( aWidth )
-    {
-        // Canonicalize endpoint order for consistent hashing
-        if( aStart.x < aEnd.x || ( aStart.x == aEnd.x && aStart.y <= aEnd.y ) )
+        for( int ii = m_holes.OutlineCount() - 1; ii >= first; --ii )
         {
-            start = aStart;
-            end = aEnd;
+            std::vector<int> points;
+
+            for( const SHAPE_LINE_CHAIN& chain : m_holes.CPolygon( ii ) )
+            {
+                points.push_back( chain.PointCount() );
+
+                for( const VECTOR2I& point : chain.CPoints() )
+                {
+                    points.push_back( point.x );
+                    points.push_back( point.y );
+                }
+            }
+
+            if( !m_seen.insert( std::move( points ) ).second )
+            {
+                m_holes.DeletePolygon( ii );
+                repeats++;
+            }
         }
-        else
-        {
-            start = aEnd;
-            end = aStart;
-        }
+
+        return appended == 0 || repeats < appended;
     }
 
-    bool operator==( const TRACK_KNOCKOUT_KEY& other ) const
-    {
-        return start == other.start && end == other.end && width == other.width;
-    }
-};
-
-struct TRACK_KNOCKOUT_KEY_HASH
-{
-    size_t operator()( const TRACK_KNOCKOUT_KEY& key ) const
-    {
-        return hash_val( key.start.x, key.start.y, key.end.x, key.end.y, key.width );
-    }
+private:
+    SHAPE_POLY_SET&            m_holes;
+    std::set<std::vector<int>> m_seen;
 };
 
 template <typename Func>
@@ -2149,9 +2117,23 @@ void ZONE_FILLER::knockoutThermalReliefs( const ZONE* aZone, PCB_LAYER_ID aLayer
     int                    holeClearance;
     SHAPE_POLY_SET         holes;
 
-    // Deduplication sets for coincident pads and vias
-    std::unordered_set<PAD_KNOCKOUT_KEY, PAD_KNOCKOUT_KEY_HASH> processedPads;
-    std::unordered_set<VIA_KNOCKOUT_KEY, VIA_KNOCKOUT_KEY_HASH> processedVias;
+    KNOCKOUT_DEDUP dedup( holes );
+
+    // Spokes are built once for the items which share a knockout.  A custom pad has its own spoke templates.
+    auto addThermal = [&]( BOARD_ITEM* aItem, int aGap )
+    {
+        bool isNew = dedup.Add(
+                [&]()
+                {
+                    addKnockout( aItem, aLayer, aGap, holes );
+                } );
+
+        if( isNew
+            || ( aItem->Type() == PCB_PAD_T && static_cast<PAD*>( aItem )->GetShape( aLayer ) == PAD_SHAPE::CUSTOM ) )
+        {
+            aThermalConnectionPads.push_back( aItem );
+        }
+    };
 
     // Inflating the query window is equivalent to inflating each pad box below.
     BOX2I padQueryBox = aZone->GetBoundingBox();
@@ -2178,33 +2160,6 @@ void ZONE_FILLER::knockoutThermalReliefs( const ZONE* aZone, PCB_LAYER_ID aLayer
 
             if( !padBBox.Intersects( aZone->GetBoundingBox() ) )
                 continue;
-
-            // Deduplicate coincident pads (skip custom pads - they have complex shapes)
-            PAD_SHAPE padShapeType = pad->GetShape( aLayer );
-
-            if( padShapeType != PAD_SHAPE::CUSTOM )
-            {
-                // For circular pads: use max of drill and pad size; otherwise just pad size
-                VECTOR2I padSize = pad->GetSize( aLayer );
-                VECTOR2I effectiveSize;
-
-                if( padShapeType == PAD_SHAPE::CIRCLE )
-                {
-                    int drill = std::max( pad->GetDrillSize().x, pad->GetDrillSize().y );
-                    int maxDim = std::max( { padSize.x, padSize.y, drill } );
-                    effectiveSize = VECTOR2I( maxDim, maxDim );
-                }
-                else
-                {
-                    effectiveSize = padSize;
-                }
-
-                PAD_KNOCKOUT_KEY padKey{ pad->GetPosition(), effectiveSize, static_cast<int>( padShapeType ),
-                                         pad->GetOrientation(), pad->GetNetCode() };
-
-                if( !processedPads.insert( padKey ).second )
-                    continue;
-            }
 
             bool noConnection = pad->GetNetCode() != aZone->GetNetCode();
 
@@ -2251,8 +2206,7 @@ void ZONE_FILLER::knockoutThermalReliefs( const ZONE* aZone, PCB_LAYER_ID aLayer
                         int thermalGap = constraint.GetValue().Min();
 
                         // Knock out the thermal gap only - the thermal ring will be added separately
-                        aThermalConnectionPads.push_back( pad );
-                        addKnockout( pad, aLayer, thermalGap, holes );
+                        addThermal( pad, thermalGap );
                     }
 
                     break;
@@ -2295,8 +2249,7 @@ void ZONE_FILLER::knockoutThermalReliefs( const ZONE* aZone, PCB_LAYER_ID aLayer
                     constraint = bds.m_DRCEngine->EvalRules( THERMAL_RELIEF_GAP_CONSTRAINT, pad, aZone, aLayer );
                     padClearance = constraint.GetValue().Min();
 
-                    aThermalConnectionPads.push_back( pad );
-                    addKnockout( pad, aLayer, padClearance, holes );
+                    addThermal( pad, padClearance );
                 }
 
                 break;
@@ -2311,7 +2264,11 @@ void ZONE_FILLER::knockoutThermalReliefs( const ZONE* aZone, PCB_LAYER_ID aLayer
 
                 if( pad->FlashLayer( aLayer ) )
                 {
-                    addKnockout( pad, aLayer, padClearance, holes );
+                    dedup.Add(
+                            [&]()
+                            {
+                                addKnockout( pad, aLayer, padClearance, holes );
+                            } );
                 }
                 else if( pad->GetDrillSize().x > 0 )
                 {
@@ -2322,7 +2279,11 @@ void ZONE_FILLER::knockoutThermalReliefs( const ZONE* aZone, PCB_LAYER_ID aLayer
                     else
                         holeClearance = padClearance;
 
-                    pad->TransformHoleToPolygon( holes, holeClearance, m_maxError, ERROR_OUTSIDE );
+                    dedup.Add(
+                            [&]()
+                            {
+                                pad->TransformHoleToPolygon( holes, holeClearance, m_maxError, ERROR_OUTSIDE );
+                            } );
                 }
 
                 break;
@@ -2353,13 +2314,6 @@ void ZONE_FILLER::knockoutThermalReliefs( const ZONE* aZone, PCB_LAYER_ID aLayer
             viaBBox.Inflate( m_worstClearance );
 
             if( !viaBBox.Intersects( aZone->GetBoundingBox() ) )
-                continue;
-
-            // Deduplicate coincident vias (circular, so use max of drill and width)
-            int              viaEffectiveSize = std::max( via->GetDrillValue(), via->GetWidth( aLayer ) );
-            VIA_KNOCKOUT_KEY viaKey{ via->GetPosition(), viaEffectiveSize, via->GetNetCode() };
-
-            if( !processedVias.insert( viaKey ).second )
                 continue;
 
             bool noConnection =
@@ -2404,8 +2358,7 @@ void ZONE_FILLER::knockoutThermalReliefs( const ZONE* aZone, PCB_LAYER_ID aLayer
                 // A via wider than the hole width will always touch the webbing naturally.
                 if( thermalGap > 0 )
                 {
-                    aThermalConnectionPads.push_back( via );
-                    addKnockout( via, aLayer, thermalGap, holes );
+                    addThermal( via, thermalGap );
                 }
 
                 break;
@@ -2440,10 +2393,7 @@ void ZONE_FILLER::buildCopperItemClearances( const ZONE* aZone, PCB_LAYER_ID aLa
     BOARD_DESIGN_SETTINGS& bds = m_board->GetDesignSettings();
     long                   ticker = 0;
 
-    // Deduplication sets for coincident items
-    std::unordered_set<PAD_KNOCKOUT_KEY, PAD_KNOCKOUT_KEY_HASH>     processedPads;
-    std::unordered_set<VIA_KNOCKOUT_KEY, VIA_KNOCKOUT_KEY_HASH>     processedVias;
-    std::unordered_set<TRACK_KNOCKOUT_KEY, TRACK_KNOCKOUT_KEY_HASH> processedTracks;
+    KNOCKOUT_DEDUP dedup( aHoles );
 
     auto checkForCancel = [&ticker]( PROGRESS_REPORTER* aReporter ) -> bool
     {
@@ -2524,34 +2474,11 @@ void ZONE_FILLER::buildCopperItemClearances( const ZONE* aZone, PCB_LAYER_ID aLa
         if( checkForCancel( m_progressReporter ) )
             return;
 
-        // Deduplicate coincident pads (skip custom pads - they have complex shapes)
-        PAD_SHAPE padShape = pad->GetShape( aLayer );
-
-        if( padShape != PAD_SHAPE::CUSTOM )
-        {
-            // For circular pads: use max of drill and pad size; otherwise just pad size
-            VECTOR2I padSize = pad->GetSize( aLayer );
-            VECTOR2I effectiveSize;
-
-            if( padShape == PAD_SHAPE::CIRCLE )
-            {
-                int drill = std::max( pad->GetDrillSize().x, pad->GetDrillSize().y );
-                int maxDim = std::max( { padSize.x, padSize.y, drill } );
-                effectiveSize = VECTOR2I( maxDim, maxDim );
-            }
-            else
-            {
-                effectiveSize = padSize;
-            }
-
-            PAD_KNOCKOUT_KEY padKey{ pad->GetPosition(), effectiveSize, static_cast<int>( padShape ),
-                                     pad->GetOrientation(), pad->GetNetCode() };
-
-            if( !processedPads.insert( padKey ).second )
-                continue;
-        }
-
-        knockoutPadClearance( pad );
+        dedup.Add(
+                [&]()
+                {
+                    knockoutPadClearance( pad );
+                } );
     }
 
     // Add non-connected track clearances
@@ -2650,25 +2577,11 @@ void ZONE_FILLER::buildCopperItemClearances( const ZONE* aZone, PCB_LAYER_ID aLa
         if( checkForCancel( m_progressReporter ) )
             return;
 
-        // Deduplicate coincident tracks and vias
-        if( track->Type() == PCB_VIA_T )
-        {
-            PCB_VIA*         via = static_cast<PCB_VIA*>( track );
-            int              viaEffectiveSize = std::max( via->GetDrillValue(), via->GetWidth( aLayer ) );
-            VIA_KNOCKOUT_KEY viaKey{ via->GetPosition(), viaEffectiveSize, via->GetNetCode() };
-
-            if( !processedVias.insert( viaKey ).second )
-                continue;
-        }
-        else
-        {
-            TRACK_KNOCKOUT_KEY trackKey( track->GetStart(), track->GetEnd(), track->GetWidth() );
-
-            if( !processedTracks.insert( trackKey ).second )
-                continue;
-        }
-
-        knockoutTrackClearance( track );
+        dedup.Add(
+                [&]()
+                {
+                    knockoutTrackClearance( track );
+                } );
     }
 
     // Add graphic item clearances.
