@@ -644,8 +644,8 @@ them, are not checked.
 
 Export to Altium Designer (#273): `File > Export > Altium Designer Project...` in the project manager and both editors,
 and `Library as Altium...` in the symbol and footprint editors; `kictium-cli {sch,pcb,project} export altium`. What is
-written, the known losses and the tests are in `docs/reckless/altium-export.md`; nothing has yet been opened in Altium
-Designer.
+written, the known losses, the tests and what has been checked in Altium Designer are in
+`docs/reckless/altium-export.md`.
 
 ## Program names (#450)
 

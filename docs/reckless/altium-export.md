@@ -1,8 +1,16 @@
 # Exporting to Altium Designer
 
-Kictium writes a design as Altium Designer files (issue #273). **Nothing written here has been opened in Altium
-Designer yet**: that the files open there without repair is still to be verified. What is tested is that Kictium's own
-Altium importer reads them back to the same netlist and the same pad-to-net connectivity.
+Kictium writes a design as Altium Designer files (issue #273). The files have been opened and checked in Altium Designer
+21.7.2:
+
+- **2026-12-01**, 15 boards and their schematics, of designs saved by Altium Designer 09 through Release 20: they open,
+  Altium's design rule check gives what it gives for the originals, and the netlists are identical (#306, #333).
+- **2026-12-20 to 2026-12-23**, exports of the demo projects, and small libraries and boards made for the purpose: the
+  faults found then are fixed, most of them opened in Altium again (#940 to #943, #967 to #970, #983, #989).
+
+The whole set has not been opened again since the writers changed after 2026-12-01. The automated tests check that
+Kictium's own Altium importer reads the files back to the same netlist and the same pad-to-net connectivity, and compare
+records with files made in Altium.
 
 ## What is written
 
