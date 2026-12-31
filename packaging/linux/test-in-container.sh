@@ -85,7 +85,10 @@ required_files() {
     kictium)
         printf '%s\n' usr/share/doc/kictium/{copyright,SOURCE-OFFER.txt,THIRD-PARTY-LICENSES.txt,LIBRARIES-NOTICE.txt} \
             usr/share/doc/kictium/{NOTICE,LICENSE.GPLv3,LICENSE.CC-BY-SA-4.0} usr/share/kictium/LIBRARIES-NOTICE.txt \
-            usr/share/kictium/internat/de/kicad.mo
+            usr/share/kictium/internat/de/kicad.mo \
+            usr/share/doc/kictium/third-party/house-fonts/{OFL-MonaspaceXenon.txt,OFL-NotoSerif.txt} \
+            usr/share/doc/kictium/third-party/libwmf/fonts/{LICENSE,LICENSE-Carlito.txt,LICENSE-SourceSans.txt} \
+            usr/share/doc/kictium/third-party/libwmf/fonts/LICENSE-KiCadOrCADElephant.txt
         ;;
     kictium-demos)
         printf '%s\n' usr/share/doc/kictium-demos/{copyright,LICENSE.CC-BY-SA-4.0}

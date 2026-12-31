@@ -138,6 +138,9 @@ if [ -n "$source_reference" ]; then
         exit 1
     }
 fi
+# The house fonts' license texts are installed beside the fonts; a copy belongs with the package's other licenses.
+install -d "$documents/third-party/house-fonts"
+install -m 0644 "$stage"/usr/share/kictium/fonts/house/OFL-*.txt "$documents/third-party/house-fonts/"
 cat > "$documents/copyright" <<COPYRIGHT
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: Kictium
@@ -150,6 +153,16 @@ License: GPL-3
  Kictium is a modified KiCad, licensed as a whole under the GNU General Public License version 3 only; on Debian
  systems its text is in /usr/share/common-licenses/GPL-3. SOURCE-OFFER.txt here says where the source is, and
  THIRD-PARTY-LICENSES.txt lists the parts that have licenses of their own.
+
+Files: usr/share/kictium/fonts/house/*
+Copyright: the Noto and Monaspace project authors (see the license texts)
+License: OFL-1.1
+ The texts are in /usr/share/doc/kictium/third-party/house-fonts/.
+
+Files: usr/share/kictium/libwmf/fonts/*
+Copyright: the font authors (see the license texts)
+License: OFL-1.1, and GPL for the URW++ fonts
+ The texts are in /usr/share/doc/kictium/third-party/libwmf/fonts/.
 COPYRIGHT
 
 elves=()
