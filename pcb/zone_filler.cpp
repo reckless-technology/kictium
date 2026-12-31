@@ -655,9 +655,8 @@ bool ZONE_FILLER::Fill( const std::vector<ZONE*>& aRequestedZones, bool aCheck, 
     // time.
     ADVANCED_CFG::GetCfg();
 
-    // Rebuild (from scratch, ignoring dirty flags) just in case. This really needs to be reliable.
-    connectivity->ClearRatsnest();
-    connectivity->Build( m_board, m_progressReporter );
+    // The fill's worker threads expect every zone to be triangulated
+    m_board->CacheTriangulation( m_progressReporter );
 
     m_worstClearance = m_board->GetMaxClearanceValue();
 
