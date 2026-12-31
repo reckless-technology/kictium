@@ -336,14 +336,14 @@ void DRC_TOOL::DestroyDRCDialog()
 }
 
 
-void DRC_TOOL::RunTests( PROGRESS_REPORTER* aProgressReporter, bool aRefillZones, bool aReportAllTrackErrors,
-                         bool aTestFootprints )
+wxString DRC_TOOL::RunTests( PROGRESS_REPORTER* aProgressReporter, bool aRefillZones, bool aReportAllTrackErrors,
+                             bool aTestFootprints )
 {
     // One at a time, please.
     // Note that the main GUI entry points to get here are blocked, so this is really an
     // insurance policy and as such we make no attempts to queue up the DRC run or anything.
     if( m_drcRunning )
-        return;
+        return wxEmptyString;
 
     ZONE_FILLER_TOOL* zoneFiller = m_toolMgr->GetTool<ZONE_FILLER_TOOL>();
     BOARD_COMMIT      commit( m_editFrame );
@@ -397,13 +397,23 @@ void DRC_TOOL::RunTests( PROGRESS_REPORTER* aProgressReporter, bool aRefillZones
                 commit.Add( marker );
             } );
 
-    m_drcEngine->RunTests( m_editFrame->GetUserUnits(), aReportAllTrackErrors, aTestFootprints, &commit );
+    wxString failure;
+
+    try
+    {
+        m_drcEngine->RunTests( m_editFrame->GetUserUnits(), aReportAllTrackErrors, aTestFootprints, &commit );
+    }
+    catch( ... )
+    {
+        // What was found before the failure stays on the board, and the run ends as a cancelled one does
+        failure = DRC_ENGINE::DescribeFailure( std::current_exception() );
+    }
 
     m_drcEngine->SetSchematicNetlist( nullptr );
     m_drcEngine->SetProgressReporter( nullptr );
     m_drcEngine->ClearViolationHandler();
 
-    if( m_drcDialog )
+    if( m_drcDialog && failure.empty() )
     {
         m_drcDialog->SetDrcRun();
 
@@ -418,7 +428,9 @@ void DRC_TOOL::RunTests( PROGRESS_REPORTER* aProgressReporter, bool aRefillZones
     m_editFrame->ShowSolderMask();
 
     // update the m_drcDialog listboxes
-    updatePointers( aProgressReporter->IsCancelled() );
+    updatePointers( aProgressReporter->IsCancelled() || !failure.empty() );
+
+    return failure;
 }
 
 
@@ -1325,7 +1337,8 @@ void DRC_TOOL::RunBatch( const DRC_BATCH_OPTIONS& aOptions )
 
     deleteMarkers( true );
 
-    bool isCancelled = false;
+    bool     isCancelled = false;
+    wxString failure;
 
     {
         WX_PROGRESS_REPORTER reporter( m_editFrame, _( "Running Design Rule Check" ),
@@ -1333,13 +1346,14 @@ void DRC_TOOL::RunBatch( const DRC_BATCH_OPTIONS& aOptions )
 
         m_drcEngine->SetViolationLimit( aOptions.m_violationLimit );
 
-        RunTests( &reporter, aOptions.m_refillZones, aOptions.m_reportAllTrackErrors, aOptions.m_testParity );
+        failure = RunTests( &reporter, aOptions.m_refillZones, aOptions.m_reportAllTrackErrors, aOptions.m_testParity );
 
         m_drcEngine->SetViolationLimit( std::nullopt );
         isCancelled = reporter.IsCancelled();
     }
 
-    if( aOptions.m_createReportFile )
+    // A report of a run that failed would read as a board with less wrong with it than it has
+    if( aOptions.m_createReportFile && failure.empty() )
     {
         wxFileName reportName( board->GetFileName() );
 
@@ -1374,7 +1388,17 @@ void DRC_TOOL::RunBatch( const DRC_BATCH_OPTIONS& aOptions )
     traceOnlineMarkers( wxS( "batch" ) );
 
     m_editFrame->GetCanvas()->Refresh();
-    m_editFrame->ShowMessagesPanel();
+
+    // Not opened after a failure: an empty panel would read as no violations
+    if( failure.empty() )
+    {
+        m_editFrame->ShowMessagesPanel();
+    }
+    else
+    {
+        m_editFrame->SetStatusText( _( "Design rule check failed: results are incomplete" ) );
+        DisplayErrorMessage( m_editFrame, _( "Design rule check failed. Its results are incomplete." ), failure );
+    }
 }
 
 

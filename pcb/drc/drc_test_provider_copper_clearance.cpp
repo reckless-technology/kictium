@@ -34,6 +34,7 @@
 #include <geometry/shape_segment.h>
 #include <geometry/rtree/packed_rtree.h>
 
+#include <drc/drc_task_wait.h>
 #include <drc/drc_engine.h>
 #include <drc/drc_copper_item_tree.h>
 #include <drc/drc_rtree.h>
@@ -1004,19 +1005,11 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testTrackClearances()
     const size_t blocks = std::min<size_t>( tracks.size(), 16 * tp.get_thread_count() );
     auto         track_futures = tp.submit_loop( 0, tracks.size(), testTrack, blocks, m_drcEngine->GetPoolPriority() );
 
-    while( done < count )
-    {
-        reportProgress( done, count );
-
-        if( m_drcEngine->IsCancelled() )
-        {
-            // Wait for the submitted loop tasks to finish
-            track_futures.wait();
-            break;
-        }
-
-        track_futures.wait_for( std::chrono::milliseconds( DRC_PROGRESS_INTERVAL_MS ) );
-    }
+    WaitForDrcTasks( track_futures,
+                     [&]()
+                     {
+                         reportProgress( done, count );
+                     } );
 }
 
 
@@ -1502,12 +1495,11 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testPadClearances()
     size_t numFootprints = m_board->Footprints().size();
     auto   returns = tp.submit_loop( 0, numFootprints, fp_check, numFootprints, m_drcEngine->GetPoolPriority() );
 
-    // Wait for all threads to finish
-    for( const std::future<void>& ret : returns )
-    {
-        while( ret.wait_for( std::chrono::milliseconds( DRC_PROGRESS_INTERVAL_MS ) ) != std::future_status::ready )
-            reportProgress( done, numFootprints );
-    }
+    WaitForDrcTasks( returns,
+                     [&]()
+                     {
+                         reportProgress( done, numFootprints );
+                     } );
 }
 
 
@@ -1722,15 +1714,12 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testGraphicClearances()
     }
 
     // Wait on our own futures, not the pool; the tasks hold done by reference until they return.
-    // reportProgress() pumps the dialog and latches a Cancel click, so run it even when ready.
-    for( std::future<void>& future : graphic_futures )
-    {
-        do
-        {
-            reportProgress( done, count );
-        } while( future.wait_for( std::chrono::milliseconds( DRC_PROGRESS_INTERVAL_MS ) )
-                 != std::future_status::ready );
-    }
+    // reportProgress() pumps the dialog and latches a Cancel click, and runs even when the tasks are ready.
+    WaitForDrcTasks( graphic_futures,
+                     [&]()
+                     {
+                         reportProgress( done, count );
+                     } );
 }
 
 
@@ -2050,16 +2039,13 @@ void DRC_TEST_PROVIDER_COPPER_CLEARANCE::testZonesToZones()
                 m_drcEngine->GetPoolPriority() ) );
     }
 
-    // Wait on our own futures, not the pool; checkZones holds done and poly_segments by reference.
-    // reportProgress() pumps the dialog and latches a Cancel click, so run it even when ready.
-    for( std::future<void>& future : zone_futures )
-    {
-        do
-        {
-            reportProgress( done, count );
-        } while( future.wait_for( std::chrono::milliseconds( DRC_PROGRESS_INTERVAL_MS ) )
-                 != std::future_status::ready );
-    }
+    // Wait on our own futures, not the pool; checkZones holds done and poly_segments by reference until they return.
+    // reportProgress() pumps the dialog and latches a Cancel click, and runs even when the tasks are ready.
+    WaitForDrcTasks( zone_futures,
+                     [&]()
+                     {
+                         reportProgress( done, count );
+                     } );
 }
 
 namespace detail

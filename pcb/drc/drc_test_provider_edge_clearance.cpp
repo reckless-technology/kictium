@@ -28,6 +28,7 @@
 #include <zone.h>
 #include <geometry/seg.h>
 #include <geometry/shape_segment.h>
+#include <drc/drc_task_wait.h>
 #include <drc/drc_engine.h>
 #include <drc/drc_item.h>
 #include <drc/drc_rule.h>
@@ -322,7 +323,7 @@ void DRC_TEST_PROVIDER_EDGE_CLEARANCE::testCopperOutsideBoard( const std::vector
     thread_pool& tp = m_drcEngine->GetThreadPool();
     auto         futures = tp.submit_loop( 0, aCopperItems.size(), testItem, 0, m_drcEngine->GetPoolPriority() );
 
-    futures.wait();
+    WaitForDrcTasks( futures );
 }
 
 
@@ -616,20 +617,11 @@ bool DRC_TEST_PROVIDER_EDGE_CLEARANCE::Run()
     size_t       numBlocks = count;
     auto         futures = tp.submit_loop( 0, count, processWorkUnit, numBlocks, m_drcEngine->GetPoolPriority() );
 
-    while( done < count )
-    {
-        reportProgress( done, count );
-
-        if( m_drcEngine->IsCancelled() )
-        {
-            for( auto& f : futures )
-                f.wait();
-
-            break;
-        }
-
-        futures.wait_for( std::chrono::milliseconds( 250 ) );
-    }
+    WaitForDrcTasks( futures,
+                     [&]()
+                     {
+                         reportProgress( done, count );
+                     } );
 
     if( !m_drcEngine->IsCancelled() && !m_drcEngine->IsErrorLimitExceeded( DRCE_COPPER_OUTSIDE_BOARD ) )
         testCopperOutsideBoard( workUnits, copperItems );

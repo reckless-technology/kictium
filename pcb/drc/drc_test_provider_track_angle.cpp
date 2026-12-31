@@ -21,6 +21,7 @@
 #include "geometry/eda_angle.h"
 #include <numbers>
 #include <pcb_track.h>
+#include <drc/drc_task_wait.h>
 #include <drc/drc_engine.h>
 #include <drc/drc_item.h>
 #include <drc/drc_rule.h>
@@ -171,16 +172,11 @@ bool DRC_TEST_PROVIDER_TRACK_ANGLE::Run()
     auto         futures = tp.submit_loop( 0, m_drcEngine->GetBoard()->Tracks().size(), checkTrackAngle, 0,
                                            m_drcEngine->GetPoolPriority() );
 
-    for( auto& ret : futures )
-    {
-        std::future_status status = ret.wait_for( std::chrono::milliseconds( 250 ) );
-
-        while( status != std::future_status::ready )
-        {
-            reportProgress( ii++, m_drcEngine->GetBoard()->Tracks().size(), progressDelta );
-            status = ret.wait_for( std::chrono::milliseconds( 250 ) );
-        }
-    }
+    WaitForDrcTasks( futures,
+                     [&]()
+                     {
+                         reportProgress( ii++, m_drcEngine->GetBoard()->Tracks().size(), progressDelta );
+                     } );
 
     return !m_drcEngine->IsCancelled();
 }

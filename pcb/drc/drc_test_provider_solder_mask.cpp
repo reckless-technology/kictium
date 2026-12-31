@@ -28,6 +28,7 @@
 #include <thread_pool.h>
 #include <zone.h>
 #include <geometry/seg.h>
+#include <drc/drc_task_wait.h>
 #include <drc/drc_engine.h>
 #include <drc/drc_item.h>
 #include <drc/drc_rule.h>
@@ -751,14 +752,11 @@ void DRC_TEST_PROVIDER_SOLDER_MASK::testMaskBridges()
             },
             0, m_drcEngine->GetPoolPriority() );
 
-    for( auto& ret : returns )
-    {
-        if( !ret.valid() )
-            continue;
-
-        while( ret.wait_for( std::chrono::milliseconds( 100 ) ) == std::future_status::timeout )
-            reportProgress( count, test_items.size() );
-    }
+    WaitForDrcTasks( returns,
+                     [&]()
+                     {
+                         reportProgress( count, test_items.size() );
+                     } );
 
     // Decide mask aperture bridges now that all threads have completed and the full set of items
     // exposed by each aperture is known, then emit every collected bridge in a deterministic order.

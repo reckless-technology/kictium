@@ -3334,7 +3334,20 @@ int PCBNEW_JOBS_HANDLER::JobExportDrc( JOB* aJob )
 
     brd->RecordDRCExclusions();
     brd->DeleteMARKERs( true, true );
-    drcEngine->RunTests( units, drcJob->m_reportAllTrackErrors, checkParity );
+
+    // A check which failed part of the way must never read as a board that passed: no report, and the job fails
+    try
+    {
+        drcEngine->RunTests( units, drcJob->m_reportAllTrackErrors, checkParity );
+    }
+    catch( ... )
+    {
+        m_reporter->Report( wxString::Format( _( "Design rule check failed: %s\n" ),
+                                              DRC_ENGINE::DescribeFailure( std::current_exception() ) ),
+                            RPT_SEVERITY_ERROR );
+        commit.Revert();
+        return CLI::EXIT_CODES::ERR_UNKNOWN;
+    }
 
     commit.Push( _( "DRC" ), SKIP_UNDO | SKIP_SET_DIRTY );
 

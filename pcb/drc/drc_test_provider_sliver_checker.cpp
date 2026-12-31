@@ -24,6 +24,7 @@
 #include <footprint.h>
 #include <pcb_shape.h>
 #include <geometry/shape_poly_set.h>
+#include <drc/drc_task_wait.h>
 #include <drc/drc_rule.h>
 #include <drc/drc_item.h>
 #include <drc/drc_test_provider.h>
@@ -164,16 +165,11 @@ bool DRC_TEST_PROVIDER_SLIVER_CHECKER::Run()
 
     auto returns = tp.submit_loop( 0, copperLayers.size(), build_layer_polys, 0, m_drcEngine->GetPoolPriority() );
 
-    for( auto& ret : returns )
-    {
-        std::future_status status = ret.wait_for( std::chrono::milliseconds( 250 ) );
-
-        while( status != std::future_status::ready )
-        {
-            reportProgress( zoneLayerCount, done );
-            status = ret.wait_for( std::chrono::milliseconds( 250 ) );
-        }
-    }
+    WaitForDrcTasks( returns,
+                     [&]()
+                     {
+                         reportProgress( zoneLayerCount, done );
+                     } );
 
     for( int ii = 0; ii < layerCount; ++ii )
     {

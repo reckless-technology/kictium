@@ -552,12 +552,14 @@ void DIALOG_DRC::OnRunDRCClick( wxCommandEvent& aEvent [[maybe_unused]] )
     m_drcStartTime = std::chrono::steady_clock::now();
     m_lastTickSeconds = -1;
 
+    wxString failure;
+
     if( m_drcStatusBar )
         m_drcStatusBar->SetStatusText( _( "Elapsed: 0 s" ), 1 );
 
     {
         wxBusyCursor dummy;
-        drcTool->RunTests( this, refillZones, m_report_all_track_errors, testFootprints );
+        failure = drcTool->RunTests( this, refillZones, m_report_all_track_errors, testFootprints );
     }
 
     double elapsedMs =
@@ -573,7 +575,15 @@ void DIALOG_DRC::OnRunDRCClick( wxCommandEvent& aEvent [[maybe_unused]] )
         return wxString::Format( wxS( "%.2f s" ), elapsedMs / 1000.0 );
     };
 
-    if( m_cancelled )
+    if( !failure.empty() )
+    {
+        m_messages->Report(
+                wxString::Format( _( "-------- DRC failed, its results are incomplete: %s<br><br>" ), failure ) );
+
+        if( m_drcStatusBar )
+            m_drcStatusBar->SetStatusText( _( "Failed" ), 1 );
+    }
+    else if( m_cancelled )
     {
         m_messages->Report( _( "-------- DRC canceled by user.<br><br>" ) );
 
@@ -598,7 +608,8 @@ void DIALOG_DRC::OnRunDRCClick( wxCommandEvent& aEvent [[maybe_unused]] )
     m_DeleteAllMarkersButton->Enable( true );
     m_saveReport->Enable( true );
 
-    if( !m_cancelled )
+    // After a failure the run's messages stay up, rather than a list which may be empty
+    if( !m_cancelled && failure.empty() )
     {
         m_sdbSizerCancel->SetDefault();
         // wxWidgets has a tendency to keep both buttons highlighted without the following:

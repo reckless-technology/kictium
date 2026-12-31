@@ -21,6 +21,7 @@
 
 #include <atomic>
 #include <cstdint>
+#include <exception>
 #include <memory>
 #include <optional>
 #include <mutex>
@@ -311,6 +312,9 @@ public:
      * count again at once.
      */
     void SetViolationLimit( std::optional<int> aLimit );
+
+    /// What a run that threw says to the user
+    static wxString DescribeFailure( std::exception_ptr aError );
 
     std::optional<int> GetViolationLimit() const { return m_violationLimit; }
 
