@@ -19,6 +19,7 @@
 
 #include "dialog_plot.h"
 
+#include <scoped_board_variant.h>
 #include <wx/bmpbuttn.h>
 #include <wx/clntdata.h>
 #include <wx/dirdlg.h>
@@ -999,8 +1000,13 @@ void DIALOG_PLOT::CreateDrillFile( wxCommandEvent& event [[maybe_unused]] )
     // Be sure drill file use the same settings (axis option, plot directory) as plot files:
     applyPlotSettings();
 
-    DIALOG_GENDRILL dlg( m_editFrame, this );
-    dlg.ShowModal();
+    // The drill dialog resolves its output path from the board, so it has to show the variant chosen here
+    {
+        SCOPED_BOARD_VARIANT variantScope( *m_editFrame->GetBoard(), getSelectedVariant() );
+
+        DIALOG_GENDRILL dlg( m_editFrame, this );
+        dlg.ShowModal();
+    }
 
     // a few plot settings can be modified: take them in account
     m_plotOpts = m_editFrame->GetPlotSettings();
@@ -1026,7 +1032,7 @@ void DIALOG_PLOT::onOutputDirectoryBrowseClicked( wxCommandEvent& event [[maybe_
     // Build the absolute path of current output directory to preselect it in the file browser.
     std::function<bool( wxString* )> textResolver = [&]( wxString* token ) -> bool
     {
-        return m_editFrame->GetBoard()->ResolveTextVar( token, 0 );
+        return m_editFrame->GetBoard()->ResolveTextVar( token, getSelectedVariant(), 0 );
     };
 
     wxString path = ResolveProjectPath( m_outputDirectoryName->GetValue(), &Prj(), &textResolver );
@@ -1461,7 +1467,7 @@ void DIALOG_PLOT::Plot( wxCommandEvent& event [[maybe_unused]] )
         std::function<bool( wxString* )> textResolver = [&]( wxString* token ) -> bool
         {
             // Handles board->GetTitleBlock() *and* board->GetProject()
-            return m_editFrame->GetBoard()->ResolveTextVar( token, 0 );
+            return m_editFrame->GetBoard()->ResolveTextVar( token, getSelectedVariant(), 0 );
         };
 
         wxString path = ExpandPathVariables( m_plotOpts.GetOutputDirectory(), board->GetProject(), &textResolver );
@@ -1579,7 +1585,7 @@ void DIALOG_PLOT::onOpenOutputDirectory( wxCommandEvent& event [[maybe_unused]] 
 {
     std::function<bool( wxString* )> textResolver = [&]( wxString* token ) -> bool
     {
-        return m_editFrame->GetBoard()->ResolveTextVar( token, 0 );
+        return m_editFrame->GetBoard()->ResolveTextVar( token, getSelectedVariant(), 0 );
     };
 
     wxString path = ResolveProjectPath( m_outputDirectoryName->GetValue(), &Prj(), &textResolver );

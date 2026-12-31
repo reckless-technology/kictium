@@ -286,7 +286,7 @@ bool DIALOG_GEN_FOOTPRINT_POSITION::CreateGerberFiles()
     std::function<bool( wxString* )> textResolver = [&]( wxString* token ) -> bool
     {
         // Handles board->GetTitleBlock() *and* board->GetProject()
-        return m_editFrame->GetBoard()->ResolveTextVar( token, 0 );
+        return m_editFrame->GetBoard()->ResolveTextVar( token, getSelectedVariant(), 0 );
     };
 
     wxString path = m_outputDirectory;
@@ -400,7 +400,7 @@ bool DIALOG_GEN_FOOTPRINT_POSITION::CreateAsciiFiles()
     std::function<bool( wxString* )> textResolver = [&]( wxString* token ) -> bool
     {
         // Handles board->GetTitleBlock() *and* board->GetProject()
-        return m_editFrame->GetBoard()->ResolveTextVar( token, 0 );
+        return m_editFrame->GetBoard()->ResolveTextVar( token, getSelectedVariant(), 0 );
     };
 
     wxString path = m_outputDirectory;
@@ -436,7 +436,7 @@ bool DIALOG_GEN_FOOTPRINT_POSITION::CreateAsciiFiles()
 
     int fpcount = m_editFrame->DoGenFootprintsPositionFile( fn.GetFullPath(), UnitsMM(), OnlySMD(), ExcludeAllTH(),
                                                             ExcludeDNP(), ExcludeBOM(), topSide, bottomSide, useCSVfmt,
-                                                            useAuxOrigin, negateBottomX );
+                                                            useAuxOrigin, negateBottomX, getSelectedVariant() );
     if( fpcount < 0 )
     {
         msg.Printf( _( "Failed to create file '%s'." ), fn.GetFullPath() );
@@ -478,7 +478,7 @@ bool DIALOG_GEN_FOOTPRINT_POSITION::CreateAsciiFiles()
 
     fpcount = m_editFrame->DoGenFootprintsPositionFile( fn.GetFullPath(), UnitsMM(), OnlySMD(), ExcludeAllTH(),
                                                         ExcludeDNP(), ExcludeBOM(), topSide, bottomSide, useCSVfmt,
-                                                        useAuxOrigin, negateBottomX );
+                                                        useAuxOrigin, negateBottomX, getSelectedVariant() );
 
     if( fpcount < 0 )
     {
@@ -534,7 +534,7 @@ int BOARD_EDITOR_CONTROL::GeneratePosFile( const TOOL_EVENT& aEvent [[maybe_unus
 int PCB_EDIT_FRAME::DoGenFootprintsPositionFile( const wxString& aFullFileName, bool aUnitsMM, bool aOnlySMD,
                                                  bool aNoTHItems, bool aExcludeDNP, bool aExcludeBOM, bool aTopSide,
                                                  bool aBottomSide, bool aFormatCSV, bool aUseAuxOrigin,
-                                                 bool aNegateBottomX )
+                                                 bool aNegateBottomX, const wxString& aVariant )
 {
     FILE* file = nullptr;
 
@@ -551,7 +551,7 @@ int PCB_EDIT_FRAME::DoGenFootprintsPositionFile( const wxString& aFullFileName, 
                                   aBottomSide, aFormatCSV, aUseAuxOrigin, aNegateBottomX );
 
     // Set the current variant for variant-aware DNP/BOM/position file filtering
-    exporter.SetVariant( GetBoard()->GetCurrentVariant() );
+    exporter.SetVariant( aVariant );
 
     data = exporter.GenPositionData();
 

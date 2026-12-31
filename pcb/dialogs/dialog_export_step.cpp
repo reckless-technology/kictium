@@ -528,7 +528,7 @@ void DIALOG_EXPORT_STEP::onExportButton( wxCommandEvent& aEvent [[maybe_unused]]
         // Build the absolute path of current output directory to preselect it in the file browser.
         std::function<bool( wxString* )> textResolver = [&]( wxString* token ) -> bool
         {
-            return m_editFrame->GetBoard()->ResolveTextVar( token, 0 );
+            return m_editFrame->GetBoard()->ResolveTextVar( token, getSelectedVariant(), 0 );
         };
 
         path = ResolveProjectPath( path, &Prj(), &textResolver );
