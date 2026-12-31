@@ -1093,6 +1093,9 @@ protected:
     void onPluginAvailabilityChanged( wxCommandEvent& aEvt );
 
 private:
+    /// Drop the sheets copied to the clipboard before the schematic which owns their screens is replaced.
+    void releaseSchematic();
+
     /// Register the loaded schematic and its project for autosave history. A no-op when they already are.
     void registerHistorySaver();
 
