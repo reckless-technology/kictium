@@ -74,4 +74,24 @@ BOOST_AUTO_TEST_CASE( FlipLset )
 }
 
 
+// A number which names no layer must not come back as one: it is used to index a layer set
+BOOST_AUTO_TEST_CASE( ToLayerIdRefusesANumberWhichIsNoLayer )
+{
+    for( int number : { static_cast<int>( UNSELECTED_LAYER ) - 1, static_cast<int>( GAL_LAYER_ID_END ) } )
+    {
+        BOOST_TEST_CONTEXT( "layer number " << number )
+        {
+            wxAssertHandler_t previous = wxSetAssertHandler( nullptr );
+            PCB_LAYER_ID      layer = ToLAYER_ID( number );
+            wxSetAssertHandler( previous );
+
+            BOOST_CHECK_EQUAL( layer, UNDEFINED_LAYER );
+        }
+    }
+
+    BOOST_CHECK_EQUAL( ToLAYER_ID( UNSELECTED_LAYER ), UNSELECTED_LAYER );
+    BOOST_CHECK_EQUAL( ToLAYER_ID( B_Cu ), B_Cu );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
