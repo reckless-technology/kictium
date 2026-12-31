@@ -458,6 +458,26 @@ static void reportCommitResult( const wxString& aProjectPath, SNAPSHOT_COMMIT_RE
 }
 
 
+// An unresolved HEAD beside other refs is damage, and a new root commit would hide every snapshot
+static bool wasHeadLost( git_repository* aRepo )
+{
+    git_strarray refs = {};
+
+    // The reflog is the only trace left when an untagged history loses its branch
+    const bool wasLost =
+            git_reference_list( &refs, aRepo ) != 0 || refs.count > 0 || git_reference_has_log( aRepo, "HEAD" ) != 0;
+
+    git_strarray_dispose( &refs );
+    return wasLost;
+}
+
+
+static wxString lostHistoryMessage()
+{
+    return _( "The history repository has lost its current snapshot." );
+}
+
+
 // Single point of control: git local history is active only when backups are enabled and
 // the backup format is incremental.  In zip mode we leave any pre-existing .history
 // dormant on disk and skip all write/commit operations so we do not keep extending a
@@ -1363,6 +1383,11 @@ SNAPSHOT_COMMIT_RESULT LOCAL_HISTORY::commitInBackground( const wxString& aProje
         if( git_commit_lookup( &parent, repo, &parent_id ) == 0 )
             parents = 1;
     }
+    else if( wasHeadLost( repo ) )
+    {
+        aError = lostHistoryMessage();
+        return SNAPSHOT_COMMIT_RESULT::Error;
+    }
 
     wxString          msg = aTitle.IsEmpty() ? wxString( "Autosave" ) : aTitle;
     git_oid           commit_id;
@@ -1593,6 +1618,10 @@ static SNAPSHOT_COMMIT_RESULT commitSnapshotWithLock( git_repository* repo, git_
     {
         git_commit_lookup( &rawParent, repo, &parent_id );
         parents = 1;
+    }
+    else if( wasHeadLost( repo ) )
+    {
+        return SNAPSHOT_COMMIT_RESULT::Error;
     }
 
     std::unique_ptr<git_commit, decltype( &git_commit_free )> parent( rawParent, &git_commit_free );

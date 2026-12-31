@@ -281,6 +281,14 @@ std::string headHash( const wxString& aHistoryPath )
 }
 
 
+// Takes away the branch HEAD points at, as an interrupted write can
+void removeBranch( const wxString& aHistoryPath )
+{
+    GIT_REPOSITORY_PTR repo = openHistory( aHistoryPath );
+    git_reference*     head = nullptr;
+    BOOST_REQUIRE_EQUAL( git_repository_head( &head, repo.get() ), 0 );
+    BOOST_REQUIRE_EQUAL( git_reference_delete( head ), 0 );
+    git_reference_free( head );
 }
 } // namespace
 
@@ -1724,6 +1732,25 @@ BOOST_AUTO_TEST_CASE( NewDocumentAtAFreedAddressReachesHistory )
     history.WaitForPendingSave();
 
     BOOST_CHECK_EQUAL( *runs, 1 );
+}
+
+
+BOOST_AUTO_TEST_CASE( LostBranchDoesNotRestartTheHistory )
+{
+    LIBGIT2_SCOPE              libgit;
+    SCOPED_PGM_BACKUP_SETTINGS backupSettings;
+    HISTORY_PROJECT            project( wxS( "kicad_qa_lost_branch" ) );
+    LOCAL_HISTORY              history;
+
+    project.Register( history );
+    project.Save( history, "(kicad_pcb first)\n", wxS( "pcb" ) );
+    removeBranch( project.m_historyPath );
+
+    project.Save( history, "(kicad_pcb second)\n", wxS( "pcb" ) );
+    BOOST_CHECK_MESSAGE( headHash( project.m_historyPath ).empty(), "a save started the history again" );
+
+    BOOST_CHECK( !history.CommitFullProjectSnapshot( project.m_path, wxS( "Full" ) ) );
+    BOOST_CHECK_MESSAGE( headHash( project.m_historyPath ).empty(), "a full snapshot started the history again" );
 }
 
 
