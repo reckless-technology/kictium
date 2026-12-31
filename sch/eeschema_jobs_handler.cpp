@@ -114,6 +114,7 @@
 #include <dialogs/dialog_symbol_fields_table.h>
 #include <confirm.h>
 #include <project_sch.h>
+#include <scoped_schematic_variant.h>
 #include <kiface_services.h>
 #include <wx/app.h>
 
@@ -379,8 +380,10 @@ int EESCHEMA_JOBS_HANDLER::JobExportPlot( JOB* aJob )
     else if( !aPlotJob->m_variantNames.empty() )
         variantName = aPlotJob->m_variantNames.front();
 
+    SCOPED_SCHEMATIC_VARIANT variantScope( *sch );
+
     if( !variantName.IsEmpty() && variantName != wxS( "all" ) )
-        sch->SetCurrentVariant( variantName );
+        variantScope.Select( variantName );
 
     std::unique_ptr<SCH_RENDER_SETTINGS> renderSettings = std::make_unique<SCH_RENDER_SETTINGS>();
     InitRenderSettings( renderSettings.get(), aPlotJob->m_theme, sch, aPlotJob->m_drawingSheet );
@@ -519,6 +522,8 @@ int EESCHEMA_JOBS_HANDLER::JobExportNetlist( JOB* aJob )
     aJob->SetTitleBlock( sch->RootScreen()->GetTitleBlock() );
     sch->Project().ApplyTextVars( aJob->GetVarOverrides() );
 
+    SCOPED_SCHEMATIC_VARIANT variantScope( *sch );
+
     // Apply variant if specified
     if( !aNetJob->m_variantNames.empty() )
     {
@@ -526,7 +531,7 @@ int EESCHEMA_JOBS_HANDLER::JobExportNetlist( JOB* aJob )
         wxString variantName = *aNetJob->m_variantNames.begin();
 
         if( variantName != wxS( "all" ) )
-            sch->SetCurrentVariant( variantName );
+            variantScope.Select( variantName );
     }
 
     // Annotation warning check
@@ -649,8 +654,10 @@ int EESCHEMA_JOBS_HANDLER::JobExportBom( JOB* aJob )
 
     wxString currentVariant = aBomJob->GetSelectedVariant();
 
+    SCOPED_SCHEMATIC_VARIANT variantScope( *sch );
+
     if( !currentVariant.IsEmpty() && currentVariant != wxS( "all" ) )
-        sch->SetCurrentVariant( currentVariant );
+        variantScope.Select( currentVariant );
 
     // Annotation warning check
     SCH_REFERENCE_LIST referenceList;

@@ -184,6 +184,7 @@ set( QA_EESCHEMA_SRCS
     test_issue25119_bom_netlist_variant.cpp
     test_issue25198_multi_top_level_plot.cpp
     test_job_export_sch_plot_path.cpp
+    test_variant_symbol_outputs.cpp
     test_job_import_link_footprints.cpp
     test_issue25869_variant_lib_symbols.cpp
     test_issue24961_group_promotion.cpp
