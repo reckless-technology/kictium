@@ -920,6 +920,18 @@ wxString GetISO8601CurrentDateTime()
 }
 
 
+int StrNumCmpStrict( const wxString& aString1, const wxString& aString2 )
+{
+    if( aString1 == aString2 )
+        return 0;
+
+    if( const int result = StrNumCmp( aString1, aString2 ) )
+        return result;
+
+    return aString1.Cmp( aString2 );
+}
+
+
 int StrNumCmp( const wxString& aString1, const wxString& aString2, CMP_T aCaseSensitivity )
 {
     auto str1 = aString1.begin();

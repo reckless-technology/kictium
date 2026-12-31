@@ -4806,40 +4806,38 @@ bool FOOTPRINT::cmp_drawings::operator()( const BOARD_ITEM* itemA, const BOARD_I
 
 bool FOOTPRINT::cmp_pads::operator()( const PAD* aFirst, const PAD* aSecond ) const
 {
-    if( aFirst->GetNumber() != aSecond->GetNumber() )
-        return StrNumCmp( aFirst->GetNumber(), aSecond->GetNumber() ) < 0;
+    if( const int result = StrNumCmpStrict( aFirst->GetNumber(), aSecond->GetNumber() ) )
+        return result < 0;
 
     if( std::optional<bool> cmp = cmp_points_opt( aFirst->GetFPRelativePosition(), aSecond->GetFPRelativePosition() ) )
         return *cmp;
 
     std::optional<bool> padCopperMatches;
 
-    // Pick the "most complex" padstack to iterate
-    const PAD* checkPad = aFirst;
-
-    if( aSecond->Padstack().Mode() == PADSTACK::MODE::CUSTOM
-        || ( aSecond->Padstack().Mode() == PADSTACK::MODE::FRONT_INNER_BACK
-             && aFirst->Padstack().Mode() == PADSTACK::MODE::NORMAL ) )
+    // One order of layers for every padstack mode, with the last difference deciding: a walk over the layers
+    // one of the two pads happens to store does not give a transitive order
+    for( PCB_LAYER_ID layer : LSET::AllCuMask().CuStack() )
     {
-        checkPad = aSecond;
+        if( aFirst->GetSize( layer ).x != aSecond->GetSize( layer ).x )
+            padCopperMatches = aFirst->GetSize( layer ).x < aSecond->GetSize( layer ).x;
+        else if( aFirst->GetSize( layer ).y != aSecond->GetSize( layer ).y )
+            padCopperMatches = aFirst->GetSize( layer ).y < aSecond->GetSize( layer ).y;
+        else if( aFirst->GetShape( layer ) != aSecond->GetShape( layer ) )
+            padCopperMatches = aFirst->GetShape( layer ) < aSecond->GetShape( layer );
     }
-
-    checkPad->Padstack().ForEachUniqueLayer(
-            [&]( PCB_LAYER_ID aLayer )
-            {
-                if( aFirst->GetSize( aLayer ).x != aSecond->GetSize( aLayer ).x )
-                    padCopperMatches = aFirst->GetSize( aLayer ).x < aSecond->GetSize( aLayer ).x;
-                else if( aFirst->GetSize( aLayer ).y != aSecond->GetSize( aLayer ).y )
-                    padCopperMatches = aFirst->GetSize( aLayer ).y < aSecond->GetSize( aLayer ).y;
-                else if( aFirst->GetShape( aLayer ) != aSecond->GetShape( aLayer ) )
-                    padCopperMatches = aFirst->GetShape( aLayer ) < aSecond->GetShape( aLayer );
-            } );
 
     if( padCopperMatches.has_value() )
         return *padCopperMatches;
 
     if( aFirst->GetLayerSet() != aSecond->GetLayerSet() )
-        return aFirst->GetLayerSet().Seq() < aSecond->GetLayerSet().Seq();
+    {
+        const LSEQ firstLayers = aFirst->GetLayerSet().Seq();
+        const LSEQ secondLayers = aSecond->GetLayerSet().Seq();
+
+        // Bit sets of different lengths are unequal and can still hold the same layers
+        if( firstLayers != secondLayers )
+            return firstLayers < secondLayers;
+    }
 
     if( aFirst->m_Uuid != aSecond->m_Uuid )
         return aFirst->m_Uuid < aSecond->m_Uuid;
@@ -4911,7 +4909,14 @@ bool FOOTPRINT::cmp_zones::operator()( const ZONE* aFirst, const ZONE* aSecond )
         return aFirst->GetAssignedPriority() < aSecond->GetAssignedPriority();
 
     if( aFirst->GetLayerSet() != aSecond->GetLayerSet() )
-        return aFirst->GetLayerSet().Seq() < aSecond->GetLayerSet().Seq();
+    {
+        const LSEQ firstLayers = aFirst->GetLayerSet().Seq();
+        const LSEQ secondLayers = aSecond->GetLayerSet().Seq();
+
+        // Bit sets of different lengths are unequal and can still hold the same layers
+        if( firstLayers != secondLayers )
+            return firstLayers < secondLayers;
+    }
 
     const SHAPE_POLY_SET aLib = aFirst->GetLibraryOutline();
     const SHAPE_POLY_SET bLib = aSecond->GetLibraryOutline();

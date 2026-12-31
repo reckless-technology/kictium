@@ -178,6 +178,79 @@ BOOST_AUTO_TEST_CASE( CoincidentDrawingsSurviveSave )
 }
 
 
+// Pad numbers which read as the same number (1 and 01) are still two numbers: the writer's sorted set must not
+// take one of two coincident pads for the other and leave it out of the file
+BOOST_AUTO_TEST_CASE( NumericallyEqualPadNumbersSurviveSave )
+{
+    std::unique_ptr<BOARD> board =
+            kicadPlugin.LoadBoard( KI_TEST::GetPcbnewTestDataDir() + "api_kitchen_sink.kicad_pcb" );
+
+    const std::vector<PAD*> pads = board->GetPads();
+
+    BOOST_REQUIRE( !pads.empty() );
+
+    PAD* pad = pads.front();
+    PAD* padCopy = static_cast<PAD*>( pad->Duplicate( false ) );
+
+    pad->SetNumber( wxS( "1" ) );
+    padCopy->SetNumber( wxS( "01" ) );
+    pad->GetParentFootprint()->Add( padCopy );
+
+    const size_t padCount = board->GetPads().size();
+
+    KI_TEST::SCOPED_TEMP_DIR directory( wxS( "numeric_name_ties" ) );
+    const wxString           path = wxString::FromUTF8( ( directory.Path() / "ties.kicad_pcb" ).string() );
+
+    kicadPlugin.SaveBoard( path, *board );
+
+    std::unique_ptr<BOARD> reloaded = kicadPlugin.LoadBoard( path );
+
+    BOOST_REQUIRE( reloaded != nullptr );
+    BOOST_CHECK_EQUAL( reloaded->GetPads().size(), padCount );
+}
+
+
+// Two coincident custom padstacks which change different inner layers are two pads
+BOOST_AUTO_TEST_CASE( CoincidentCustomPadsSurviveSave )
+{
+    std::unique_ptr<BOARD> board =
+            kicadPlugin.LoadBoard( KI_TEST::GetPcbnewTestDataDir() + "api_kitchen_sink.kicad_pcb" );
+
+    PAD* pad = nullptr;
+
+    for( PAD* candidate : board->GetPads() )
+    {
+        if( candidate->GetAttribute() == PAD_ATTRIB::PTH )
+        {
+            pad = candidate;
+            break;
+        }
+    }
+
+    BOOST_REQUIRE( pad );
+
+    pad->Padstack().SetMode( PADSTACK::MODE::CUSTOM );
+
+    PAD*           padCopy = static_cast<PAD*>( pad->Duplicate( false ) );
+    const VECTOR2I smaller = pad->GetSize( F_Cu ) / 2;
+
+    pad->SetSize( In1_Cu, smaller );
+    padCopy->SetSize( In2_Cu, smaller );
+    pad->GetParentFootprint()->Add( padCopy );
+
+    const size_t             padCount = board->GetPads().size();
+    KI_TEST::SCOPED_TEMP_DIR directory( wxS( "coincident_custom_pads" ) );
+    const wxString           path = wxString::FromUTF8( ( directory.Path() / "pads.kicad_pcb" ).string() );
+
+    kicadPlugin.SaveBoard( path, *board );
+
+    std::unique_ptr<BOARD> reloaded = kicadPlugin.LoadBoard( path );
+
+    BOOST_REQUIRE( reloaded != nullptr );
+    BOOST_CHECK_EQUAL( reloaded->GetPads().size(), padCount );
+}
+
+
 BOOST_AUTO_TEST_CASE( ScientificNotationLoading )
 {
     std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "plugins/kicad_sexpr/";
