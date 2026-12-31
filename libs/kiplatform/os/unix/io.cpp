@@ -192,7 +192,12 @@ bool KIPLATFORM::IO::FlushToDisk( FILE* aFp )
     if( fd < 0 )
         return false;
 
-    return fsync( fd ) == 0;
+    if( fsync( fd ) == 0 )
+        return true;
+
+    // A volume which cannot sync at all (some FUSE and network mounts) says so, and fflush has already handed the data
+    // over: that is not a failed save.  Any other error is one
+    return errno == EINVAL || errno == ENOTSUP;
 }
 
 

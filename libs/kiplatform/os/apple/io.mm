@@ -221,7 +221,11 @@ bool KIPLATFORM::IO::FlushToDisk( FILE* aFp )
     if( fcntl( fd, F_FULLFSYNC ) == 0 )
         return true;
 
-    return fsync( fd ) == 0;
+    if( fsync( fd ) == 0 )
+        return true;
+
+    // A volume which cannot sync at all says so: that is not a failed save.  Any other error is one
+    return errno == EINVAL || errno == ENOTSUP;
 }
 
 
