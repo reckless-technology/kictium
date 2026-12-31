@@ -41,6 +41,7 @@
 
 #include "altium_authored_reference.h"
 
+#include <drc/drc_engine.h>
 #include <board.h>
 #include <board_design_settings.h>
 #include <component_classes/component_class.h>
@@ -2577,6 +2578,154 @@ BOOST_AUTO_TEST_CASE( PourStaysClearOfTheKeepOutLayer )
 
 /// A clearance rule of a whole component (a star point, whose pads lie against each other on purpose) is written as
 /// the rule of that component, so Altium holds the pads of the part to it and not to the board's clearance
+namespace
+{
+
+/// The records of Rules6 and the losses of \a aBoard written with \a aRules as its custom rules
+struct RULES_WRITTEN
+{
+    std::vector<std::map<std::string, std::string>> records;
+    std::map<wxString, int>                         losses;
+
+    /// The pad classes of Classes6, each name with its pads
+    std::vector<std::pair<wxString, std::vector<wxString>>> padClasses;
+
+    /// The records of one kind, in the order of the file, which is the order of their priority
+    std::vector<std::map<std::string, std::string>> Of( const std::string& aKind ) const
+    {
+        std::vector<std::map<std::string, std::string>> found;
+
+        for( const auto& record : records )
+        {
+            if( record.at( "RULEKIND" ) == aKind )
+                found.push_back( record );
+        }
+
+        return found;
+    }
+
+    /// The count of the losses whose sentence is that of \a aKind for the rule \a aName
+    int Lost( ALTIUM_PCB_LOSS aKind, const wxString& aName ) const
+    {
+        auto found = losses.find( AltiumPcbLossText( aKind ) + wxS( ": " ) + aName );
+        return found == losses.end() ? 0 : found->second;
+    }
+};
+
+
+RULES_WRITTEN rulesWritten( BOARD& aBoard, const std::string& aRules )
+{
+    const wxFileName path = tempBoard( wxS( "kictium_pcbdoc_customrules" ) );
+    aBoard.SetFileName( path.GetFullPath() );
+
+    wxFileName rulesPath( path );
+    rulesPath.SetExt( wxS( "kicad_dru" ) );
+
+    FILE* out = wxFopen( rulesPath.GetFullPath(), wxS( "wb" ) );
+    BOOST_REQUIRE( out );
+    fwrite( aRules.data(), 1, aRules.size(), out );
+    fclose( out );
+
+    ALTIUM_PCBDOC_WRITER       writer;
+    const std::vector<uint8_t> bytes = writer.Serialize( aBoard );
+    wxRemoveFile( rulesPath.GetFullPath() );
+
+    ALTIUM_PCB_COMPOUND_FILE file( bytes.data(), bytes.size() );
+    RULES_WRITTEN            written;
+    written.losses = writer.GetLosses();
+
+    const std::vector<uint8_t> data = streamBytes( file, "Rules6", "Data" );
+
+    for( size_t at = 0; at < data.size(); )
+    {
+        const uint32_t length = u32At( data, at + 2 );
+        written.records.push_back( propertiesAt( data, at + 6, length ) );
+        at += 6 + length;
+    }
+
+    if( const CFB::COMPOUND_FILE_ENTRY* entry = file.FindStream( { "Classes6", "Data" } ) )
+    {
+        ALTIUM_BINARY_PARSER reader( file, entry );
+
+        while( reader.GetRemainingBytes() >= 4 )
+        {
+            ACLASS6 record( reader );
+
+            if( record.kind == ALTIUM_CLASS_KIND::PAD_CLASS )
+                written.padClasses.emplace_back( record.name, record.names );
+        }
+    }
+
+    return written;
+}
+
+} // namespace
+
+
+/// A rule commented out in the file is no rule, and what is not written is named
+BOOST_AUTO_TEST_CASE( CommentedRulesAreNotWrittenAndTheRestIsNamed )
+{
+    std::unique_ptr<BOARD> board = syntheticBoard();
+
+    const RULES_WRITTEN written = rulesWritten( *board, "(version 1)\n"
+                                                        "# (rule \"Off\"\n"
+                                                        "#    (constraint clearance (min 0.05mm))\n"
+                                                        "#    (condition \"A.Reference == 'MH1'\"))\n"
+                                                        "(rule \"Length\" (constraint length (max 10mm)))\n"
+                                                        "(rule \"Both\" (constraint clearance (min 0.3mm))\n"
+                                                        "  (condition \"A.Width > 1mm\"))\n"
+                                                        "(rule \"Outer\" (layer outer) "
+                                                        "(constraint clearance (min 0.3mm)))\n" );
+
+    for( const auto& record : written.records )
+        BOOST_CHECK_NE( record.at( "SCOPE1EXPRESSION" ), "InComponent('MH1')" );
+
+    BOOST_CHECK_EQUAL( written.Lost( ALTIUM_PCB_LOSS::CUSTOM_RULE_CONSTRAINT, wxS( "Length" ) ), 1 );
+    BOOST_CHECK_EQUAL( written.Lost( ALTIUM_PCB_LOSS::CUSTOM_RULE_CONDITION, wxS( "Both" ) ), 1 );
+    BOOST_CHECK_EQUAL( written.Lost( ALTIUM_PCB_LOSS::CUSTOM_RULE_ON_LAYERS, wxS( "Outer" ) ), 1 );
+}
+
+
+/// A rule DRC ignores is named, and the file's other rules are written; of a file DRC cannot parse, none are
+BOOST_AUTO_TEST_CASE( BadRulesAreTreatedAsDrcTreatsThem )
+{
+    std::unique_ptr<BOARD> board = syntheticBoard();
+
+    const RULES_WRITTEN written = rulesWritten(
+            *board, "(version 1)\n(rule \"good\" (constraint clearance (min 0.7mm)))\n"
+                    "(rule \"bad\" (constraint hole_size (min 0.2mm)) (condition \"B.NetName == 'SIG'\"))\n" );
+    BOOST_CHECK_EQUAL( written.Of( "Clearance" ).front().at( "SCOPE1EXPRESSION" ), "All" );
+
+    int named = 0;
+
+    for( const auto& [reason, count] : written.losses )
+        named += reason.EndsWith( wxS( ": bad" ) ) ? count : 0;
+
+    BOOST_CHECK_EQUAL( named, 1 );
+    BOOST_CHECK_EQUAL( written.Lost( ALTIUM_PCB_LOSS::CUSTOM_RULE_REJECTED, wxS( "bad" ) ), 1 );
+
+    const wxFileName path = tempBoard( wxS( "kictium_pcbdoc_brokenrules" ) );
+    wxFileName       rulesPath( path );
+    rulesPath.SetExt( wxS( "kicad_dru" ) );
+
+    const std::string broken = "(version 1)\n(rule \"good\" (constraint clearance (min 0.7mm)))\n(rule \"open\" (";
+    FILE*             out = wxFopen( rulesPath.GetFullPath(), wxS( "wb" ) );
+    BOOST_REQUIRE( out );
+    fwrite( broken.data(), 1, broken.size(), out );
+    fclose( out );
+
+    DRC_ENGINE engine( board.get(), &board->GetDesignSettings() );
+    BOOST_CHECK_THROW( engine.InitEngine( rulesPath ), PARSE_ERROR );
+    wxRemoveFile( rulesPath.GetFullPath() );
+
+    const RULES_WRITTEN unread = rulesWritten( *board, broken );
+    BOOST_CHECK_EQUAL( unread.losses.count( AltiumPcbLossText( ALTIUM_PCB_LOSS::CUSTOM_RULES_UNREADABLE ) ), 1u );
+
+    for( const auto& record : unread.Of( "Clearance" ) )
+        BOOST_CHECK_NE( record.at( "GAP" ), written.Of( "Clearance" ).front().at( "GAP" ) );
+}
+
+
 BOOST_AUTO_TEST_CASE( ComponentClearanceRule )
 {
     std::unique_ptr<BOARD> board = syntheticBoard();

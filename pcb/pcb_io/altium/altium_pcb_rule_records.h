@@ -31,31 +31,12 @@
 #include <string>
 #include <vector>
 
-#include <board.h>
-
 #include <wx/string.h>
 
 /// The parts of the Altium PCB writers (altium_pcblib_writer.cpp, altium_pcbdoc_writer.cpp) that more
 /// than one of their files uses (#867); internal to them.
 namespace ALTIUM_PCB_WRITING
 {
-
-/// A clearance rule of the board's custom rules (its .kicad_dru) that names two sets of pads, as the Altium importer
-/// writes one for a pad class: the same pads on both sides, with a clearance of their own
-struct PAD_CLEARANCE_RULE
-{
-    std::string              name;
-    int                      clearance = 0; ///< nanometers
-    std::vector<std::string> members;       ///< "designator-pad number", as Altium names the members of a pad class
-
-    /// For a rule of components rather than pads (a star point), the scopes it is written with and no pad class
-    std::string firstScope;
-    std::string secondScope;
-};
-
-
-std::vector<PAD_CLEARANCE_RULE> padClearanceRules( const BOARD& aBoard );
-
 
 /// The rules of a board as the records of Rules6, which number their priorities a kind at a time
 class RULE_RECORDS
@@ -70,11 +51,12 @@ public:
 
         std::string properties = "|SELECTION=FALSE|LAYER=TOP|LOCKED=FALSE|POLYGONOUTLINE=FALSE|USERROUTED=TRUE"
                                  "|KEEPOUT=FALSE|UNIONINDEX=0|RULEKIND="
-                                 + aKind + "|NETSCOPE=" + aNetScope + "|LAYERKIND=SameLayer|SCOPE1EXPRESSION=" + aScope
-                                 + "|SCOPE2EXPRESSION=" + aScope2 + "|NAME=" + name + "|ENABLED="
-                                 + ( aIsEnabled ? "TRUE" : "FALSE" ) + "|PRIORITY=" + std::to_string( priority )
-                                 + "|COMMENT=|UNIQUEID=" + uniqueIdText( name + aScope + aScope2 )
-                                 + "|DEFINEDBYLOGICALDOCUMENT=FALSE" + aExtra;
+                                 + aKind + "|NETSCOPE=" + aNetScope + "|LAYERKIND=SameLayer"
+                                 + textProperty( "SCOPE1EXPRESSION", wxString::FromUTF8( aScope ) )
+                                 + textProperty( "SCOPE2EXPRESSION", wxString::FromUTF8( aScope2 ) ) + "|NAME=" + name
+                                 + "|ENABLED=" + ( aIsEnabled ? "TRUE" : "FALSE" )
+                                 + "|PRIORITY=" + std::to_string( priority ) + "|COMMENT=|UNIQUEID="
+                                 + uniqueIdText( name + aScope + aScope2 ) + "|DEFINEDBYLOGICALDOCUMENT=FALSE" + aExtra;
 
         m_bytes.U16( kindNumber( aKind ) ).Raw( propertyBlock( properties ) );
         m_count++;

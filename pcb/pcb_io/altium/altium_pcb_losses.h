@@ -76,6 +76,12 @@ enum class ALTIUM_PCB_LOSS
     BOARD_SHAPE_GENERATED,
     MODEL_STEP_FILE_NOT_FOUND,
     LAYER_PAIR_NOT_DECLARED,
+    CUSTOM_RULES_UNREADABLE,
+    CUSTOM_RULE_CONSTRAINT,
+    CUSTOM_RULE_CONDITION,
+    CUSTOM_RULE_ON_LAYERS,
+    CUSTOM_RULE_IGNORED,
+    CUSTOM_RULE_REJECTED,
     COUNT ///< not a kind: the number of kinds
 };
 
@@ -152,6 +158,13 @@ inline wxString AltiumPcbLossText( ALTIUM_PCB_LOSS aKind )
     case ALTIUM_PCB_LOSS::LAYER_PAIR_NOT_DECLARED:
         return wxS(
                 "layer pair not declared (no free mechanical layer; a flipped part keeps its drawing on one side)" );
+    case ALTIUM_PCB_LOSS::CUSTOM_RULES_UNREADABLE:
+        return wxS( "custom rules file that cannot be read (none of its rules is written)" );
+    case ALTIUM_PCB_LOSS::CUSTOM_RULE_CONSTRAINT: return wxS( "custom rule of a kind the export does not write" );
+    case ALTIUM_PCB_LOSS::CUSTOM_RULE_CONDITION: return wxS( "custom rule whose condition Altium cannot say" );
+    case ALTIUM_PCB_LOSS::CUSTOM_RULE_ON_LAYERS: return wxS( "custom rule limited to layers" );
+    case ALTIUM_PCB_LOSS::CUSTOM_RULE_IGNORED: return wxS( "custom rule whose violations are ignored" );
+    case ALTIUM_PCB_LOSS::CUSTOM_RULE_REJECTED: return wxS( "custom rule DRC ignores" );
     case ALTIUM_PCB_LOSS::COUNT: break;
     }
 
