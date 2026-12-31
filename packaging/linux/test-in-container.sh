@@ -54,7 +54,7 @@ allowed_files() {
     kictium)
         echo '^usr/bin/(kictium(-[a-z]+)?|_kictium-[a-z]+\.kiface)$'
         echo "^usr/lib/$multiarch/kictium/"
-        echo '^usr/share/kictium/(demos|fonts|internat|plugins|resources|schemas|template|libwmf)/'
+        echo '^usr/share/kictium/(fonts|internat|plugins|resources|schemas|template|libwmf)/'
         echo '^usr/share/kictium/(LIBRARIES-NOTICE\.txt|LICENSE\.CC-BY-SA-4\.0)$'
         echo '^usr/share/doc/kictium/'
         echo '^usr/share/applications/com\.recklesstechnology\.kictium[a-z.]*\.desktop$'
@@ -63,6 +63,10 @@ allowed_files() {
         echo '^usr/share/metainfo/com\.recklesstechnology\.kictium[a-z.]*\.metainfo\.xml$'
         echo '^usr/share/bash-completion/completions/kictium-cli$'
         echo '^usr/share/zsh/site-functions/_kictium-cli$'
+        ;;
+    kictium-demos)
+        echo '^usr/share/kictium/demos/'
+        echo '^usr/share/doc/kictium-demos/'
         ;;
     kictium-libraries)
         echo '^usr/share/kictium/(symbols|footprints|template)/'
@@ -83,6 +87,9 @@ required_files() {
             usr/share/doc/kictium/{NOTICE,LICENSE.GPLv3,LICENSE.CC-BY-SA-4.0} usr/share/kictium/LIBRARIES-NOTICE.txt \
             usr/share/kictium/internat/de/kicad.mo
         ;;
+    kictium-demos)
+        printf '%s\n' usr/share/doc/kictium-demos/{copyright,LICENSE.CC-BY-SA-4.0}
+        ;;
     kictium-libraries | kictium-3dmodels)
         printf '%s\n' "usr/share/doc/$1/copyright" "usr/share/doc/$1/LIBRARIES-NOTICE.txt" \
             "usr/share/doc/$1/LICENSE.CC-BY-SA-4.0"
@@ -98,7 +105,7 @@ for deb in "${debs[@]}"; do
         "$(dpkg-deb -f "$deb" Installed-Size) KiB installed"
     case "$package" in
     kictium) architecture=amd64 ;;
-    kictium-libraries | kictium-3dmodels) architecture=all ;;
+    kictium-demos | kictium-libraries | kictium-3dmodels) architecture=all ;;
     *) fail "unknown package $package"; continue ;;
     esac
     [ "$(dpkg-deb -f "$deb" Architecture)" = "$architecture" ] || fail "$package is not Architecture: $architecture"
@@ -122,6 +129,15 @@ for deb in "${debs[@]}"; do
     dpkg-deb -x "$deb" "$extracted"
 done
 [ -n "${deb_of[kictium]:-}" ] || [ "${#deb_of[@]}" -gt 0 ] || fail "no package"
+# Every demo is under a license of its own, and its package names each one.
+if [ -n "${deb_of[kictium-demos]:-}" ]; then
+    notice=$extracted/usr/share/doc/kictium-demos/copyright
+    for demo in "$extracted"/usr/share/kictium/demos/*/; do
+        demo=$(basename "$demo")
+        grep -qF "usr/share/kictium/demos/${demo// /?}/*" "$notice" ||
+            fail "the demos' copyright file does not name the license of $demo"
+    done
+fi
 shared=$(cat /tmp/files-* | sort | uniq -d)
 [ -z "$shared" ] || fail "two packages hold the same file: $(echo "$shared" | head -5)"
 stage_end "package contents"
@@ -216,8 +232,10 @@ stage_end "recommended packages and test tools"
 
 if [ -n "${deb_of[kictium]:-}" ]; then
     useradd -m tester
+    demo=
+    [ -n "${deb_of[kictium-demos]:-}" ] || demo='--demo /repo/demos/pic_programmer'
     su tester -c "python3 /repo/tools/reckless/check_kictium_install.py --kictium-prefix $extracted/usr \
-        --run-prefix /usr --run" || fail "check_kictium_install.py"
+        --run-prefix /usr --run $demo" || fail "check_kictium_install.py"
     for entry in /usr/share/applications/com.recklesstechnology.kictium*.desktop; do
         desktop-file-validate "$entry" || fail "desktop-file-validate $entry"
     done
@@ -227,6 +245,37 @@ fi
 dpkg --verify "${!deb_of[@]}" | grep . && fail "installed files differ from the packages" || true
 stage_end "the programs"
 
+# ---- the stock libraries, read by the program -----------------------------------------------------------------------
+
+if [ -n "${deb_of[kictium]:-}" ] && [ -n "${deb_of[kictium-libraries]:-}" ]; then
+    su tester -c "bash /repo/packaging/linux/test-libraries.sh ${deb_of[kictium-3dmodels]:+--with-3dmodels}" ||
+        fail "the stock libraries"
+    stage_end "the stock libraries"
+fi
+
+# ---- beside KiCad's own packages ------------------------------------------------------------------------------------
+
+if [ -n "${deb_of[kictium]:-}" ]; then
+    # Ubuntu's KiCad with its libraries, templates and demos (not its 3D models, which share no directory and are
+    # gigabytes). apt refuses a file two packages hold, and dpkg --verify sees one either of them overwrote or removed.
+    kicad_packages=(kicad kicad-symbols kicad-footprints kicad-templates kicad-demos)
+    apt-get install -y -qq --no-install-recommends "${kicad_packages[@]}" > /tmp/apt-kicad.log 2>&1 ||
+        { tail -30 /tmp/apt-kicad.log; fail "apt cannot install KiCad beside Kictium"; }
+    stage_end "KiCad installed beside Kictium"
+    echo "KiCad $(dpkg-query -W -f '${Version}' kicad) from Ubuntu"
+    files_of() { dpkg -L "$@" | while IFS= read -r path; do [ -d "$path" ] || echo "$path"; done | sort -u; }
+    common=$(comm -12 <(files_of "${!deb_of[@]}") <(files_of "${kicad_packages[@]}"))
+    [ -z "$common" ] || fail "files in both Kictium's and KiCad's packages: $(echo "$common" | head -10)"
+    changed=$(dpkg --verify "${!deb_of[@]}" "${kicad_packages[@]}")
+    [ -z "$changed" ] || fail "files changed by installing both: $(echo "$changed" | head -10)"
+    su tester -c 'kicad-cli version && kictium-cli version' || fail "one of the two command line programs does not run"
+    # Both declare KiCad's file types: what a desktop then shows for them is reported, not judged.
+    echo "-- file types with both installed (reported)"
+    grep -E 'x-kicad-(project|pcb|schematic)' /usr/share/mime/generic-icons || true
+    grep -l 'x-kicad-project' /usr/share/applications/*.desktop || true
+    stage_end "beside KiCad"
+fi
+
 apt-get remove -y -qq "${!deb_of[@]}" > /tmp/apt-remove.log 2>&1 || fail "apt cannot remove the packages"
 left=$(find /usr /etc /opt /var/lib /var/cache -iname '*kictium*' ! -path '/var/lib/apt/*' ! -path '/var/lib/dpkg/*' \
     ! -path '/var/cache/apt/*' 2> /dev/null || true)
@@ -234,6 +283,11 @@ left=$(find /usr /etc /opt /var/lib /var/cache -iname '*kictium*' ! -path '/var/
 while IFS= read -r file; do
     [ ! -e "/$file" ] && [ ! -L "/$file" ] || fail "removal left /$file"
 done < <(cat /tmp/files-* | head -100000)
+if [ -n "${kicad_packages:-}" ]; then
+    changed=$(dpkg --verify "${kicad_packages[@]}")
+    [ -z "$changed" ] || fail "removing Kictium changed KiCad's files: $(echo "$changed" | head -10)"
+    su tester -c 'kicad-cli version' > /dev/null || fail "KiCad does not run once Kictium is removed"
+fi
 stale=$(grep -sl -i kictium /usr/share/applications/mimeinfo.cache /usr/share/mime/globs2 /usr/share/mime/icons \
     /usr/share/mime/generic-icons /usr/share/icons/hicolor/icon-theme.cache || true)
 [ -z "$stale" ] || fail "caches still name Kictium after removal: $stale"

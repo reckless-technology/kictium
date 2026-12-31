@@ -1,0 +1,29 @@
+#
+# This program source code file is part of Kictium, a free EDA CAD application derived from KiCad.
+#
+# Copyright Reckless Technology.
+#
+# This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
+# License as published by the Free Software Foundation, version 3 of the License.
+#
+# This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
+# warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+# details.
+#
+# You should have received a copy of the GNU General Public License along with this program.  If not, see
+# <https://www.gnu.org/licenses/>.
+#
+# SPDX-License-Identifier: GPL-3.0-only
+#
+
+# The commits of KiCad's stock libraries (https://gitlab.com/kicad/libraries) that the library packages are made from:
+#   <repository> <commit> <commit date>
+#
+# Each is the last commit of the library's master branch at the time of the newest KiCad commit this tree contains
+# (git merge-base HEAD upstream/master, 2026-11-25), the branch that goes with KiCad's 10.99 development line, so a
+# library is never written in a newer file format than the program reads. Move these together, after taking upstream
+# file format changes, and run packaging/linux/test-debs.sh: it opens the libraries with the program.
+kicad-symbols    eaf473e70f034e0b6dd369d213b8aab9687d7d8b 2026-11-24
+kicad-footprints 99c3ec924043f946957f50630b653cc6698d877a 2026-11-24
+kicad-templates  3ed4538b0f965d821df63a5fffc4441e723cfe7f 2025-02-19
+kicad-packages3D 706ebf838bc436fbfd8ff19ad9da44e89574bc11 2026-11-24

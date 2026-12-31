@@ -35,11 +35,13 @@ from an unmodified KiCad source tree built and installed the same way.  Then:
      program starts under a private Xvfb with a scratch home and has its kiface mapped, and each is stopped by its pid.
 
 Usage: check_kictium_install.py --kictium-prefix <dir> [--kicad-prefix <dir>] [--run] [--run-prefix <dir>]
-                                [--list <file>]
+                                [--demo <dir>] [--list <file>]
 
 Without --kicad-prefix, check 1 (the two packages share no path) is skipped. --run-prefix is where the programs of
 check 3 are installed when that is not the prefix whose files are checked (a package installed in /usr, checked as
 extracted).
+--demo is a demonstration project (demos/pic_programmer) for an install whose demos are not there, as a program
+package without its demos package is: they are then not asked of the prefix, and check 3 uses this one.
 """
 
 import argparse
@@ -246,10 +248,13 @@ REQUIRED_DATA = (
 )
 
 
-def check_data_files( prefix, kictium_files ):
+def check_data_files( prefix, kictium_files, has_demos ):
     failures = []
 
     for path, description in REQUIRED_DATA:
+        if not has_demos and path.startswith( 'share/kictium/demos/' ):
+            continue
+
         if path not in kictium_files:
             failures.append( '%s (%s) is not installed under the prefix' % ( path, description ) )
         elif os.path.getsize( os.path.join( prefix, path ) ) == 0:
@@ -293,7 +298,7 @@ def mapped_modules( pid ):
         return set()
 
 
-def check_run( prefix, work ):
+def check_run( prefix, work, demo_source ):
     failures = []
     bin_dir = os.path.join( prefix, 'bin' )
     home = os.path.join( work, 'home' )
@@ -305,7 +310,7 @@ def check_run( prefix, work ):
     }
 
     demo = os.path.join( work, 'pic_programmer' )
-    shutil.copytree( os.path.join( prefix, 'share', 'kictium', 'demos', 'pic_programmer' ), demo )
+    shutil.copytree( demo_source or os.path.join( prefix, 'share', 'kictium', 'demos', 'pic_programmer' ), demo )
 
     cli = os.path.join( bin_dir, 'kictium-cli' )
     result = run( [ cli, 'version', '--format', 'about' ], env = environment )
@@ -398,6 +403,7 @@ def main():
     parser.add_argument( '--kicad-prefix', help = 'a KiCad install, for the no-shared-path check' )
     parser.add_argument( '--run', action = 'store_true' )
     parser.add_argument( '--run-prefix', help = 'where the programs to run are installed (default: the Kictium prefix)' )
+    parser.add_argument( '--demo', help = 'a demo project to use when the install has no demos' )
     parser.add_argument( '--list', help = 'write the two file lists beside this name (.kictium, .kicad)' )
     arguments = parser.parse_args()
 
@@ -415,7 +421,7 @@ def main():
     failures = ( check_disjoint( kictium_files, kicad_files ) if arguments.kicad_prefix else [] ) \
         + check_translations( kictium_files ) + check_kictium_names( kictium_files ) \
         + check_notices( arguments.kictium_prefix, kictium_files ) \
-        + check_data_files( arguments.kictium_prefix, kictium_files ) \
+        + check_data_files( arguments.kictium_prefix, kictium_files, not arguments.demo ) \
         + check_file_icons( arguments.kictium_prefix, kictium_files )
     print( 'files in common: %d' % len( [ p for p in kictium_files & kicad_files if not p.endswith( '/' ) ] ) )
 
@@ -423,7 +429,7 @@ def main():
         work = tempfile.mkdtemp( prefix = 'kictium-install-check-' )
 
         try:
-            failures += check_run( arguments.run_prefix or arguments.kictium_prefix, work )
+            failures += check_run( arguments.run_prefix or arguments.kictium_prefix, work, arguments.demo )
         finally:
             shutil.rmtree( work, ignore_errors = True )
 
