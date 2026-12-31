@@ -45,8 +45,6 @@
 
 #include <background_jobs_monitor.h>
 
-#include <thread_pool.h>
-
 #include <build_version.h>
 #include <kictium_update_feed.h>
 #include <trace_helpers.h>
@@ -94,14 +92,11 @@ UPDATE_MANAGER::UPDATE_MANAGER() :
 
 UPDATE_MANAGER::~UPDATE_MANAGER()
 {
-    if( m_updateBackgroundJob )
-    {
-        if( m_updateBackgroundJob->m_reporter )
-            m_updateBackgroundJob->m_reporter->Cancel();
+    if( m_updateBackgroundJob && m_updateBackgroundJob->m_reporter )
+        m_updateBackgroundJob->m_reporter->Cancel();
 
-        if( m_updateTask.valid() )
-            m_updateTask.wait();
-    }
+    if( m_updateTask.valid() )
+        m_updateTask.wait();
 }
 
 
@@ -220,11 +215,12 @@ void UPDATE_MANAGER::CheckForUpdate( wxWindow* aNoticeParent )
 
         kictiumSettings->m_lastUpdateCheckTime = wxDateTime::Now().FormatISOCombined();
 
+        // The handle stays: the destructor reads it to cancel the reporter, and clearing it here would race that read
         Pgm().GetBackgroundJobMonitor().Remove( m_updateBackgroundJob );
-        m_updateBackgroundJob = nullptr;
         m_working = false;
     };
 
-    thread_pool& tp = GetKiCadThreadPool();
-    m_updateTask = tp.submit_task( update_check );
+    // Never the shared compute pool: a firewall which drops packets holds this in connect() for the whole network
+    // timeout, and everything which waits for a pool worker waits with it
+    m_updateTask = std::async( std::launch::async, update_check );
 }
