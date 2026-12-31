@@ -1813,4 +1813,30 @@ BOOST_AUTO_TEST_CASE( CollideRectangleInsideArcStroke )
     }
 }
 
+/**
+ * The pair NearestPoints returns is what its callers measure, so it has to agree with the distance.
+ */
+BOOST_AUTO_TEST_CASE( NearestPointsInsideTheStrokeCoincide )
+{
+    const SHAPE_ARC arc( VECTOR2I( -1000000, 0 ), VECTOR2I( 0, 1000000 ), VECTOR2I( 1000000, 0 ), 200000 );
+
+    // A circle and an arc that both come within the stroke of the first arc's end
+    const SHAPE_CIRCLE circle( CIRCLE( VECTOR2I( 1000000, -80000 ), 30000 ) );
+    const SHAPE_ARC    other( VECTOR2I( 1000000, -50000 ), VECTOR2I( 2000000, -1050000 ), VECTOR2I( 1000000, -2050000 ),
+                              200000 );
+
+    VECTOR2I pointA;
+    VECTOR2I pointB;
+    int64_t  distanceSquared = 0;
+
+    BOOST_REQUIRE( arc.NearestPoints( circle, pointA, pointB, distanceSquared ) );
+    BOOST_CHECK_EQUAL( distanceSquared, 0 );
+    BOOST_CHECK_EQUAL( pointA, pointB );
+
+    BOOST_REQUIRE( arc.NearestPoints( other, pointA, pointB, distanceSquared ) );
+    BOOST_CHECK_EQUAL( distanceSquared, 0 );
+    BOOST_CHECK_EQUAL( pointA, pointB );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
