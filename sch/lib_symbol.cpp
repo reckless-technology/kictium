@@ -233,6 +233,7 @@ wxString LIB_SYMBOL::GetShownKeyWords( RESOLUTION_CONTEXT aContext, int aDepth )
     };
 
     text = ResolveTextVars( text, &libSymbolResolver, aDepth );
+    FinalizeTextVarExpansion( text, aContext );
 
     return text;
 }

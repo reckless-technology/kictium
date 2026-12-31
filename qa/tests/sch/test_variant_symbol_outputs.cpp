@@ -34,6 +34,7 @@
 #include <project_sch.h>
 #include <reporter.h>
 #include <sch_screen.h>
+#include <lib_symbol.h>
 #include <sch_symbol.h>
 #include <schematic.h>
 #include <libraries/symbol_library_adapter.h>
@@ -182,4 +183,13 @@ BOOST_FIXTURE_TEST_CASE( VariantValueIsShownAsAFieldWouldBe, VARIANT_SYMBOL_PROJ
     symbol->SetFieldText( wxS( "Value" ), wxS( "literal \\${REFERENCE}" ), &path, wxS( "Alt" ) );
 
     BOOST_CHECK_EQUAL( symbol->GetValue( &path, FOR_GUI, wxS( "Alt" ) ), wxString( wxS( "literal ${REFERENCE}" ) ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( LibrarySymbolKeywordsShowAnEscapedVariableAsWritten )
+{
+    LIB_SYMBOL symbol( wxS( "keyed" ) );
+    symbol.SetKeyWords( wxS( "literal \\${VALUE}" ) );
+
+    BOOST_CHECK_EQUAL( symbol.GetShownKeyWords( FOR_GUI ), wxString( wxS( "literal ${VALUE}" ) ) );
 }
