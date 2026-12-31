@@ -168,6 +168,8 @@ void DIALOG_GLOBAL_EDIT_TEXT_AND_GRAPHICS::processItem( SCH_COMMIT* aCommit, con
 
     if( EDA_TEXT* eda_text = dynamic_cast<EDA_TEXT*>( aItem ) )
     {
+        bool isJustificationChanged = false;
+
         if( !m_textSize.IsIndeterminate() )
             eda_text->SetTextSize( VECTOR2I( m_textSize.GetIntValue(), m_textSize.GetIntValue() ) );
 
@@ -187,6 +189,7 @@ void DIALOG_GLOBAL_EDIT_TEXT_AND_GRAPHICS::processItem( SCH_COMMIT* aCommit, con
                     hAlign = GR_TEXT_H_ALIGN_LEFT;
             }
 
+            isJustificationChanged |= eda_text->GetHorizJustify() != hAlign;
             eda_text->SetHorizJustify( hAlign );
         }
 
@@ -203,8 +206,13 @@ void DIALOG_GLOBAL_EDIT_TEXT_AND_GRAPHICS::processItem( SCH_COMMIT* aCommit, con
                     vAlign = GR_TEXT_V_ALIGN_TOP;
             }
 
+            isJustificationChanged |= eda_text->GetVertJustify() != vAlign;
             eda_text->SetVertJustify( vAlign );
         }
+
+        // A later autoplace (on turning the parent, say) must not undo the new justification of a field
+        if( isJustificationChanged && aItem->Type() == SCH_FIELD_T )
+            static_cast<SCH_ITEM*>( aItem->GetParent() )->SetFieldsAutoplaced( AUTOPLACE_NONE );
 
         if( m_italic->Get3StateValue() != wxCHK_UNDETERMINED )
             eda_text->SetItalic( m_italic->GetValue() );
@@ -517,14 +525,15 @@ bool DIALOG_GLOBAL_EDIT_TEXT_AND_GRAPHICS::TransferDataFromWindow()
 
     hold.reset();
 
+    // Back to the user's sheet before the push, which titles the window after the sheet shown
+    m_parent->SetCurrentSheet( currentSheet );
+
     if( !commit.Empty() )
     {
         commit.Push( _( "Edit Text and Graphics" ) );
         m_parent->HardRedraw();
     }
 
-    // Reset the view to where we left the user
-    m_parent->SetCurrentSheet( currentSheet );
     m_parent->Refresh();
 
     return true;

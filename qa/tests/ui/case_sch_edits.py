@@ -165,10 +165,74 @@ def table_embed_applied( session ):
                    'the embedded datasheet is not in its symbol:\n%s' % block[:3000] )
 
 
+def settled( text ):
+    """A saved sheet without the line which only the editor's writer adds."""
+    return text.replace( '\t(embedded_fonts no)\n', '' )
+
+
+def reference( text ):
+    """R1 on a saved sheet: whether its fields are placed automatically, and the justification of its reference."""
+    block = text[text.index( '(lib_id "T:R")' ):]
+    block = block[:block.index( '(property "Value"' )]
+    found = re.search( r'\(justify ([a-z ]+)\)', block )
+    return '(fields_autoplaced yes)' in block, found.group( 1 ) if found else None
+
+
+def justify_then_turn( session ):
+    original_directory = os.path.join( session.work_dir, 'original' )
+    shutil.copytree( session.project_directory, original_directory )
+    original = os.path.join( original_directory, 'sch_edits.kicad_sch' )
+    program = os.path.join( session.build_dir, 'kicad', harness.program_name( session.build_dir, 'kicad-cli' ) )
+    subprocess.run( [ program, 'sch', 'upgrade', '--force', original ], env = session.env, check = True,
+                    capture_output = True, timeout = 60 )
+
+    session.key( 'F6' )
+    session.wait_for_window( r'Edit Text and Graphic', 60 )
+    session.wait_idle()
+    session.click( 490, 119 )       # reference designators
+    session.click( 490, 474 )       # schematic text, which the other sheet has
+    session.click( 660, 579 )       # text size
+    session.key( 'ctrl+a', '1', '0', '0' )
+    session.click( 660, 677 )       # horizontal alignment
+    session.wait_idle()
+    session.click( 595, 649 )       # right
+    session.wait_idle()
+    session.click( 1076, 899 )      # OK
+    session.wait_title( r'^\*' )
+    session.wait_idle()
+    title = session.window_title()
+    session.check( 'child' not in title.lower(), 'the window is titled after another sheet: %s' % title )
+
+    session.drag( *SYMBOL_R1 )
+    session.wait_idle()
+    session.key( 'F8' )
+    session.wait_idle()
+    session.key( 'Escape' )
+    session.wait_idle()
+    save( session )
+    turned = read( session.project_path )
+    session.check( '(at 101.6 101.6 90)' in turned, 'the symbol did not turn' )
+    session.check( reference( turned ) == ( False, 'right' ),
+                   'the turn undid the justification (autoplaced, justify): %s' % str( reference( turned ) ) )
+
+    session.key( 'ctrl+z', 'ctrl+z' )
+    session.wait_idle()
+    save( session )
+    undone = read( session.project_path )
+    session.check( settled( undone ) == settled( read( original ) ),
+                   'undo did not give back the file that was there:\n%s'
+                   % ''.join( difflib.unified_diff( read( original ).splitlines( True ), undone.splitlines( True ) ) ) )
+    session.key( 'ctrl+y', 'ctrl+y' )
+    session.wait_idle()
+    save( session )
+    session.check( read( session.project_path ) == turned, 'redo did not give back the edit' )
+
+
 SCENARIOS = {
     'table_from_schematic_copy': table_from_schematic_copy,
     'table_embed_discarded': table_embed_discarded,
     'table_embed_applied': table_embed_applied,
+    'justify_then_turn': justify_then_turn,
 }
 
 
