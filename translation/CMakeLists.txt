@@ -6,7 +6,7 @@ elseif( APPLE )
         CACHE PATH "Location of KiCad i18n files." )
 else()
     # Default Unix inconvenient locale lookup path
-    set( KICAD_I18N_PATH share/kicad/internat
+    set( KICAD_I18N_PATH ${KICAD_DATA}/internat
         CACHE PATH "Location of KiCad i18n files." )
 endif()
 
