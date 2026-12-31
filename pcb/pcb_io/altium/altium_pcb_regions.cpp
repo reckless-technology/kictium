@@ -124,6 +124,22 @@ std::vector<OUTLINE_VERTEX> outlineVertices( const SHAPE_LINE_CHAIN& aChain )
 }
 
 
+std::vector<OUTLINE_VERTEX> closedOutlineVertices( const SHAPE_LINE_CHAIN& aChain )
+{
+    std::vector<OUTLINE_VERTEX> vertices = outlineVertices( aChain );
+
+    // Unless the outline already ends on its first point
+    if( !vertices.empty() && ( vertices.back().isRound || vertices.back().position != vertices.front().position ) )
+    {
+        OUTLINE_VERTEX closing;
+        closing.position = vertices.front().position;
+        vertices.push_back( closing );
+    }
+
+    return vertices;
+}
+
+
 } // namespace ALTIUM_PCB_WRITING
 
 

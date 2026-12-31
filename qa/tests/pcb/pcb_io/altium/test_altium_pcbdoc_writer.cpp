@@ -3984,4 +3984,155 @@ BOOST_AUTO_TEST_CASE( PolygonOfNoNetHasNoNetField )
 }
 
 
+namespace
+{
+
+/// The corners of an outline from its own lower left, without a last point that repeats the first
+std::vector<VECTOR2I> corners( const SHAPE_LINE_CHAIN& aChain )
+{
+    std::vector<VECTOR2I> points = aChain.CPoints();
+
+    if( points.size() > 1 && ( points.front() - points.back() ).EuclideanNorm() <= LENGTH_TOLERANCE )
+        points.pop_back();
+
+    for( VECTOR2I& point : points )
+        point -= aChain.BBox().GetPosition();
+
+    return points;
+}
+
+} // namespace
+
+
+/// Altium takes the last vertex of a polygon as the closing one, so it repeats the first: without it Altium puts the
+/// first corner in place of the last one, and a rectangle is saved as a triangle
+BOOST_AUTO_TEST_CASE( PolygonOutlineEndsOnItsFirstCorner )
+{
+    std::unique_ptr<BOARD> board = std::make_unique<BOARD>();
+    board->SetCopperLayerCount( 2 );
+    addRectangleOutline( *board );
+    NETINFO_ITEM* gnd = addNet( *board, wxS( "GND" ) );
+
+    addPourZone( *board, wxS( "rectangle" ), gnd, rectangleChain( 0, 0, 5 * MM, 5 * MM ) );
+
+    // An arc between two straight edges, and an arc that is the last edge
+    SHAPE_LINE_CHAIN middle;
+    middle.Append( 10 * MM, 0 );
+    middle.Append( 16 * MM, 0 );
+    middle.Append( SHAPE_ARC( VECTOR2I( 16 * MM, 0 ), VECTOR2I( 18 * MM, 2 * MM ), VECTOR2I( 16 * MM, 4 * MM ), 0 ) );
+    middle.Append( 10 * MM, 4 * MM );
+    middle.SetClosed( true );
+    addPourZone( *board, wxS( "arc in the middle" ), gnd, middle );
+
+    SHAPE_LINE_CHAIN last;
+    last.Append( 20 * MM, 0 );
+    last.Append( 27 * MM, 0 );
+    last.Append( 27 * MM, 6 * MM );
+    last.Append( SHAPE_ARC( VECTOR2I( 27 * MM, 6 * MM ), VECTOR2I( 22 * MM, 5 * MM ), VECTOR2I( 20 * MM, 0 ), 0 ) );
+    last.SetClosed( true );
+    addPourZone( *board, wxS( "arc last" ), gnd, last );
+
+    // An outline that already ends on its first point is not given a second one
+    SHAPE_LINE_CHAIN repeated = rectangleChain( 30 * MM, 0, 8 * MM, 5 * MM );
+    repeated.Append( VECTOR2I( 30 * MM, 0 ), true );
+    BOOST_REQUIRE_EQUAL( repeated.PointCount(), 5 );
+    addPourZone( *board, wxS( "repeated" ), gnd, repeated );
+
+    ZONE* two = addPourZone( *board, wxS( "two outlines" ), gnd, rectangleChain( 0, 10 * MM, 9 * MM, 5 * MM ) );
+    two->Outline()->AddOutline( rectangleChain( 20 * MM, 10 * MM, 10 * MM, 5 * MM ) );
+
+    const auto records = polygonRecords( *board );
+    BOOST_REQUIRE_EQUAL( records.size(), 6u );
+
+    for( const auto& record : records )
+    {
+        BOOST_TEST_CONTEXT( record.at( "NAME" ) )
+        {
+            int closing = 0;
+
+            while( record.count( "VX" + std::to_string( closing + 1 ) ) )
+                closing++;
+
+            auto vertex = [&]( int aIndex )
+            {
+                const std::string index = std::to_string( aIndex );
+                return record.at( "VX" + index ) + "," + record.at( "VY" + index );
+            };
+
+            BOOST_CHECK_EQUAL( vertex( closing ), vertex( 0 ) );
+            BOOST_CHECK_NE( vertex( closing - 1 ), vertex( 0 ) );
+            BOOST_CHECK_EQUAL( record.at( "KIND" + std::to_string( closing ) ), "0" );
+            BOOST_CHECK_EQUAL( record.count( "POINTCOUNT" ), 0u );
+
+            if( record.at( "NAME" ) == "rectangle" || record.at( "NAME" ) == "repeated"
+                || record.at( "NAME" ) == "two outlines" )
+            {
+                BOOST_CHECK_EQUAL( closing, 4 );
+            }
+        }
+    }
+
+    // Read back, every outline has the corners it had, none of them twice
+    std::unique_ptr<BOARD> back;
+    roundTripBoard( *board, wxS( "kictium_pcbdoc_polygonoutlines" ), nullptr, &back );
+
+    std::vector<SHAPE_LINE_CHAIN> originals;
+
+    for( const ZONE* zone : board->Zones() )
+    {
+        for( int i = 0; i < zone->Outline()->OutlineCount(); i++ )
+            originals.push_back( zone->Outline()->COutline( i ) );
+    }
+
+    int matched = 0;
+
+    for( const ZONE* zone : back->Zones() )
+    {
+        if( zone->GetIsRuleArea() )
+            continue;
+
+        const SHAPE_LINE_CHAIN& read = zone->Outline()->COutline( 0 );
+
+        for( const SHAPE_LINE_CHAIN& original : originals )
+        {
+            // The outlines are told apart by their widths
+            if( std::abs( original.BBox().GetWidth() - read.BBox().GetWidth() ) > LENGTH_TOLERANCE )
+                continue;
+
+            BOOST_TEST_CONTEXT( "outline " << original.BBox().GetWidth() )
+            {
+                const std::vector<VECTOR2I> expected = corners( original );
+                const std::vector<VECTOR2I> actual = corners( read );
+                BOOST_CHECK_EQUAL( read.PointCount(), static_cast<int>( actual.size() ) );
+                BOOST_CHECK_EQUAL( read.ArcCount(), original.ArcCount() );
+
+                // An arc is read back as a new one, whose chords need not end where the old one's did
+                if( original.ArcCount() == 0 )
+                    BOOST_CHECK_EQUAL( actual.size(), expected.size() );
+
+                for( const VECTOR2I& corner : expected )
+                {
+                    if( original.ArcCount() > 0 )
+                        break;
+
+                    BOOST_CHECK( std::any_of( actual.begin(), actual.end(),
+                                              [&]( const VECTOR2I& aRead )
+                                              {
+                                                  return ( aRead - corner ).EuclideanNorm() <= LENGTH_TOLERANCE;
+                                              } ) );
+                }
+
+                for( size_t i = 0; i < actual.size(); i++ )
+                    BOOST_CHECK_GT( ( actual[i] - actual[( i + 1 ) % actual.size()] ).EuclideanNorm(),
+                                    LENGTH_TOLERANCE );
+
+                matched++;
+            }
+        }
+    }
+
+    BOOST_CHECK_EQUAL( matched, 6 );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
