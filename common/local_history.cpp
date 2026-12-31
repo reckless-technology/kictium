@@ -2080,6 +2080,22 @@ bool LOCAL_HISTORY::RemoveHistoryFile( const wxString& aPath )
 }
 
 
+// A repository's objects and packs are read-only, and Windows removes no read-only file
+static bool removeHistoryTree( const wxString& aDir )
+{
+    wxLogNull     suppressSysErrorPopups;
+    wxArrayString files;
+
+    if( wxDirExists( aDir ) )
+        wxDir::GetAllFiles( aDir, &files );
+
+    for( const wxString& file : files )
+        LOCAL_HISTORY::RemoveHistoryFile( file );
+
+    return wxFileName::Rmdir( aDir, wxPATH_RMDIR_RECURSIVE );
+}
+
+
 static std::vector<wxString> listPackFiles( const wxString& aPackDir )
 {
     std::vector<wxString> packs;
@@ -2523,7 +2539,7 @@ bool LOCAL_HISTORY::enforceSizeLimit( const wxString& aProjectPath, const wxStri
     wxString   trimPath = trimFn.GetPath();
 
     if( wxDirExists( trimPath ) )
-        wxFileName::Rmdir( trimPath, wxPATH_RMDIR_RECURSIVE );
+        removeHistoryTree( trimPath );
 
     wxMkdir( trimPath );
     git_repository* newRepo = nullptr;
@@ -2757,7 +2773,7 @@ bool LOCAL_HISTORY::enforceSizeLimit( const wxString& aProjectPath, const wxStri
         return false;
     }
 
-    if( !wxFileName::Rmdir( backupOld, wxPATH_RMDIR_RECURSIVE ) )
+    if( !removeHistoryTree( backupOld ) )
         wxLogTrace( traceAutoSave, wxS( "[history] Trimmed history installed; previous history retained at %s" ),
                     backupOld );
 
@@ -2786,7 +2802,7 @@ static void removeStaleStageDirs( const wxString& aGitDir )
     }
 
     for( const wxString& dir : stale )
-        wxFileName::Rmdir( dir, wxPATH_RMDIR_RECURSIVE );
+        removeHistoryTree( dir );
 }
 
 
@@ -2879,7 +2895,7 @@ void LOCAL_HISTORY::scheduleCompaction( const wxString& aProjectPath, size_t aLo
                 std::vector<std::string> priorRefs = refTargets( repo );
                 time_t                   walkStart = wxDateTime::Now().GetTicks();
 
-                wxFileName::Rmdir( stageDir, wxPATH_RMDIR_RECURSIVE );
+                removeHistoryTree( stageDir );
                 wxMkdir( stageDir );
 
                 wxString stem = buildPack( repo, stageDir, nullptr, &m_cancelCompaction );
@@ -2921,7 +2937,7 @@ void LOCAL_HISTORY::scheduleCompaction( const wxString& aProjectPath, size_t aLo
                     }
                 }
 
-                wxFileName::Rmdir( stageDir, wxPATH_RMDIR_RECURSIVE );
+                removeHistoryTree( stageDir );
             } );
 }
 
