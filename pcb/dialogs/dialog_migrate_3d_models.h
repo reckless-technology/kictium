@@ -19,7 +19,6 @@
 
 #pragma once
 
-#include <set>
 #include <vector>
 #include <wx/string.h>
 #include <wx/listctrl.h>
@@ -28,6 +27,7 @@
 #include <3d_canvas/board_adapter.h>
 #include <3d_rendering/track_ball.h>
 #include <math/vector3.h>
+#include <3d_cache/model_substitution_helpers.h>
 
 class PCB_EDIT_FRAME;
 class BOARD;
@@ -175,6 +175,6 @@ private:
 
     /// Catalog of STEP-compatible model paths, deduped by absolute path.
     std::vector<CATALOG_ENTRY> m_catalog;
-    /// Set of already-scanned directories (absolute path, case-normalised).
-    std::set<wxString> m_scannedDirs;
+    /// Directories already scanned.
+    MODEL_SUBSTITUTION::SEEN_PATHS m_scannedDirs;
 };
