@@ -188,6 +188,72 @@ struct TEARDROP_BOARD
 BOOST_AUTO_TEST_SUITE( TeardropRefill )
 
 
+// Teardrops of two nets shrink to fit beside each other; which goes first must not depend on which track the board
+// happens to hold first.
+BOOST_AUTO_TEST_CASE( TeardropsDoNotDependOnTheOrderOfTracks )
+{
+    for( double spacing = 2.2; spacing < 2.75; spacing += 0.05 )
+    {
+        std::map<KIID, std::vector<VECTOR2I>> results[2];
+
+        for( int order = 0; order < 2; ++order )
+        {
+            TEARDROP_BOARD made;
+
+            made.AddPad( 1, PAD_SHAPE::CIRCLE, at( 10, 10 ), 2, 2, ANGLE_0, 11 );
+            made.AddPad( 2, PAD_SHAPE::CIRCLE, at( 10, 10 + spacing ), 2, 2, ANGLE_0, 12 );
+
+            for( int ii : { order, 1 - order } )
+            {
+                double y = 10 + ii * spacing;
+                double toward = ii ? -1.0 : 1.0;
+
+                made.AddTrack( ii + 1, at( 10, y ), at( 13, y + toward * 0.8 ), 0.25, 21 + ii );
+            }
+
+            made.UpdateTeardrops();
+            results[order] = made.Teardrops();
+        }
+
+        BOOST_CHECK_MESSAGE( results[0] == results[1], "the order of the tracks shows at spacing " << spacing );
+        BOOST_CHECK( !results[0].empty() );
+    }
+}
+
+
+// Copper with no net has nothing to tell its conductors apart, so two joints of equal widths compete for the space
+// between them.
+BOOST_AUTO_TEST_CASE( TrackJointTeardropsDoNotDependOnTheOrderOfTracks )
+{
+    for( double spacing = 0.7; spacing < 1.45; spacing += 0.05 )
+    {
+        std::map<KIID, std::vector<VECTOR2I>> results[2];
+
+        for( int order = 0; order < 2; ++order )
+        {
+            TEARDROP_BOARD made;
+
+            made.m_board->GetDesignSettings().GetTeadropParamsList()->GetParameters( TARGET_TRACK )->m_Enabled = true;
+
+            for( int ii : { order, 1 - order } )
+            {
+                double y = 10 + ii * spacing;
+                double direction = ii ? -1.0 : 1.0;
+                double x = ii ? 11.0 : 10.0;
+
+                made.AddTrack( 0, at( x, y ), at( x + direction * 3, y ), 0.2, 21 + ii );
+                made.AddTrack( 0, at( x - direction * 3, y ), at( x, y ), 1.0, 31 + ii );
+            }
+
+            made.UpdateTeardrops();
+            results[order] = made.Teardrops();
+        }
+
+        BOOST_CHECK_MESSAGE( results[0] == results[1], "the order of the tracks shows at spacing " << spacing );
+    }
+}
+
+
 // A snap point or a reference image carries no copper: putting one beside a teardrop must leave that teardrop be.
 BOOST_AUTO_TEST_CASE( ItemsWithoutCopperDoNotRebuildTeardrops )
 {

@@ -448,18 +448,47 @@ void TEARDROP_MANAGER::UpdateTeardrops( BOARD_COMMIT& aCommit, const std::vector
     if( dirtyPadsAndVias )
         dirtyPadViaSet.insert( dirtyPadsAndVias->begin(), dirtyPadsAndVias->end() );
 
+    struct TRACK_TO_UPDATE
+    {
+        PCB_TRACK*            track;
+        std::vector<PAD*>     connectedPads;
+        std::vector<PCB_VIA*> connectedVias;
+        bool                  forceUpdate;
+    };
+
+    std::vector<TRACK_TO_UPDATE> toUpdate;
+
     for( PCB_TRACK* track : m_board->Tracks() )
     {
         if( !( track->Type() == PCB_TRACE_T || track->Type() == PCB_ARC_T ) )
             continue;
 
-        std::vector<PAD*>     connectedPads;
-        std::vector<PCB_VIA*> connectedVias;
+        TRACK_TO_UPDATE entry{ track, {}, {}, aForceFullUpdate || dirtyTracks->contains( track ) };
 
-        connectivity->GetConnectedPadsAndVias( track, &connectedPads, &connectedVias );
+        connectivity->GetConnectedPadsAndVias( track, &entry.connectedPads, &entry.connectedVias );
 
-        bool forceUpdate = aForceFullUpdate || dirtyTracks->contains( track );
+        auto isDirty = [&]( BOARD_ITEM* aItem )
+        {
+            return dirtyPadViaSet.count( aItem ) > 0;
+        };
 
+        if( entry.forceUpdate || std::any_of( entry.connectedPads.begin(), entry.connectedPads.end(), isDirty )
+            || std::any_of( entry.connectedVias.begin(), entry.connectedVias.end(), isDirty ) )
+        {
+            toUpdate.push_back( std::move( entry ) );
+        }
+    }
+
+    // Teardrops of different nets shrink to fit each other, so build them in an order which no edit and no reload
+    // can change
+    std::sort( toUpdate.begin(), toUpdate.end(),
+               []( const TRACK_TO_UPDATE& aLeft, const TRACK_TO_UPDATE& aRight )
+               {
+                   return aLeft.track->m_Uuid < aRight.track->m_Uuid;
+               } );
+
+    for( const auto& [track, connectedPads, connectedVias, forceUpdate] : toUpdate )
+    {
         for( PAD* pad : connectedPads )
         {
             if( !forceUpdate && !dirtyPadViaSet.count( pad ) )
@@ -696,10 +725,17 @@ void TEARDROP_MANAGER::AddTeardropsOnTracks( BOARD_COMMIT& aCommit, const std::s
         if( sublist->size() <= 1 ) // We need at least 2 track segments
             continue;
 
-        // The sort function to sort by increasing track widths
+        // The sort function to sort by increasing track widths. Copper with no net has nothing to tell its conductors
+        // apart, so tracks of equal width still compete for room and need an order of their own.
         struct
         {
-            bool operator()( PCB_TRACK* a, PCB_TRACK* b ) const { return a->GetWidth() < b->GetWidth(); }
+            bool operator()( PCB_TRACK* a, PCB_TRACK* b ) const
+            {
+                if( a->GetWidth() != b->GetWidth() )
+                    return a->GetWidth() < b->GetWidth();
+
+                return a->m_Uuid < b->m_Uuid;
+            }
         } compareLess;
 
         std::sort( sublist->begin(), sublist->end(), compareLess );
