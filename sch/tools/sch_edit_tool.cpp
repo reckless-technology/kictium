@@ -925,6 +925,47 @@ const std::vector<KICAD_T> SCH_EDIT_TOOL::SwappableItems = {
 };
 
 
+/// The selected items, each group replaced by everything inside it
+static SCH_SELECTION ungroupedSelection( const SCH_SELECTION& aSelection )
+{
+    SCH_SELECTION items;
+
+    for( EDA_ITEM* item : aSelection )
+    {
+        if( item->Type() != SCH_GROUP_T )
+        {
+            items.Add( item );
+            continue;
+        }
+
+        static_cast<SCH_GROUP*>( item )->RunOnChildren(
+                [&]( SCH_ITEM* aChild )
+                {
+                    if( aChild->Type() != SCH_GROUP_T )
+                        items.Add( aChild );
+                },
+                RECURSE_MODE::RECURSE );
+    }
+
+    return items;
+}
+
+
+/// The no-connects on every sheet of the selection, which have to follow their pins
+static std::map<SCH_SHEET_PIN*, SCH_NO_CONNECT*> sheetNoConnects( const SCH_SELECTION& aItems )
+{
+    std::map<SCH_SHEET_PIN*, SCH_NO_CONNECT*> noConnects;
+
+    for( EDA_ITEM* item : aItems )
+    {
+        if( item->Type() == SCH_SHEET_T )
+            noConnects.merge( static_cast<SCH_SHEET*>( item )->GetNoConnects() );
+    }
+
+    return noConnects;
+}
+
+
 int SCH_EDIT_TOOL::Rotate( const TOOL_EVENT& aEvent )
 {
     bool           clockwise = ( aEvent.Matches( SCH_ACTIONS::rotateCW.MakeEvent() ) );
@@ -1083,6 +1124,7 @@ int SCH_EDIT_TOOL::Rotate( const TOOL_EVENT& aEvent )
             // Rotate the group on itself. Groups do not have an anchor point.
             SCH_GROUP* group = static_cast<SCH_GROUP*>( head );
             rotPoint = m_frame->GetNearestHalfGridPosition( group->GetPosition() );
+            noConnects = sheetNoConnects( ungroupedSelection( selection ) );
 
             group->Rotate( rotPoint, !clockwise );
 
@@ -1131,10 +1173,14 @@ int SCH_EDIT_TOOL::Rotate( const TOOL_EVENT& aEvent )
     }
     else
     {
+        const SCH_SELECTION members = ungroupedSelection( selection );
+
         if( moving && selection.HasReferencePoint() )
             rotPoint = selection.GetReferencePoint();
         else
             rotPoint = m_frame->GetNearestHalfGridPosition( selection.GetCenter() );
+
+        noConnects = sheetNoConnects( members );
     }
 
     for( EDA_ITEM* edaItem : selection )
@@ -1201,11 +1247,7 @@ int SCH_EDIT_TOOL::Rotate( const TOOL_EVENT& aEvent )
         }
         else if( item->Type() == SCH_SHEET_T )
         {
-            SCH_SHEET* sheet = static_cast<SCH_SHEET*>( item );
-
-            noConnects = sheet->GetNoConnects();
-
-            sheet->Rotate( rotPoint, !clockwise );
+            static_cast<SCH_SHEET*>( item )->Rotate( rotPoint, !clockwise );
         }
         else
         {
@@ -1299,6 +1341,10 @@ int SCH_EDIT_TOOL::Mirror( const TOOL_EVENT& aEvent )
     {
         if( !moving )
             commit->Modify( item, screen, RECURSE_MODE::RECURSE );
+
+        // Asked for before the sheets move away from them
+        if( item->Type() == SCH_GROUP_T )
+            noConnects = sheetNoConnects( ungroupedSelection( selection ) );
 
         switch( item->Type() )
         {
@@ -1396,12 +1442,17 @@ int SCH_EDIT_TOOL::Mirror( const TOOL_EVENT& aEvent )
             break;
         }
 
-        connections = item->IsConnectable();
+        for( EDA_ITEM* member : ungroupedSelection( selection ) )
+            connections |= static_cast<SCH_ITEM*>( member )->IsConnectable();
+
         m_frame->UpdateItem( item, false, true );
     }
     else if( selection.GetSize() > 1 )
     {
-        VECTOR2I mirrorPoint = m_frame->GetNearestHalfGridPosition( selection.GetCenter() );
+        const SCH_SELECTION members = ungroupedSelection( selection );
+        const VECTOR2I      mirrorPoint = m_frame->GetNearestHalfGridPosition( selection.GetCenter() );
+
+        noConnects = sheetNoConnects( members );
 
         for( EDA_ITEM* edaItem : selection )
         {
@@ -1449,9 +1500,6 @@ int SCH_EDIT_TOOL::Mirror( const TOOL_EVENT& aEvent )
             {
                 SCH_SHEET* sheet = static_cast<SCH_SHEET*>( item );
 
-                for( const auto& [pin, noConnect] : sheet->GetNoConnects() )
-                    noConnects[pin] = noConnect;
-
                 if( vertical )
                     sheet->MirrorVertically( mirrorPoint.y );
                 else
@@ -1469,9 +1517,12 @@ int SCH_EDIT_TOOL::Mirror( const TOOL_EVENT& aEvent )
                 item->SetFieldsAutoplaced( AUTOPLACE_NONE );
             }
 
-            connections |= item->IsConnectable();
             m_frame->UpdateItem( item, false, true );
         }
+
+        // A group is not itself connectable, so ask what is in it
+        for( EDA_ITEM* member : ungroupedSelection( selection ) )
+            connections |= static_cast<SCH_ITEM*>( member )->IsConnectable();
     }
 
     // Update R-Tree for modified items
