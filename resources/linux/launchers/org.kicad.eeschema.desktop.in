@@ -6,7 +6,9 @@ Type=Application
 Categories=Science;Electronics;
 Exec=@KICAD_DESKTOP_EXEC_ENV@@KICAD_PROGRAM_EESCHEMA@ %f
 StartupWMClass=@KICAD_APP_PREFIX@.sch
-MimeType=application/x-kicad-schematic;
+MimeType=application/x-kictium-schematic;
+# KDE: ahead of a text editor, which prefers itself at 9; an installed KiCad, asked for its own type, still comes first.
+InitialPreference=10
 Name=@KICAD_DISPLAY_NAME@ Schematic Editor (Standalone)
 GenericName=Schematic Capture Tool
 Comment=Standalone schematic editor for KiCad schematics

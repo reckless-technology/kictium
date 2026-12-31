@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The parents shared-mime-info's own Gerber, job and drill types take from Kictium.  A desktop asks a type's parents for
+  a program in the order update-mime-database read them, and reads these files in name order: this one is installed
+  under a name that sorts before freedesktop.org.xml, so that Kictium's type comes before text/plain and a text editor
+  does not open these files in place of Kictium (#1190).  It declares parents only: the types stay as they are.
+-->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+    <mime-type type="application/vnd.gerber">
+        <sub-class-of type="application/x-kictium-gerber"/>
+    </mime-type>
+    <mime-type type="application/x-gerber-job">
+        <sub-class-of type="application/x-kictium-gerber-job"/>
+    </mime-type>
+    <mime-type type="application/x-excellon">
+        <sub-class-of type="application/x-kictium-excellon"/>
+    </mime-type>
+</mime-info>

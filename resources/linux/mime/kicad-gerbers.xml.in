@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
     <mime-type type="application/x-gerber">
-        <sub-class-of type="text/plain"/>
+        <sub-class-of type="application/x-kictium-gerber"/>
         <comment>Gerber file</comment>
         <generic-icon name="@KICAD_MIME_ICON_PREFIX@application-x-gerber"/>
         <glob pattern="*.gbr" weight="50"/>
@@ -19,13 +19,13 @@
         </magic>
     </mime-type>
     <mime-type type="application/x-gerber-job">
-        <sub-class-of type="text/plain"/>
+        <sub-class-of type="application/x-kictium-gerber-job"/>
         <comment>Gerber job file</comment>
         <generic-icon name="@KICAD_MIME_ICON_PREFIX@application-x-gerber-job"/>
         <glob pattern="*.gbrjob" weight="50"/>
     </mime-type>
     <mime-type type="application/x-excellon">
-        <sub-class-of type="text/plain"/>
+        <sub-class-of type="application/x-kictium-excellon"/>
         <comment>Excellon drill file</comment>
         <generic-icon name="@KICAD_MIME_ICON_PREFIX@application-x-excellon"/>
         <glob pattern="*.drl" weight="50"/>
@@ -33,5 +33,23 @@
             <!--This is always the header for an excellon drill file-->
             <match type="string" offset="0" value="M48"/>
         </magic>
+    </mime-type>
+    <!--
+      Kictium's launchers take these types of its own, not KiCad's, and each of KiCad's types is a subclass of one.  A
+      desktop looks for a program of a file's own type first, so an installed KiCad (or another viewer) keeps its
+      files and Kictium is offered beside it; where there is none, Kictium opens them.  No file has these types itself:
+      they have no pattern and no icon.
+    -->
+    <mime-type type="application/x-kictium-gerber">
+        <sub-class-of type="text/plain"/>
+        <comment>Gerber file, opened with Kictium</comment>
+    </mime-type>
+    <mime-type type="application/x-kictium-gerber-job">
+        <sub-class-of type="text/plain"/>
+        <comment>Gerber job file, opened with Kictium</comment>
+    </mime-type>
+    <mime-type type="application/x-kictium-excellon">
+        <sub-class-of type="text/plain"/>
+        <comment>Excellon drill file, opened with Kictium</comment>
     </mime-type>
 </mime-info>

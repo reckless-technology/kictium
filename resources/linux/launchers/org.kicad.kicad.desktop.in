@@ -7,7 +7,9 @@ Categories=Science;Electronics;
 Exec=@KICAD_DESKTOP_EXEC_ENV@@KICAD_PROGRAM_KICAD@ %f
 StartupWMClass=@KICAD_APP_NAME@
 Keywords=Projectmanager;
-MimeType=application/x-kicad-project;
+MimeType=application/x-kictium-project;
+# KDE: ahead of a text editor, which prefers itself at 9; an installed KiCad, asked for its own type, still comes first.
+InitialPreference=10
 Name=@KICAD_DISPLAY_NAME@
 GenericName=EDA Suite
 Comment=Suite of tools for schematic design and circuit board layout

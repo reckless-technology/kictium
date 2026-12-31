@@ -23,7 +23,9 @@
 #   2. apt-get install --no-install-recommends of the packages alone, then every library every program needs found, and
 #      owned by a package that Depends names, and everything loaded at run time present and working;
 #   3. (full mode) Recommends and the test tools, tools/reckless/check_kictium_install.py --run on the installed
-#      programs, the menu entries, then removal, which must leave nothing of Kictium behind.
+#      programs, the menu entries, which program a desktop opens each file type with (alone, and beside KiCad's own
+#      packages in either install order, with gerbv, and after a choice of the user's), then removal, which must leave
+#      nothing of Kictium behind.
 #
 # Every failure of a stage is printed before the stage ends the run.
 set -euo pipefail
@@ -256,6 +258,61 @@ if [ -n "${deb_of[kictium]:-}" ] && [ -n "${deb_of[kictium-libraries]:-}" ]; the
     stage_end "the stock libraries"
 fi
 
+# ---- which program opens a file -------------------------------------------------------------------------------------
+
+# A file of each type Kictium and KiCad both open, and the launcher a desktop (asked through GIO, as GNOME asks) starts
+# for it. A text editor, an archive program and a program for text and JSON (as a web browser is) are installed too:
+# none of them may take these files from Kictium.
+kinds=(kicad_pro kicad_sch kicad_pcb gbr drl gbrjob)
+declare -A kictium_opens=([kicad_pro]=com.recklesstechnology.kictium.desktop
+    [kicad_sch]=com.recklesstechnology.kictium.sch.desktop [kicad_pcb]=com.recklesstechnology.kictium.pcb.desktop
+    [gbr]=com.recklesstechnology.kictium.gbr.desktop [drl]=com.recklesstechnology.kictium.gbr.desktop
+    [gbrjob]=com.recklesstechnology.kictium.gbr.desktop)
+declare -A kicad_opens=([kicad_pro]=org.kicad.kicad.desktop [kicad_sch]=org.kicad.eeschema.desktop
+    [kicad_pcb]=org.kicad.pcbnew.desktop [gbr]=org.kicad.gerbview.desktop [drl]=org.kicad.gerbview.desktop
+    [gbrjob]=org.kicad.gerbview.desktop)
+
+file_type_setup() {
+    apt-get install -y -qq --no-install-recommends libglib2.0-bin gnome-text-editor file-roller \
+        > /tmp/apt-types.log 2>&1 || { tail -30 /tmp/apt-types.log; fail "apt cannot install the editors"; }
+    printf '[Desktop Entry]\nType=Application\nName=Browser\nExec=true %%f\nMimeType=text/plain;application/json;\n' \
+        > /usr/share/applications/aaa.browser.desktop
+    update-desktop-database -q
+    install -d -o tester /tmp/types
+    printf '{}\n' > /tmp/types/x.kicad_pro
+    printf '(kicad_sch (version 1))\n' > /tmp/types/x.kicad_sch
+    printf '(kicad_pcb (version 1))\n' > /tmp/types/x.kicad_pcb
+    printf 'G04 x*\n%%FSLAX26Y26*%%\n' > /tmp/types/x.gbr
+    printf 'M48\nMETRIC\n' > /tmp/types/x.drl
+    printf '{ "Header": {} }\n' > /tmp/types/x.gbrjob
+}
+content_type() { su tester -c "gio info -a standard::content-type /tmp/types/x.$1" | sed -n 's/.*content-type: //p'; }
+
+# check_file_types <when> <name of the table of expected launchers> [<kind>=<launcher>...]
+check_file_types() {
+    local when=$1 kind type offered got wanted
+    local -n table=$2
+    shift 2
+    local -A expected=()
+    for kind in "${kinds[@]}"; do expected[$kind]=${table[$kind]}; done
+    for got in "$@"; do expected[${got%%=*}]=${got#*=}; done
+
+    for kind in "${kinds[@]}"; do
+        type=$(content_type "$kind")
+        offered=$(su tester -c "gio mime $type" 2>&1)
+        got=$(echo "$offered" | sed -n '1s/.*: //p')
+        wanted=${expected[$kind]}
+        [ "$got" = "$wanted" ] || fail "$when: .$kind ($type) opens with ${got:-nothing}, not $wanted"
+        echo "$offered" | grep -q "${kictium_opens[$kind]}" || fail "$when: Kictium is not offered for .$kind ($type)"
+    done
+    stage_end "file types: $when"
+}
+
+if [ -n "${deb_of[kictium]:-}" ]; then
+    file_type_setup
+    check_file_types "Kictium alone" kictium_opens
+fi
+
 # ---- beside KiCad's own packages ------------------------------------------------------------------------------------
 
 if [ -n "${deb_of[kictium]:-}" ]; then
@@ -272,11 +329,30 @@ if [ -n "${deb_of[kictium]:-}" ]; then
     changed=$(dpkg --verify "${!deb_of[@]}" "${kicad_packages[@]}")
     [ -z "$changed" ] || fail "files changed by installing both: $(echo "$changed" | head -10)"
     su tester -c 'kicad-cli version && kictium-cli version' || fail "one of the two command line programs does not run"
-    # Both declare KiCad's file types: what a desktop then shows for them is reported, not judged.
-    echo "-- file types with both installed (reported)"
-    grep -E 'x-kicad-(project|pcb|schematic)' /usr/share/mime/generic-icons || true
-    grep -l 'x-kicad-project' /usr/share/applications/*.desktop || true
     stage_end "beside KiCad"
+
+    # An installed KiCad keeps its files, in whichever order the two were installed, and Kictium is offered (#1190).
+    check_file_types "KiCad installed after Kictium" kicad_opens
+    apt-get remove -y -qq kictium > /tmp/apt-again.log 2>&1 || fail "apt cannot remove kictium beside KiCad"
+    apt-get install -y -qq /debs/kictium_*.deb >> /tmp/apt-again.log 2>&1 ||
+        fail "apt cannot install kictium after KiCad"
+    check_file_types "Kictium installed after KiCad" kicad_opens
+
+    # What the user chose stands.
+    type=$(content_type kicad_pcb)
+    su tester -c "gio mime $type ${kictium_opens[kicad_pcb]}" > /dev/null
+    check_file_types "Kictium chosen for boards" kicad_opens kicad_pcb="${kictium_opens[kicad_pcb]}"
+    rm -f /home/tester/.config/mimeapps.list
+
+    # gerbv keeps its Gerber and drill files.
+    apt-get install -y -qq --no-install-recommends gerbv > /tmp/apt-gerbv.log 2>&1 || fail "apt cannot install gerbv"
+    check_file_types "gerbv installed" kicad_opens gbr=gerbv.desktop drl=gerbv.desktop
+    apt-get remove -y -qq gerbv > /tmp/apt-gerbv.log 2>&1 || fail "apt cannot remove gerbv"
+
+    apt-get remove -y -qq "${kicad_packages[@]}" > /tmp/apt-kicad.log 2>&1 || fail "apt cannot remove KiCad"
+    check_file_types "KiCad removed" kictium_opens
+    apt-get install -y -qq --no-install-recommends "${kicad_packages[@]}" > /tmp/apt-kicad.log 2>&1 ||
+        fail "apt cannot install KiCad again"
 fi
 
 apt-get remove -y -qq "${!deb_of[@]}" > /tmp/apt-remove.log 2>&1 || fail "apt cannot remove the packages"
