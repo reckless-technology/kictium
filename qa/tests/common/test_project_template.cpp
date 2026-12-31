@@ -446,7 +446,7 @@ BOOST_AUTO_TEST_CASE( PinnedTemplatesSortFirst )
 // The template's name in the path to the new project is the user's folder, not one of the template's
 BOOST_AUTO_TEST_CASE( DestinationFolderNamedAsTheTemplateIsKept )
 {
-    CreateTemplateStructure( "probe", { "probe-backups" }, { "probe.kicad_pro", "probe-backups/probe.kicad_sch" } );
+    CreateTemplateStructure( "probe", { "probe-parts" }, { "probe.kicad_pro", "probe-parts/probe.kicad_sch" } );
 
     const fs::path destination = m_tempDir / "out" / "probe" / "test";
     fs::create_directories( destination );
@@ -463,7 +463,7 @@ BOOST_AUTO_TEST_CASE( DestinationFolderNamedAsTheTemplateIsKept )
     wxString error;
     BOOST_CHECK( templ.CreateProject( project, &error ) );
     BOOST_CHECK( fs::exists( destination / "test.kicad_pro" ) );
-    BOOST_CHECK( fs::exists( destination / "test-backups" / "test.kicad_sch" ) );
+    BOOST_CHECK( fs::exists( destination / "test-parts" / "test.kicad_sch" ) );
 }
 
 
