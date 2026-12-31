@@ -148,7 +148,7 @@ inline wxString AltiumPcbLossText( ALTIUM_PCB_LOSS aKind )
     case ALTIUM_PCB_LOSS::BOARD_SHAPE_GENERATED:
         return wxS( "board with no outline (a board shape was generated: the box of the items and a 2 mm margin)" );
     case ALTIUM_PCB_LOSS::MODEL_STEP_FILE_NOT_FOUND:
-        return wxS( "3D model with no STEP file found to embed (its body is written as an outline)" );
+        return wxS( "3D model with no STEP file found to embed (its bodies are written as outlines)" );
     case ALTIUM_PCB_LOSS::LAYER_PAIR_NOT_DECLARED:
         return wxS(
                 "layer pair not declared (no free mechanical layer; a flipped part keeps its drawing on one side)" );

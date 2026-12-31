@@ -37,11 +37,13 @@
 #include <vector>
 
 #include <convert_shape_list_to_polygon.h>
+#include <filename_resolver.h>
 #include <footprint.h>
 #include <geometry/eda_angle.h>
 #include <geometry/shape_poly_set.h>
 #include <pcb_shape.h>
 #include <math/vector2d.h>
+#include <pgm_base.h>
 #include <fmt/format.h>
 
 #include <wx/filename.h>
@@ -64,23 +66,27 @@ struct MODEL_ENTRY
 class MODEL_BODIES
 {
 public:
-    /// Finds the file of a model for a library: the path of a STEP file, or nothing
-    using FILE_FINDER = std::function<wxString( const FOOTPRINT&, const wxString& )>;
+    /// The bodies of a board or a library, whose linked models are looked for as those of \a aProject are
+    explicit MODEL_BODIES( const PROJECT* aProject )
+    {
+        m_resolver.Set3DConfigDir( wxT( "" ) );
+        m_resolver.SetProgramBase( &Pgm() );
+
+        if( aProject )
+            m_resolver.SetProject( aProject );
+    }
 
     /**
      * The bodies of \a aFootprint's models, placed from the footprint where it stands: on a board, with the component
      * \a index it is, and in a library with 0xFFFF and the footprint at the origin, turned to none and not flipped.
      *
-     * A model that is linked, not embedded, is written with its link on a board, where Altium's own boards hold
-     * their linked bodies the same way, listed in neither Models nor ModelsNoEmbed. In a library Altium lists every
-     * model in Models with the file's data beside it, and a body that links a model the library does not list opens
-     * marked modified and loses every MODEL key on its first save (#968). So with \a aFileFinder (a library's) a
-     * linked model is looked up by it, which returns the path of a STEP file or nothing, and the file is embedded.
-     * A model it finds no file for is written as an extruded outline of the footprint, in the form of the extruded
-     * bodies of Altium's own libraries, and the loss is counted.
+     * Altium Designer does not load a model that a board or a library only links: the body opens as an outline, and
+     * the first save removes every MODEL key (#968, #1184). So a linked model's STEP file is looked for and embedded,
+     * once for each file however many footprints use it. A model with no STEP file is written as an extruded outline
+     * of the footprint, in the form of the extruded bodies of Altium's own libraries, and counted as a loss once for
+     * each model.
      */
-    void Add( const FOOTPRINT* footprint, uint16_t index, std::map<wxString, int>& aLosses,
-              const FILE_FINDER& aFileFinder = FILE_FINDER() )
+    void Add( const FOOTPRINT* footprint, uint16_t index, std::map<wxString, int>& aLosses )
     {
         const bool     isFlipped = footprint->IsFlipped();
         EDA_ANGLE      orientation = footprint->GetOrientation();
@@ -102,7 +108,6 @@ public:
 
             std::string modelId;
             wxString    modelName = model.m_Filename;
-            bool        isEmbedded = false;
             bool        isLinkLeftOut = false;
 
             const wxString embedPrefix = wxS( "kicad-embed://" );
@@ -124,33 +129,27 @@ public:
                     {
                         modelId = registerModel( std::string( embeddedName.utf8_str() ), copy.decompressedData );
                         modelName = embeddedName;
-                        isEmbedded = true;
                     }
                 }
 
-                if( !isEmbedded )
+                if( modelId.empty() )
                 {
                     aLosses[AltiumPcbLossText( ALTIUM_PCB_LOSS::EMBEDDED_MODEL_FILE_MISSING )]++;
                     continue;
                 }
             }
-            else if( aFileFinder )
+            else
             {
-                // A library: Altium lists a model it links in Library/Models with the file's data beside it, so the
-                // file is found and embedded as one of the footprint's own would be, or the model is left out
-                std::vector<char> content;
-                const wxString    path = aFileFinder( *footprint, model.m_Filename );
+                const LINKED_MODEL& linked = findLinkedModel( model.m_Filename, aLosses );
 
-                if( !path.IsEmpty() && readFile( path, content ) )
+                if( linked.m_id.empty() )
                 {
-                    modelName = wxFileName( path ).GetFullName();
-                    modelId = registerModel( std::string( modelName.utf8_str() ), content );
-                    isEmbedded = true;
+                    isLinkLeftOut = true;
                 }
                 else
                 {
-                    aLosses[AltiumPcbLossText( ALTIUM_PCB_LOSS::MODEL_STEP_FILE_NOT_FOUND )]++;
-                    isLinkLeftOut = true;
+                    modelId = linked.m_id;
+                    modelName = linked.m_name;
                 }
             }
 
@@ -191,7 +190,7 @@ public:
                     + "|TEXTURE=|TEXTURECENTERX=0mil|TEXTURECENTERY=0mil|TEXTURESIZEX=0mil|TEXTURESIZEY=0mil"
                     + "|TEXTUREROTATION=" + delphiExponent( isLinkLeftOut ? 0.0 : modelRotationZ ) + "|MODELID="
                     + ( modelId.empty() ? guidText( "linked" + std::string( modelName.utf8_str() ) ) : modelId )
-                    + "|MODEL.CHECKSUM=0|MODEL.EMBED=" + ( isEmbedded ? "TRUE" : "FALSE" )
+                    + "|MODEL.CHECKSUM=0|MODEL.EMBED=" + ( isLinkLeftOut ? "FALSE" : "TRUE" )
                     + ( isLinkLeftOut ? std::string( "|MODEL.NAME=" ) : textProperty( "MODEL.NAME", modelName ) );
 
             properties += "|MODEL.2D.X=" + milText( shiftedX( bodyPosition.x ) )
@@ -381,6 +380,76 @@ public:
     int                                                m_bodyCount = 0;
     std::vector<MODEL_ENTRY>                           m_models;
     std::map<std::pair<std::string, std::string>, int> m_modelIndex;
+
+private:
+    /// What a link resolved to: the model's id and file name, or no id if it names no STEP file that is there
+    struct LINKED_MODEL
+    {
+        std::string m_id;
+        wxString    m_name;
+    };
+
+    /// The model \a aLink names, read and listed the first time a footprint asks for it
+    const LINKED_MODEL& findLinkedModel( const wxString& aLink, std::map<wxString, int>& aLosses )
+    {
+        auto [found, isNew] = m_linkedModels.try_emplace( aLink );
+
+        if( isNew )
+        {
+            std::vector<char> content;
+            const wxString    path = findStepFile( aLink );
+
+            if( !path.IsEmpty() && readFile( path, content ) )
+            {
+                found->second.m_name = wxFileName( path ).GetFullName();
+                found->second.m_id = registerModel( std::string( found->second.m_name.utf8_str() ), content );
+            }
+            else
+            {
+                aLosses[AltiumPcbLossText( ALTIUM_PCB_LOSS::MODEL_STEP_FILE_NOT_FOUND )]++;
+            }
+        }
+
+        return found->second;
+    }
+
+    /**
+     * The path of the STEP file of \a aLink, or nothing, found as the STEP exporter finds it. Altium takes STEP, not
+     * VRML, so a model linked as a .wrl is looked for as a .step or .stp of the same name (#968).
+     */
+    wxString findStepFile( const wxString& aLink )
+    {
+        std::vector<wxString> candidates;
+        const wxString        extension = aLink.AfterLast( '.' ).Lower();
+
+        if( extension == wxS( "wrl" ) || extension == wxS( "wrz" ) )
+        {
+            const wxString stem = aLink.BeforeLast( '.' );
+            candidates = { stem + wxS( ".step" ), stem + wxS( ".stp" ) };
+        }
+        else
+        {
+            candidates = { aLink };
+        }
+
+        for( const wxString& candidate : candidates )
+        {
+            const wxString candidateExtension = candidate.AfterLast( '.' ).Lower();
+
+            if( candidateExtension != wxS( "step" ) && candidateExtension != wxS( "stp" ) )
+                continue;
+
+            const wxString path = m_resolver.ResolvePath( candidate, wxEmptyString, {} );
+
+            if( !path.IsEmpty() && wxFileName::FileExists( path ) )
+                return path;
+        }
+
+        return wxString();
+    }
+
+    FILENAME_RESOLVER                m_resolver;
+    std::map<wxString, LINKED_MODEL> m_linkedModels;
 };
 
 } // namespace ALTIUM_PCB_WRITING

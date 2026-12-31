@@ -32,6 +32,22 @@ Unsaved changes are saved first (with a question). A summary dialog follows, wit
 `File > Export > Library as Altium...` in the symbol editor and the footprint editor writes the selected library as a
 single `.SchLib` or `.PcbLib`, with the same summary.
 
+### 3D models
+
+Altium Designer does not load a 3D model that a board or a library only links, as all of KiCad's standard models are:
+the body opens as an outline, and the first save removes the link (seen in Altium Designer 21.7.2, #968 and #1184). So
+the `.PcbDoc` and the `.PcbLib` embed the model's STEP file, once for each file however many footprints use it:
+
+- the link is resolved as the STEP exporter resolves it (the project directory, `${KIPRJMOD}`, `${KICAD10_3DMODEL_DIR}`,
+  other path and project text variables);
+- Altium takes STEP, not VRML: a `.wrl` link embeds the `.step` or `.stp` of the same name beside it;
+- a model with no such file is written as an extruded outline of the footprint with no link, and the report counts each
+  such model once;
+- a model's offset and rotation are kept; a scale other than 1 and a hidden state are not, and are reported.
+
+The embedded files make the documents larger, by the compressed size of the STEP files used. The exported files of this
+change have not yet been opened in Altium.
+
 ## Command line
 
 ```sh
