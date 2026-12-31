@@ -496,7 +496,8 @@ public:
      */
     int DoGenFootprintsPositionFile( const wxString& aFullFileName, bool aUnitsMM, bool aOnlySMD, bool aNoTHItems,
                                      bool aExcludeDNP, bool aExcludeBOM, bool aTopSide, bool aBottomSide,
-                                     bool aFormatCSV, bool aUseAuxOrigin, bool aNegateBottomX );
+                                     bool aFormatCSV, bool aUseAuxOrigin, bool aNegateBottomX,
+                                     const wxString& aVariant );
 
     void OnFileHistory( wxCommandEvent& event );
     void OnClearFileHistory( wxCommandEvent& aEvent );
