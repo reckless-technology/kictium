@@ -59,6 +59,21 @@ def traced_paths( trace_file ):
     return found
 
 
+def traced_child( tracer, executable ):
+    """The process id of the program which the tracer runs, or None before it has started."""
+    with open( '/proc/%d/task/%d/children' % ( tracer, tracer ), 'r' ) as handle:
+        children = [ int( child ) for child in handle.read().split() ]
+
+    for child in children:
+        try:
+            if os.path.samefile( '/proc/%d/exe' % child, executable ):
+                return child
+        except OSError:
+            pass
+
+    return None
+
+
 def is_inside( path, directory ):
     return path == directory or path.startswith( directory + os.sep )
 
@@ -251,6 +266,8 @@ def case( session, arguments ):
                                        stderr = subprocess.STDOUT, cwd = session.project_directory,
                                        preexec_fn = harness.die_with_harness() )
     session.editor_log = log.name
+    session.traced_editor_pid = harness.wait_for( lambda: traced_child( session.editor.pid, executable ), 60,
+                                                  'strace to start the PCB editor' )
     session.window_id = harness.wait_for( lambda: session._find_main_window( r'PCB Editor' ), 180, 'the PCB editor' )
     session.wait_idle()
 

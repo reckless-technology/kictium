@@ -596,6 +596,7 @@ class UiSession:
         self.update_references = os.environ.get( 'KICAD_UI_UPDATE_REFERENCES', '' ) not in ( '', '0' )
         self.xvfb = None
         self.editor = None
+        self.traced_editor_pid = None    # set by a case that starts its editor under a tracer
         self.window_id = None
         self.display = None
 
@@ -642,8 +643,30 @@ class UiSession:
             shutil.copyfile( self.editor_log, kept )
             print( 'editor log: ' + kept )
 
+        if exc_type is not None and issubclass( exc_type, CaseFailure ):
+            self._keep_failure_screen()
+
         self.cleanup()
         return False
+
+    def _keep_failure_screen( self ):
+        """
+        Save the screen as it is when a case fails, and print its windows: a wait that runs out says what it did not
+        see, and this says what was there instead. Nothing here may hide the failure itself.
+        """
+        if not self.xvfb or self.xvfb.poll() is not None:
+            return
+
+        try:
+            path = os.path.join( self.output_dir, self.case_name + '.failure.png' )
+
+            with open( path, 'wb' ) as handle:
+                handle.write( self.grab() )
+
+            print( 'screen at the failure: ' + path )
+            print( 'windows at the failure: %r' % ( self.mapped_windows(), ) )
+        except ( CaseFailure, OSError, subprocess.SubprocessError ) as error:
+            print( 'the screen at the failure was not kept: %s' % error )
 
     def cleanup( self ):
         """Kill the editor and the Xvfb this session started, by pid, and remove the scratch directory."""
@@ -1236,13 +1259,24 @@ gtk-xft-dpi=98304
         on its close button before that lands on the canvas and selects whatever is under it, so wait for the bar to be
         drawn, click, and wait for it to go.
         """
-        x, y = self.position( editor, 'infobar_close' )
-        self.wait_for_pixel( x - 100, y, self.INFOBAR_COLOR, 'the old-format bar to be drawn' )
+        def is_bar_drawn():
+            # Measured anew each time: the canvas moves down while a slow editor is still laying out its toolbars
+            x, y = self.position( editor, 'infobar_close' )
+            seen = self.pixel( x - 100, y )
+            return all( abs( seen[i] - self.INFOBAR_COLOR[i] ) <= 2 for i in range( 3 ) )
+
+        wait_for( is_bar_drawn, 30, 'the old-format bar to be drawn', interval = 0.2 )
         self.wait_idle()
+        x, y = self.position( editor, 'infobar_close' )
         self.click( x, y )
         wait_for( lambda: self.pixel( x - 100, y ) != self.INFOBAR_COLOR, 30, 'the old-format bar to close',
                   interval = 0.2 )
         self.wait_idle()
+
+    @property
+    def editor_pid( self ):
+        """The editor's process, whose work wait_idle() watches: the child, where the case started it under a tracer."""
+        return self.traced_editor_pid or self.editor.pid
 
     def _find_main_window( self, title_pattern ):
         if self.editor.poll() is not None:
@@ -1267,7 +1301,7 @@ gtk-xft-dpi=98304
     def editor_cpu_ticks( self ):
         """The processor time, in clock ticks, that the editor process (all its threads) has used so far, or None."""
         try:
-            with open( '/proc/%d/stat' % self.editor.pid, 'r' ) as handle:
+            with open( '/proc/%d/stat' % self.editor_pid, 'r' ) as handle:
                 fields = handle.read().rsplit( ')', 1 )[1].split()
 
             return int( fields[11] ) + int( fields[12] )
@@ -1291,9 +1325,9 @@ gtk-xft-dpi=98304
         is_read = False
 
         try:
-            for task in os.listdir( '/proc/%d/task' % self.editor.pid ):
+            for task in os.listdir( '/proc/%d/task' % self.editor_pid ):
                 try:
-                    with open( '/proc/%d/task/%s/schedstat' % ( self.editor.pid, task ), 'r' ) as handle:
+                    with open( '/proc/%d/task/%s/schedstat' % ( self.editor_pid, task ), 'r' ) as handle:
                         fields = handle.read().split()
 
                     total += int( fields[0] ) + int( fields[1] )
@@ -1321,7 +1355,7 @@ gtk-xft-dpi=98304
         for line in listing.splitlines():
             columns = line.split()
 
-            if len( columns ) > 2 and re.search( r'pid=%d,' % self.editor.pid, line ) and columns[2].isdigit():
+            if len( columns ) > 2 and re.search( r'pid=%d,' % self.editor_pid, line ) and columns[2].isdigit():
                 unread += int( columns[2] )
 
         return unread
