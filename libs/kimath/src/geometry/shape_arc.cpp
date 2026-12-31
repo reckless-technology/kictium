@@ -543,6 +543,17 @@ VECTOR2I SHAPE_ARC::NearestPoint( const VECTOR2I& aP ) const
 }
 
 
+// Move aPoint toward aTarget by aDistance without passing it, so that points within half a stroke of each other come
+// back as one point and not as two that have passed each other
+static void moveToward( VECTOR2I& aPoint, const VECTOR2I& aTarget, int aDistance )
+{
+    if( aPoint.SquaredDistance( aTarget ) <= SEG::Square( aDistance ) )
+        aPoint = aTarget;
+    else
+        aPoint += ( aTarget - aPoint ).Resize( aDistance );
+}
+
+
 bool SHAPE_ARC::NearestPoints( const SHAPE_CIRCLE& aCircle, VECTOR2I& aPtA, VECTOR2I& aPtB, int64_t& aDistSq ) const
 {
     if( GetCenter() == aCircle.GetCenter() && GetRadius() == aCircle.GetRadius() )
@@ -586,14 +597,8 @@ bool SHAPE_ARC::NearestPoints( const SHAPE_CIRCLE& aCircle, VECTOR2I& aPtA, VECT
         }
     }
 
-    // Adjust point A by half the arc width towards point B
-    VECTOR2I dir = ( aPtB - aPtA ).Resize( GetWidth() / 2 );
-    aPtA += dir;
-
-    if( aDistSq < SEG::Square( GetWidth() / 2 ) )
-        aDistSq = 0;
-    else
-        aDistSq = aPtA.SquaredDistance( aPtB );
+    moveToward( aPtA, aPtB, GetWidth() / 2 );
+    aDistSq = aPtA.SquaredDistance( aPtB );
 
     return true;
 }
@@ -665,18 +670,8 @@ bool SHAPE_ARC::NearestPoints( const SEG& aSeg, VECTOR2I& aPtA, VECTOR2I& aPtB, 
         }
     }
 
-    // A point inside the stroke touches the arc, so do not push point A past it
-    if( aDistSq < SEG::Square( GetWidth() / 2 ) )
-    {
-        aPtA = aPtB;
-        aDistSq = 0;
-    }
-    else
-    {
-        // Adjust point A by half the arc width towards point B
-        aPtA += ( aPtB - aPtA ).Resize( GetWidth() / 2 );
-        aDistSq = aPtA.SquaredDistance( aPtB );
-    }
+    moveToward( aPtA, aPtB, GetWidth() / 2 );
+    aDistSq = aPtA.SquaredDistance( aPtB );
 
     return true;
 }
@@ -697,18 +692,9 @@ bool SHAPE_ARC::NearestPoints( const SHAPE_ARC& aArc, VECTOR2I& aPtA, VECTOR2I& 
 {
     auto adjustForArcWidths = [&]()
     {
-        // Adjust point A by half the arc-width towards point B
-        VECTOR2I dir = ( aPtB - aPtA ).Resize( GetWidth() / 2 );
-        aPtA += dir;
-
-        // Adjust point B by half the other arc-width towards point A
-        dir = ( aPtA - aPtB ).Resize( aArc.GetWidth() / 2 );
-        aPtB += dir;
-
-        if( aDistSq < SEG::Square( GetWidth() / 2 + aArc.GetWidth() / 2 ) )
-            aDistSq = 0;
-        else
-            aDistSq = aPtA.SquaredDistance( aPtB );
+        moveToward( aPtA, aPtB, GetWidth() / 2 );
+        moveToward( aPtB, aPtA, aArc.GetWidth() / 2 );
+        aDistSq = aPtA.SquaredDistance( aPtB );
     };
 
     aDistSq = std::numeric_limits<int64_t>::max();
