@@ -97,6 +97,8 @@ bool FOOTPRINT_3D_PREVIEW_PANEL::DisplayFootprint( const LIB_ID& aFootprint )
     if( m_isShutDown )
         return false;
 
+    // A background load of models reads the footprints
+    m_canvas->StopBgWorker();
     m_board->DeleteAllFootprints();
 
     FOOTPRINT_LIBRARY_ADAPTER* adapter = PROJECT_PCB::FootprintLibAdapter( &Prj() );

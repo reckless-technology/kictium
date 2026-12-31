@@ -1045,7 +1045,7 @@ void FOOTPRINT_EDIT_FRAME::ReloadFootprint( FOOTPRINT* aFootprint )
     if( GetToolManager() )
         GetToolManager()->ResetTools( TOOL_BASE::MODEL_RELOAD );
 
-    GetBoard()->DeleteAllFootprints();
+    deleteAllFootprints();
 
     m_originalFootprintCopy.reset( static_cast<FOOTPRINT*>( aFootprint->Clone() ) );
     m_originalFootprintCopy->SetParent( nullptr );
