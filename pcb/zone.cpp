@@ -782,7 +782,11 @@ bool ZONE::HigherPriority( const ZONE* aOther ) const
     if( m_priority != aOther->m_priority )
         return m_priority > aOther->m_priority;
 
-    return m_Uuid > aOther->m_Uuid;
+    if( m_Uuid != aOther->m_Uuid )
+        return m_Uuid > aOther->m_Uuid;
+
+    // Old boards can give their zones one identifier, and two nets must still not pour over each other
+    return GetNetCode() > aOther->GetNetCode();
 }
 
 
