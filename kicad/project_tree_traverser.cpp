@@ -32,6 +32,7 @@
 #include <string_utils.h>
 #include <richio.h>
 #include <wildcards_and_files_ext.h>
+#include <kiplatform/io.h>
 
 
 PROJECT_TREE_TRAVERSER::PROJECT_TREE_TRAVERSER( KICAD_MANAGER_FRAME* aFrame, const wxString& aSrcProjectDirPath,
@@ -72,6 +73,19 @@ wxDirTraverseResult PROJECT_TREE_TRAVERSER::OnFile( const wxString& aSrcFilePath
         m_errors += wxString::Format( _( "Cannot copy file '%s'." ), aSrcFilePath );
     };
 
+    auto copyFile = [&]( const wxString& aDestFilePath )
+    {
+        // A copy keeps the source's mode, which would leave a packaged template's duplicate read-only
+        if( KiCopyFile( aSrcFilePath, aDestFilePath, m_errors ) && !m_frame
+            && !KIPLATFORM::IO::MakeWriteable( aDestFilePath ) )
+        {
+            if( !m_errors.empty() )
+                m_errors += "\n";
+
+            m_errors += wxString::Format( _( "Cannot copy file '%s'." ), aDestFilePath );
+        }
+    };
+
     if( ext == FILEEXT::LegacyProjectFileExtension || ext == FILEEXT::ProjectFileExtension
         || ext == FILEEXT::ProjectLocalSettingsFileExtension )
     {
@@ -94,7 +108,7 @@ wxDirTraverseResult PROJECT_TREE_TRAVERSER::OnFile( const wxString& aSrcFilePath
         if( ext == FILEEXT::LegacyProjectFileExtension )
         {
             // All paths in the settings file are relative so we can just do a straight copy
-            KiCopyFile( aSrcFilePath, destFile.GetFullPath(), m_errors );
+            copyFile( destFile.GetFullPath() );
         }
         else if( ext == FILEEXT::ProjectFileExtension )
         {
@@ -172,7 +186,7 @@ wxDirTraverseResult PROJECT_TREE_TRAVERSER::OnFile( const wxString& aSrcFilePath
 
         destFile.SetPath( destPath );
 
-        KiCopyFile( aSrcFilePath, destFile.GetFullPath(), m_errors );
+        copyFile( destFile.GetFullPath() );
     }
 
     return wxDIR_CONTINUE;
