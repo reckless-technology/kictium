@@ -31,6 +31,7 @@
 #include <sch_edit_frame.h>
 #include <widgets/wx_infobar.h>
 #include <kiway.h>
+#include <gestfich.h>
 #include <confirm.h>
 #include <bitmaps.h>
 #include <wildcards_and_files_ext.h>
@@ -372,7 +373,7 @@ void SIMULATOR_FRAME::UpdateTitle()
     bool                              readOnly = false;
     wxString                          title;
     std::shared_ptr<NGSPICE_SETTINGS> cfg = Prj().GetProjectFile().m_SchematicSettings->m_NgspiceSettings;
-    wxFileName                        filename = Prj().AbsolutePath( cfg->GetWorkbookFilename() );
+    wxFileName                        filename = GetWorkbookFullPath( cfg->GetWorkbookFilename() );
 
     if( filename.IsOk() && filename.FileExists() )
     {
@@ -740,6 +741,21 @@ bool SIMULATOR_FRAME::EditAnalysis()
     }
 
     return false;
+}
+
+
+wxString SIMULATOR_FRAME::GetWorkbookFullPath( const wxString& aFilename ) const
+{
+    if( aFilename.IsEmpty() )
+        return aFilename;
+
+    const std::filesystem::path name = ToFsPath( aFilename );
+
+    if( name.is_absolute() )
+        return aFilename;
+
+    // Lexically, so that a symlinked project folder cannot redirect a ".."
+    return FromFsPath( ( ToFsPath( Prj().GetProjectPath() ) / name ).lexically_normal() );
 }
 
 
