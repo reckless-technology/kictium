@@ -2846,8 +2846,8 @@ std::map<std::string, int> appliedRules( BOARD& aBoard, const std::string& aRule
 
     for( DRC_CONSTRAINT_T type : aTypes )
     {
-        const bool isUnary =
-                type == TRACK_WIDTH_CONSTRAINT || type == VIA_DIAMETER_CONSTRAINT || type == HOLE_SIZE_CONSTRAINT;
+        const bool isUnary = type == TRACK_WIDTH_CONSTRAINT || type == VIA_DIAMETER_CONSTRAINT
+                             || type == HOLE_SIZE_CONSTRAINT || type == ANNULAR_WIDTH_CONSTRAINT;
 
         for( const auto& [name, item] : items )
         {
@@ -2997,6 +2997,39 @@ BOOST_AUTO_TEST_CASE( ScopedTrackWidthsSurviveTheRoundTrip )
     const std::vector<std::string> expected = { "InNet('VCC')", "InNetClass('Power')", "All" };
     BOOST_CHECK_EQUAL_COLLECTIONS( scopes.begin(), scopes.end(), expected.begin(), expected.end() );
     BOOST_CHECK_EQUAL( written.Lost( ALTIUM_PCB_LOSS::CUSTOM_RULE_VALUE, wxS( "part" ) ), 1 );
+}
+
+
+/// A via rule keeps the hole sizes of the same vias, and hole, hole to hole and annular ring rules go back as theirs
+BOOST_AUTO_TEST_CASE( ViaAndHoleRulesSurviveTheRoundTrip )
+{
+    std::unique_ptr<BOARD> board = ruleBoard();
+
+    const std::string rules =
+            "(version 1)\n"
+            "(rule \"hole\" (constraint hole_size (min 0.25mm) (max 2mm)) (condition \"A.NetName == 'SIG'\"))\n"
+            "(rule \"holes\" (constraint hole_to_hole (min 0.45mm)) (condition \"A.NetName == 'SIG'\"))\n"
+            "(rule \"ring\" (constraint annular_width (min 0.2mm)) (condition \"A.NetName == 'SIG'\"))\n"
+            "(rule \"via\" (constraint via_diameter (min 0.5mm) (opt 0.6mm) (max 1mm))\n"
+            "  (condition \"A.Type == 'Via' && A.NetName == 'SIG'\"))\n"
+            "(rule \"via hole\" (constraint hole_size (min 0.3mm) (opt 0.35mm) (max 0.6mm))\n"
+            "  (condition \"A.Type == 'Via' && A.NetName == 'SIG'\"))\n";
+
+    checkRulesSurvive(
+            *board, rules,
+            { VIA_DIAMETER_CONSTRAINT, HOLE_SIZE_CONSTRAINT, HOLE_TO_HOLE_CONSTRAINT, ANNULAR_WIDTH_CONSTRAINT } );
+
+    const RULES_WRITTEN written = rulesWritten( *board, rules );
+
+    BOOST_REQUIRE_EQUAL( written.Of( "RoutingVias" ).size(), 2u );
+    const auto via = written.Of( "RoutingVias" ).front();
+    BOOST_CHECK_EQUAL( via.at( "SCOPE1EXPRESSION" ), "InNet('SIG')" );
+    BOOST_CHECK_LT( std::abs( std::stod( via.at( "MAXHOLEWIDTH" ) ) - 0.6 / 0.0254 ), 0.01 );
+
+    // The hole size the via rule took is not written a second time
+    BOOST_CHECK_EQUAL( written.Of( "HoleSize" ).size(), 2u );
+    BOOST_CHECK_EQUAL( written.Of( "MinimumAnnularRing" ).size(), 1u );
+    BOOST_CHECK_EQUAL( written.Of( "HoleToHoleClearance" ).size(), 2u );
 }
 
 
@@ -3154,6 +3187,32 @@ BOOST_AUTO_TEST_CASE( APhysicalClearanceRespectsTheCustomClearances )
         anyNet += record.at( "NETSCOPE" ) == "AnyNet";
 
     BOOST_CHECK_EQUAL( anyNet, 1 );
+}
+
+
+/// A hole size rule whose via diameter rule is not written is written by itself, whichever comes first
+BOOST_AUTO_TEST_CASE( AHoleRuleIsNotLostWithItsViaRule )
+{
+    std::unique_ptr<BOARD> board = ruleBoard();
+
+    const std::string hole = "(rule \"drill\" (constraint hole_size (min 0.3mm)) (condition \"A.Type == 'Via'\"))\n";
+    const std::string sides = "(rule \"size\" (constraint via_diameter (min 0.5mm))\n"
+                              "  (condition \"A.Type == 'Via' && B.NetName == 'SIG'\"))\n";
+    const std::string wide = "(rule \"wide\" (constraint via_diameter (max 1mm)) "
+                             "(condition \"A.NetName == 'SIG'\"))\n";
+    const std::string half = "(rule \"size\" (constraint via_diameter (min 0.5mm)) "
+                             "(condition \"A.Type == 'Via'\"))\n";
+
+    for( const std::string& rules : { hole + sides, sides + hole, wide + hole + half, wide + half + hole } )
+    {
+        const RULES_WRITTEN written = rulesWritten( *board, "(version 1)\n" + rules );
+        int                 holes = 0;
+
+        for( const auto& record : written.Of( "HoleSize" ) )
+            holes += record.at( "SCOPE1EXPRESSION" ) == "IsVia";
+
+        BOOST_CHECK_EQUAL( holes, 1 );
+    }
 }
 
 

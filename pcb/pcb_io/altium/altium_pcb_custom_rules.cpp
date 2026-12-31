@@ -776,48 +776,66 @@ namespace
     private:
         using LOSS = std::optional<ALTIUM_PCB_LOSS>;
 
-        /// The hole size rules of vias that a via diameter rule of the same vias takes into its own record
+        /// The hole size rules of vias that a via diameter rule of the same vias takes into its own record.  Only a
+        /// record which is written takes one: any other hole size rule is written, or named, by itself
         void pairHoleSizes()
         {
-            for( const DRC_RULE* rule : m_rules )
+            for( size_t i = 0; i < m_rules.size(); i++ )
             {
-                if( !isWrittenAsRule( *rule ) || !hasConstraint( *rule, HOLE_SIZE_CONSTRAINT ) )
+                const DRC_RULE& rule = *m_rules[i];
+
+                if( !isWrittenAsRule( rule ) || !hasConstraint( rule, HOLE_SIZE_CONSTRAINT ) )
                     continue;
 
-                std::optional<SIDES> sides = sidesOf( *rule );
+                std::optional<SIDES> sides = sidesOf( rule );
 
-                if( !sides || !takeViaTest( *sides ) )
+                if( !sides || sides->areNetsSame || !takeViaTest( *sides ) || !sides->second.empty() )
                     continue;
 
-                SCOPE_WRITER            writer( m_context, rule->m_Name );
+                SCOPE_WRITER            writer( m_context, rule.m_Name );
                 std::optional<wxString> scope = writer.Scope( sides->first );
 
                 if( !scope )
                     continue;
 
-                for( const DRC_CONSTRAINT& constraint : rule->m_Constraints )
+                for( const DRC_CONSTRAINT& constraint : rule.m_Constraints )
                 {
-                    if( constraint.m_Type == HOLE_SIZE_CONSTRAINT )
-                        m_viaHoles.emplace( *scope, std::make_pair( rule, constraint.GetValue() ) );
+                    if( constraint.m_Type == HOLE_SIZE_CONSTRAINT
+                        && !isLimitLeftToAnother( i, HOLE_SIZE_CONSTRAINT, constraint.GetValue() ) )
+                    {
+                        m_viaHoles.emplace( *scope, std::make_pair( &rule, constraint.GetValue() ) );
+                    }
                 }
             }
 
-            for( const DRC_RULE* rule : m_rules )
+            for( size_t i = 0; i < m_rules.size(); i++ )
             {
-                if( !isWrittenAsRule( *rule ) || !hasConstraint( *rule, VIA_DIAMETER_CONSTRAINT ) )
+                const DRC_RULE& rule = *m_rules[i];
+
+                if( !isWrittenAsRule( rule ) )
                     continue;
 
-                std::optional<SIDES> sides = sidesOf( *rule );
-
-                if( !sides )
-                    continue;
-
-                takeViaTest( *sides );
-
-                SCOPE_WRITER writer( m_context, rule->m_Name );
-
-                if( std::optional<wxString> scope = writer.Scope( sides->first ) )
+                for( const DRC_CONSTRAINT& constraint : rule.m_Constraints )
                 {
+                    if( constraint.m_Type != VIA_DIAMETER_CONSTRAINT )
+                        continue;
+
+                    std::optional<SIDES> sides = sidesOf( rule );
+
+                    if( !sides || sides->areNetsSame )
+                        continue;
+
+                    takeViaTest( *sides );
+
+                    SCOPE_WRITER            writer( m_context, rule.m_Name );
+                    std::optional<wxString> scope = writer.Scope( sides->first );
+
+                    if( !scope || !sides->second.empty()
+                        || isLimitLeftToAnother( i, VIA_DIAMETER_CONSTRAINT, constraint.GetValue() ) )
+                    {
+                        continue;
+                    }
+
                     if( auto found = m_viaHoles.find( *scope ); found != m_viaHoles.end() )
                         m_takenHoles.insert( found->second.first );
                 }
@@ -826,9 +844,9 @@ namespace
 
         /// Whether a rule of lower priority sets a limit of \a aType that \a aValue lacks: DRC would take each limit from
         /// the rule that last sets it, and an Altium rule sets them all
-        bool isLimitLeftToAnother( DRC_CONSTRAINT_T aType, const MINOPTMAX<int>& aValue ) const
+        bool isLimitLeftToAnother( size_t aIndex, DRC_CONSTRAINT_T aType, const MINOPTMAX<int>& aValue ) const
         {
-            for( size_t i = m_index + 1; i < m_rules.size(); i++ )
+            for( size_t i = aIndex + 1; i < m_rules.size(); i++ )
             {
                 for( const DRC_CONSTRAINT& other : m_rules[i]->m_Constraints )
                 {
@@ -872,6 +890,12 @@ namespace
             case CLEARANCE_CONSTRAINT:
             case PHYSICAL_CLEARANCE_CONSTRAINT: return clearance( aRule, aConstraint, *sides );
             case TRACK_WIDTH_CONSTRAINT: return trackWidth( aRule, aConstraint, *sides );
+            case VIA_DIAMETER_CONSTRAINT: return viaSize( aRule, aConstraint, *sides );
+            case HOLE_SIZE_CONSTRAINT: return holeSize( aRule, aConstraint, *sides );
+            case HOLE_TO_HOLE_CONSTRAINT:
+                return pairGap( aRule, aConstraint, *sides, "HoleToHoleClearance",
+                                "|GAP=", "|ALLOWSTACKEDMICROVIAS=TRUE" );
+            case ANNULAR_WIDTH_CONSTRAINT: return annularRing( aRule, aConstraint, *sides );
             default: return ALTIUM_PCB_LOSS::CUSTOM_RULE_CONSTRAINT;
             }
         }
@@ -989,7 +1013,7 @@ namespace
             if( !scope || !aSides.second.empty() )
                 return ALTIUM_PCB_LOSS::CUSTOM_RULE_CONDITION;
 
-            if( isLimitLeftToAnother( TRACK_WIDTH_CONSTRAINT, value ) )
+            if( isLimitLeftToAnother( m_index, TRACK_WIDTH_CONSTRAINT, value ) )
                 return ALTIUM_PCB_LOSS::CUSTOM_RULE_VALUE;
 
             const int minimum = value.HasMin() ? value.Min() : m_context.trackMinimum;
@@ -1003,6 +1027,93 @@ namespace
                          + "|PREFEREDWIDTH=" + milText( preferred ),
                  "AnyNet" );
             return std::nullopt;
+        }
+
+        /// A via diameter rule, with the hole sizes the rules give the same vias
+        LOSS viaSize( const DRC_RULE& aRule, const DRC_CONSTRAINT& aConstraint, SIDES aSides )
+        {
+            const MINOPTMAX<int>& value = aConstraint.GetValue();
+            takeViaTest( aSides );
+
+            SCOPE_WRITER writer( m_context, aRule.m_Name );
+            auto         scope = scopes( writer, aSides );
+
+            if( !scope || !aSides.second.empty() )
+                return ALTIUM_PCB_LOSS::CUSTOM_RULE_CONDITION;
+
+            if( isLimitLeftToAnother( m_index, VIA_DIAMETER_CONSTRAINT, value ) )
+                return ALTIUM_PCB_LOSS::CUSTOM_RULE_VALUE;
+
+            MINOPTMAX<int> hole;
+
+            if( auto found = m_viaHoles.find( scope->first ); found != m_viaHoles.end() )
+                hole = found->second.second;
+
+            const int minimum = value.HasMin() ? value.Min() : m_context.viaMinimum;
+            const int maximum = value.HasMax() ? value.Max() : NO_LIMIT;
+            const int preferred = value.HasOpt()
+                                          ? value.Opt()
+                                          : std::clamp( m_context.viaDiameter, minimum, std::max( minimum, maximum ) );
+            const int holeMinimum = hole.HasMin() ? hole.Min() : m_context.drillMinimum;
+            const int holeMaximum = hole.HasMax() ? hole.Max() : NO_LIMIT;
+            const int holePreferred =
+                    hole.HasOpt() ? hole.Opt()
+                                  : std::clamp( m_context.viaDrill, holeMinimum, std::max( holeMinimum, holeMaximum ) );
+
+            add( writer, "RoutingVias", scope->first, scope->second,
+                 "|HOLEWIDTH=" + milText( holePreferred ) + "|WIDTH=" + milText( preferred )
+                         + "|VIASTYLE=Through Hole|MINHOLEWIDTH=" + milText( holeMinimum )
+                         + "|MINWIDTH=" + milText( minimum ) + "|MAXHOLEWIDTH=" + milText( holeMaximum )
+                         + "|MAXWIDTH=" + milText( maximum ),
+                 "AnyNet" );
+            return std::nullopt;
+        }
+
+        LOSS holeSize( const DRC_RULE& aRule, const DRC_CONSTRAINT& aConstraint, const SIDES& aSides )
+        {
+            const MINOPTMAX<int>& value = aConstraint.GetValue();
+            SCOPE_WRITER          writer( m_context, aRule.m_Name );
+            auto                  scope = scopes( writer, aSides );
+
+            if( !scope || !aSides.second.empty() )
+                return ALTIUM_PCB_LOSS::CUSTOM_RULE_CONDITION;
+
+            if( isLimitLeftToAnother( m_index, HOLE_SIZE_CONSTRAINT, value ) )
+                return ALTIUM_PCB_LOSS::CUSTOM_RULE_VALUE;
+
+            add( writer, "HoleSize", scope->first, scope->second,
+                 "|ABSOLUTEVALUES=TRUE|MAXLIMIT=" + milText( value.HasMax() ? value.Max() : NO_LIMIT )
+                         + "|MINLIMIT=" + milText( value.HasMin() ? value.Min() : m_context.drillMinimum )
+                         + "|MAXPERCENT=80.000|MINPERCENT=20.000",
+                 "AnyNet" );
+            return std::nullopt;
+        }
+
+        /// A rule of a single smallest distance between two objects, \a aKey being its property
+        LOSS pairGap( const DRC_RULE& aRule, const DRC_CONSTRAINT& aConstraint, const SIDES& aSides,
+                      const std::string& aKind, const std::string& aKey, const std::string& aRest )
+        {
+            SCOPE_WRITER writer( m_context, aRule.m_Name );
+            auto         scope = scopes( writer, aSides );
+
+            if( !scope )
+                return ALTIUM_PCB_LOSS::CUSTOM_RULE_CONDITION;
+
+            if( !aConstraint.GetValue().HasMin() )
+                return ALTIUM_PCB_LOSS::CUSTOM_RULE_VALUE;
+
+            add( writer, aKind, scope->first, scope->second, aKey + milText( aConstraint.GetValue().Min() ) + aRest,
+                 "AnyNet" );
+            return std::nullopt;
+        }
+
+        LOSS annularRing( const DRC_RULE& aRule, const DRC_CONSTRAINT& aConstraint, const SIDES& aSides )
+        {
+            // Altium holds a smallest ring and no largest
+            if( aConstraint.GetValue().HasMax() || !aSides.second.empty() )
+                return ALTIUM_PCB_LOSS::CUSTOM_RULE_VALUE;
+
+            return pairGap( aRule, aConstraint, aSides, "MinimumAnnularRing", "|MINIMUMRING=", "" );
         }
 
         /// The name of the class of \a aMembers: the one those pads already make, or else one after the rule which no

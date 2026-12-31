@@ -964,6 +964,10 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
             CUSTOM_RULE_CONTEXT context;
             context.trackMinimum = settings.m_TrackMinWidth;
             context.trackWidth = trackWidth;
+            context.viaMinimum = settings.m_ViasMinSize;
+            context.viaDiameter = viaDiameter;
+            context.drillMinimum = settings.m_MinThroughDrill;
+            context.viaDrill = viaDrill;
             context.otherClearances = { clearance };
 
             if( zoneClearance > 0 )

@@ -75,6 +75,7 @@ public:
         static const std::map<std::string, uint16_t> numbers = { { "Clearance", 0 },
                                                                  { "Width", 2 },
                                                                  { "ShortCircuit", 15 },
+                                                                 { "MinimumAnnularRing", 19 },
                                                                  { "PlaneConnect", 6 },
                                                                  { "RoutingVias", 11 },
                                                                  { "PlaneClearance", 12 },

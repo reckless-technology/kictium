@@ -59,6 +59,10 @@ struct CUSTOM_RULE_CONTEXT
 
     int trackMinimum = 0; ///< the board's smallest track width
     int trackWidth = 0;   ///< the default net class's
+    int viaMinimum = 0;   ///< the board's smallest via diameter
+    int viaDiameter = 0;  ///< the default net class's
+    int drillMinimum = 0; ///< the board's smallest hole
+    int viaDrill = 0;     ///< the default net class's
 
     std::vector<int> otherClearances; ///< the clearances of the net classes, zones and board
 };
