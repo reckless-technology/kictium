@@ -1526,8 +1526,7 @@ void DIALOG_PLOT::Plot( wxCommandEvent& event [[maybe_unused]] )
         // Save the current plot options in the board
         m_editFrame->SetPlotSettings( m_plotOpts );
 
-        wxString oldVariant = board->GetCurrentVariant();
-        board->SetCurrentVariant( getSelectedVariant() );
+        SCOPED_BOARD_VARIANT variantScope( *board, getSelectedVariant() );
 
         PCB_PLOTTER pcbPlotter( m_editFrame->GetBoard(), &reporter, m_plotOpts );
 
@@ -1554,8 +1553,6 @@ void DIALOG_PLOT::Plot( wxCommandEvent& event [[maybe_unused]] )
 
         pcbPlotter.Plot( outputDir.GetPath(), layersToPlot, commonLayers, m_plotOpts.GetUseGerberProtelExtensions(),
                          plotAllLayersToOneFile, forceAllLayersToOnePage );
-
-        board->SetCurrentVariant( oldVariant );
     }
 }
 
