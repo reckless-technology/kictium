@@ -17,6 +17,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <confirm.h>
 #include <tool/tool_manager.h>
 #include <tools/pcb_selection_tool.h>
 #include <tools/pcb_actions.h>
@@ -168,6 +169,14 @@ int PCB_EDIT_TABLE_TOOL::ExportTableToCSV( const TOOL_EVENT& aEvent [[maybe_unus
     // Ensure .csv extension
     if( !filePath.Lower().EndsWith( ".csv" ) )
         filePath += ".csv";
+
+    if( !ConfirmAddedExtensionOverwrite( frame(), saveDialog.GetPath(), filePath ) )
+    {
+        if( clearSelection )
+            m_toolMgr->RunAction( ACTIONS::selectionClear );
+
+        return 0;
+    }
 
     // Open file for writing
     std::ofstream outFile( filePath.ToStdString() );

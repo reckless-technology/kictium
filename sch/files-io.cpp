@@ -1583,6 +1583,9 @@ bool SCH_EDIT_FRAME::SaveProject( bool aSaveAs )
 
         newFileName = EnsureFileExtension( dlg.GetPath(), FILEEXT::KiCadSchematicFileExtension );
 
+        if( !ConfirmAddedExtensionOverwrite( this, dlg.GetPath(), newFileName.GetFullPath() ) )
+            return false;
+
         if( ( !newFileName.DirExists() && !newFileName.Mkdir() ) || !newFileName.IsDirWritable() )
         {
             msg.Printf( _( "Folder '%s' could not be created.\n\n"

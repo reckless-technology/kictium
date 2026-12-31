@@ -19,6 +19,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <confirm.h>
 #include <wx/filename.h>
 #include <wx/msgdlg.h>
 #include <wx/string.h>
@@ -841,6 +842,9 @@ bool EDA_3D_VIEWER_FRAME::getExportFileName( EDA_3D_VIEWER_EXPORT_FORMAT& aForma
         wxMessageBox( msg, _( "Error" ), wxOK | wxICON_ERROR, this );
         return false;
     }
+
+    if( !ConfirmAddedExtensionOverwrite( this, dlg.GetPath(), m_defaultSaveScreenshotFileName.GetFullPath() ) )
+        return false;
 
     fullFileName = m_defaultSaveScreenshotFileName.GetFullPath();
     return true;

@@ -132,6 +132,19 @@ KICOMMON_API void DisplayInfoMessage( wxWindow* aParent, const wxString& aMessag
 KICOMMON_API bool IsOK( wxWindow* aParent, const wxString& aMessage );
 
 /**
+ * Ask before a save replaces a file which the file dialog never asked about.
+ *
+ * GTK asks about the name as typed, so a caller which adds or changes the extension afterwards can name a file which
+ * is there already.  Nothing is asked when the two paths are the same or there is no such file.
+ *
+ * @param aDialogPath is the path the file dialog returned.
+ * @param aSavePath is the path about to be written.
+ * @return true if the save may go on.
+ */
+KICOMMON_API bool ConfirmAddedExtensionOverwrite( wxWindow* aParent, const wxString& aDialogPath,
+                                                  const wxString& aSavePath );
+
+/**
  * Display a warning dialog with \a aMessage and returns the user response.
  *
  * @param aParent is the parent window.  NULL can be used if the parent is the top level window.

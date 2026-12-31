@@ -421,6 +421,9 @@ int SCH_EDITOR_CONTROL::SaveCurrSheetCopyAs( const TOOL_EVENT& aEvent [[maybe_un
 
     wxString newFilename = EnsureFileExtension( dlg.GetPath(), FILEEXT::KiCadSchematicFileExtension );
 
+    if( !ConfirmAddedExtensionOverwrite( m_frame, dlg.GetPath(), newFilename ) )
+        return 0;
+
     m_frame->saveSchematicFile( curr_sheet, newFilename, true );
     return 0;
 }

@@ -1169,6 +1169,9 @@ void DIALOG_ERC::OnSaveReport( wxCommandEvent& aEvent [[maybe_unused]] )
         fn.MakeAbsolute( prj_path );
     }
 
+    if( !ConfirmAddedExtensionOverwrite( this, dlg.GetPath(), fn.GetFullPath() ) )
+        return;
+
     ERC_REPORT reportWriter( &m_parent->Schematic(), m_parent->GetUserUnits(), m_markerProvider );
 
     bool success = false;

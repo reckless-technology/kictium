@@ -20,6 +20,8 @@
 
 #include <confirm.h>
 
+#include <wx/filefn.h>
+
 #include <functional>
 #include <wx/app.h>
 #include <wx/stockitem.h>
@@ -281,6 +283,23 @@ bool IsOK( wxWindow* aParent, const wxString& aMessage )
 
     KICAD_MESSAGE_DIALOG dlg( aParent, aMessage, _( "Confirmation" ),
                               wxOK | wxCANCEL | wxOK_DEFAULT | wxCENTRE | icon | wxSTAY_ON_TOP );
+
+    dlg.SetOKCancelLabels( _( "&Yes" ), _( "&No" ) );
+
+    return dlg.ShowModal() == wxID_OK;
+}
+
+
+bool ConfirmAddedExtensionOverwrite( wxWindow* aParent, const wxString& aDialogPath, const wxString& aSavePath )
+{
+    if( aDialogPath == aSavePath || !wxFileExists( aSavePath ) )
+        return true;
+
+    const wxString msg = wxString::Format( _( "The file '%s' already exists. Overwrite it?" ), aSavePath );
+
+    // An OK/Cancel box relabelled, as in IsOK: a Yes/No box can take Escape for Yes
+    KICAD_MESSAGE_DIALOG dlg( aParent, msg, _( "Confirmation" ),
+                              wxOK | wxCANCEL | wxCANCEL_DEFAULT | wxCENTRE | wxICON_WARNING | wxSTAY_ON_TOP );
 
     dlg.SetOKCancelLabels( _( "&Yes" ), _( "&No" ) );
 
