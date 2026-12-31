@@ -377,7 +377,7 @@ static wxString lastGitError()
 // The manager keeps a notification; editors, which have no notification list, get an infobar
 static void showCommitFailure( const wxString& aKey, const wxString& aProjectPath, const wxString& aError )
 {
-    const wxString message = wxString::Format( _( "No local history backup was saved. %s" ), aError );
+    const wxString message = wxString::Format( _( "No local history backup was saved.\n%s" ), aError );
 
     Pgm().GetNotificationsManager().CreateOrUpdate( aKey, _( "Local history backup failed" ),
                                                     aProjectPath + wxS( "\n" ) + message );
@@ -475,8 +475,9 @@ static bool wasHeadLost( git_repository* aRepo )
 // Backups stay off until the user acts, so the message says how
 static wxString lostHistoryMessage( const wxString& aHistoryPath )
 {
-    return wxString::Format( _( "The history repository has lost its current snapshot. The older snapshots are kept. "
-                                "To start a new history, close the project and rename the folder '%s'." ),
+    // The infobar wraps only where the text says
+    return wxString::Format( _( "The history repository has lost its current snapshot. The older snapshots are kept.\n"
+                                "To start a new history, close the project and rename the folder\n'%s'." ),
                              aHistoryPath );
 }
 
