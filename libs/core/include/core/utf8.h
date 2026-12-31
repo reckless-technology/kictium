@@ -144,9 +144,8 @@ public:
         return *this;
     }
 
-    /// Append a wide (unicode) char to the UTF8 string.
-    /// if this wide char is not a ASCII7 char, it will be added as a UTF8 multibyte sequence
-    /// @param w_ch is a UTF-16 value (can be a UTF-32 on Linux)
+    /// Append a Unicode code point, encoded in 1 to 4 bytes.
+    /// Surrogates and values above U+10FFFF are appended as U+FFFD.
     UTF8& operator+=( unsigned w_ch );
 
     static constexpr std::string::size_type npos = std::string::npos;
@@ -213,6 +212,8 @@ public:
      * string.  The normal ++(), ++(int), ->(), and *() operators are all supported
      * for read only access and some return an unsigned holding the unicode character
      * appropriate for the respective operator.
+     *
+     * A byte which starts no valid sequence is stepped over alone and reads as U+FFFD.
      */
     class uni_iter
     {
@@ -228,7 +229,7 @@ public:
         /// pre-increment and return uni_iter at new position
         const uni_iter& operator++()
         {
-            it += uni_forward( it );
+            advance();
             return *this;
         }
 
@@ -237,14 +238,14 @@ public:
         {
             uni_iter ret = *this;
 
-            it += uni_forward( it );
+            advance();
             return ret;
         }
 
         /// return unicode at current position
         unsigned operator->() const
         {
-            unsigned result;
+            unsigned result = 0xFFFD;
 
             // grab the result, do not advance
             uni_forward( it, &result );
@@ -254,7 +255,7 @@ public:
         /// return unicode at current position
         unsigned operator*() const
         {
-            unsigned result;
+            unsigned result = 0xFFFD;
 
             // grab the result, do not advance
             uni_forward( it, &result );
@@ -275,6 +276,14 @@ public:
 
     private:
         friend class UTF8;
+
+        void advance()
+        {
+            const int length = uni_forward( it );
+
+            // uni_forward() consumes nothing on an invalid byte, which would hold a loop forever
+            it += length > 0 ? length : 1;
+        }
 
         const unsigned char* it;
 
