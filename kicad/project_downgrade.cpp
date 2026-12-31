@@ -169,15 +169,27 @@ static bool legacyLibraryTables( const wxString& aDir, const DOWNGRADE_TARGET& a
 
             output += "  (lib";
 
-            for( const auto& [key, value] : { std::pair{ "name", row.nickname },
-                                              { "type", row.type },
-                                              { "uri", row.uri },
-                                              { "options", row.options },
-                                              { "descr", row.description } } )
+            for( auto [key, value] : { std::pair{ "name", row.nickname },
+                                       { "type", row.type },
+                                       { "uri", row.uri },
+                                       { "options", row.options },
+                                       { "descr", row.description } } )
             {
                 // Keep an unspecified plugin type absent, matching the source's default.
                 if( std::string( key ) == "type" && value.empty() )
                     continue;
+
+                // A library inside the project is copied with it, so the copy's table must name the copy
+                if( std::string( key ) == "uri" )
+                {
+                    wxFileName library( wxString::FromUTF8( value.c_str() ) );
+
+                    if( library.IsAbsolute() && library.MakeRelativeTo( aDir )
+                        && ( library.GetDirCount() == 0 || library.GetDirs()[0] != wxT( ".." ) ) )
+                    {
+                        value = ( wxS( "${KIPRJMOD}/" ) + library.GetFullPath( wxPATH_UNIX ) ).utf8_string();
+                    }
+                }
 
                 std::string quoted;
 

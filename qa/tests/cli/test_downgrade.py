@@ -614,6 +614,22 @@ class TestDropApproximations(unittest.TestCase):
         self.assertTrue((output / "sub/sym-lib-table").is_file())
         self.assertEqual(table.read_bytes(), original)
 
+    def test_exported_library_tables_do_not_point_back_into_the_source_project(self):
+        (self.source / "Local.kicad_sym").write_text(HATCH_SYMBOL, encoding="utf-8")
+        outside = (self.root / "shared" / "Shared.kicad_sym").as_posix()
+        inside = (self.source / "Local.kicad_sym").as_posix()
+        table = self.source / "sym-lib-table"
+        table.write_text('(sym_lib_table (version 7) '
+                         f'(lib (name "Local") (type "KiCad") (uri "{inside}") (options "") (descr "")) '
+                         f'(lib (name "Shared") (type "KiCad") (uri "{outside}") (options "") (descr "")))\n',
+                         encoding="utf-8")
+        output = self.root / "moved" / "export"
+        self.require_success(self.cli("project", "downgrade", self.source / "body_styles.kicad_pro",
+                                      "--target", "10.0", "--force", "--output", output))
+        text = (output / table.name).read_text()
+        self.assertIn('(uri "${KIPRJMOD}/Local.kicad_sym")', text)
+        self.assertIn(f'(uri "{outside}")', text)
+
     def test_omitted_library_table_types_are_not_replaced_with_empty_strings(self):
         table = self.source / "sym-lib-table"
         table.write_text('(sym_lib_table (version 7) (lib (name "Local") '
