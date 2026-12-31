@@ -552,7 +552,7 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
                         + ( zone->GetIslandRemovalMode() == ISLAND_REMOVAL_MODE::ALWAYS ? "TRUE" : "FALSE" )
                         + "|REMOVENECKS=TRUE|NECKWIDTHTHRESHOLD=" + milText( zone->GetMinThickness() )
                         + "|USEOCTAGONS=FALSE|MINPRIMLENGTH=3.0000mil"
-                          "|AVOIDOBSTACLES=TRUE|POUROVER=SameNet";
+                          "|AVOIDOBSTACLES=TRUE|POUROVER=TRUE|POUROVERSTYLE=1"; // over all of its own net
 
                 if( isHatched )
                 {
