@@ -1058,10 +1058,10 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
 
         // A general rule of the same scopes as a custom one could never apply, so it is not written a second time
         auto addGeneral = [&]( const std::string& aKind, const std::string& aScope, const std::string& aExtra,
-                               const std::string& aNetScope = "AnyNet" )
+                               const std::string& aNetScope = "AnyNet", bool aIsEnabled = true )
         {
             if( customScopes.count( { aKind, aScope, "All" } ) == 0 )
-                rules.Add( aKind, aScope, aExtra, aNetScope );
+                rules.Add( aKind, aScope, aExtra, aNetScope, aIsEnabled );
         };
 
         for( const auto& [name, netclass] : namedClasses )
@@ -1128,11 +1128,11 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
 
         // The checks the designs this was compared with switch off, which Altium switches on again when it fills in
         // the rules a file lacks: KiCad has no counterpart of any of the three
-        rules.Add( "SilkToSilkClearance", "All", "|SILKTOSILKCLEARANCE=10mil", "AnyNet", false );
-        rules.Add( "SilkToSolderMaskClearance", "IsPad", "|MINSILKSCREENTOMASKGAP=10mil|CLEARANCETOEXPOSEDCOPPER=TRUE",
-                   "AnyNet", false );
-        rules.Add( "ComponentClearance", "All", "|GAP=10mil|COLLISIONCHECKMODE=3|VERTICALGAP=10mil|SHOWDISTANCES=FALSE",
-                   "DifferentNets", false );
+        addGeneral( "SilkToSilkClearance", "All", "|SILKTOSILKCLEARANCE=10mil", "AnyNet", false );
+        addGeneral( "SilkToSolderMaskClearance", "IsPad", "|MINSILKSCREENTOMASKGAP=10mil|CLEARANCETOEXPOSEDCOPPER=TRUE",
+                    "AnyNet", false );
+        addGeneral( "ComponentClearance", "All",
+                    "|GAP=10mil|COLLISIONCHECKMODE=3|VERTICALGAP=10mil|SHOWDISTANCES=FALSE", "DifferentNets", false );
         if( customScopes.count( { "BoardOutlineClearance", "All", "All" } ) == 0 )
         {
             addGeneral( "BoardOutlineClearance", copperScope,
