@@ -1380,14 +1380,14 @@ void CADSTAR_PCB_ARCHIVE_LOADER::loadGroups()
 
         if( !csGroup.GroupID.IsEmpty() )
         {
-            if( m_groupMap.find( csGroup.ID ) == m_groupMap.end() )
+            if( m_groupMap.find( csGroup.GroupID ) == m_groupMap.end() )
             {
-                THROW_IO_ERRORF( _( "Unable to find group ID %s in the group definitions." ), csGroup.ID );
+                THROW_IO_ERRORF( _( "Unable to find group ID %s in the group definitions." ), csGroup.GroupID );
             }
             else if( m_groupMap.find( csGroup.ID ) == m_groupMap.end() )
             {
                 THROW_IO_ERRORF( _( "Unable to find sub group %s in the group map (parent group ID=%s, Name=%s)." ),
-                                 csGroup.GroupID, csGroup.ID, csGroup.Name );
+                                 csGroup.ID, csGroup.GroupID, csGroup.Name );
             }
             else
             {
