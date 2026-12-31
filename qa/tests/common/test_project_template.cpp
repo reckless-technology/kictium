@@ -31,9 +31,18 @@
 #include <wx/filename.h>
 
 #include <algorithm>
+#include <atomic>
+#include <chrono>
 #include <filesystem>
 #include <fstream>
 #include <sstream>
+#include <thread>
+
+#ifndef _WIN32
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#endif
 
 namespace fs = std::filesystem;
 
@@ -432,6 +441,71 @@ BOOST_AUTO_TEST_CASE( PinnedTemplatesSortFirst )
 
     BOOST_CHECK( titles == expected );
 }
+
+
+// The template's name in the path to the new project is the user's folder, not one of the template's
+BOOST_AUTO_TEST_CASE( DestinationFolderNamedAsTheTemplateIsKept )
+{
+    CreateTemplateStructure( "probe", { "probe-backups" }, { "probe.kicad_pro", "probe-backups/probe.kicad_sch" } );
+
+    const fs::path destination = m_tempDir / "out" / "probe" / "test";
+    fs::create_directories( destination );
+
+    PROJECT_TEMPLATE templ( KI_TEST::ToWxPath( m_tempDir / "probe" ) );
+    wxFileName       project( KI_TEST::ToWxPath( destination ), wxS( "test" ), wxS( "kicad_pro" ) );
+
+    std::vector<wxFileName> files;
+    templ.GetDestinationFiles( project, files );
+
+    for( const wxFileName& file : files )
+        BOOST_CHECK( file.GetFullPath().StartsWith( KI_TEST::ToWxPath( destination ) ) );
+
+    wxString error;
+    BOOST_CHECK( templ.CreateProject( project, &error ) );
+    BOOST_CHECK( fs::exists( destination / "test.kicad_pro" ) );
+    BOOST_CHECK( fs::exists( destination / "test-backups" / "test.kicad_sch" ) );
+}
+
+
+#ifndef _WIN32
+// Opening a FIFO to write waits for a reader, which left New Project waiting for good
+BOOST_AUTO_TEST_CASE( SeedingTheDefaultTemplateDoesNotOpenAFifo )
+{
+    const fs::path meta = m_tempDir / "seed" / "default" / "meta";
+    fs::create_directories( meta );
+
+    const fs::path fifo = meta / "info.html";
+    BOOST_REQUIRE_EQUAL( mkfifo( fifo.c_str(), 0600 ), 0 );
+
+    std::atomic<bool> isDone = false;
+    bool              isRescued = false;
+
+    // lets a writer which does wait go on, so that the case fails and does not hang
+    std::thread rescue(
+            [&]()
+            {
+                for( int i = 0; i < 500 && !isDone; ++i )
+                    std::this_thread::sleep_for( std::chrono::milliseconds( 10 ) );
+
+                if( isDone )
+                    return;
+
+                isRescued = true;
+                const int descriptor = open( fifo.c_str(), O_RDONLY | O_NONBLOCK );
+
+                while( !isDone )
+                    std::this_thread::sleep_for( std::chrono::milliseconds( 10 ) );
+
+                close( descriptor );
+            } );
+
+    EnsureDefaultProjectTemplate( KI_TEST::ToWxPath( m_tempDir / "seed" ) );
+    isDone = true;
+    rescue.join();
+
+    BOOST_CHECK( !isRescued );
+}
+#endif
 
 
 BOOST_AUTO_TEST_SUITE_END()

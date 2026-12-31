@@ -147,6 +147,11 @@ protected:
     wxString   m_title;
     wxString   m_error;
 
+private:
+    /// Renames only the folders which came from the template, never those of the destination
+    wxString mapToProjectPath( const wxFileName& aSrcFile, const wxString& aBasename,
+                               const wxFileName& aNewProjectPath ) const;
+
 public:
     /**
      * Create a new project instance from \a aPath. \a aPath should be a directory that
