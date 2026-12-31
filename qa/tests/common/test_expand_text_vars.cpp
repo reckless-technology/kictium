@@ -257,6 +257,28 @@ BOOST_AUTO_TEST_CASE( GeneratedFieldsTakeAPinNumber )
 }
 
 
+// A variable which names itself has no end: the text is left as it was written
+BOOST_AUTO_TEST_CASE( SelfReferentialEnvironmentVariableIsLeftAsWritten )
+{
+    KI_TEST::SCOPED_PROCESS_ENV_VAR self( wxS( "KICAD_QA_SELF" ), wxString( wxS( "${KICAD_QA_SELF}/models" ) ) );
+    KI_TEST::SCOPED_PROCESS_ENV_VAR twice( wxS( "KICAD_QA_TWICE" ),
+                                           wxString( wxS( "${KICAD_QA_TWICE}${KICAD_QA_TWICE}" ) ) );
+    KI_TEST::SCOPED_PROCESS_ENV_VAR inner( wxS( "KICAD_QA_INNER" ), wxString( wxS( "/srv" ) ) );
+    KI_TEST::SCOPED_PROCESS_ENV_VAR outer( wxS( "KICAD_QA_OUTER" ), wxString( wxS( "${KICAD_QA_INNER}/lib" ) ) );
+
+    for( const wxString& text : { wxString( wxS( "${KICAD_QA_SELF}/x" ) ), wxString( wxS( "${KICAD_QA_TWICE}" ) ) } )
+        BOOST_CHECK_EQUAL( ExpandEnvVarSubstitutions( text, nullptr ), text );
+
+    BOOST_CHECK_EQUAL( ExpandEnvVarSubstitutions( wxS( "${KICAD_QA_OUTER}/x" ), nullptr ),
+                       wxString( wxS( "/srv/lib/x" ) ) );
+
+    // The limit is on what the variables add, so a long text still has a variable within a variable expanded
+    const wxString longText( wxS( 'x' ), 70000 );
+    BOOST_CHECK( ExpandEnvVarSubstitutions( longText + wxS( "${KICAD_QA_OUTER}" ), nullptr )
+                 == longText + wxS( "/srv/lib" ) );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
 
 
