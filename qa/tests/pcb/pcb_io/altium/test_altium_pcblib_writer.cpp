@@ -1736,7 +1736,8 @@ static VECTOR2D lastTextCenter( const std::vector<uint8_t>& aData, double& aHeig
 
 
 /// The half turn of a designator leaves the box of the string where it was: a text turned to 180 degrees and the same
-/// text at 0 are mirror images of each other about the anchor, whichever way the string is written
+/// text at 0 are mirror images of each other about the anchor, whichever way the string is written. This is the
+/// library's own turn, of a text not kept upright: one kept upright KiCad itself turns about its anchor
 BOOST_AUTO_TEST_CASE( HalfTurnOfADesignatorKeepsItsBox )
 {
     const int mm = 1000000;
@@ -1747,6 +1748,7 @@ BOOST_AUTO_TEST_CASE( HalfTurnOfADesignatorKeepsItsBox )
         footprint->Reference().SetText( wxS( "R1" ) );
         footprint->Value().SetVisible( false );
         footprint->Reference().SetTextAngleDegrees( aDegrees );
+        footprint->Reference().SetKeepUpright( false );
         footprint->Reference().SetTextPos( VECTOR2I( 2 * mm, -5 * mm ) );
         footprint->Reference().SetHorizJustify( GR_TEXT_H_ALIGN_LEFT );
         footprint->Reference().SetVertJustify( GR_TEXT_V_ALIGN_BOTTOM );

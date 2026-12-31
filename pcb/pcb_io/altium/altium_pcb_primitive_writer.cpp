@@ -1318,10 +1318,13 @@ void WRITER::writeText( const BOARD_ITEM& aItem, const EDA_TEXT& aText, int aLay
     else if( text == wxS( "${LAYER}" ) )
         text = wxS( ".Layer_Name" );
 
-    const bool      isMirrored = aText.IsMirrored();
-    const VECTOR2I  size = aText.GetTextSize();
-    const int       height = std::max( size.y, 1 );
-    const EDA_ANGLE angle = aText.GetTextAngle();
+    const bool     isMirrored = aText.IsMirrored();
+    const VECTOR2I size = aText.GetTextSize();
+    const int      height = std::max( size.y, 1 );
+    // The angle KiCad draws the text at: a footprint's text that keeps upright is drawn turned half a turn, about its
+    // anchor, where its stored angle would read upside down. Altium has no such property and draws the angle in the
+    // record, so the record takes this angle and everything below is placed by it, mirrored or not (#943).
+    const EDA_ANGLE angle = aText.GetDrawRotation();
     const bool      isMultiline = aText.GetText().Contains( wxS( "\n" ) );
 
     // A library's designator and comment are written to read the right way up in the footprint's own frame. On a board
@@ -1329,13 +1332,9 @@ void WRITER::writeText( const BOARD_ITEM& aItem, const EDA_TEXT& aText, int aLay
     // down, and Altium draws such a text upside down, which reads as backwards. Altium places a string by the lower
     // left corner of its box, at the string's rotation: turned half a turn, the string takes the opposite corner of
     // the box for its anchor, and so covers the area it covered.
-    // KiCad also draws a footprint's text that keeps upright (the default) turned half a turn when its angle would
-    // read upside down (PCB_TEXT::GetDrawRotation), on a board and in a library alike. Altium has no such property and
-    // draws the angle in the record, so the record takes the angle KiCad draws.
     const double angleDegrees = EDA_ANGLE( angle ).Normalize().AsDegrees();
-    const bool   isKeptUpright = aText.IsKeepUpright() && aItem.GetParentFootprint();
-    const bool   isTurned = ( ( !m_isBoard && ( aIsDesignator || aIsComment ) ) || isKeptUpright ) && !isMirrored
-                            && !isMultiline && angleDegrees > 90.0 + 1e-6 && angleDegrees <= 270.0 + 1e-6;
+    const bool   isTurned = !m_isBoard && ( aIsDesignator || aIsComment ) && !isMirrored && !isMultiline
+                            && angleDegrees > 90.0 + 1e-6 && angleDegrees <= 270.0 + 1e-6;
 
 
     // KiCad draws the text on its own measure of the glyphs, which the reader copies; so the record is set to

@@ -47,7 +47,9 @@
 #include <component_classes/component_class_manager.h>
 #include <footprint.h>
 #include <geometry/shape_arc.h>
+#include <geometry/shape_compound.h>
 #include <geometry/shape_poly_set.h>
+#include <geometry/shape_segment.h>
 #include <compoundfilereader.h>
 #include <embedded_files.h>
 #include <io/altium/altium_writer_primitives.h>
@@ -77,6 +79,7 @@
 #include <cstring>
 #include <fstream>
 #include <iostream>
+#include <limits>
 #include <map>
 #include <memory>
 #include <regex>
@@ -3752,6 +3755,136 @@ BOOST_AUTO_TEST_CASE( FilledOutlineOfTwoDifferentPointsIsATrack )
 
     BOOST_CHECK_EQUAL( u32At( streamBytes( file, "Tracks6", "Header" ), 0 ), 1u );
     BOOST_CHECK_EQUAL( u32At( streamBytes( file, "Regions6", "Header" ), 0 ), 0u );
+}
+
+
+namespace
+{
+
+/// The ends of the strokes KiCad draws \a aText with
+std::vector<VECTOR2I> drawnStrokes( const PCB_TEXT& aText )
+{
+    std::vector<VECTOR2I>           ends;
+    std::shared_ptr<SHAPE_COMPOUND> shape = aText.GetEffectiveTextShape();
+
+    for( SHAPE* stroke : shape->Shapes() )
+    {
+        const SEG segment = static_cast<SHAPE_SEGMENT*>( stroke )->GetSeg();
+        ends.push_back( segment.A );
+        ends.push_back( segment.B );
+    }
+
+    return ends;
+}
+
+
+/// How far apart two drawings are once \a aMove is taken out: the farthest any end of one is from the other's
+double drawingDistance( const std::vector<VECTOR2I>& aBefore, const std::vector<VECTOR2I>& aAfter,
+                        const VECTOR2I& aMove )
+{
+    auto farthest = []( const std::vector<VECTOR2I>& aFrom, const std::vector<VECTOR2I>& aTo, const VECTOR2I& aShift )
+    {
+        double worst = 0.0;
+
+        for( const VECTOR2I& from : aFrom )
+        {
+            double nearest = std::numeric_limits<double>::max();
+
+            for( const VECTOR2I& to : aTo )
+            {
+                const VECTOR2I apart = from + aShift - to;
+                nearest = std::min( nearest, std::hypot( apart.x, apart.y ) );
+            }
+
+            worst = std::max( worst, nearest );
+        }
+
+        return worst;
+    };
+
+    return std::max( farthest( aBefore, aAfter, aMove ), farthest( aAfter, aBefore, -aMove ) );
+}
+
+} // namespace
+
+
+/// KiCad draws a footprint's text that keeps upright turned half a turn about its anchor where it would read upside
+/// down. The record carries the angle drawn and the place that goes with it, whether the text is mirrored, as bottom
+/// side text is, or has several lines: the file read back draws as the board does (#943 did the unmirrored strings)
+BOOST_AUTO_TEST_CASE( FootprintTextKeptUprightIsDrawnWhereItWas )
+{
+    BOARD board;
+    board.SetCopperLayerCount( 2 );
+    int count = 0;
+
+    for( bool isBack : { false, true } )
+    {
+        for( bool isMirrored : { false, true } )
+        {
+            for( int degrees : { 0, 90, 180, 270 } )
+            {
+                for( bool isLeftBottom : { false, true } )
+                {
+                    for( bool isMultiline : { false, true } )
+                    {
+                        const wxString reference = wxString::Format( wxS( "R%d" ), ++count );
+                        const VECTOR2I position( ( count % 8 ) * 20 * MM, ( count / 8 ) * 20 * MM );
+
+                        FOOTPRINT* footprint = new FOOTPRINT( &board );
+                        footprint->SetFPID( LIB_ID( wxS( "test" ), reference ) );
+                        footprint->SetPosition( position );
+                        board.Add( footprint );
+
+                        if( isBack )
+                            footprint->Flip( position, FLIP_DIRECTION::LEFT_RIGHT );
+
+                        footprint->SetOrientationDegrees( count % 3 * 90 );
+                        footprint->SetReference( reference );
+                        footprint->Value().SetVisible( false );
+
+                        PCB_TEXT& text = footprint->Reference();
+                        text.SetLayer( isBack ? B_SilkS : F_SilkS );
+                        text.SetVisible( true );
+                        text.SetText( isMultiline ? reference + wxS( "\nFg" ) : reference );
+                        text.SetTextSize( VECTOR2I( MM, MM ) );
+                        text.SetTextThickness( 125000 );
+                        text.SetTextPos( position + VECTOR2I( 0, 3 * MM ) );
+                        text.SetMirrored( isMirrored );
+                        text.SetKeepUpright( true );
+                        text.SetTextAngleDegrees( degrees );
+                        text.SetHorizJustify( isLeftBottom ? GR_TEXT_H_ALIGN_LEFT : GR_TEXT_H_ALIGN_CENTER );
+                        text.SetVertJustify( isLeftBottom ? GR_TEXT_V_ALIGN_BOTTOM : GR_TEXT_V_ALIGN_CENTER );
+                    }
+                }
+            }
+        }
+    }
+
+    std::unique_ptr<BOARD> back;
+    roundTripBoard( board, wxS( "kictium_pcbdoc_upright" ), nullptr, &back );
+    BOOST_REQUIRE( back );
+
+    for( const FOOTPRINT* before : board.Footprints() )
+    {
+        const FOOTPRINT* after = nullptr;
+
+        for( const FOOTPRINT* candidate : back->Footprints() )
+        {
+            if( candidate->Reference().GetText() == before->Reference().GetText() )
+                after = candidate;
+        }
+
+        BOOST_REQUIRE( after );
+
+        const double apart = drawingDistance( drawnStrokes( before->Reference() ), drawnStrokes( after->Reference() ),
+                                              after->GetPosition() - before->GetPosition() );
+
+        BOOST_CHECK_MESSAGE( apart < 0.01 * MM, before->Reference().GetText()
+                                                        << ( before->IsFlipped() ? " bottom" : " top" )
+                                                        << ( before->Reference().IsMirrored() ? " mirrored" : "" )
+                                                        << " at " << before->Reference().GetTextAngle().AsDegrees()
+                                                        << " is " << apart / MM << " mm from where it was drawn" );
+    }
 }
 
 
