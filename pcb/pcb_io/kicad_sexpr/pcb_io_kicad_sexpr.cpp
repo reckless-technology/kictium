@@ -4369,9 +4369,13 @@ bool PCB_IO_KICAD_SEXPR::DeleteLibrary( const wxString&                    aLibr
 
 bool PCB_IO_KICAD_SEXPR::IsLibraryWritable( const wxString& aLibraryPath )
 {
-    init( nullptr );
+    // A question about the directory: parsing the library would throw on one footprint which does not read
+    wxFileName libPath;
+    libPath.SetPath( aLibraryPath );
 
-    validateCache( aLibraryPath );
+    // createNewLibrary() takes this throw as "no such library"
+    if( !libPath.IsOk() || !libPath.DirExists() )
+        THROW_IO_ERRORF( _( "Footprint library '%s' not found." ), aLibraryPath );
 
-    return m_cache->IsWritable();
+    return libPath.IsDirWritable();
 }
