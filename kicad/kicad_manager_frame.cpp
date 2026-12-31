@@ -48,6 +48,7 @@
 #include <gestfich.h>
 #include <kiplatform/app.h>
 #include <kiplatform/environment.h>
+#include <kiplatform/io.h>
 #include <kiplatform/ui.h>
 #include <kiplatform/policy.h>
 #include <build_version.h>
@@ -1160,8 +1161,14 @@ void KICAD_MANAGER_FRAME::CreateNewProject( const wxFileName& aProjectFileName, 
             destFileName.SetExt( FILEEXT::ProjectFileExtension );
 
             // Without the template, the full write below creates the file from defaults
-            if( wxFileName::FileExists( srcFileName ) && !wxCopyFile( srcFileName, destFileName.GetFullPath() ) )
-                wxRemoveFile( destFileName.GetFullPath() );
+            // A copy keeps the source's mode, and a read-only installation would give a read-only project
+            const wxString destination = destFileName.GetFullPath();
+
+            if( wxFileName::FileExists( srcFileName )
+                && ( !wxCopyFile( srcFileName, destination ) || !KIPLATFORM::IO::MakeWriteable( destination ) ) )
+            {
+                wxRemoveFile( destination );
+            }
         }
     }
 

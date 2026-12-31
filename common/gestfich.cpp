@@ -426,7 +426,7 @@ bool OpenPDF( const wxString& file )
 }
 
 
-void KiCopyFile( const wxString& aSrcPath, const wxString& aDestPath, wxString& aErrors )
+bool KiCopyFile( const wxString& aSrcPath, const wxString& aDestPath, wxString& aErrors )
 {
     if( !wxCopyFile( aSrcPath, aDestPath ) )
     {
@@ -437,7 +437,10 @@ void KiCopyFile( const wxString& aSrcPath, const wxString& aDestPath, wxString& 
 
         msg.Printf( _( "Cannot copy file '%s'." ), aDestPath );
         aErrors += msg;
+        return false;
     }
+
+    return true;
 }
 
 
