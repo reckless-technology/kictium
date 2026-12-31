@@ -110,6 +110,37 @@ BOOST_AUTO_TEST_CASE( PadAddedToAFootprintOnTheBoardJoinsConnectivity )
 }
 
 
+// An item made for a footprint goes into the footprint when the board editor commits it, not onto the board
+BOOST_AUTO_TEST_CASE( FootprintChildAddedInBoardEditorStaysInItsFootprint )
+{
+    BOARD        board;
+    TOOL_MANAGER mgr;
+    mgr.SetEnvironment( &board, nullptr, nullptr, nullptr, nullptr );
+    KI_TEST::DUMMY_TOOL* dummyTool = new KI_TEST::DUMMY_TOOL();
+    mgr.RegisterTool( dummyTool );
+
+    board.Add( new NETINFO_ITEM( &board, wxT( "N1" ), 1 ) );
+
+    FOOTPRINT* fp = new FOOTPRINT( &board );
+    board.Add( fp );
+    board.BuildConnectivity();
+
+    PAD* pad = new PAD( fp );
+    pad->SetNetCode( 1 );
+    PCB_TEXT* text = new PCB_TEXT( fp );
+
+    BOARD_COMMIT commit( dummyTool );
+    commit.Add( pad );
+    commit.Add( text );
+    commit.Push( wxT( "Add" ) );
+
+    BOOST_CHECK_EQUAL( fp->Pads().size(), 1u );
+    BOOST_CHECK_EQUAL( fp->GraphicalItems().size(), 1u );
+    BOOST_CHECK( board.Drawings().empty() );
+    BOOST_CHECK_EQUAL( board.GetConnectivity()->GetNetItems( 1, { PCB_PAD_T } ).size(), 1u );
+}
+
+
 // An item edited and then removed by one commit keeps both records, so that the pre-edit state is not lost
 BOOST_AUTO_TEST_CASE( RevertRestoresAnItemEditedThenRemoved )
 {
