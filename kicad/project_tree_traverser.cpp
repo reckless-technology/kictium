@@ -19,6 +19,7 @@
 
 #include "project_tree_traverser.h"
 #include "kicad_manager_frame.h"
+#include "project_template.h"
 #include <kiway.h>
 #include <kiway_mail.h>
 #include <pgm_base.h>
@@ -159,7 +160,14 @@ wxDirTraverseResult PROJECT_TREE_TRAVERSER::OnFile( const wxString& aSrcFilePath
 
         destPath.Replace( srcProjectFootprintLib, newProjectFootprintLib, true );
 
-        if( destName == m_projectName && ext != wxT( "zip" ) /* don't rename archives */ )
+        // A template is duplicated with no frame, and its own files keep their names
+        wxFileName metaDir = wxFileName::DirName( m_newProjectDirPath );
+        metaDir.AppendDir( METADIR );
+
+        const bool isTemplateMeta = !m_frame && wxFileName::DirName( destPath ).SameAs( metaDir );
+
+        // don't rename archives
+        if( destName == m_projectName && ext != wxT( "zip" ) && !isTemplateMeta )
             destFile.SetName( m_newProjectName );
 
         destFile.SetPath( destPath );
