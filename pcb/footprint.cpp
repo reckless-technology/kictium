@@ -5004,11 +5004,15 @@ void FOOTPRINT::TransformPadsToPolySet( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aL
 
 void FOOTPRINT::TransformFPShapesToPolySet( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer, int aClearance, int aError,
                                             ERROR_LOC aErrorLoc, bool aIncludeText, bool aIncludeShapes,
-                                            bool aIncludePrivateItems ) const
+                                            bool                                            aIncludePrivateItems,
+                                            const std::function<bool( const BOARD_ITEM& )>& aItemFilter ) const
 {
     for( BOARD_ITEM* item : GraphicalItems() )
     {
         if( GetPrivateLayers().test( item->GetLayer() ) && !aIncludePrivateItems )
+            continue;
+
+        if( aItemFilter && !aItemFilter( *item ) )
             continue;
 
         if( item->Type() == PCB_TEXT_T && aIncludeText )
@@ -5055,7 +5059,8 @@ void FOOTPRINT::TransformFPShapesToPolySet( SHAPE_POLY_SET& aBuffer, PCB_LAYER_I
     {
         for( const PCB_FIELD* field : m_fields )
         {
-            if( ( aLayer == UNDEFINED_LAYER || field->GetLayer() == aLayer ) && field->IsVisible() )
+            if( ( aLayer == UNDEFINED_LAYER || field->GetLayer() == aLayer ) && field->IsVisible()
+                && ( !aItemFilter || aItemFilter( *field ) ) )
                 field->TransformTextToPolySet( aBuffer, aClearance, aError, aErrorLoc );
         }
     }
