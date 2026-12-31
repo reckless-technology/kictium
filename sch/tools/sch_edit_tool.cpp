@@ -3597,6 +3597,11 @@ int SCH_EDIT_TOOL::ChangeTextType( const TOOL_EVENT& aEvent )
                     return local_txt;
             };
 
+            // A label on a pin reads away from the symbol already, so it keeps the direction it has
+            SCH_COLLECTOR pins;
+            pins.Collect( m_frame->GetScreen(), { SCH_PIN_T, SCH_SHEET_PIN_T }, item->GetPosition() );
+            const bool isOnPin = pins.GetCount() > 0;
+
             switch( convertTo )
             {
             case SCH_LABEL_T:
@@ -3608,7 +3613,7 @@ int SCH_EDIT_TOOL::ChangeTextType( const TOOL_EVENT& aEvent )
                 new_label->SetSpinStyle( spinStyle );
                 new_label->SetHyperlink( href );
 
-                if( item->Type() == SCH_GLOBAL_LABEL_T || item->Type() == SCH_HIER_LABEL_T )
+                if( ( item->Type() == SCH_GLOBAL_LABEL_T || item->Type() == SCH_HIER_LABEL_T ) && !isOnPin )
                 {
                     if( static_cast<SCH_LABEL_BASE*>( item )->GetSpinStyle() == SPIN_STYLE::SPIN::UP )
                         new_label->MirrorVertically( position.y );
@@ -3633,7 +3638,7 @@ int SCH_EDIT_TOOL::ChangeTextType( const TOOL_EVENT& aEvent )
                 new_label->SetSpinStyle( spinStyle );
                 new_label->SetHyperlink( href );
 
-                if( item->Type() == SCH_LABEL_T )
+                if( item->Type() == SCH_LABEL_T && !isOnPin )
                 {
                     if( static_cast<SCH_LABEL_BASE*>( item )->GetSpinStyle() == SPIN_STYLE::SPIN::UP )
                         new_label->MirrorVertically( position.y );
@@ -3658,7 +3663,7 @@ int SCH_EDIT_TOOL::ChangeTextType( const TOOL_EVENT& aEvent )
                 new_label->SetSpinStyle( spinStyle );
                 new_label->SetHyperlink( href );
 
-                if( item->Type() == SCH_LABEL_T )
+                if( item->Type() == SCH_LABEL_T && !isOnPin )
                 {
                     if( static_cast<SCH_LABEL_BASE*>( item )->GetSpinStyle() == SPIN_STYLE::SPIN::UP )
                         new_label->MirrorVertically( position.y );
