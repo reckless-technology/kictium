@@ -2141,11 +2141,28 @@ std::optional<SCH_SHEET_PATH> SCH_SHEET_LIST::GetOrdinalPath( const SCH_SCREEN* 
     if( !aScreen )
         return std::nullopt;
 
+    // The lowest page number, then the lowest path. The list's own order between equal page numbers follows where
+    // the sheet symbols are drawn, so moving one would rewrite the references a shared sheet's file holds.
+    const SCH_SHEET_PATH* ordinal = nullptr;
+    wxString              ordinalPageNumber;
+
     for( const SCH_SHEET_PATH& path : *this )
     {
-        if( path.LastScreen() == aScreen )
-            return std::optional<SCH_SHEET_PATH>( path );
+        if( path.LastScreen() != aScreen )
+            continue;
+
+        const wxString pageNumber = path.GetPageNumber();
+        const int      order = ordinal ? SCH_SHEET::ComparePageNum( pageNumber, ordinalPageNumber ) : -1;
+
+        if( order < 0 || ( order == 0 && path.Path() < ordinal->Path() ) )
+        {
+            ordinal = &path;
+            ordinalPageNumber = pageNumber;
+        }
     }
+
+    if( ordinal )
+        return *ordinal;
 
     return std::nullopt;
 }

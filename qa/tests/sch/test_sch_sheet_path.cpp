@@ -30,7 +30,10 @@
 #include <sch_sheet_path.h>
 
 #include <wildcards_and_files_ext.h>
+#include <base_units.h>
 #include <eeschema_helpers.h>
+#include <richio.h>
+#include <sch_io/kicad_sexpr/sch_io_kicad_sexpr.h>
 #include <sch_screen.h>
 #include <sch_sheet.h>
 #include <schematic.h>
@@ -73,6 +76,75 @@ public:
     /// handy store of SCH_SHEET objects
     std::vector<SCH_SHEET> m_sheets;
 };
+
+
+BOOST_FIXTURE_TEST_SUITE( SchSheetPathOrdinal, KI_TEST::SCHEMATIC_TEST_FIXTURE )
+
+
+// The references a shared sheet's file holds are those of its ordinal instance, so moving a sheet symbol, which
+// reorders unnumbered instances, must not pick another one (#1193)
+BOOST_AUTO_TEST_CASE( OrdinalPathIgnoresSheetSymbolPosition )
+{
+    wxFileName file( KI_TEST::GetEeschemaTestDataDir() + "netlists/hierarchy_aliases", wxS( "hierarchy_aliases" ),
+                     FILEEXT::KiCadSchematicFileExtension );
+    LoadSchematic( file );
+    BOOST_REQUIRE( m_schematic );
+
+    auto sharedScreen = [&]() -> SCH_SCREEN*
+    {
+        for( const SCH_SHEET_PATH& path : m_schematic->Hierarchy() )
+        {
+            if( path.LastScreen()->GetFileName().EndsWith( wxS( "sub2.kicad_sch" ) ) )
+                return path.LastScreen();
+        }
+
+        return nullptr;
+    };
+
+    auto saved = [&]( SCH_SHEET* aSheet )
+    {
+        SCH_IO_KICAD_SEXPR io;
+        STRING_FORMATTER   formatter;
+
+        io.FormatSchematicToFormatter( &formatter, aSheet, m_schematic.get() );
+        return formatter.GetString();
+    };
+
+    SCH_SCREEN* screen = sharedScreen();
+    BOOST_REQUIRE( screen );
+
+    std::optional<SCH_SHEET_PATH> before = m_schematic->Hierarchy().GetOrdinalPath( screen );
+    BOOST_REQUIRE( before );
+
+    SCH_SHEET*        sheet = before->Last();
+    const std::string savedBefore = saved( sheet );
+
+    // The last sheet symbol of the root sheet, moved above all the others
+    std::vector<SCH_ITEM*> symbols;
+    m_schematic->RootScreen()->GetSheets( &symbols );
+    BOOST_REQUIRE_GT( symbols.size(), 1u );
+    static_cast<SCH_SHEET*>( symbols.back() )
+            ->SetPosition( symbols.front()->GetPosition() - VECTOR2I( 0, schIUScale.mmToIU( 10 ) ) );
+    m_schematic->RefreshHierarchy();
+
+    std::optional<SCH_SHEET_PATH> after = m_schematic->Hierarchy().GetOrdinalPath( screen );
+    BOOST_REQUIRE( after );
+
+    BOOST_CHECK_EQUAL( after->Path().AsString(), before->Path().AsString() );
+    BOOST_CHECK_EQUAL( saved( sheet ), savedBefore );
+}
+
+
+// Two spellings of one number need one order, or the sheet list cannot be sorted by page number
+BOOST_AUTO_TEST_CASE( PageNumbersOfOneValueHaveOneOrder )
+{
+    BOOST_CHECK_EQUAL( SCH_SHEET::ComparePageNum( wxS( "1" ), wxS( "01" ) ),
+                       -SCH_SHEET::ComparePageNum( wxS( "01" ), wxS( "1" ) ) );
+    BOOST_CHECK_EQUAL( SCH_SHEET::ComparePageNum( wxS( "2" ), wxS( "01" ) ), 1 );
+}
+
+
+BOOST_AUTO_TEST_SUITE_END()
 
 
 /**
