@@ -145,6 +145,11 @@ struct ALTIUM_SCH_IMPORT_FIXTURE
         return wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() + "/plugins/altium/issue26130/" ) + aName;
     }
 
+    wxString issue1214DataFile( const wxString& aName ) const
+    {
+        return wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() + "/plugins/altium/issue1214/" ) + aName;
+    }
+
     wxString issue26128DataFile( const wxString& aName ) const
     {
         return wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() + "/plugins/altium/issue26128/" ) + aName;
@@ -278,6 +283,30 @@ BOOST_AUTO_TEST_CASE( SheetsClaimFilesNoOtherSheetSavesTo )
 
     for( const wxString& file : sheetFiles( appended.get() ) )
         BOOST_CHECK_MESSAGE( !hostFiles.contains( file ), file << " is already saved by the host" );
+}
+
+
+// An importer used a second time leaves the sheets of its first schematic alone
+BOOST_AUTO_TEST_CASE( AltiumReusedImporterKeepsTheEarlierRoot )
+{
+    SCH_IO_ALTIUM plugin;
+
+    SCH_SHEET* first = plugin.LoadSchematicFile( issue1214DataFile( wxT( "scope_no_port.SchDoc" ) ), &m_schematic );
+    BOOST_REQUIRE( first );
+
+    const KIID firstScreen = first->GetScreen()->GetUuid();
+
+    SCHEMATIC second( &m_settingsManager.Prj() );
+    second.Reset();
+
+    BOOST_REQUIRE( plugin.LoadSchematicFile( issue1214DataFile( wxT( "scope_second.SchDoc" ) ), &second ) );
+
+    BOOST_REQUIRE_EQUAL( m_schematic.GetTopLevelSheets().size(), 1 );
+    BOOST_REQUIRE( m_schematic.GetTopLevelSheets().front() == first );
+    BOOST_REQUIRE( first->GetScreen() );
+    BOOST_CHECK( first->GetScreen()->GetUuid() == firstScreen );
+
+    second.Reset();
 }
 
 
