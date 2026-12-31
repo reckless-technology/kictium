@@ -33,6 +33,23 @@
 namespace ALTIUM_PCB_WRITING
 {
 
+std::string outlineClearanceProperties( int aGap )
+{
+    std::string properties = "|GAP=" + milText( aGap ) + "|GENERICCLEARANCE=" + milText( aGap )
+                             + "|IGNOREPADTOPADCLEARANCEINFOOTPRINT=FALSE|OBJECTCLEARANCES=";
+
+    for( const char* object : { "Arc", "Track", "SMDPad", "THPad", "Via", "Fill", "Poly", "Region", "Text" } )
+    {
+        if( object != std::string( "Arc" ) )
+            properties += ";";
+
+        properties += std::string( "ClearanceObj_" ) + object + "-ClearanceObj_SplitContinuation:0";
+    }
+
+    return properties;
+}
+
+
 std::vector<uint8_t> classRecord( const CLASS_RECORD& aClass )
 {
     std::string properties =

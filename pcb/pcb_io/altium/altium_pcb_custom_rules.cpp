@@ -714,6 +714,44 @@ namespace
     }
 
 
+    /// Whether \a aNode is "on a silkscreen", as the importer writes it
+    bool isOnSilk( const std::vector<NODE>& aTerms )
+    {
+        if( aTerms.size() != 1 || aTerms.front().type != NODE::TYPE::OR || aTerms.front().children.size() != 2 )
+            return false;
+
+        std::set<wxString> layers;
+
+        for( const NODE& term : aTerms.front().children )
+        {
+            if( term.type != NODE::TYPE::COMPARE || term.field != wxS( "layer" ) )
+                return false;
+
+            layers.insert( term.value.Lower() );
+        }
+
+        return layers == std::set<wxString>{ wxS( "b.silks" ), wxS( "f.silks" ) };
+    }
+
+
+    bool isPadTest( const std::vector<NODE>& aTerms )
+    {
+        return aTerms.size() == 1 && aTerms.front().type == NODE::TYPE::COMPARE && aTerms.front().field == wxS( "type" )
+               && aTerms.front().value.IsSameAs( wxS( "Pad" ), false );
+    }
+
+
+    bool namesLayers( const std::vector<NODE>& aTerms )
+    {
+        return std::any_of( aTerms.begin(), aTerms.end(),
+                            []( const NODE& aTerm )
+                            {
+                                return ( aTerm.type == NODE::TYPE::COMPARE && aTerm.field == wxS( "layer" ) )
+                                       || namesLayers( aTerm.children );
+                            } );
+    }
+
+
     bool hasConstraint( const DRC_RULE& aRule, DRC_CONSTRAINT_T aType )
     {
         return std::any_of( aRule.m_Constraints.begin(), aRule.m_Constraints.end(),
@@ -892,10 +930,20 @@ namespace
             case TRACK_WIDTH_CONSTRAINT: return trackWidth( aRule, aConstraint, *sides );
             case VIA_DIAMETER_CONSTRAINT: return viaSize( aRule, aConstraint, *sides );
             case HOLE_SIZE_CONSTRAINT: return holeSize( aRule, aConstraint, *sides );
-            case HOLE_TO_HOLE_CONSTRAINT:
-                return pairGap( aRule, aConstraint, *sides, "HoleToHoleClearance",
-                                "|GAP=", "|ALLOWSTACKEDMICROVIAS=TRUE" );
+            case HOLE_TO_HOLE_CONSTRAINT: return pairGap( aRule, aConstraint, *sides, "HoleToHoleClearance" );
             case ANNULAR_WIDTH_CONSTRAINT: return annularRing( aRule, aConstraint, *sides );
+            case COURTYARD_CLEARANCE_CONSTRAINT: return courtyard( aRule, aConstraint, *sides );
+            case EDGE_CLEARANCE_CONSTRAINT: return pairGap( aRule, aConstraint, *sides, "BoardOutlineClearance" );
+            case SILK_CLEARANCE_CONSTRAINT: return silkClearance( aRule, aConstraint, *sides );
+
+            case SOLDER_MASK_EXPANSION_CONSTRAINT:
+                return value( aRule, aConstraint, *sides, "SolderMaskExpansion", "|EXPANSION=", "|ISTENTINGTOP=FALSE" );
+
+            case SOLDER_PASTE_ABS_MARGIN_CONSTRAINT:
+                return value( aRule, aConstraint, *sides, "PasteMaskExpansion", "|EXPANSION=", "" );
+
+            case SOLDER_MASK_SLIVER_CONSTRAINT:
+                return value( aRule, aConstraint, *sides, "MinimumSolderMaskSliver", "|MINSOLDERMASKWIDTH=", "" );
             default: return ALTIUM_PCB_LOSS::CUSTOM_RULE_CONSTRAINT;
             }
         }
@@ -1089,9 +1137,9 @@ namespace
             return std::nullopt;
         }
 
-        /// A rule of a single smallest distance between two objects, \a aKey being its property
+        /// A rule of a single smallest distance between two objects
         LOSS pairGap( const DRC_RULE& aRule, const DRC_CONSTRAINT& aConstraint, const SIDES& aSides,
-                      const std::string& aKind, const std::string& aKey, const std::string& aRest )
+                      const std::string& aKind )
         {
             SCOPE_WRITER writer( m_context, aRule.m_Name );
             auto         scope = scopes( writer, aSides );
@@ -1102,8 +1150,100 @@ namespace
             if( !aConstraint.GetValue().HasMin() )
                 return ALTIUM_PCB_LOSS::CUSTOM_RULE_VALUE;
 
-            add( writer, aKind, scope->first, scope->second, aKey + milText( aConstraint.GetValue().Min() ) + aRest,
-                 "AnyNet" );
+            const int gap = aConstraint.GetValue().Min();
+
+            if( aKind == "HoleToHoleClearance" )
+            {
+                add( writer, aKind, scope->first, scope->second,
+                     "|GAP=" + milText( gap ) + "|ALLOWSTACKEDMICROVIAS=TRUE", "AnyNet" );
+            }
+            else if( aKind == "BoardOutlineClearance" )
+            {
+                // DRC measures the copper only, and Altium everything a scope takes in.  A rule the importer made of one
+                // of Altium's keeps the scope Altium gave it, and a condition which names layers says what it is for
+                if( !aRule.m_Name.StartsWith( wxS( "Altium BoardOutline " ) ) && !namesLayers( aSides.first )
+                    && !namesLayers( aSides.second ) )
+                {
+                    const wxString copper = wxString::FromUTF8( m_context.copperScope );
+
+                    if( scope->first == wxS( "All" ) )
+                        scope->first = copper;
+                    else if( scope->first.Contains( wxS( " Or " ) ) )
+                        scope->first = wxS( "(" ) + scope->first + wxS( ") And " ) + copper;
+                    else
+                        scope->first += wxS( " And " ) + copper;
+                }
+
+                add( writer, aKind, scope->first, scope->second, outlineClearanceProperties( gap ), "DifferentNets" );
+            }
+            else
+            {
+                add( writer, aKind, scope->first, scope->second, "|MINIMUMRING=" + milText( gap ), "AnyNet" );
+            }
+
+            return std::nullopt;
+        }
+
+        LOSS courtyard( const DRC_RULE& aRule, const DRC_CONSTRAINT& aConstraint, const SIDES& aSides )
+        {
+            SCOPE_WRITER writer( m_context, aRule.m_Name );
+            auto         scope = scopes( writer, aSides );
+
+            if( !scope )
+                return ALTIUM_PCB_LOSS::CUSTOM_RULE_CONDITION;
+
+            if( !aConstraint.GetValue().HasMin() )
+                return ALTIUM_PCB_LOSS::CUSTOM_RULE_VALUE;
+
+            const std::string gap = milText( aConstraint.GetValue().Min() );
+
+            add( writer, "ComponentClearance", scope->first, scope->second,
+                 "|GAP=" + gap + "|COLLISIONCHECKMODE=3|VERTICALGAP=" + gap + "|SHOWDISTANCES=FALSE", "AnyNet" );
+            return std::nullopt;
+        }
+
+        /// A rule of a single value of one object
+        LOSS value( const DRC_RULE& aRule, const DRC_CONSTRAINT& aConstraint, const SIDES& aSides,
+                    const std::string& aKind, const std::string& aKey, const std::string& aRest )
+        {
+            const MINOPTMAX<int>& values = aConstraint.GetValue();
+            SCOPE_WRITER          writer( m_context, aRule.m_Name );
+            auto                  scope = scopes( writer, aSides );
+
+            if( !scope || !aSides.second.empty() )
+                return ALTIUM_PCB_LOSS::CUSTOM_RULE_CONDITION;
+
+            if( !values.HasOpt() && !values.HasMin() )
+                return ALTIUM_PCB_LOSS::CUSTOM_RULE_VALUE;
+
+            add( writer, aKind, scope->first, scope->second,
+                 aKey + milText( values.HasOpt() ? values.Opt() : values.Min() ) + aRest, "AnyNet" );
+            return std::nullopt;
+        }
+
+        /// Altium has silk clearances of silk to silk and of silk to a mask opening, and each of the two is what the
+        /// importer writes a rule of its conditions for
+        LOSS silkClearance( const DRC_RULE& aRule, const DRC_CONSTRAINT& aConstraint, const SIDES& aSides )
+        {
+            const bool isSilkToSilk = isOnSilk( aSides.first ) && isOnSilk( aSides.second );
+            const bool isSilkToPad = isOnSilk( aSides.first ) && isPadTest( aSides.second );
+
+            if( !isSilkToSilk && !isSilkToPad )
+                return ALTIUM_PCB_LOSS::CUSTOM_RULE_CONDITION;
+
+            if( !aConstraint.GetValue().HasMin() )
+                return ALTIUM_PCB_LOSS::CUSTOM_RULE_VALUE;
+
+            const std::string  gap = milText( aConstraint.GetValue().Min() );
+            const SCOPE_WRITER writer( m_context, aRule.m_Name );
+
+            if( isSilkToSilk )
+                add( writer, "SilkToSilkClearance", wxS( "All" ), wxS( "All" ), "|SILKTOSILKCLEARANCE=" + gap,
+                     "AnyNet" );
+            else
+                add( writer, "SilkToSolderMaskClearance", wxS( "IsPad" ), wxS( "All" ),
+                     "|MINSILKSCREENTOMASKGAP=" + gap + "|CLEARANCETOEXPOSEDCOPPER=TRUE", "AnyNet" );
+
             return std::nullopt;
         }
 
@@ -1113,7 +1253,7 @@ namespace
             if( aConstraint.GetValue().HasMax() || !aSides.second.empty() )
                 return ALTIUM_PCB_LOSS::CUSTOM_RULE_VALUE;
 
-            return pairGap( aRule, aConstraint, aSides, "MinimumAnnularRing", "|MINIMUMRING=", "" );
+            return pairGap( aRule, aConstraint, aSides, "MinimumAnnularRing" );
         }
 
         /// The name of the class of \a aMembers: the one those pads already make, or else one after the rule which no

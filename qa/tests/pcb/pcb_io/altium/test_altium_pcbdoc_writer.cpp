@@ -2847,7 +2847,8 @@ std::map<std::string, int> appliedRules( BOARD& aBoard, const std::string& aRule
     for( DRC_CONSTRAINT_T type : aTypes )
     {
         const bool isUnary = type == TRACK_WIDTH_CONSTRAINT || type == VIA_DIAMETER_CONSTRAINT
-                             || type == HOLE_SIZE_CONSTRAINT || type == ANNULAR_WIDTH_CONSTRAINT;
+                             || type == HOLE_SIZE_CONSTRAINT || type == ANNULAR_WIDTH_CONSTRAINT
+                             || type == SOLDER_MASK_EXPANSION_CONSTRAINT || type == SOLDER_PASTE_ABS_MARGIN_CONSTRAINT;
 
         for( const auto& [name, item] : items )
         {
@@ -2858,7 +2859,12 @@ std::map<std::string, int> appliedRules( BOARD& aBoard, const std::string& aRule
                 const bool isTrack = name.rfind( "track", 0 ) == 0;
                 const bool isVia = name.rfind( "via", 0 ) == 0;
 
-                if( type == TRACK_WIDTH_CONSTRAINT ? isTrack : isVia )
+                bool isOfKind = type == TRACK_WIDTH_CONSTRAINT ? isTrack : isVia;
+
+                if( type == SOLDER_MASK_EXPANSION_CONSTRAINT || type == SOLDER_PASTE_ABS_MARGIN_CONSTRAINT )
+                    isOfKind = item->Type() == PCB_PAD_T;
+
+                if( isOfKind )
                     value( engine.EvalRules( type, item, nullptr, item->GetLayer() ), key );
 
                 continue;
@@ -3030,6 +3036,43 @@ BOOST_AUTO_TEST_CASE( ViaAndHoleRulesSurviveTheRoundTrip )
     BOOST_CHECK_EQUAL( written.Of( "HoleSize" ).size(), 2u );
     BOOST_CHECK_EQUAL( written.Of( "MinimumAnnularRing" ).size(), 1u );
     BOOST_CHECK_EQUAL( written.Of( "HoleToHoleClearance" ).size(), 2u );
+}
+
+
+/// Courtyard, board edge, mask, paste, sliver and silk rules go back as theirs
+BOOST_AUTO_TEST_CASE( OtherRulesSurviveTheRoundTrip )
+{
+    std::unique_ptr<BOARD> board = ruleBoard();
+
+    const std::string rules =
+            "(version 1)\n"
+            "(rule \"courtyard\" (constraint courtyard_clearance (min 0.3mm)) (condition \"A.Reference == 'R1'\"))\n"
+            "(rule \"edge\" (constraint edge_clearance (min 0.4mm)) (condition \"A.NetName == 'SIG'\"))\n"
+            "(rule \"mask\" (constraint solder_mask_expansion (opt 0.07mm)) (condition \"A.Reference == 'Q1'\"))\n"
+            "(rule \"paste\" (constraint solder_paste_abs_margin (opt -0.02mm)) (condition \"A.Reference == 'Q1'\"))\n"
+            "(rule \"sliver\" (constraint solder_mask_sliver (min 0.11mm)))\n"
+            "(rule \"silk\" (constraint silk_clearance (min 0.12mm))\n"
+            "  (condition \"(A.Layer == 'F.SilkS' || A.Layer == 'B.SilkS') && (B.Layer == 'F.SilkS' || "
+            "B.Layer == 'B.SilkS')\"))\n"
+            "(rule \"silk to pad\" (constraint silk_clearance (min 0.13mm))\n"
+            "  (condition \"(A.Layer == 'F.SilkS' || A.Layer == 'B.SilkS') && B.Type == 'Pad'\"))\n";
+
+    checkRulesSurvive( *board, rules,
+                       { COURTYARD_CLEARANCE_CONSTRAINT, EDGE_CLEARANCE_CONSTRAINT, SOLDER_MASK_EXPANSION_CONSTRAINT,
+                         SOLDER_PASTE_ABS_MARGIN_CONSTRAINT, SOLDER_MASK_SLIVER_CONSTRAINT,
+                         SILK_CLEARANCE_CONSTRAINT } );
+
+    const RULES_WRITTEN written = rulesWritten( *board, rules );
+
+    BOOST_CHECK_EQUAL( written.Of( "ComponentClearance" ).front().at( "SCOPE1EXPRESSION" ), "InComponent('R1')" );
+    BOOST_CHECK_EQUAL( written.Of( "ComponentClearance" ).front().at( "ENABLED" ), "TRUE" );
+    BOOST_CHECK_EQUAL( written.Of( "SolderMaskExpansion" ).front().at( "SCOPE1EXPRESSION" ), "InComponent('Q1')" );
+    BOOST_CHECK_EQUAL( written.Of( "PasteMaskExpansion" ).front().at( "SCOPE1EXPRESSION" ), "InComponent('Q1')" );
+    BOOST_CHECK(
+            written.Of( "BoardOutlineClearance" ).front().at( "SCOPE1EXPRESSION" ).starts_with( "InNet('SIG') And " ) );
+
+    // A rule for every object takes the place of the general one
+    BOOST_CHECK_EQUAL( written.Of( "MinimumSolderMaskSliver" ).size(), 1u );
 }
 
 
@@ -3213,6 +3256,84 @@ BOOST_AUTO_TEST_CASE( AHoleRuleIsNotLostWithItsViaRule )
 
         BOOST_CHECK_EQUAL( holes, 1 );
     }
+}
+
+
+/// An edge clearance holds for copper, as DRC measures it; one Altium made keeps the scope Altium gave it
+BOOST_AUTO_TEST_CASE( AnEdgeClearanceIsForCopper )
+{
+    std::unique_ptr<BOARD> board = ruleBoard();
+
+    auto scopesOf = [&]( const std::string& aRules )
+    {
+        std::vector<std::string> scopes;
+
+        for( const auto& record : rulesWritten( *board, "(version 1)\n" + aRules ).Of( "BoardOutlineClearance" ) )
+            scopes.push_back( record.at( "SCOPE1EXPRESSION" ) );
+
+        return scopes;
+    };
+
+    const std::vector<std::string> general = scopesOf( "" );
+    BOOST_REQUIRE_EQUAL( general.size(), 1u );
+    const std::string copper = general.front();
+
+    std::vector<std::string> scopes = scopesOf( "(rule \"e\" (constraint edge_clearance (min 0.3mm)))\n" );
+    BOOST_REQUIRE_EQUAL( scopes.size(), 1u );
+    BOOST_CHECK_EQUAL( scopes.front(), copper );
+
+    scopes = scopesOf( "(rule \"e\" (constraint edge_clearance (min 0.3mm))\n"
+                       "  (condition \"A.NetName == 'SIG' || A.NetName == 'VCC'\"))\n" );
+    BOOST_REQUIRE_EQUAL( scopes.size(), 2u );
+    BOOST_CHECK_EQUAL( scopes.front(), "(InNet('SIG') Or InNet('VCC')) And " + copper );
+
+    // A condition which names layers says itself what it is for
+    scopes = scopesOf( "(rule \"e\" (constraint edge_clearance (min 0.3mm)) (condition \"A.Layer == 'F.Cu'\"))\n" );
+    BOOST_REQUIRE_EQUAL( scopes.size(), 2u );
+    BOOST_CHECK( !scopes.front().starts_with( "OnLayer('Top Layer') And" ) );
+
+    // The importer's name for a rule of Altium's
+    scopes = scopesOf( "(rule \"Altium BoardOutline e\" (constraint edge_clearance (min 0.3mm)))\n" );
+    BOOST_REQUIRE_EQUAL( scopes.size(), 1u );
+    BOOST_CHECK_EQUAL( scopes.front(), "All" );
+}
+
+
+/// The copper scope an edge clearance is written with comes back, and goes out again
+BOOST_AUTO_TEST_CASE( AnEdgeClearanceGoesRoundTwice )
+{
+    std::unique_ptr<BOARD> board = ruleBoard();
+    const std::string      rules = "(version 1)\n(rule \"e\" (constraint edge_clearance (min 0.3mm)))\n";
+
+    checkRulesSurvive( *board, rules, { EDGE_CLEARANCE_CONSTRAINT } );
+
+    const wxFileName path = tempBoard( wxS( "kictium_pcbdoc_edgetwice" ) );
+    board->SetFileName( path.GetFullPath() );
+    wxFileName rulesPath( path );
+    rulesPath.SetExt( wxS( "kicad_dru" ) );
+    FILE* out = wxFopen( rulesPath.GetFullPath(), wxS( "wb" ) );
+    BOOST_REQUIRE( out );
+    fwrite( rules.data(), 1, rules.size(), out );
+    fclose( out );
+
+    ALTIUM_PCBDOC_WRITER writer;
+    writer.Write( path.GetFullPath(), *board );
+    wxRemoveFile( rulesPath.GetFullPath() );
+
+    PCB_IO_ALTIUM_DESIGNER plugin;
+    std::unique_ptr<BOARD> back = plugin.LoadBoard( path.GetFullPath(), nullptr );
+    wxRemoveFile( path.GetFullPath() );
+    BOOST_REQUIRE( back );
+    BOOST_CHECK_LT( std::abs( back->GetDesignSettings().m_CopperEdgeClearance - 3 * MM / 10 ), 100 );
+
+    const RULES_WRITTEN again = rulesWritten( *board, std::string( plugin.GetImportedDesignRules().utf8_str() ) );
+
+    for( const auto& [reason, count] : again.losses )
+        BOOST_CHECK_MESSAGE( !reason.Contains( wxS( "BoardOutline" ) ), reason );
+
+    BOOST_REQUIRE( !again.Of( "BoardOutlineClearance" ).empty() );
+    BOOST_CHECK( again.Of( "BoardOutlineClearance" ).front().at( "SCOPE1EXPRESSION" ).find( "OnLayer(" )
+                 != std::string::npos );
 }
 
 

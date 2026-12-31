@@ -102,6 +102,11 @@ private:
 };
 
 
+/// The properties of a board outline clearance of \a aGap, with the matrix of the objects the outline is measured to,
+/// as Altium writes it
+std::string outlineClearanceProperties( int aGap );
+
+
 /// What the file says of a net class or a component class: a name and its members
 struct CLASS_RECORD
 {
