@@ -28,6 +28,7 @@
 #include "altium_pcb_layer_plan.h"
 #include "altium_pcb_primitive_writer.h"
 #include "altium_pcb_regions.h"
+#include "altium_pcb_custom_rules.h"
 #include "altium_pcb_rule_records.h"
 #include "altium_pcb_model_bodies.h"
 #include "altium_pcb_losses.h"
@@ -925,25 +926,6 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
         }
     }
 
-    // The pad classes the custom rules of the board name, with the clearance they are given
-    const std::vector<PAD_CLEARANCE_RULE> padRules = padClearanceRules( aBoard );
-
-    for( const PAD_CLEARANCE_RULE& padRule : padRules )
-    {
-        if( padRule.members.empty() )
-            continue;
-
-        CLASS_RECORD record;
-        record.name = wxString::FromUTF8( padRule.name );
-        record.kind = 3;
-
-        for( const std::string& member : padRule.members )
-            record.members.push_back( wxString::FromUTF8( member ) );
-
-        classes.Raw( classRecord( record ) );
-        classCount++;
-    }
-
     // The design rules: what the reader turns back into the board's minimums and net classes
     RULE_RECORDS rules;
 
@@ -973,20 +955,21 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
                    + "|IGNOREPADTOPADCLEARANCEINFOOTPRINT=FALSE|OBJECTCLEARANCES=";
         };
 
-        // Pads that are meant to lie against each other, as the importer writes them: first, so their rule wins
-        for( const PAD_CLEARANCE_RULE& padRule : padRules )
+        // The board's custom rules come first, so that they win, and the general rules and net classes after them
         {
-            const std::string scope = "InPadClass('" + padRule.name + "')";
+            const CUSTOM_RULES custom = customRules( aBoard );
 
-            if( padRule.members.empty() )
+            for( const auto& [reason, count] : custom.losses )
+                m_losses[reason] += count;
+
+            for( const CLASS_RECORD& padClass : custom.padClasses )
             {
-                rules.Add( "Clearance", padRule.firstScope, clearanceProperties( padRule.clearance ), "DifferentNets",
-                           true, padRule.secondScope );
+                classes.Raw( classRecord( padClass ) );
+                classCount++;
             }
-            else
-            {
-                rules.Add( "Clearance", scope, clearanceProperties( padRule.clearance ), "DifferentNets", true, scope );
-            }
+
+            for( const CUSTOM_RECORD& record : custom.records )
+                rules.Add( record.kind, record.scope1, record.extra, record.netScope, true, record.scope2 );
         }
 
         for( const auto& [name, netclass] : namedClasses )
