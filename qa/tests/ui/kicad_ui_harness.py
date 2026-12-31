@@ -607,6 +607,7 @@ class UiSession:
         self.log_dir = None
         self.env = None
         self.captures = []
+        self.stack_records = 0  # how many of this case's expired waits have recorded the editor's threads
         self.picture_failures = []
         self.picture_checks = {}  # how many times check_picture has checked each name in this case
 
@@ -1260,6 +1261,9 @@ gtk-xft-dpi=98304
     # queued key uses far more.
     IDLE_CPU_TICKS = 3
 
+    # The most expired waits of one case that record the editor's threads: each record can take gdb a while
+    STACK_RECORDS = 3
+
     def editor_cpu_ticks( self ):
         """The processor time, in clock ticks, that the editor process (all its threads) has used so far, or None."""
         try:
@@ -1322,13 +1326,30 @@ gtk-xft-dpi=98304
 
         return unread
 
+    def _record_timeout_stacks( self, wait ):
+        """
+        Record what the editor's threads are doing for a wait that expired (record_stacks) and return the file's path,
+        for the failure's message, or why there is none. A case can catch a failure and wait again, so each record has
+        its own number, and a case keeps at most STACK_RECORDS of them.
+        """
+        # poll() also keeps a pid that has been given back to the system from being read
+        if self.editor is None or self.editor.poll() is not None:
+            return 'not recorded, the editor is not running'
+
+        if self.stack_records >= self.STACK_RECORDS:
+            return 'not recorded, the case has %d records already' % self.stack_records
+
+        self.stack_records += 1
+        name = '%s.%s.stacks-%d.txt' % ( self.case_name, wait, self.stack_records )
+        return record_stacks( self.editor.pid, os.path.join( self.output_dir, name ) ) or 'not recorded'
+
     def _wait_for_editor( self, condition, timeout, description, interval, state ):
         """
         wait_for() for the waits on the editor's input and processor time. When one gives up it says which step of the
         case was waiting, what the editor was doing over the last interval (processor ticks, milliseconds its threads
         ran or waited to run, bytes of input it had not read) and leaves the screen as it was, so that an editor that
-        is still working can be told from one that never read its input, and writes what each of the editor's threads
-        was doing beside that picture (record_stacks).
+        is still working can be told from one that never read its input, and records the editor's threads
+        (_record_timeout_stacks).
         """
         try:
             wait_for( condition, timeout, description, interval = interval )
@@ -1343,12 +1364,11 @@ gtk-xft-dpi=98304
                 handle.write( self.grab( None ) )
 
             self.captures.append( path )
-            stacks = record_stacks( self.editor.pid, os.path.join( self.output_dir,
-                                                                   '%s.quiet_timeout.stacks.txt' % self.case_name ) )
+            threads = self._record_timeout_stacks( 'quiet_timeout' )
             raise CaseFailure( '%s (step %s; over the last %.2f s the editor used %s ticks, its threads ran or waited '
                                '%s ms, %s bytes of input were unread; screen: %s; threads: %s)'
                                % ( failure, step, interval, ticks, 'unknown' if busy is None else '%.1f' % busy,
-                                   unread, path, stacks or 'not recorded' ) )
+                                   unread, path, threads ) )
 
     def wait_editor_quiet( self, interval = 0.25, quiet_intervals = 2, timeout = 60 ):
         """
@@ -1412,7 +1432,8 @@ gtk-xft-dpi=98304
         and the editor is not busy. A panel can fill in a moment after the canvas has stopped moving, so one equal pair
         is not enough; and a loaded machine can leave the screen unchanged for seconds while the editor is still
         working through a queued key or click, so the editor's processor time must also be still (it is not a
-        condition when the editor's process cannot be read).
+        condition when the editor's process cannot be read). A wait that gives up records the editor's threads
+        (_record_timeout_stacks).
         """
         history = []
         ticks = []
@@ -1431,7 +1452,10 @@ gtk-xft-dpi=98304
 
             return None in ticks or ticks[-1] - ticks[0] <= self.IDLE_CPU_TICKS * ( equal_captures - 1 )
 
-        wait_for( is_stable, timeout, 'the screen to stop changing', interval = interval )
+        try:
+            wait_for( is_stable, timeout, 'the screen to stop changing', interval = interval )
+        except CaseFailure as failure:
+            raise CaseFailure( '%s (threads: %s)' % ( failure, self._record_timeout_stacks( 'idle_timeout' ) ) )
 
     # -- the project manager --------------------------------------------------------------------------------------
 

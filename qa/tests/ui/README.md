@@ -161,11 +161,13 @@ is not the point of a picture (the pointer's crosshair, a part frozen mid-move) 
 `KICAD_UI_TIME_SCALE=<factor>` multiplies every wait's time limit (a sanitizer build is two to three times
 slower), and `-DKICAD_QA_TIMEOUT_SCALE=<factor>` the cases' own ctest time limits.
 
-A wait on the editor that expires says in its message which step waited and what the editor was doing, and leaves two
-files in the output directory: `<case>.quiet_timeout.actual.png`, the screen, and `<case>.quiet_timeout.stacks.txt`, the
-state of each of the editor's threads and, where `gdb` is installed, its call stack. Each process the harness starts
-permits the harness and its descendants to trace it, so the debugger needs no privileges. `ui_quiet_timeout_stacks`
-checks this with a process of its own in the editor's place.
+A wait on the editor that expires says in its message which step waited and what the editor was doing, and leaves the
+screen in the output directory as `<case>.quiet_timeout.actual.png`. Such a wait, and a `wait_idle` whose screen never
+settles, also record what each of the editor's threads was doing: its state and, where `gdb` is installed, its call
+stack, in `<case>.quiet_timeout.stacks-<n>.txt` or `<case>.idle_timeout.stacks-<n>.txt`. A case keeps at most three.
+Each process the harness starts permits the harness and its descendants to trace it, so the debugger needs no
+privileges.
+`ui_quiet_timeout_stacks` checks this with a process of its own in the editor's place.
 
 ## The cases
 
