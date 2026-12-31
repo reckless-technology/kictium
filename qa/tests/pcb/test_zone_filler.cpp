@@ -1662,6 +1662,125 @@ BOOST_FIXTURE_TEST_CASE( RegressionCoincidentPadClearance, ZONE_FILL_TEST_FIXTUR
 }
 
 
+namespace
+{
+
+/// An empty board with a design rule engine, two nets, and helpers to put copper on F.Cu (positions in millimeters)
+struct MADE_UP_BOARD
+{
+    MADE_UP_BOARD() :
+            m_board( std::make_unique<BOARD>() )
+    {
+        BOARD_DESIGN_SETTINGS& bds = m_board->GetDesignSettings();
+
+        bds.m_DRCEngine = std::make_shared<DRC_ENGINE>( m_board.get(), &bds );
+        bds.m_DRCEngine->InitEngine( wxFileName() );
+
+        m_board->Add( new NETINFO_ITEM( m_board.get(), wxT( "GND" ), 1 ) );
+        m_board->Add( new NETINFO_ITEM( m_board.get(), wxT( "SIG" ), 2 ) );
+    }
+
+    static VECTOR2I At( double aX, double aY ) { return VECTOR2I( pcbIUScale.mmToIU( aX ), pcbIUScale.mmToIU( aY ) ); }
+
+    PAD* AddPad( FOOTPRINT* aFootprint, int aNet, PAD_SHAPE aShape, const VECTOR2I& aPosition, double aWidth,
+                 double aHeight )
+    {
+        PAD* pad = new PAD( aFootprint );
+
+        pad->SetAttribute( PAD_ATTRIB::SMD );
+        pad->SetLayerSet( PAD::SMDMask() );
+        pad->SetShape( PADSTACK::ALL_LAYERS, aShape );
+        pad->SetSize( PADSTACK::ALL_LAYERS, At( aWidth, aHeight ) );
+        pad->SetPosition( aPosition );
+        aFootprint->Add( pad );
+        pad->SetNetCode( aNet );
+        return pad;
+    }
+
+    FOOTPRINT* AddFootprint()
+    {
+        FOOTPRINT* footprint = new FOOTPRINT( m_board.get() );
+        m_board->Add( footprint );
+        return footprint;
+    }
+
+    /// Add a rectangle to a zone's outline
+    static void AddRectangle( ZONE* aZone, double aLeft, double aTop, double aRight, double aBottom )
+    {
+        aZone->Outline()->NewOutline();
+
+        for( const VECTOR2I& corner :
+             { At( aLeft, aTop ), At( aRight, aTop ), At( aRight, aBottom ), At( aLeft, aBottom ) } )
+        {
+            aZone->Outline()->Append( corner );
+        }
+    }
+
+    ZONE* AddZone( int aNet, double aLeft, double aTop, double aRight, double aBottom )
+    {
+        ZONE* zone = new ZONE( m_board.get() );
+
+        zone->SetLayer( F_Cu );
+        zone->SetNetCode( aNet );
+        AddRectangle( zone, aLeft, aTop, aRight, aBottom );
+        m_board->Add( zone );
+        return zone;
+    }
+
+    std::unique_ptr<BOARD> m_board;
+};
+
+} // namespace
+
+
+// A footprint keeps its fields apart from its other graphics, and a field on the zone's layer is kept clear of like any
+// other text there.  A zone on another layer than copper keeps clear of knockout text alone.
+BOOST_AUTO_TEST_CASE( FillKeepsClearOfFootprintFields )
+{
+    for( PCB_LAYER_ID layer : { F_Cu, F_SilkS } )
+    {
+        MADE_UP_BOARD made;
+        FOOTPRINT*    footprint = made.AddFootprint();
+        PCB_FIELD*    field = new PCB_FIELD( footprint, FIELD_T::USER, wxT( "Label" ) );
+
+        footprint->Add( field );
+        field->SetText( wxT( "TEST" ) );
+        field->SetLayer( layer );
+        field->SetVisible( true );
+        field->SetTextSize( MADE_UP_BOARD::At( 1.5, 1.5 ) );
+        field->SetTextThickness( pcbIUScale.mmToIU( 0.3 ) );
+        field->SetPosition( MADE_UP_BOARD::At( 10, 10 ) );
+        field->SetIsKnockout( layer == F_SilkS );
+
+        ZONE* zone = made.AddZone( 0, 0, 0, 20, 20 );
+        zone->SetLayer( layer );
+        zone->SetIslandRemovalMode( ISLAND_REMOVAL_MODE::NEVER );
+        zone->SetLocalClearance( pcbIUScale.mmToIU( 0.4 ) );
+
+        KI_TEST::FillZones( made.m_board.get() );
+
+        std::shared_ptr<SHAPE_POLY_SET> fill = zone->GetFilledPolysList( layer );
+
+        BOOST_REQUIRE( fill->Contains( MADE_UP_BOARD::At( 10, 15 ) ) );
+
+        PCB_FIELD lettering( *field );
+        lettering.SetIsKnockout( false );
+
+        SHAPE_POLY_SET strokes;
+        lettering.TransformTextToPolySet( strokes, 0, ARC_HIGH_DEF, ERROR_INSIDE );
+        strokes.Simplify();
+
+        SHAPE_POLY_SET covered( strokes );
+        covered.BooleanIntersection( *fill );
+
+        // The fill may meet the strokes along their edges, where the two approximate the round ends differently
+        BOOST_CHECK_MESSAGE( covered.Area() < strokes.Area() / 100, "the fill covers the field on layer "
+                                                                            << static_cast<int>( layer ) << ": "
+                                                                            << covered.Area() / strokes.Area() );
+    }
+}
+
+
 /**
  * Verify zone fills clear PTH pads on different nets.
  *
