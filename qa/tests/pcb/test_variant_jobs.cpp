@@ -92,3 +92,26 @@ BOOST_AUTO_TEST_CASE( BoardJobLeavesNoVariantForTheNext )
     // A later job that names no variant
     BOOST_CHECK_MESSAGE( fabrication( "after.gbr" ) == before, "the plot changed after a parts list for a variant" );
 }
+
+
+// The command line passes an empty layer string when none is named.  That must not mean every layer in one file.
+BOOST_AUTO_TEST_CASE( GerberJobWithAnEmptyLayerListPlotsNothing )
+{
+    const std::filesystem::path data = std::filesystem::path( KI_TEST::GetPcbnewTestDataDir() ) / "variant_test";
+    KI_TEST::SCOPED_TEMP_DIR    output( wxS( "kictium_gerber_layers" ) );
+
+    Pgm().GetSettingsManager().LoadProject( KI_TEST::ToWxPath( data / "variant_test.kicad_pro" ) );
+
+    WX_STRING_REPORTER  reporter;
+    PCBNEW_JOBS_HANDLER handler( nullptr );
+    handler.SetReporter( &reporter );
+
+    JOB_EXPORT_PCB_GERBER job;
+    job.m_filename = KI_TEST::ToWxPath( data / "variant_test.kicad_pcb" );
+    job.m_argLayers = wxString();
+    job.m_argCommonLayers = wxString();
+    job.SetConfiguredOutputPath( KI_TEST::ToWxPath( output.Path() / "one.gbr" ) );
+
+    BOOST_CHECK_EQUAL( handler.JobExportGerber( &job ), CLI::EXIT_CODES::ERR_ARGS );
+    BOOST_CHECK( !std::filesystem::exists( output.Path() / "one.gbr" ) );
+}
