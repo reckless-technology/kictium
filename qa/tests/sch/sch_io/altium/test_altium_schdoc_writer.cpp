@@ -2335,6 +2335,69 @@ BOOST_AUTO_TEST_CASE( HiddenPowerPinsGetAPowerPort )
 }
 
 
+/// Altium draws a label turned by a half upside down, and writes its own leftward labels as rightward ones justified
+/// to the right (and downward ones as upward ones so). They come back reading the way they read (#1229)
+BOOST_AUTO_TEST_CASE( LabelsAreNeverTurnedUpsideDown )
+{
+    constexpr int GRID = SYNTHETIC_DESIGN::GRID;
+
+    const std::pair<wxString, SPIN_STYLE> labels[] = { { wxS( "TO_RIGHT" ), SPIN_STYLE::RIGHT },
+                                                       { wxS( "TO_TOP" ), SPIN_STYLE::UP },
+                                                       { wxS( "TO_LEFT" ), SPIN_STYLE::LEFT },
+                                                       { wxS( "TO_BOTTOM" ), SPIN_STYLE::BOTTOM } };
+
+    WRITTEN_DESIGN written( {}, wxEmptyString,
+                            [&]( SCHEMATIC& aSchematic )
+                            {
+                                SCH_SCREEN* screen = aSchematic.GetTopLevelSheets()[0]->GetScreen();
+                                int         column = 0;
+
+                                for( const auto& [name, spin] : labels )
+                                {
+                                    VECTOR2I   at( ( 40 + 20 * column++ ) * GRID, 160 * GRID );
+                                    SCH_LINE*  line = new SCH_LINE( at, LAYER_WIRE );
+                                    SCH_LABEL* label = new SCH_LABEL( at, name );
+
+                                    line->SetEndPoint( at + VECTOR2I( 0, 6 * GRID ) );
+                                    label->SetSpinStyle( spin );
+                                    screen->Append( line );
+                                    screen->Append( label );
+                                }
+                            } );
+
+    std::map<wxString, std::pair<wxString, wxString>> placed;
+
+    for( const SCHDOC_RECORD& record : recordsOfKind( written.Records( wxS( "synthetic.SchDoc" ) ), 25 ) )
+    {
+        placed[valueOf( record, wxS( "TEXT" ) )] = { valueOf( record, wxS( "ORIENTATION" ) ),
+                                                     valueOf( record, wxS( "JUSTIFICATION" ) ) };
+    }
+
+    const wxString none = wxS( "<none>" );
+
+    BOOST_CHECK( placed[wxS( "TO_RIGHT" )] == std::make_pair( none, none ) );
+    BOOST_CHECK( placed[wxS( "TO_TOP" )] == std::make_pair( wxString( wxS( "1" ) ), none ) );
+    BOOST_CHECK( placed[wxS( "TO_LEFT" )] == std::make_pair( none, wxString( wxS( "2" ) ) ) );
+    BOOST_CHECK( placed[wxS( "TO_BOTTOM" )] == std::make_pair( wxString( wxS( "1" ) ), wxString( wxS( "2" ) ) ) );
+
+    SETTINGS_MANAGER               settings;
+    std::unique_ptr<SCHEMATIC>     second = load( written.m_directory + wxS( "/synthetic.PrjPcb" ), settings, true );
+    std::map<wxString, SPIN_STYLE> read;
+
+    for( const SCH_SHEET_PATH& path : second->Hierarchy() )
+    {
+        for( const SCH_ITEM* item : path.LastScreen()->Items().OfType( SCH_LABEL_T ) )
+        {
+            const SCH_LABEL* label = static_cast<const SCH_LABEL*>( item );
+            read[label->GetText()] = label->GetSpinStyle();
+        }
+    }
+
+    for( const auto& [name, spin] : labels )
+        BOOST_CHECK_MESSAGE( read.count( name ) && read.at( name ) == spin, "the label " << utf8( name ) );
+}
+
+
 /// The project the writer makes carries Altium's electrical rules, so that it is checked as the originals are
 BOOST_AUTO_TEST_CASE( ProjectCarriesTheElectricalRules )
 {
