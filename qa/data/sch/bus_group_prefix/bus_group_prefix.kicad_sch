@@ -1,0 +1,68 @@
+(kicad_sch
+	(version 20241209)
+	(generator "eeschema")
+	(generator_version "9.0")
+	(uuid "25634000-0000-4000-8000-000000000001")
+	(paper "A4")
+	(lib_symbols)
+	(bus
+		(pts
+			(xy 50.8 50.8) (xy 101.6 50.8)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "25634000-0000-4000-8000-000000000010")
+	)
+	(label "MAIN{SDA SCL}"
+		(at 55.88 50.8 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "25634000-0000-4000-8000-000000000011")
+	)
+	(label "PORT{SDA SCL}"
+		(at 81.28 50.8 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "25634000-0000-4000-8000-000000000012")
+	)
+	(bus
+		(pts
+			(xy 50.8 76.2) (xy 101.6 76.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "25634000-0000-4000-8000-000000000020")
+	)
+	(label "MAIN{DATA CLOCK}"
+		(at 55.88 76.2 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "25634000-0000-4000-8000-000000000021")
+	)
+	(label "PORT{READ WRITE}"
+		(at 81.28 76.2 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "25634000-0000-4000-8000-000000000022")
+	)
+)

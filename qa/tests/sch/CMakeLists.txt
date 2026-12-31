@@ -105,6 +105,7 @@ set( QA_EESCHEMA_SRCS
     erc/test_erc_shared_pin_multiunit.cpp
     erc/test_erc_unconnected_wire_endpoints.cpp
     erc/test_erc_bus_conflicts.cpp
+    erc/test_erc_bus_group_prefix.cpp
     erc/test_erc_wire_bus_entry.cpp
     erc/test_erc_ground_pins.cpp
     erc/test_erc_netclasses.cpp
