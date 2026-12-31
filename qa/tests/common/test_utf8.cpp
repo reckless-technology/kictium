@@ -23,6 +23,7 @@
 
 #include <algorithm>
 #include <iostream>
+#include <vector>
 
 #define UTF8_INIT "This is a test of UTF-8: ü‱☺😕😱"
 struct Utf8Fixture
@@ -132,6 +133,46 @@ BOOST_AUTO_TEST_CASE( UniIterIncrement )
     BOOST_CHECK( it == end );
     BOOST_CHECK( it <= end );
     BOOST_CHECK( !( it < end ) );
+}
+
+
+// Stroke text, plots and library names walk a string with uni_iter, which stood still on a byte that is not UTF-8
+BOOST_AUTO_TEST_CASE( UniIterStepsOverInvalidByte )
+{
+    // Release programs switch the asserts off, and store this Latin-1 e-acute unchecked
+    wxAssertHandler_t previous = wxSetAssertHandler( nullptr );
+    const UTF8        text{ "R\xE9s" };
+
+    std::vector<unsigned> read;
+
+    for( UTF8::uni_iter it = text.ubegin(); it < text.uend() && read.size() < 16; ++it )
+        read.push_back( *it );
+
+    wxSetAssertHandler( previous );
+
+    const std::vector<unsigned> expected{ 'R', 0xFFFD, 's' };
+
+    BOOST_CHECK_EQUAL_COLLECTIONS( read.begin(), read.end(), expected.begin(), expected.end() );
+}
+
+
+BOOST_AUTO_TEST_CASE( AppendCodePoint )
+{
+    UTF8 text;
+
+    text += 0x41u;
+    text += 0xE9u;
+    text += 0x20ACu;
+    text += 0x1F615u;
+    text += 0xD800u;
+    text += 0x110000u;
+
+    BOOST_CHECK_EQUAL( std::string( text ), std::string( "A"
+                                                         "\xC3\xA9"
+                                                         "\xE2\x82\xAC"
+                                                         "\xF0\x9F\x98\x95"
+                                                         "\xEF\xBF\xBD"
+                                                         "\xEF\xBF\xBD" ) );
 }
 
 

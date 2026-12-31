@@ -208,17 +208,27 @@ UTF8::UTF8( const wchar_t* txt )
 
 UTF8& UTF8::operator+=( unsigned w_ch )
 {
-    if( w_ch <= 0x7F )
+    // Encoded here: a wchar_t is 16 bits on Windows and would cut a code point above U+FFFF
+    if( ( w_ch >= 0xD800 && w_ch <= 0xDFFF ) || w_ch > 0x10FFFF )
+        w_ch = 0xFFFD;
+
+    if( w_ch < 0x80 )
     {
-        m_s.operator+=( char( w_ch ) );
+        m_s += char( w_ch );
+    }
+    else if( w_ch < 0x800 )
+    {
+        m_s += { char( 0xC0 | ( w_ch >> 6 ) ), char( 0x80 | ( w_ch & 0x3F ) ) };
+    }
+    else if( w_ch < 0x10000 )
+    {
+        m_s += { char( 0xE0 | ( w_ch >> 12 ) ), char( 0x80 | ( ( w_ch >> 6 ) & 0x3F ) ),
+                 char( 0x80 | ( w_ch & 0x3F ) ) };
     }
     else
     {
-        wchar_t wide_chr[2]; // buffer to store wide chars (UTF16) read from aText
-        wide_chr[1] = 0;
-        wide_chr[0] = w_ch;
-        UTF8 substr( wide_chr );
-        m_s += substr.m_s;
+        m_s += { char( 0xF0 | ( w_ch >> 18 ) ), char( 0x80 | ( ( w_ch >> 12 ) & 0x3F ) ),
+                 char( 0x80 | ( ( w_ch >> 6 ) & 0x3F ) ), char( 0x80 | ( w_ch & 0x3F ) ) };
     }
 
     return *this;
