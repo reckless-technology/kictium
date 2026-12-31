@@ -654,8 +654,8 @@ libsecret, Poppler, Wayland, libspnav, libpng, libjpeg and iconv), from the lice
 each named by its title line and installed under `third-party/` (sentry-native's only with `KICAD_USE_SENTRY`), and
 from entries with a copyright line for the code whose license is only in its source files (3dxware_sdk, glad, lemon,
 Sundown, planegcs, the Vulkan Memory Allocator, the AltiumSharp-derived Altium writers and the canvas's bitmap font,
-whose license text is installed too; #568). On Windows it adds every vcpkg port's `share/<port>/copyright`, and on
-macOS the install appends the bundle's frameworks.
+whose license text is installed too; #568), and the two house fonts with their OFL texts. On Windows it adds every
+vcpkg port's `share/<port>/copyright`, and on macOS the install appends the bundle's frameworks.
 **`LIBRARIES-NOTICE.txt`** is the CC-BY-SA 4.0 credit to the KiCad library team with the exception for designs. Linux
 installs them with `NOTICE` and the `LICENSE*` files in `share/doc/kictium/`, and the library notice and
 `LICENSE.CC-BY-SA-4.0` beside the stock libraries (`share/kictium/`); macOS installs them into the bundle's
@@ -664,3 +664,62 @@ license page and the macOS image read `KICTIUM_INSTALLER_LICENSE_FILE` (also `CP
 followed by `NOTICE`. The Help > About "Source code" link (`GetSourceCodeUrl()`) gives the same repository.
 `reckless_kictium_notices` checks the generated files, and `check_kictium_install.py` that an install holds them. Not
 verified: the macOS and Windows hooks (no installer or disk-image packaging is in this tree).
+
+## 10. The Linux packages (#1187)
+
+For Ubuntu 24.04 and what is based on it, amd64. One command, from a clean checkout with the build dependencies
+(`install-deps.sh`, `dpkg-dev`, and clang 20 or the compiler `CC` and `CXX` name):
+
+```sh
+packaging/linux/make-debs.sh                               # configures and builds build/deb, writes its packages/
+packaging/linux/test-debs.sh build/deb/packages/*.deb      # in a clean ubuntu:24.04 container; needs Docker
+packaging/linux/test-debs-selftest.sh build/deb/packages/kictium_*.deb   # the test fails on broken packages
+```
+
+### 10.1 The packages
+
+| Package | Holds | Relation |
+|---|---|---|
+| `kictium` | the programs, their libraries, fonts, translations, notices | recommends `kictium-libraries`, suggests `kictium-demos` |
+| `kictium-demos` | the demonstration projects, each under its own license | |
+| `kictium-libraries` | KiCad's stock symbols, footprints and templates | suggests `kictium-3dmodels` |
+| `kictium-3dmodels` | KiCad's stock 3D models | |
+
+Everything is under `/usr`, data in `share/kictium`, and no file is one of KiCad's own packages'. No package has a
+maintainer script: the desktop, MIME and icon caches are refreshed by the distribution's dpkg triggers.
+
+- **File types** (#1190): the launchers take types of Kictium's own (`application/x-kictium-*`), of which KiCad's are
+  declared subclasses, so an installed KiCad stays the default and Kictium is offered under "Open With"; without KiCad,
+  Kictium is the default. `xdg-open` outside a desktop environment does not follow subclasses, so there Kictium is
+  chosen by hand. The icons shown are KiCad's while KiCad is installed.
+- **Version**: the Kictium version (section 5). A build with no `vMAJOR.MINOR` tag behind it is `0.0.N~untagged`,
+  which sorts below every release.
+- **Dependencies**: `dpkg-shlibdeps` reads them off the binaries. What is loaded or run at run time is listed in
+  `make-debs.sh`, each with its reason: ngspice and its code models, Python with `venv` for plug-ins, GTK's SVG loader.
+- **Build**: `RelWithDebInfo` with `-O2 -g1`, the configuration CI tests, stripped in the package.
+- **Stock libraries**: from `gitlab.com/kicad/libraries` at the commits in `packaging/linux/libraries.pins` (the file
+  says how they are chosen), fetched shallow into `~/.cache/kictium/libraries` and installed by their own CMake rules.
+- **Source offer** (section 6): `make-debs.sh` configures every time, so the offer names the commit packaged, and
+  refuses a tree with uncommitted changes (`--allow-uncommitted` for trials).
+
+### 10.2 What the test proves
+
+Each package's files are only in its own places and its notices are there; `apt-get install` of the packages alone finds
+every library, each named in `Depends`, and every run-time dependency works; `check_kictium_install.py --run` passes on
+the installed programs; with the library packages the program reads every stock library; Ubuntu's `kicad` installs
+beside it with no file in common and neither changed; and removal leaves nothing of Kictium. A desktop, asked through
+GIO, opens each file type with Kictium when it is alone or KiCad has been removed, with KiCad when both are installed in
+either order, with gerbv for Gerber and drill files, and with what the user chose. Without `kictium-demos` a demo of the
+checkout stands in, so the program package is also tested alone. Not covered: a simulation, a plug-in run from end to
+end, a real graphics processor, KDE (tried by hand on 2026-12-31), and any distribution but `ubuntu:24.04`.
+
+### 10.3 CI
+
+The `packages` job of `ci.yml` builds, tests and uploads the packages as artifacts (kept 14 days), once a night on
+`reckless/main` and by hand with `packages` on; never on a pull request. It needs a Linux runner whose user can use
+Docker. It signs and publishes nothing: releasing is #214.
+
+### 10.4 Open
+
+- About half of the 3D models the stock footprints name do not exist in KiCad's 3D-model library (6,790 of 13,930 at
+  the pins, and no more at its newest commit on 2026-12-31).
