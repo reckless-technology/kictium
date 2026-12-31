@@ -70,8 +70,35 @@ def append_locked( session ):
                    'the board with a locked item was not appended' )
 
 
+def paste_then_delete( session, select, pattern ):
+    before = len( re.findall( pattern, save( session ) ) )
+    select()
+    session.wait_idle()
+    session.key( 'ctrl+c' )
+    session.wait_idle()
+    send( session, 'key', 'ctrl+v' )
+    send( session, 'key', 'Delete' )
+    session.wait_idle()
+    session.check( not session.window_title().startswith( '*' ), 'the cancelled paste changed the file' )
+    session.key( 'ctrl+z' )
+    session.wait_idle()
+    after = len( re.findall( pattern, save( session ) ) )
+    session.check( before > 0 and after == before,
+                   'Delete during the paste left %d items where there were %d' % ( after, before ) )
+
+
+def paste_then_delete_pcb( session ):
+    paste_then_delete( session, lambda: session.click( *BOARD_LINE ), r'\(gr_line' )
+
+
+def paste_then_delete_sch( session ):
+    paste_then_delete( session, lambda: session.drag( *SYMBOL_R1 ), r'\(lib_id "T:R"\)' )
+
+
 SCENARIOS = {
     'append_locked': ( append_locked, 'pcb', 'board_edits', 'board_edits.kicad_pcb' ),
+    'paste_then_delete_pcb': ( paste_then_delete_pcb, 'pcb', 'board_edits', 'board_edits.kicad_pcb' ),
+    'paste_then_delete_sch': ( paste_then_delete_sch, 'sch', 'sch_edits', 'sch_edits.kicad_sch' ),
 }
 
 
