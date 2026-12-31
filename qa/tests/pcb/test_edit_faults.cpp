@@ -231,4 +231,35 @@ BOOST_AUTO_TEST_CASE( RulesOfADeletedKeepoutLeaveItAlone )
 }
 
 
+// A deleted marker waits on the undo list, where a new compile of the rules cannot reach its pointer to a rule
+BOOST_AUTO_TEST_CASE( ADeletedMarkerKeepsItsRuleThroughARecompile )
+{
+    BOARD board;
+    ZONE* keepout = addSquareZone( board, wxS( "none" ), 0 );
+    keepout->SetIsRuleArea( true );
+    keepout->SetDoNotAllowVias( true );
+
+    DRC_ENGINE engine( &board, &board.GetDesignSettings() );
+    engine.InitEngine( wxFileName() );
+    BOOST_REQUIRE( !engine.GetRules().empty() );
+
+    DRC_RULE*      rule = engine.GetRules().back().get();
+    const wxString name = rule->m_Name;
+
+    std::shared_ptr<DRC_ITEM> item = DRC_ITEM::Create( DRCE_ALLOWED_ITEMS );
+    item->SetViolatingRule( rule );
+
+    PCB_MARKER* marker = new PCB_MARKER( item, VECTOR2I( 0, 0 ), F_Cu );
+    board.Add( marker );
+    board.Remove( marker );
+
+    engine.InitEngine( wxFileName() );
+
+    BOOST_REQUIRE( item->GetViolatingRule() );
+    BOOST_CHECK_EQUAL( item->GetViolatingRule()->m_Name, name );
+
+    delete marker;
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
