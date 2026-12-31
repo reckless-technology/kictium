@@ -820,6 +820,31 @@ BOOST_AUTO_TEST_CASE( NativeSymbolAttributesMatchCompareFlags )
 /**
  * Check the compare method.
  */
+// The symbol editor follows a database or HTTP library symbol back to the symbol it came from, and is served a copy
+// of it (#1193)
+BOOST_AUTO_TEST_CASE( CopiesKeepTheSourceLibraryId )
+{
+    const LIB_ID source( wxS( "parts" ), wxS( "resistor" ) );
+
+    m_part_no_data.SetSourceLibId( source );
+
+    LIB_SYMBOL copy( m_part_no_data );
+    BOOST_CHECK_EQUAL( copy.GetSourceLibId().Format().c_str(), source.Format().c_str() );
+
+    LIB_SYMBOL assigned( wxS( "other" ) );
+    assigned = m_part_no_data;
+    BOOST_CHECK_EQUAL( assigned.GetSourceLibId().Format().c_str(), source.Format().c_str() );
+
+    std::unique_ptr<LIB_SYMBOL> flat = m_part_no_data.Flatten();
+    BOOST_CHECK_EQUAL( flat->GetSourceLibId().Format().c_str(), source.Format().c_str() );
+
+    LIB_SYMBOL parent( wxS( "parent" ) );
+    LIB_SYMBOL child( m_part_no_data );
+    child.SetParent( &parent );
+    BOOST_CHECK_EQUAL( child.Flatten()->GetSourceLibId().Format().c_str(), source.Format().c_str() );
+}
+
+
 BOOST_AUTO_TEST_CASE( Compare )
 {
     // Identical root part to m_part_no_data sans time stamp.
