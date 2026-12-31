@@ -1006,8 +1006,16 @@ private:
         record.AddInt( "OwnerPartId", -1 );
         addPoint( record, "Location.X", "Location.Y", aLabel.GetPosition() );
 
-        if( int turns = turnsOfSpin( aLabel.GetSpinStyle() ) )
-            record.AddInt( "Orientation", turns );
+        // Altium draws a text turned by a half or three quarters upside down. Its own labels that read leftwards or
+        // downwards are the rightwards or upwards ones justified to the right, so that they end at their point
+        const int  turns = turnsOfSpin( aLabel.GetSpinStyle() );
+        const bool isRightJustified = turns >= 2;
+
+        if( turns % 2 )
+            record.AddInt( "Orientation", 1 );
+
+        if( isRightJustified )
+            record.AddInt( "Justification", static_cast<int>( ASCH_LABEL_JUSTIFICATION::BOTTOM_RIGHT ) );
 
         record.AddInt( "Color", colorToAltium( aLabel.GetTextColor() ) );
         record.AddInt( "FontID", m_fonts.IdFor( style ) );
