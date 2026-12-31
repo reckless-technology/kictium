@@ -22,7 +22,9 @@ The co-install check: a Kictium package and a KiCad package installed side by si
 Both packages are installed (cmake --install) into prefixes of their own, Kictium from a build of this tree and KiCad
 from an unmodified KiCad source tree built and installed the same way.  Then:
 
-  0. the package carries the source offer, the third-party license list and the library notice;
+  0. the package carries the source offer, the third-party license list and the library notice; an install built with
+     translations (it holds a message catalog) has them where Kictium looks, share/kictium/internat, and none in
+     share/kicad;
   1. the two file sets share no path (relative to the prefix, so the same holds when both go into one /usr), and
      nothing the Kictium prefix holds is a stock KiCad program, kiface, share directory or icon name;
   2. every Kictium file type has its icon: each MIME type the package declares has a generic-icon, the icon is installed
@@ -253,6 +255,27 @@ def check_data_files( prefix, kictium_files ):
     return failures
 
 
+def check_translations( kictium_files ):
+    """An install built without translations holds no message catalog anywhere, and passes."""
+    catalogs = sorted( path for path in kictium_files if path.endswith( '.mo' ) )
+
+    if not catalogs:
+        return []
+
+    failures = []
+    misplaced = [ path for path in catalogs if path.startswith( 'share/kicad/' ) ]
+
+    if misplaced:
+        failures.append( '%d translation catalogs are in KiCad\'s directory, the first %s' % ( len( misplaced ),
+                                                                                         misplaced[0] ) )
+
+    if not any( path.startswith( 'share/kictium/internat/' ) for path in catalogs ):
+        failures.append( 'the install was built with translations and has none in share/kictium/internat, where '
+                         'Kictium looks for them' )
+
+    return failures
+
+
 # -- the run -----------------------------------------------------------------------------------------------------------
 
 def run( command, **keywords ):
@@ -386,7 +409,8 @@ def main():
     print( 'the Kictium package has %d files, the KiCad package %d' % ( count( kictium_files ), count( kicad_files ) ) )
 
     failures = ( check_disjoint( kictium_files, kicad_files ) if arguments.kicad_prefix else [] ) \
-        + check_kictium_names( kictium_files ) + check_notices( arguments.kictium_prefix, kictium_files ) \
+        + check_translations( kictium_files ) + check_kictium_names( kictium_files ) \
+        + check_notices( arguments.kictium_prefix, kictium_files ) \
         + check_data_files( arguments.kictium_prefix, kictium_files ) \
         + check_file_icons( arguments.kictium_prefix, kictium_files )
     print( 'files in common: %d' % len( [ p for p in kictium_files & kicad_files if not p.endswith( '/' ) ] ) )
