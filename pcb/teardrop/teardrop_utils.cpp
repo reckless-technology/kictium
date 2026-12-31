@@ -153,7 +153,7 @@ void TEARDROP_MANAGER::ensureCopperIndex() const
             return;
 
         for( PCB_LAYER_ID layer : aItem->GetLayerSet().CuStack() )
-            m_copperRTree.Insert( aItem, layer, CLEARANCE_CONSTRAINT );
+            m_copperRTree.Insert( aItem, layer, CLEARANCE_CONSTRAINT, 0, false, teardropFlashing( aItem, layer ) );
     };
 
     for( PCB_TRACK* track : m_board->Tracks() )
@@ -173,6 +173,19 @@ void TEARDROP_MANAGER::ensureCopperIndex() const
         footprint->RunOnChildren( indexCopper, RECURSE_MODE::RECURSE );
 
     m_copperRTree.Build();
+}
+
+
+FLASHING TEARDROP_MANAGER::teardropFlashing( const BOARD_ITEM* aItem, PCB_LAYER_ID aLayer )
+{
+    bool isPermitted = false;
+
+    if( aItem->Type() == PCB_VIA_T )
+        isPermitted = static_cast<const PCB_VIA*>( aItem )->FlashLayer( aLayer, true );
+    else if( aItem->Type() == PCB_PAD_T )
+        isPermitted = static_cast<const PAD*>( aItem )->FlashLayer( aLayer, true );
+
+    return isPermitted ? FLASHING::ALWAYS_FLASHED : FLASHING::DEFAULT;
 }
 
 
@@ -296,7 +309,7 @@ bool TEARDROP_MANAGER::collidesWithOtherNets( const std::vector<VECTOR2I>& aPoin
     {
         for( const BOARD_ITEM* item : aExempt )
         {
-            if( std::shared_ptr<SHAPE> shape = item->GetEffectiveShape( layer ) )
+            if( std::shared_ptr<SHAPE> shape = item->GetEffectiveShape( layer, teardropFlashing( item, layer ) ) )
                 anchorShapes.push_back( shape );
         }
     }
@@ -307,7 +320,7 @@ bool TEARDROP_MANAGER::collidesWithOtherNets( const std::vector<VECTOR2I>& aPoin
 
         if( it == touchesAnchor.end() )
         {
-            std::shared_ptr<SHAPE> shape = aItem->GetEffectiveShape( layer );
+            std::shared_ptr<SHAPE> shape = aItem->GetEffectiveShape( layer, teardropFlashing( aItem, layer ) );
             bool                   touches = false;
 
             if( shape )

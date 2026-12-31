@@ -188,6 +188,40 @@ struct TEARDROP_BOARD
 BOOST_AUTO_TEST_SUITE( TeardropRefill )
 
 
+// A via which drops its pad where nothing connects is flashed by the zone around it only once that has filled. The
+// teardrop fitted beside it must leave room for the pad from the first fill on.
+BOOST_AUTO_TEST_CASE( TeardropKeepsClearOfAViaPadTheFillWillFlash )
+{
+    TEARDROP_BOARD made;
+
+    made.AddPad( 1, PAD_SHAPE::CIRCLE, at( 10, 10 ), 2, 2 );
+    made.AddTrack( 1, at( 10, 10 ), at( 14, 10 ), 0.25 );
+
+    PCB_VIA* via = new PCB_VIA( made.m_board.get() );
+    via->SetPosition( at( 11.6, 11.0 ) );
+    via->SetLayerPair( F_Cu, B_Cu );
+    via->SetDrill( pcbIUScale.mmToIU( 0.2 ) );
+    via->SetWidth( PADSTACK::ALL_LAYERS, pcbIUScale.mmToIU( 1.2 ) );
+    via->Padstack().SetUnconnectedLayerMode( UNCONNECTED_LAYER_MODE::REMOVE_ALL );
+    made.m_board->Add( via );
+    via->SetNetCode( 2 );
+
+    made.AddZone( 2, 11.4, 10.8, 13.5, 12.5 );
+
+    made.FillAll();
+
+    std::map<KIID, std::vector<VECTOR2I>> first = made.Teardrops();
+    BOOST_REQUIRE_EQUAL( first.size(), 1 );
+    BOOST_REQUIRE( via->FlashLayer( F_Cu ) );
+
+    SHAPE_LINE_CHAIN teardrop( first.begin()->second, true );
+    BOOST_CHECK( !via->GetEffectiveShape( F_Cu )->Collide( &teardrop, pcbIUScale.mmToIU( 0.19 ) ) );
+
+    made.FillAll();
+    BOOST_CHECK( first == made.Teardrops() );
+}
+
+
 // Teardrops of two nets shrink to fit beside each other; which goes first must not depend on which track the board
 // happens to hold first.
 BOOST_AUTO_TEST_CASE( TeardropsDoNotDependOnTheOrderOfTracks )
