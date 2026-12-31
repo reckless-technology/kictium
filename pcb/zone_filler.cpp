@@ -122,7 +122,13 @@ public:
         }
 
         if( tail )
+        {
             tail->updateList();
+
+            // updateList() can unlink the first vertex, never the one it runs on
+            m_first = tail->next;
+        }
+
         m_dist = aDist;
     }
 
@@ -182,13 +188,13 @@ public:
 
     void FindResults()
     {
-        if( m_vertices.empty() )
+        if( !m_first )
             return;
 
-        VERTEX*           p = m_vertices.front().next;
+        VERTEX*           p = m_first->next;
         std::set<VERTEX*> visited;
 
-        while( p != &m_vertices.front() )
+        while( p != m_first )
         {
             // Skip points that are concave
             if( !p->isEar() )
@@ -232,6 +238,7 @@ public:
 private:
     std::set<RESULTS>                m_results;
     std::vector<std::vector<double>> m_outlineDistances;
+    VERTEX*                          m_first = nullptr;
     int                              m_dist;
 };
 
@@ -1179,7 +1186,7 @@ bool ZONE_FILLER::Fill( const std::vector<ZONE*>& aRequestedZones, bool aCheck, 
             }
 
             if( filled != 0 && !cancelled.load() )
-                aTessFn( aFillItems[idx] );
+                guarded( aTessFn, idx );
 
             remaining.fetch_sub( 1, std::memory_order_acq_rel );
         };

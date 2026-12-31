@@ -67,10 +67,10 @@ VERTEX* VERTEX_SET::createList( const SHAPE_LINE_CHAIN& points, VERTEX* aTail, v
             addVertex( i );
     }
 
-    if( tail && ( *tail == *tail->next ) )
-    {
+    // The tail of a chained outline wraps to the first outline, whose first vertex is not this outline's to remove,
+    // and a lone vertex wraps to itself
+    if( tail && !aTail && tail->next != tail && *tail == *tail->next )
         tail->next->remove();
-    }
 
     return tail;
 }

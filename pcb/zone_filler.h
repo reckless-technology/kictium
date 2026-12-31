@@ -60,6 +60,13 @@ public:
 
     bool IsDebug() const { return m_debugZoneFiller; }
 
+    /**
+     * Create strands of zero-width between elements of SHAPE_POLY_SET that are within
+     * aDistance of each other.  When we inflate these strands, they will create minimum
+     * width bands.  Public for its unit test.
+     */
+    void connect_nearby_polys( SHAPE_POLY_SET& aPolys, double aDistance );
+
 private:
     void addKnockout( BOARD_ITEM* aItem, PCB_LAYER_ID aLayer, int aGap, SHAPE_POLY_SET& aHoles );
 
@@ -144,13 +151,6 @@ private:
     void buildHatchZoneThermalRings( const ZONE* aZone, PCB_LAYER_ID aLayer, const SHAPE_POLY_SET& aSmoothedOutline,
                                      const std::vector<BOARD_ITEM*>& aThermalConnectionPads, SHAPE_POLY_SET& aFillPolys,
                                      SHAPE_POLY_SET& aThermalRings );
-
-    /**
-     * Create strands of zero-width between elements of SHAPE_POLY_SET that are within
-     * aDistance of each other.  When we inflate these strands, they will create minimum
-     * width bands
-     */
-    void connect_nearby_polys( SHAPE_POLY_SET& aPolys, double aDistance );
 
     /**
      * Build the filled solid areas polygons from zone outlines (stored in m_Poly)
