@@ -2419,6 +2419,43 @@ BOOST_AUTO_TEST_CASE( UnconnectedPinsHaveNoNet )
 }
 
 
+/// A net's and a pad's name are saved with some characters escaped, and Altium takes what the file says for the name:
+/// the board and the schematic must name a net alike (#1227)
+BOOST_AUTO_TEST_CASE( EscapedNamesAreWrittenAsTheyRead )
+{
+    std::unique_ptr<BOARD> board = std::make_unique<BOARD>();
+    board->SetCopperLayerCount( 2 );
+    addRectangleOutline( *board );
+
+    NETINFO_ITEM* escaped = addNet( *board, wxS( "VPP{slash}MCLR" ) );
+    NETINFO_ITEM* kept = addNet( *board, wxS( "/a{slash}b" ) );
+    NETINFO_ITEM* plain = addNet( *board, wxS( "/a/b" ) );
+
+    FOOTPRINT* footprint = addFootprint( *board, wxS( "J1" ), wxS( "Jack" ), VECTOR2I( 10 * MM, 10 * MM ) );
+    addPad( *footprint, wxS( "1{slash}2" ), VECTOR2I( 10 * MM, 10 * MM ), PAD_ATTRIB::PTH, PAD_SHAPE::CIRCLE,
+            VECTOR2I( 1600000, 1600000 ), escaped );
+    addPad( *footprint, wxS( "3" ), VECTOR2I( 14 * MM, 10 * MM ), PAD_ATTRIB::PTH, PAD_SHAPE::CIRCLE,
+            VECTOR2I( 1600000, 1600000 ), kept );
+    addPad( *footprint, wxS( "4" ), VECTOR2I( 18 * MM, 10 * MM ), PAD_ATTRIB::PTH, PAD_SHAPE::CIRCLE,
+            VECTOR2I( 1600000, 1600000 ), plain );
+
+    std::unique_ptr<BOARD> back;
+    roundTripBoard( *board, wxS( "kictium_pcbdoc_escaped" ), nullptr, &back );
+    BOOST_REQUIRE_EQUAL( back->Footprints().size(), 1u );
+
+    std::map<wxString, wxString> netOfPad;
+
+    for( const PAD* pad : back->Footprints().front()->Pads() )
+        netOfPad[pad->GetNumber()] = pad->GetNetname();
+
+    BOOST_CHECK_EQUAL( netOfPad[wxS( "1/2" )], wxS( "VPP/MCLR" ) );
+
+    // Where the plain name is another net's, the two stay two
+    BOOST_CHECK_EQUAL( netOfPad[wxS( "3" )], wxS( "/a{slash}b" ) );
+    BOOST_CHECK_EQUAL( netOfPad[wxS( "4" )], wxS( "/a/b" ) );
+}
+
+
 /// A rule area that only keeps the pour out is a polygon cutout (a region of kind 1), which the pours on its layer go
 /// around; as a keep-out region it clashed with its own plane
 BOOST_AUTO_TEST_CASE( PourOnlyRuleAreaIsAPolygonCutout )

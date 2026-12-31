@@ -38,7 +38,7 @@ std::vector<uint8_t> ALTIUM_SCHLIB_WRITER::Serialize( const std::vector<const LI
 
     for( const LIB_SYMBOL* symbol : aSymbols )
     {
-        writers.push_back( std::make_unique<SYMBOL_WRITER>( *symbol, fonts, symbol->GetName() ) );
+        writers.push_back( std::make_unique<SYMBOL_WRITER>( *symbol, fonts, UnescapeString( symbol->GetName() ) ) );
         writers.back()->Build();
 
         for( const auto& [reason, count] : writers.back()->Losses() )
@@ -52,9 +52,9 @@ std::vector<uint8_t> ALTIUM_SCHLIB_WRITER::Serialize( const std::vector<const LI
 
     for( const LIB_SYMBOL* symbol : aSymbols )
     {
-        std::string key = keyMaker.KeyFor( symbol->GetName() );
+        std::string key = keyMaker.KeyFor( UnescapeString( symbol->GetName() ) );
 
-        if( wxString::FromUTF8( key.c_str() ) != symbol->GetName() )
+        if( wxString::FromUTF8( key.c_str() ) != UnescapeString( symbol->GetName() ) )
             needsSectionKeys = true;
 
         keys.push_back( key );
@@ -109,10 +109,10 @@ std::vector<uint8_t> ALTIUM_SCHLIB_WRITER::Serialize( const std::vector<const LI
     {
         std::string number = std::to_string( i );
 
-        header.AddString( "LibRef" + number, aSymbols[i]->GetName() );
+        header.AddString( "LibRef" + number, UnescapeString( aSymbols[i]->GetName() ) );
 
         if( !aSymbols[i]->GetDescription().IsEmpty() )
-            header.AddString( "CompDescr" + number, aSymbols[i]->GetDescription() );
+            header.AddString( "CompDescr" + number, UnescapeString( aSymbols[i]->GetDescription() ) );
 
         header.AddInt( "PartCount" + number, std::max( 1, aSymbols[i]->GetUnitCount() ) + 1 );
     }
@@ -130,7 +130,7 @@ std::vector<uint8_t> ALTIUM_SCHLIB_WRITER::Serialize( const std::vector<const LI
 
             for( size_t i = 0; i < aSymbols.size(); i++ )
             {
-                sectionKeys.AddString( "LibRef" + std::to_string( i ), aSymbols[i]->GetName() );
+                sectionKeys.AddString( "LibRef" + std::to_string( i ), UnescapeString( aSymbols[i]->GetName() ) );
                 sectionKeys.AddString( "SectionKey" + std::to_string( i ), wxString::FromUTF8( keys[i].c_str() ) );
             }
 

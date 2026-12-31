@@ -54,6 +54,7 @@
 #include <io/altium/altium_writer_primitives.h>
 #include <io/altium/compound_file_writer.h>
 #include <ki_exception.h>
+#include <string_utils.h>
 #include <lib_symbol.h>
 #include <pin_type.h>
 #include <sch_field.h>
@@ -336,6 +337,9 @@ public:
         wxString aValue = aText;
         aValue.Replace( wxS( "\\${" ), wxS( "${" ) );
         aValue.Replace( wxS( "\\@{" ), wxS( "@{" ) );
+
+        // A record ends a value at "|", so none may hold one
+        aValue.Replace( wxS( "|" ), wxS( "_" ) );
 
         bool        isLossless = true;
         std::string latin1 = toLatin1( aValue, isLossless );
@@ -850,7 +854,7 @@ private:
                                            : m_symbol.GetDescription();
 
         if( !description.IsEmpty() )
-            record.AddString( "ComponentDescription", description );
+            record.AddString( "ComponentDescription", UnescapeString( description ) );
 
         record.AddInt( "PartCount", unitCount + 1 );
         record.AddInt( "DisplayModeCount", std::max( 1, m_symbol.GetBodyStyleCount() ) );
@@ -1021,8 +1025,8 @@ private:
             record.AddCoordinate( "Location.X", body.x );
             record.AddCoordinate( "Location.Y", body.y );
             record.AddInt( "Color", DEFAULT_ALTIUM_COLOR );
-            record.AddString( "Name", overbarToAltium( aPin.GetName() ) );
-            record.AddString( "Designator", pinNumberToAltium( aPin.GetNumber() ) );
+            record.AddString( "Name", overbarToAltium( UnescapeString( aPin.GetName() ) ) );
+            record.AddString( "Designator", pinNumberToAltium( UnescapeString( aPin.GetNumber() ) ) );
             addRecord( record );
             m_pinCount++;
             return;
@@ -1045,8 +1049,8 @@ private:
         appendLittleEndian( payload, static_cast<uint32_t>( x.m_whole ) & 0xFFFF, 2 );
         appendLittleEndian( payload, static_cast<uint32_t>( y.m_whole ) & 0xFFFF, 2 );
         appendLittleEndian( payload, DEFAULT_ALTIUM_COLOR, 4 );
-        appendShortString( payload, overbarToAltium( aPin.GetName() ) );
-        appendShortString( payload, pinNumberToAltium( aPin.GetNumber() ) );
+        appendShortString( payload, overbarToAltium( UnescapeString( aPin.GetName() ) ) );
+        appendShortString( payload, pinNumberToAltium( UnescapeString( aPin.GetNumber() ) ) );
         appendShortString( payload, wxEmptyString ); // swap id group
         appendShortString( payload, wxS( "|&|" ) );  // part and sequence
 
@@ -1321,7 +1325,7 @@ private:
 
         record.AddInt( "Color", colorToAltium( aText.GetTextColor() ) );
         record.AddInt( "FontID", m_fonts.IdFor( style ) );
-        record.AddSpecialText( "Text", aText.GetText() );
+        record.AddSpecialText( "Text", UnescapeString( aText.GetText() ) );
         addRecord( record );
     }
 
@@ -1406,8 +1410,8 @@ private:
         TEXT_RECORD record( RECORD_PARAMETER );
         addFieldPlacement( record, aField );
         record.AddBool( "IsHidden", !aField.IsVisible() );
-        record.AddSpecialText( "Text", aField.GetText() );
-        record.AddString( "Name", aName );
+        record.AddSpecialText( "Text", UnescapeString( aField.GetText() ) );
+        record.AddString( "Name", UnescapeString( aName ) );
         addFieldStyle( record, aField );
         addRecord( record );
     }
@@ -1421,7 +1425,8 @@ private:
 
         TEXT_RECORD designator( RECORD_DESIGNATOR );
         addFieldPlacement( designator, reference );
-        designator.AddString( "Text", placed ? m_placement->m_reference : reference.GetText() + wxS( "?" ) );
+        designator.AddString( "Text",
+                              UnescapeString( placed ? m_placement->m_reference : reference.GetText() + wxS( "?" ) ) );
         designator.AddRaw( "Name", "Designator" );
         designator.AddBool( "IsHidden", !reference.IsVisible() );
         designator.AddRaw( "ReadOnlyState", "1" );
