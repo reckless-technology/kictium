@@ -58,6 +58,9 @@ expect runtime-dependency-missing 'python3-venv is not in Depends' \
     "sed -i -E 's/^(Depends:.*), python3-venv/\1/' DEBIAN/control"
 expect file-outside 'files outside its places.*etc/kictium-stray.conf' \
     'mkdir -p etc && echo stray > etc/kictium-stray.conf'
+expect demos-in-the-program 'files outside its places.*usr/share/kictium/demos' \
+    'mkdir -p usr/share/kictium/demos/x && echo stray > usr/share/kictium/demos/x/x.kicad_pro'
 expect kicad-program-name 'files outside its places.*usr/bin/kicad' 'echo stray > usr/bin/kicad'
-expect notice-missing 'does not carry usr/share/doc/kictium/SOURCE-OFFER.txt' 'rm usr/share/doc/kictium/SOURCE-OFFER.txt'
+expect notice-missing 'does not carry usr/share/doc/kictium/SOURCE-OFFER.txt' \
+    'rm usr/share/doc/kictium/SOURCE-OFFER.txt'
 exit $status

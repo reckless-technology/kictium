@@ -16,15 +16,19 @@
 #
 # SPDX-License-Identifier: GPL-3.0-only
 #
-# One command from a clean checkout to the Linux package of the program, on the Ubuntu release it is for (24.04 and
-# what is based on it, amd64), with install-deps.sh run first.
+# One command from a clean checkout to the Linux packages (kictium, kictium-demos, kictium-libraries,
+# kictium-3dmodels), on the Ubuntu release they are for (24.04 and what is based on it, amd64), with install-deps.sh run
+# first.
 #
-#   packaging/linux/make-debs.sh [--build-dir <dir>] [--out <dir>] [--jobs <n>] [--skip-build]
+#   packaging/linux/make-debs.sh [--build-dir <dir>] [--out <dir>] [--jobs <n>] [--skip-build] [--program-only]
+#                               [--allow-uncommitted]
 #
 #   --build-dir   the build tree, configured here if it is not yet (default: build/deb)
 #   --out         where the .deb files are written (default: <build-dir>/packages)
 #   --jobs        parallel compile jobs (default: the number of processors)
 #   --skip-build  package an already built tree as it is
+#   --program-only  make kictium and kictium-demos, without the libraries (make-library-debs.sh makes those)
+#   --allow-uncommitted  package a tree with uncommitted changes, for trials only: the source offer does not cover them
 #
 # The compiler is CC and CXX if set, else clang-20; ccache is used when it is there. Depends is worked out from the
 # installed binaries (dpkg-shlibdeps), plus what is loaded at run time and so not linked; each of those is listed below
@@ -38,12 +42,16 @@ build=$root/build/deb
 out=
 jobs=$(nproc)
 do_build=yes
+do_libraries=yes
+allow_uncommitted=no
 while [ $# -gt 0 ]; do
     case "$1" in
     --build-dir) build=$2; shift 2 ;;
     --out) out=$2; shift 2 ;;
     --jobs) jobs=$2; shift 2 ;;
     --skip-build) do_build=no; shift ;;
+    --program-only) do_libraries=no; shift ;;
+    --allow-uncommitted) allow_uncommitted=yes; shift ;;
     *) sed -n '/^# One command/,/^# with its reason/p' "$0" >&2; exit 2 ;;
     esac
 done
@@ -51,6 +59,14 @@ for tool in cmake ninja dpkg-deb dpkg-shlibdeps strip git; do
     command -v "$tool" > /dev/null || { echo "make-debs.sh: $tool is not on the PATH" >&2; exit 1; }
 done
 . "$here/deb-functions.sh"
+# Nobody may be given a package of changes its source offer does not point to (GPL), so the tree is checked first.
+if [ -n "$(git -C "$root" status --porcelain 2> /dev/null)" ]; then
+    if [ "$allow_uncommitted" = no ]; then
+        echo "make-debs.sh: the tree has uncommitted changes: commit them, or --allow-uncommitted for a trial" >&2
+        exit 1
+    fi
+    echo "make-debs.sh: warning: a trial package of uncommitted changes, which the source offer does not cover" >&2
+fi
 multiarch=$(dpkg-architecture -qDEB_HOST_MULTIARCH)
 [ "$multiarch" = x86_64-linux-gnu ] || { echo "make-debs.sh: only amd64 is packaged" >&2; exit 1; }
 
@@ -62,22 +78,27 @@ if [ "$do_build" = yes ]; then
         fi
         flags='-O2 -g1 -DNDEBUG'
         case "${CXX:-clang++-20}" in *clang*) flags="$flags -Xclang -fno-pch-timestamp" ;; esac
-        # RelWithDebInfo is what CI builds and tests; the debug information is stripped from the package. The
-        # translations' default place is KiCad's own (share/kicad/internat), where Kictium does not look and a KiCad
-        # package keeps its files, so it is given here.
+        # RelWithDebInfo is what CI builds and tests; the debug information is stripped from the package.
         cmake -S "$root" -B "$build" -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_INSTALL_PREFIX=/usr \
             -DCMAKE_C_COMPILER="${CC:-clang-20}" -DCMAKE_CXX_COMPILER="${CXX:-clang++-20}" "${launcher[@]}" \
             "-DCMAKE_C_FLAGS_RELWITHDEBINFO=$flags" "-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=$flags" \
-            -DKICAD_VERSION_EXTRA=reckless -DKICAD_BUILD_I18N=ON -DKICAD_BUILD_QA_TESTS=OFF \
-            -DKICAD_I18N_PATH:STRING=share/kictium/internat
+            -DKICAD_VERSION_EXTRA=reckless -DKICAD_BUILD_I18N=ON -DKICAD_BUILD_QA_TESTS=OFF
+    else
+        # The version and the source offer are written when the tree is configured: an older configure would name
+        # an older commit.
+        cmake -S "$root" -B "$build"
     fi
     cmake --build "$build" --parallel "$jobs"
 fi
-for setting in 'CMAKE_INSTALL_PREFIX:PATH=/usr' 'KICAD_I18N_PATH:STRING=share/kictium/internat' \
-    'KICAD_VERSION_EXTRA:STRING=reckless' 'KICAD_BUILD_I18N:BOOL=ON'; do
-    name=${setting%%:*}
-    grep -qE "^$name:[A-Z]+=${setting#*=}$" "$build/CMakeCache.txt" ||
-        { echo "make-debs.sh: $build is not configured with $name=${setting#*=}: use a tree of its own" >&2; exit 1; }
+# A tree configured for something else, or before the translations moved out of KiCad's directory (#1188), is refused.
+for setting in 'CMAKE_INSTALL_PREFIX=/usr' 'KICAD_I18N_PATH=(/usr/)?share/kictium/internat' \
+    'KICAD_VERSION_EXTRA=reckless' 'KICAD_BUILD_I18N=ON'; do
+    name=${setting%%=*}
+    grep -qE "^$name:[A-Z]+=${setting#*=}$" "$build/CMakeCache.txt" || {
+        echo "make-debs.sh: $build is not configured with $name=${setting#*=}: use a tree of its own, or configure it" \
+            "again with -U $name" >&2
+        exit 1
+    }
 done
 
 # The Debian version. A build with no version mark behind it sorts below every release: 0.0.N~untagged.
@@ -100,7 +121,23 @@ stage=$work/debian/kictium
 mkdir -p "$stage"
 DESTDIR="$stage" cmake --install "$build" > "$out/kictium-install.log"
 
+# The demos are a package of their own: large, not needed to work, and each under its own license.
+demos=$work/kictium-demos
+mkdir -p "$demos/usr/share/kictium" "$demos/usr/share/doc/kictium-demos"
+mv "$stage/usr/share/kictium/demos" "$demos/usr/share/kictium/demos"
+install -m 0644 "$here/demos-copyright" "$demos/usr/share/doc/kictium-demos/copyright"
+install -m 0644 "$root/LICENSE.CC-BY-SA-4.0" "$demos/usr/share/doc/kictium-demos/"
+
 documents=$stage/usr/share/doc/kictium
+# The package may not be given to anyone unless its source offer names the source it was built from (GPL).
+source_reference=$(git -C "$root" describe --tags --exact-match --match 'v[0-9]*.[0-9]*.[0-9]*' 2> /dev/null ||
+    git -C "$root" rev-parse HEAD 2> /dev/null || true)
+if [ -n "$source_reference" ]; then
+    grep -qF "$source_reference" "$documents/SOURCE-OFFER.txt" || {
+        echo "make-debs.sh: SOURCE-OFFER.txt does not name $source_reference: build without --skip-build" >&2
+        exit 1
+    }
+fi
 cat > "$documents/copyright" <<COPYRIGHT
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: Kictium
@@ -157,6 +194,7 @@ recommends=${recommends%, }
 write_control "$stage" kictium amd64 <<CONTROL
 Depends: $depends
 Recommends: $recommends, kictium-libraries
+Suggests: kictium-demos
 Description: electronic schematic and PCB design
  Kictium draws schematics, simulates circuits and lays out printed circuit boards,
  with a 3D view of the board and the usual manufacturing outputs. It is a free program
@@ -164,3 +202,15 @@ Description: electronic schematic and PCB design
 CONTROL
 make_deb "$stage" kictium amd64
 echo "Depends: $depends"
+
+normalize_modes "$demos"
+write_control "$demos" kictium-demos all <<CONTROL
+Description: demonstration projects for Kictium
+ KiCad's demonstration schematics and boards, installed for Kictium and opened from
+ its File menu. Each project has a license of its own, listed in the copyright file;
+ some do not allow commercial use.
+CONTROL
+make_deb "$demos" kictium-demos all
+if [ "$do_libraries" = yes ]; then
+    "$here/make-library-debs.sh" --version "$version" --out "$out" --jobs "$jobs"
+fi

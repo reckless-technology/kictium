@@ -1,0 +1,56 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: KiCad demonstration projects
+Comment:
+ The demonstration projects are separate works under their own licenses, not part of the program, and some of
+ those licenses restrict commercial use. A license file named below is in the project's own directory.
+
+Files: usr/share/kictium/demos/cm5_minima/*
+Copyright: the authors of the project (see its files)
+License: CERN-OHL-S-2.0
+ The text is in /usr/share/kictium/demos/cm5_minima/LICENSE.txt.
+
+Files: usr/share/kictium/demos/jetson-agx-thor-baseboard/*
+Copyright: the authors of the project (see its files)
+License: Apache-2.0
+ The text is in /usr/share/kictium/demos/jetson-agx-thor-baseboard/LICENSE.
+
+Files: usr/share/kictium/demos/openair-max/*
+Copyright: the authors of the project (see its files)
+License: CC-BY-SA-4.0
+ The text is in /usr/share/kictium/demos/openair-max/LICENSE.txt.
+
+Files: usr/share/kictium/demos/royalblue54L_feather/*
+Copyright: the authors of the project (see its files)
+License: CERN-OHL-P-2.0
+ The text is in /usr/share/kictium/demos/royalblue54L_feather/LICENSE.
+
+Files: usr/share/kictium/demos/stickhub/*
+Copyright: the authors of the project (see its files)
+License: CC-BY-NC-SA-4.0 with the Commercial-Use Exemption 1.0.0
+ The text is in /usr/share/kictium/demos/stickhub/LICENSE.md.
+
+Files: usr/share/kictium/demos/tiny_tapeout/*
+Copyright: the authors of the project (see its files)
+License: Apache-2.0
+ The text is in /usr/share/kictium/demos/tiny_tapeout/LICENSE.txt.
+
+Files: usr/share/kictium/demos/cm5_minima/3d_lib/LIB_B3U-3000PM-B/*
+Copyright: SamacSys
+License: SamacSys-terms
+ SamacSys's terms, in /usr/share/kictium/demos/cm5_minima/3d_lib/LIB_B3U-3000PM-B/license.txt. They do not allow the
+ model to be passed on in a form usable as a library component outside one company.
+
+Files: usr/share/kictium/demos/complex_hierarchy/*
+ usr/share/kictium/demos/ecc83/*
+ usr/share/kictium/demos/interf_u/*
+ usr/share/kictium/demos/kit-dev-coldfire-xilinx_5213/*
+ usr/share/kictium/demos/microwave/*
+ usr/share/kictium/demos/multichannel/*
+ usr/share/kictium/demos/pic_programmer/*
+ usr/share/kictium/demos/simulation/*
+ usr/share/kictium/demos/sonde?xilinx/*
+ usr/share/kictium/demos/video/*
+ usr/share/kictium/demos/vme-wren/*
+Copyright: the KiCad Developers and the authors of the projects
+License: CC-BY-SA-4.0
+ The text is in /usr/share/doc/kictium-demos/LICENSE.CC-BY-SA-4.0.

@@ -20,6 +20,9 @@
 #
 #   packaging/linux/test-debs.sh [--quick] <deb>...
 #
+# Give the program package alone or with any of the others; without kictium-demos a demo of the checkout stands in. In
+# full mode Ubuntu's own KiCad is then installed beside it, and the two are held to share no file.
+#
 # --quick stops after the static and dependency checks, without starting any program. The container is on Docker's
 # default network (for apt), is limited like a build (TEST_CPUS, TEST_MEMORY) and is removed when the script ends.
 set -euo pipefail
@@ -44,4 +47,5 @@ done
 chmod 0755 "$work"
 docker run --name "$name" --cpus "${TEST_CPUS:-4}" --memory "${TEST_MEMORY:-8g}" \
     -v "$work:/debs:ro" -v "$root/packaging:/repo/packaging:ro" -v "$root/tools/reckless:/repo/tools/reckless:ro" \
+    -v "$root/demos/pic_programmer:/repo/demos/pic_programmer:ro" \
     "$image" bash /repo/packaging/linux/test-in-container.sh "$mode"
