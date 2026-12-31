@@ -3205,7 +3205,12 @@ void PCB_PAINTER::draw( const PCB_SHAPE* aShape, int aLayer )
                 if( outline_mode )
                     m_gal->DrawSegmentChain( chain, thickness );
                 else if( lineStyle == LINE_STYLE::SOLID )
+                {
+                    // Set here, or the arc is drawn filled or hollow as the item before it left the painter
+                    m_gal->SetIsFill( true );
+                    m_gal->SetIsStroke( false );
                     m_gal->DrawSegmentChain( chain, thickness );
+                }
             }
 
             break;
