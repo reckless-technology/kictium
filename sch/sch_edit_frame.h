@@ -1094,8 +1094,8 @@ protected:
 
 private:
     /**
-     * Destroy the ERC window, which shows the schematic's items, and drop the sheets copied to the clipboard.
-     * Called before the schematic is replaced, while it still exists.
+     * Destroy the windows which show the schematic's items, the ERC window and the symbol fields table, and drop the
+     * sheets copied to the clipboard.  Called before the schematic is replaced, while it still exists.
      */
     void releaseSchematic();
 
