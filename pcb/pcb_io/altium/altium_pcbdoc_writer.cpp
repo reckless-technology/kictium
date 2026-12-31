@@ -959,6 +959,25 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
                    + "|IGNOREPADTOPADCLEARANCEINFOOTPRINT=FALSE|OBJECTCLEARANCES=";
         };
 
+        // KiCad's clearance to the edge is the clearance of copper to it: pads, vias and the tracks, arcs, regions and
+        // fills on the copper layers; silkscreen, courtyards and the like may touch the edge
+        std::string copperScope;
+
+        {
+            std::string onCopper;
+
+            for( int number : copperNumbers )
+            {
+                auto              found = stack.find( number );
+                const std::string name = found != stack.end() && !found->second.name.empty()
+                                                 ? found->second.name
+                                                 : defaultLayerName( number );
+                onCopper += ( onCopper.empty() ? "" : " Or " ) + std::string( "OnLayer('" ) + name + "')";
+            }
+
+            copperScope = "(IsPad Or IsVia Or ((IsTrack Or IsArc Or IsRegion Or IsFill) And (" + onCopper + ")))";
+        }
+
         // The board's custom rules come first, so that they win, and the general rules and net classes after them
         {
             CUSTOM_RULE_CONTEXT context;
@@ -968,6 +987,7 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
             context.viaDiameter = viaDiameter;
             context.drillMinimum = settings.m_MinThroughDrill;
             context.viaDrill = viaDrill;
+            context.copperScope = copperScope;
             context.otherClearances = { clearance };
 
             if( zoneClearance > 0 )
@@ -1108,34 +1128,10 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
                    "AnyNet", false );
         rules.Add( "ComponentClearance", "All", "|GAP=10mil|COLLISIONCHECKMODE=3|VERTICALGAP=10mil|SHOWDISTANCES=FALSE",
                    "DifferentNets", false );
-        // KiCad's clearance to the edge is the clearance of copper to it: pads, vias and the tracks, arcs, regions and
-        // fills on the copper layers; silkscreen, courtyards and the like may touch the edge
+        if( customScopes.count( { "BoardOutlineClearance", "All", "All" } ) == 0 )
         {
-            std::string onCopper;
-
-            for( int number : copperNumbers )
-            {
-                auto              found = stack.find( number );
-                const std::string name = found != stack.end() && !found->second.name.empty()
-                                                 ? found->second.name
-                                                 : defaultLayerName( number );
-                onCopper += ( onCopper.empty() ? "" : " Or " ) + std::string( "OnLayer('" ) + name + "')";
-            }
-
-            rules.Add( "BoardOutlineClearance",
-                       "(IsPad Or IsVia Or ((IsTrack Or IsArc Or IsRegion Or IsFill) And (" + onCopper + ")))",
-                       clearanceProperties( settings.m_CopperEdgeClearance )
-                               // The matrix of the objects the board outline is measured to, as Altium writes it
-                               + "ClearanceObj_Arc-ClearanceObj_SplitContinuation:0;"
-                                 "ClearanceObj_Track-ClearanceObj_SplitContinuation:0;"
-                                 "ClearanceObj_SMDPad-ClearanceObj_SplitContinuation:0;"
-                                 "ClearanceObj_THPad-ClearanceObj_SplitContinuation:0;"
-                                 "ClearanceObj_Via-ClearanceObj_SplitContinuation:0;"
-                                 "ClearanceObj_Fill-ClearanceObj_SplitContinuation:0;"
-                                 "ClearanceObj_Poly-ClearanceObj_SplitContinuation:0;"
-                                 "ClearanceObj_Region-ClearanceObj_SplitContinuation:0;"
-                                 "ClearanceObj_Text-ClearanceObj_SplitContinuation:0",
-                       "DifferentNets" );
+            addGeneral( "BoardOutlineClearance", copperScope,
+                        outlineClearanceProperties( settings.m_CopperEdgeClearance ), "DifferentNets" );
         }
 
         // Altium switches this check on when a file has no rule; KiCad's own minimum is what the board keeps

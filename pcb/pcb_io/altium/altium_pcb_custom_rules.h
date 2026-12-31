@@ -64,6 +64,8 @@ struct CUSTOM_RULE_CONTEXT
     int drillMinimum = 0; ///< the board's smallest hole
     int viaDrill = 0;     ///< the default net class's
 
+    std::string copperScope; ///< the scope of everything on copper, which an edge clearance is for
+
     std::vector<int> otherClearances; ///< the clearances of the net classes, zones and board
 };
 
