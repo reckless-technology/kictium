@@ -1889,20 +1889,14 @@ int PCBNEW_JOBS_HANDLER::JobExportGerbers( JOB* aJob )
 
     bool hasLayerListSpecified = false; // will be true if the user layer list is not empty
 
-    if( aGerberJob->m_argLayers )
+    // The command line passes an empty string when no layers are named, which names none
+    if( aGerberJob->m_argLayers && !aGerberJob->m_argLayers.value().empty() )
     {
-        if( !aGerberJob->m_argLayers.value().empty() )
-        {
-            aGerberJob->m_plotLayerSequence = convertLayerArg( aGerberJob->m_argLayers.value(), brd );
-            hasLayerListSpecified = true;
-        }
-        else
-        {
-            aGerberJob->m_plotLayerSequence = LSET::AllLayersMask().SeqStackupForPlotting();
-        }
+        aGerberJob->m_plotLayerSequence = convertLayerArg( aGerberJob->m_argLayers.value(), brd );
+        hasLayerListSpecified = true;
     }
 
-    if( aGerberJob->m_argCommonLayers )
+    if( aGerberJob->m_argCommonLayers && !aGerberJob->m_argCommonLayers.value().empty() )
         aGerberJob->m_plotOnAllLayersSequence = convertLayerArg( aGerberJob->m_argCommonLayers.value(), brd );
 
     PCB_PLOT_PARAMS       boardPlotOptions = brd->GetPlotOptions();
@@ -2498,20 +2492,14 @@ int PCBNEW_JOBS_HANDLER::JobExportGerber( JOB* aJob )
 
     bool hasLayerListSpecified = false; // will be true if the user layer list is not empty
 
-    if( aGerberJob->m_argLayers )
+    // The command line passes an empty string when no layers are named, which names none
+    if( aGerberJob->m_argLayers && !aGerberJob->m_argLayers.value().empty() )
     {
-        if( !aGerberJob->m_argLayers.value().empty() )
-        {
-            aGerberJob->m_plotLayerSequence = convertLayerArg( aGerberJob->m_argLayers.value(), brd );
-            hasLayerListSpecified = true;
-        }
-        else
-        {
-            aGerberJob->m_plotLayerSequence = LSET::AllLayersMask().SeqStackupForPlotting();
-        }
+        aGerberJob->m_plotLayerSequence = convertLayerArg( aGerberJob->m_argLayers.value(), brd );
+        hasLayerListSpecified = true;
     }
 
-    if( aGerberJob->m_argCommonLayers )
+    if( aGerberJob->m_argCommonLayers && !aGerberJob->m_argCommonLayers.value().empty() )
         aGerberJob->m_plotOnAllLayersSequence = convertLayerArg( aGerberJob->m_argCommonLayers.value(), brd );
 
     if( aGerberJob->m_plotLayerSequence.empty() && !hasLayerListSpecified && aGerberJob->m_plotAllCopperLayers )
