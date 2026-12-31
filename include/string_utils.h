@@ -217,6 +217,13 @@ KICOMMON_API int StrNumCmp( const wxString& aString1, const wxString& aString2,
 
 
 /**
+ * Compare two strings like StrNumCmp(), but order two spellings of one number, such as 1 and 01, by their
+ * characters, so that only identical strings compare equal.  An order which items are told apart by needs this one.
+ */
+KICOMMON_API int StrNumCmpStrict( const wxString& aString1, const wxString& aString2 );
+
+
+/**
  * Sort a container of wxString objects, in place, using the StrNumCmp() function.
  */
 template <typename T>
