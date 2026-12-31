@@ -459,6 +459,20 @@ void DIALOG_DRC::OnCharHook( wxKeyEvent& aEvt )
         }
     }
 
+    const int  key = aEvt.GetKeyCode();
+    const bool isSpace = key == WXK_SPACE || key == WXK_NUMPAD_SPACE;
+    const bool isEnter = key == WXK_RETURN || key == WXK_NUMPAD_ENTER;
+    const bool isCancelFocused = FindFocus() == m_sdbSizerCancel;
+    const bool isCancelDefault = GetDefaultItem() == m_sdbSizerCancel;
+
+    // GTK clicks a button activated by a key from a timer, which can fire after Cancel has become Close
+    if( m_running && aEvt.GetModifiers() == wxMOD_NONE
+        && ( ( isSpace && isCancelFocused ) || ( isEnter && ( isCancelFocused || isCancelDefault ) ) ) )
+    {
+        m_cancelled = true;
+        return;
+    }
+
     DIALOG_SHIM::OnCharHook( aEvt );
 }
 
@@ -601,6 +615,16 @@ void DIALOG_DRC::OnRunDRCClick( wxCommandEvent& aEvent [[maybe_unused]] )
     Raise();
     Update(); // Repaint only, don't enter the full event loop
 
+    // A Cancel clicked during the run is still queued: take it while the button still says Cancel, or it closes the
+    // dialog.  The run is over, so it does not count as canceled.
+    const bool wasCancelled = m_cancelled;
+    Pgm().App().SafeYieldFor( this, wxEVT_CATEGORY_NATIVE_EVENTS );
+    m_cancelled = wasCancelled;
+
+    // Disabling ends a press which the yield began, so that its release cannot click Close
+    const bool hadCancelFocus = FindFocus() == m_sdbSizerCancel;
+    m_sdbSizerCancel->Disable();
+
     m_running = false;
     m_sdbSizerCancel->SetLabel( _( "Close" ) );
     m_sdbSizerOK->Enable( true );
@@ -622,6 +646,12 @@ void DIALOG_DRC::OnRunDRCClick( wxCommandEvent& aEvent [[maybe_unused]] )
         // now re-enable m_sdbSizerOK button
         m_sdbSizerOK->Enable( true );
     }
+
+    m_sdbSizerCancel->Enable();
+
+    // GTK takes the focus from a disabled button, and Escape needs it back
+    if( hadCancelFocus )
+        m_sdbSizerCancel->SetFocus();
 
     // set float level again, it can be lost due to window events during test run
     KIPLATFORM::UI::SetFloatLevel( this );
