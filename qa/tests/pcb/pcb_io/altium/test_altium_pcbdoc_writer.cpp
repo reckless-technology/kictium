@@ -3734,4 +3734,25 @@ BOOST_AUTO_TEST_CASE( LinkedModelsWithNoStepFileAreCountedOnceEach )
 }
 
 
+/// A filled outline of only two different points has no area to make a region of: it is the line its stroke draws,
+/// and was left out without a word (#1183)
+BOOST_AUTO_TEST_CASE( FilledOutlineOfTwoDifferentPointsIsATrack )
+{
+    BOARD      board;
+    PCB_SHAPE* shape = new PCB_SHAPE( &board, SHAPE_T::POLY );
+    shape->SetLayer( F_SilkS );
+    shape->SetPolyPoints( { VECTOR2I( 0, 0 ), VECTOR2I( 0, 3 * MM ), VECTOR2I( 0, 3 * MM ) } );
+    shape->SetFillMode( FILL_T::FILLED_SHAPE );
+    shape->SetStroke( STROKE_PARAMS( 254000, LINE_STYLE::SOLID ) );
+    board.Add( shape );
+
+    ALTIUM_PCBDOC_WRITER       writer;
+    const std::vector<uint8_t> bytes = writer.Serialize( board );
+    ALTIUM_PCB_COMPOUND_FILE   file( bytes.data(), bytes.size() );
+
+    BOOST_CHECK_EQUAL( u32At( streamBytes( file, "Tracks6", "Header" ), 0 ), 1u );
+    BOOST_CHECK_EQUAL( u32At( streamBytes( file, "Regions6", "Header" ), 0 ), 0u );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()

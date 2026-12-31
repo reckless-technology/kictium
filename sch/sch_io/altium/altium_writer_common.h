@@ -1179,6 +1179,9 @@ private:
                     points.push_back( place( outline.CPoint( i ) ) );
             }
 
+            // A point repeated next to itself draws nothing, and would make a polygon of a line (#1183)
+            points.erase( std::unique( points.begin(), points.end() ), points.end() );
+
             if( points.size() < 2 )
                 break;
 
@@ -1186,11 +1189,12 @@ private:
             bool isClosed = points.size() > 2
                             && ( aShape.GetPolyShape().COutline( 0 ).IsClosed() || points.front() == points.back() );
 
-            if( isClosed || aShape.IsSolidFill() )
-            {
-                if( points.size() > 1 && points.front() == points.back() )
-                    points.pop_back();
+            if( points.size() > 1 && points.front() == points.back() )
+                points.pop_back();
 
+            // Two different points are a line, whatever the fill
+            if( points.size() > 2 && ( isClosed || aShape.IsSolidFill() ) )
+            {
                 TEXT_RECORD record( RECORD_POLYGON );
                 addOwner( record, aPart, aMode );
                 addStrokeAndFill( record, aShape, true );

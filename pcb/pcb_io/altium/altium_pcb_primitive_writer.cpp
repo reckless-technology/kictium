@@ -1240,6 +1240,23 @@ void WRITER::writeShape( const PCB_SHAPE& aShape )
     default: loss( ALTIUM_PCB_LOSS::GRAPHIC_SHAPE_UNSUPPORTED ); return;
     }
 
+    // An outline of only two different points has no area: it is the line its stroke draws, whatever its fill
+    // (#1183). As a region it would be nothing at all.
+    if( aShape.GetShape() == SHAPE_T::POLY && aShape.GetPolyShape().OutlineCount() == 1 )
+    {
+        std::set<std::pair<int, int>> points;
+
+        for( const VECTOR2I& point : aShape.GetPolyShape().COutline( 0 ).CPoints() )
+            points.insert( { point.x, point.y } );
+
+        if( points.size() == 2 )
+        {
+            writeTrack( VECTOR2I( points.begin()->first, points.begin()->second ),
+                        VECTOR2I( points.rbegin()->first, points.rbegin()->second ), width, layer );
+            return;
+        }
+    }
+
     if( aShape.IsAnyFill() )
     {
         SHAPE_POLY_SET polygons;
