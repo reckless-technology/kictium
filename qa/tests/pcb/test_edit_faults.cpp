@@ -181,4 +181,30 @@ BOOST_AUTO_TEST_CASE( AFillTaskWhichThrowsFailsTheFill )
 }
 
 
+// An outline which touches the first one at its first corner took that corner out of the ring the bridge search walks
+BOOST_AUTO_TEST_CASE( BridgeSearchOfTouchingOutlinesEnds, *boost::unit_test::timeout( 20 ) )
+{
+    const int      side = pcbIUScale.mmToIU( 10 );
+    SHAPE_POLY_SET polys;
+
+    polys.NewOutline();
+    polys.Append( 0, 0 );
+    polys.Append( side, 0 );
+    polys.Append( side, side );
+    polys.Append( 0, side );
+
+    polys.NewOutline();
+    polys.Append( -side, 0 );
+    polys.Append( -side, -side );
+    polys.Append( 0, -side );
+    polys.Append( 0, 0 );
+
+    BOARD       board;
+    ZONE_FILLER filler( &board, nullptr );
+    filler.connect_nearby_polys( polys, pcbIUScale.mmToIU( 1 ) );
+
+    BOOST_CHECK_EQUAL( polys.OutlineCount(), 2 );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
