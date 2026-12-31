@@ -37,6 +37,7 @@
 #include <geometry/shape_poly_set.h>
 #include <layer_ids.h>
 #include <reporter.h>
+#include <string_utils.h>
 
 #include <wx/log.h>
 
@@ -177,7 +178,10 @@ struct POINT
      * @param nestLevel A multiple of the number of spaces to precede the output with.
      * @throw IO_ERROR if a system error writing the output, such as a full disk.
      */
-    void Format( OUTPUTFORMATTER* out, int nestLevel ) const { out->Print( nestLevel, " %.6g %.6g", x, y ); }
+    void Format( OUTPUTFORMATTER* out, int nestLevel ) const
+    {
+        out->Print( nestLevel, " %s %s", FormatDouble2Str( x ).c_str(), FormatDouble2Str( y ).c_str() );
+    }
 };
 
 
@@ -460,8 +464,9 @@ public:
 
         const char* quote = out->GetQuoteChar( layer_id.c_str() );
 
-        out->Print( nestLevel, "(%s %s%s%s %.6g %.6g %.6g %.6g)%s", Name(), quote, layer_id.c_str(), quote, point0.x,
-                    point0.y, point1.x, point1.y, newline );
+        out->Print( nestLevel, "(%s %s%s%s %s %s %s %s)%s", Name(), quote, layer_id.c_str(), quote,
+                    FormatDouble2Str( point0.x ).c_str(), FormatDouble2Str( point0.y ).c_str(),
+                    FormatDouble2Str( point1.x ).c_str(), FormatDouble2Str( point1.y ).c_str(), newline );
     }
 
 private:
@@ -585,8 +590,8 @@ public:
         const char* quote = out->GetQuoteChar( layer_id.c_str() );
 
         const int RIGHTMARGIN = 70;
-        int       perLine =
-                out->Print( nestLevel, "(%s %s%s%s %.6g", Name(), quote, layer_id.c_str(), quote, aperture_width );
+        int       perLine = out->Print( nestLevel, "(%s %s%s%s %s", Name(), quote, layer_id.c_str(), quote,
+                                        FormatDouble2Str( aperture_width ).c_str() );
 
         int wrapNest = std::max( nestLevel + 1, 6 );
 
@@ -602,7 +607,7 @@ public:
                 perLine += out->Print( 0, "  " );
             }
 
-            perLine += out->Print( 0, "%.6g %.6g", pt.x, pt.y );
+            perLine += out->Print( 0, "%s %s", FormatDouble2Str( pt.x ).c_str(), FormatDouble2Str( pt.y ).c_str() );
         }
 
         if( aperture_type == T_square )
@@ -708,12 +713,18 @@ public:
         const char* newline = nestLevel ? "\n" : "";
 
         const char* quote = out->GetQuoteChar( layer_id.c_str() );
-        out->Print( nestLevel, "(%s %s%s%s %.6g", Name(), quote, layer_id.c_str(), quote, diameter );
+        out->Print( nestLevel, "(%s %s%s%s %s", Name(), quote, layer_id.c_str(), quote,
+                    FormatDouble2Str( diameter ).c_str() );
 
         if( vertex.x != 0.0 || vertex.y != 0.0 )
-            out->Print( 0, " %.6g %.6g)%s", vertex.x, vertex.y, newline );
+        {
+            out->Print( 0, " %s %s)%s", FormatDouble2Str( vertex.x ).c_str(), FormatDouble2Str( vertex.y ).c_str(),
+                        newline );
+        }
         else
+        {
             out->Print( 0, ")%s", newline );
+        }
     }
 
     void SetLayerId( const std::string& aLayerId ) { layer_id = aLayerId; }
@@ -746,10 +757,11 @@ public:
         const char* newline = nestLevel ? "\n" : "";
 
         const char* quote = out->GetQuoteChar( layer_id.c_str() );
-        out->Print( nestLevel, "(%s %s%s%s %.6g", Name(), quote, layer_id.c_str(), quote, aperture_width );
+        out->Print( nestLevel, "(%s %s%s%s %s", Name(), quote, layer_id.c_str(), quote,
+                    FormatDouble2Str( aperture_width ).c_str() );
 
         for( const POINT& pt : vertex )
-            out->Print( 0, "  %.6g %.6g", pt.x, pt.y );
+            out->Print( 0, "  %s %s", FormatDouble2Str( pt.x ).c_str(), FormatDouble2Str( pt.y ).c_str() );
 
         out->Print( 0, ")%s", newline );
     }
@@ -1872,7 +1884,8 @@ public:
             out->Print( nestLevel, "(pin %s%s%s", quote, m_padstack_id.c_str(), quote );
 
         quote = out->GetQuoteChar( m_pin_id.c_str() );
-        out->Print( 0, " %s%s%s %.6g %.6g)\n", quote, m_pin_id.c_str(), quote, m_vertex.x, m_vertex.y );
+        out->Print( 0, " %s%s%s %s %s)\n", quote, m_pin_id.c_str(), quote, FormatDouble2Str( m_vertex.x ).c_str(),
+                    FormatDouble2Str( m_vertex.y ).c_str() );
     }
 
 private:
@@ -2879,7 +2892,7 @@ public:
                 perLine += out->Print( 0, "  " );
             }
 
-            perLine += out->Print( 0, "%.6g %.6g", pt.x, pt.y );
+            perLine += out->Print( 0, "%s %s", FormatDouble2Str( pt.x ).c_str(), FormatDouble2Str( pt.y ).c_str() );
         }
 
         if( m_net_id.size() || m_via_number != -1 || m_via_type != T_NONE || m_attr != T_NONE || m_supply )
