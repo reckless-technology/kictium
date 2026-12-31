@@ -773,10 +773,12 @@ bool SIMULATOR_FRAME::canCloseWindow( wxCloseEvent& aEvent [[maybe_unused]] )
                 filename.SetFullName( Prj().GetProjectName() + wxT( ".wbk" ) );
         }
 
+        const wxString path = GetWorkbookFullPath( filename.GetFullPath() );
+
         return HandleUnsavedChanges( this, _( "Save changes to workbook?" ),
                                      [&]() -> bool
                                      {
-                                         return SaveWorkbook( Prj().AbsolutePath( filename.GetFullName() ) );
+                                         return SaveWorkbook( path );
                                      } );
     }
 
