@@ -109,12 +109,16 @@ void MaybeShowModelPreviewSetupPrompt( wxWindow* aParent )
                             _( "3D Model Previews" ), wxYES_NO | wxICON_INFORMATION );
     dialog.SetYesNoLabels( _( "Set Up Previews" ), _( "Skip This Version" ) );
 
-    if( dialog.ShowModal() != wxID_YES )
+    const int answer = dialog.ShowModal();
+
+    if( answer == wxID_NO )
     {
         DeclineModelPreviewRequirement( status.requirementId, settings->m_DeclinedModelPreviewRequirements );
         Pgm().GetSettingsManager().Save( settings );
-        return;
     }
+
+    if( answer != wxID_YES )
+        return;
 
     wxString error;
 

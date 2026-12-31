@@ -514,6 +514,7 @@ bool WIDGET_HOTKEY_LIST::resolveKeyConflicts( TOOL_ACTION* aAction, long aKey )
                                          HOTKEY_STORE::GetSectionName( conflictingAction ) );
 
     KICAD_MESSAGE_DIALOG dlg( GetParent(), msg, _( "Hotkey conflict" ), wxYES_NO | wxNO_DEFAULT );
+    dlg.SetEscapeId( wxID_NO );
 
     return dlg.ShowModal() == wxID_YES;
 }

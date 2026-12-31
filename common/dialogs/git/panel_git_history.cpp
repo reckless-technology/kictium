@@ -1035,6 +1035,7 @@ void PANEL_GIT_HISTORY::restoreVersion( const wxString& aCommitHash, const KIGIT
                                                    aCommitHash ),
                                  _( "Restore Version" ), wxYES_NO | wxICON_QUESTION | wxCENTER );
     confirm.SetYesNoLabels( _( "&Restore" ), _( "Cancel" ) );
+    confirm.SetEscapeId( wxID_NO );
 
     if( confirm.ShowModal() != wxID_YES )
         return;

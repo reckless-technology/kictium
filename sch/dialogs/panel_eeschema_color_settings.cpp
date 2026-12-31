@@ -145,7 +145,7 @@ bool PANEL_EESCHEMA_COLOR_SETTINGS::validateSave( bool aQuiet [[maybe_unused]] )
                               "and they will not be seen on the screen.  Are you\n"
                               "sure you want to use these colors?" );
 
-            if( wxMessageBox( msg, _( "Warning" ), wxYES_NO | wxICON_QUESTION, wxGetTopLevelParent( this ) ) == wxNO )
+            if( wxMessageBox( msg, _( "Warning" ), wxYES_NO | wxICON_QUESTION, wxGetTopLevelParent( this ) ) != wxYES )
                 return false;
 
             break;

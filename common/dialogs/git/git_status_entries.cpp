@@ -655,6 +655,7 @@ EDITOR_SAVE saveEditorsBeforeRewrite( EDA_BASE_FRAME* aFrame, wxWindow* aParent,
                              libraries ? _( "Unsaved Library Changes" ) : _( "Unsaved Changes" ),
                              wxYES_NO | wxYES_DEFAULT | wxICON_WARNING | wxCENTER );
     dlg.SetYesNoLabels( libraries ? _( "&Save All and Continue" ) : _( "&Save and Continue" ), _( "Cancel" ) );
+    dlg.SetEscapeId( wxID_NO );
 
     if( dlg.ShowModal() != wxID_YES )
         return EDITOR_SAVE::CANCELLED;

@@ -129,6 +129,7 @@ bool PROJECT_TREE_ITEM::Rename( const wxString& name, bool check )
                                      _( "Changing file extension will change file type.\n"
                                         "Do you want to continue ?" ),
                                      _( "Rename File" ), wxYES_NO | wxICON_QUESTION );
+        dialog.SetEscapeId( wxID_NO );
 
         if( wxID_YES != dialog.ShowModal() )
             return false;

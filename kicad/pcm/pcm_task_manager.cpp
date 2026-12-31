@@ -406,7 +406,7 @@ PCM_TASK_MANAGER::STATUS PCM_TASK_MANAGER::InstallFromFile( wxWindow* aParent, c
         && wxMessageBox( _PRODUCT( "This package version is incompatible with your {product} version or "
                                    "platform. Are you sure you want to install it anyway?" ),
                          _( "Install package" ), wxICON_EXCLAMATION | wxYES_NO, aParent )
-                   == wxNO )
+                   != wxYES )
     {
         return PCM_TASK_MANAGER::STATUS::FAILED;
     }
@@ -427,7 +427,7 @@ PCM_TASK_MANAGER::STATUS PCM_TASK_MANAGER::InstallFromFile( wxWindow* aParent, c
                                                "Would you like to update it to the version from selected file?" ),
                                             package.identifier ),
                           _( "Update package" ), wxICON_EXCLAMATION | wxYES_NO, aParent )
-            == wxNO )
+            != wxYES )
             return PCM_TASK_MANAGER::STATUS::INITIALIZED;
 
         isUpdate = true;

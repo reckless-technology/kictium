@@ -47,6 +47,7 @@ bool AskOverrideLock( wxWindow* aParent, const wxString& aMessage )
     wxRichMessageDialog dlg( aParent, aMessage, _( "File Open Warning" ), wxYES_NO | wxICON_WARNING | wxCENTER );
     dlg.SetExtendedMessage( _( "Interleaved saves may produce very unexpected results." ) + wxS( "\n" ) );
     dlg.SetYesNoLabels( _( "&Cancel" ), _( "&Open Anyway" ) );
+    dlg.SetEscapeId( wxID_YES );
 #else
     KICAD_MESSAGE_DIALOG_BASE dlg( aParent, aMessage, _( "File Open Warning" ), wxYES_NO | wxICON_ERROR | wxCENTER );
     dlg.SetExtendedMessage( _( "Interleaved saves may produce very unexpected results." ) );

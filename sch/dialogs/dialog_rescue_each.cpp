@@ -282,7 +282,8 @@ void DIALOG_RESCUE_EACH::OnNeverShowClick( wxCommandEvent& aEvent [[maybe_unused
                                  "This setting can be changed from the \"Preferences\" dialog,\n"
                                  "and the tool can be activated manually from the \"Tools\" menu." ),
                               _( "Rescue Symbols" ), wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION );
-    int                  resp = dlg.ShowModal();
+    dlg.SetEscapeId( wxID_NO );
+    int resp = dlg.ShowModal();
 
     if( resp == wxID_YES )
     {

@@ -239,7 +239,7 @@ void DIALOG_EXPORT_STEP_LOG::onClose( wxCloseEvent& aEvent )
             wxMessageDialog dlg( this, _( "Do you want to cancel the export process?" ), _( "Cancel Export" ),
                                  wxYES_NO );
 
-            if( dlg.ShowModal() == wxID_NO )
+            if( dlg.ShowModal() != wxID_YES )
             {
                 aEvent.Veto();
                 return;

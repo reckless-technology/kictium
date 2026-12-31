@@ -1011,7 +1011,9 @@ bool SCH_EDIT_FRAME::AllowCaseSensitiveFileNameClashes( const wxString& aOldName
         dlg.SetYesNoLabels( wxMessageDialog::ButtonLabel( _( "Create New Sheet" ) ),
                             wxMessageDialog::ButtonLabel( _( "Cancel" ) ) );
 
-        if( dlg.ShowModal() == wxID_NO )
+        dlg.SetEscapeId( wxID_NO );
+
+        if( dlg.ShowModal() != wxID_YES )
             return false;
 
         eeconfig()->m_Appearance.show_sheet_filename_case_sensitivity_dialog = !dlg.IsCheckBoxChecked();

@@ -110,6 +110,19 @@ def case( session, arguments ):
     session.check_picture( 'kept', content )
     session.check_picture( 'kept_strip', strip )
 
+    # Escape at the question keeps the edits too: it must not take the answer which loses them (#1179)
+    session.click( *on_strip( BOARD_TAB ) )
+    session.wait_idle( content )
+    change_thickness( '1.4 mm' )
+    session.click( *on_strip( STACKUP_TAB ) )
+    prompt = session.wait_for_window( PROMPT_TITLE )
+    session.wait_idle()
+    session.key( 'Escape', window = prompt )
+    harness.wait_for( lambda: not session.search_windows( PROMPT_TITLE ), 10, 'the prompt to close' )
+    rest()
+    session.check_picture( 'kept', content )
+    session.check_picture( 'kept_strip', strip )
+
     # A second change, and Reload: the board's stackup is shown and the mark is gone
     session.click( *on_strip( BOARD_TAB ) )
     session.wait_idle( content )
