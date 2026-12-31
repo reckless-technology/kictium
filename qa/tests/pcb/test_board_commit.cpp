@@ -92,6 +92,24 @@ BOOST_AUTO_TEST_CASE( RemovedFootprintChildLeavesConnectivity )
 }
 
 
+// A pad put straight into a footprint which is on the board must join connectivity, as a board item does
+BOOST_AUTO_TEST_CASE( PadAddedToAFootprintOnTheBoardJoinsConnectivity )
+{
+    BOARD board;
+    board.Add( new NETINFO_ITEM( &board, wxT( "N1" ), 1 ) );
+
+    FOOTPRINT* fp = new FOOTPRINT( &board );
+    board.Add( fp );
+    board.BuildConnectivity();
+
+    PAD* pad = new PAD( fp );
+    pad->SetNetCode( 1 );
+    fp->Add( pad );
+
+    BOOST_CHECK_EQUAL( board.GetConnectivity()->GetNetItems( 1, { PCB_PAD_T } ).size(), 1u );
+}
+
+
 // An item edited and then removed by one commit keeps both records, so that the pre-edit state is not lost
 BOOST_AUTO_TEST_CASE( RevertRestoresAnItemEditedThenRemoved )
 {
