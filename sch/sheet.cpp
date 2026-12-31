@@ -172,6 +172,40 @@ void SCH_EDIT_FRAME::InitSheet( SCH_SHEET* aSheet, const wxString& aNewFilename 
 }
 
 
+namespace
+{
+/**
+ * Keeps a screen alive while the sheet which may be its only user is given another, so that the sheet can be given it
+ * back.  A screen which no sheet has taken back by the end is deleted.
+ */
+class SCREEN_HOLD
+{
+public:
+    void Hold( SCH_SCREEN* aScreen )
+    {
+        wxCHECK( !m_screen && aScreen, /* void */ );
+
+        m_screen = aScreen;
+        m_screen->IncRefCount();
+    }
+
+    ~SCREEN_HOLD()
+    {
+        if( m_screen )
+        {
+            m_screen->DecRefCount();
+
+            if( m_screen->GetRefCount() == 0 )
+                delete m_screen;
+        }
+    }
+
+private:
+    SCH_SCREEN* m_screen = nullptr;
+};
+} // namespace
+
+
 bool SCH_EDIT_FRAME::ChangeSheetFile( SCH_SHEET* aSheet, const wxString& aNewFilename, bool* aClearAnnotationNewItems,
                                       bool* aIsUndoable, const wxString* aSourceSheetFilename )
 {
@@ -213,6 +247,7 @@ bool SCH_EDIT_FRAME::ChangeSheetFile( SCH_SHEET* aSheet, const wxString& aNewFil
     bool        isExistingSheet = false;
     SCH_SCREEN* useScreen = nullptr;
     SCH_SCREEN* oldScreen = nullptr;
+    SCREEN_HOLD oldScreenHold;
 
     // Search for a schematic file already in use in the hierarchy or on disk
     if( !schematic.Root().SearchHierarchy( newAbsoluteFilename, &useScreen ) )
@@ -282,7 +317,10 @@ bool SCH_EDIT_FRAME::ChangeSheetFile( SCH_SHEET* aSheet, const wxString& aNewFil
                 }
 
                 if( loadFromFile )
+                {
+                    oldScreenHold.Hold( oldScreen );
                     aSheet->SetScreen( nullptr );
+                }
             }
             else
             {
