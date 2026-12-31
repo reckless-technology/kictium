@@ -40,7 +40,8 @@ PROJECT_TREE_TRAVERSER::PROJECT_TREE_TRAVERSER( KICAD_MANAGER_FRAME* aFrame, con
         m_projectDirPath( aSrcProjectDirPath ),
         m_projectName( aSrcProjectName ),
         m_newProjectDirPath( aNewProjectDirPath ),
-        m_newProjectName( aNewProjectName )
+        m_newProjectName( aNewProjectName ),
+        m_newProjectDirPrefix( wxFileName::DirName( aNewProjectDirPath ).GetPathWithSep() )
 {
 }
 
@@ -48,7 +49,7 @@ PROJECT_TREE_TRAVERSER::PROJECT_TREE_TRAVERSER( KICAD_MANAGER_FRAME* aFrame, con
 wxDirTraverseResult PROJECT_TREE_TRAVERSER::OnFile( const wxString& aSrcFilePath )
 {
     // Recursion guard for a Save As to a location inside the source project.
-    if( aSrcFilePath.StartsWith( m_newProjectDirPath ) )
+    if( aSrcFilePath.StartsWith( m_newProjectDirPrefix ) )
         return wxDIR_CONTINUE;
 
     wxFileName destFile( aSrcFilePath );
@@ -182,7 +183,7 @@ wxDirTraverseResult PROJECT_TREE_TRAVERSER::OnDir( const wxString& aSrcDirPath )
         return wxDIR_IGNORE;
 
     // Recursion guard for a Save As to a location inside the source project.
-    if( ( aSrcDirPath + pathSep ).StartsWith( m_newProjectDirPath ) )
+    if( ( aSrcDirPath + pathSep ).StartsWith( m_newProjectDirPrefix ) )
         return wxDIR_IGNORE;
 
     wxFileName destDir( aSrcDirPath );
