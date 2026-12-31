@@ -126,3 +126,53 @@ BOOST_AUTO_TEST_CASE( SchJobsOutputFolderGetDefaultName )
         }
     }
 }
+
+
+// Running a job which has no output path must not store the default name in it: a job set saved afterwards would keep
+// that name, which belongs to the schematic it was run on
+BOOST_AUTO_TEST_CASE( SchJobsRunKeepEmptyOutputPath )
+{
+    LOCALE_IO dummy;
+
+    namespace fs = std::filesystem;
+
+    KI_TEST::SCOPED_TEMP_DIR outputDir( wxS( "kicad_sch_job_empty" ) );
+
+    fs::path schematic = fs::path( KI_TEST::GetTestDataRootDir() ) / "sch" / "issue24217" / "issue24217.kicad_sch";
+    wxString schPath = KI_TEST::ToWxPath( schematic );
+
+    JOB_EXPORT_SCH_PLOT_PDF  plotJob;
+    JOB_EXPORT_SCH_NETLIST   netJob;
+    JOB_EXPORT_BOM           bomJob;
+    JOB_EXPORT_SCH_PYTHONBOM pyBomJob;
+
+    plotJob.m_filename = schPath;
+    netJob.m_filename = schPath;
+    bomJob.m_filename = schPath;
+    pyBomJob.m_filename = schPath;
+
+    EESCHEMA_JOBS_HANDLER handler( nullptr );
+    WX_STRING_REPORTER    reporter;
+    handler.SetReporter( &reporter );
+
+    using HANDLER_FN = int ( EESCHEMA_JOBS_HANDLER::* )( JOB* );
+
+    std::vector<std::tuple<JOB*, HANDLER_FN, std::string>> cases = {
+        { &plotJob, &EESCHEMA_JOBS_HANDLER::JobExportPlot, "issue24217.pdf" },
+        { &netJob, &EESCHEMA_JOBS_HANDLER::JobExportNetlist, "issue24217.net" },
+        { &bomJob, &EESCHEMA_JOBS_HANDLER::JobExportBom, "issue24217.csv" },
+        { &pyBomJob, &EESCHEMA_JOBS_HANDLER::JobExportPythonBom, "issue24217-bom.xml" }
+    };
+
+    for( auto& [job, run, expected] : cases )
+    {
+        BOOST_TEST_CONTEXT( expected )
+        {
+            job->SetTempOutputDirectory( outputDir.PathStr() );
+
+            BOOST_CHECK_EQUAL( ( handler.*run )( job ), CLI::EXIT_CODES::OK );
+            BOOST_CHECK_MESSAGE( fs::is_regular_file( outputDir.Path() / expected ), reporter.GetMessages() );
+            BOOST_CHECK_EQUAL( job->GetConfiguredOutputPath(), wxString() );
+        }
+    }
+}

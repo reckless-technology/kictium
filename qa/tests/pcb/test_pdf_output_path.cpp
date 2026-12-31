@@ -29,6 +29,7 @@
 #include <wx/string.h>
 
 #include <cli/exit_codes.h>
+#include <jobs/job_export_bom.h>
 #include <jobs/job_export_pcb_pdf.h>
 #include <pcbnew_jobs_handler.h>
 #include <pgm_base.h>
@@ -245,5 +246,32 @@ BOOST_AUTO_TEST_CASE( ExportPdfInnerLayerPageSkipsSurfaceMountFootprints )
     BOOST_CHECK_MESSAGE( pdf.find( "/Title (REF**)" ) == std::string::npos,
                          "an unplated hole was bookmarked on an inner copper page" );
 }
+
+// A BOM job which has no output path must not store the default name in it
+BOOST_AUTO_TEST_CASE( BomJobRunKeepsEmptyOutputPath )
+{
+    KI_TEST::SCOPED_TEMP_DIR dir( "kicad_bom_empty_path" );
+
+    const std::filesystem::path boardPath = dir.Path() / "api_kitchen_sink.kicad_pcb";
+    std::filesystem::copy_file( std::filesystem::path( KI_TEST::GetPcbnewTestDataDir() ) / "api_kitchen_sink.kicad_pcb",
+                                boardPath );
+
+    PCBNEW_JOBS_HANDLER handler( nullptr );
+    JOB_EXPORT_BOM      bomJob;
+
+    bomJob.m_filename = KI_TEST::ToWxPath( boardPath );
+    bomJob.SetTempOutputDirectory( dir.PathStr() );
+
+    BOOST_CHECK_EQUAL( handler.JobExportBom( &bomJob ), CLI::EXIT_CODES::OK );
+    BOOST_CHECK( std::filesystem::is_regular_file( dir.Path() / "api_kitchen_sink.csv" ) );
+    BOOST_CHECK_EQUAL( bomJob.GetConfiguredOutputPath(), wxString() );
+
+    wxFileName projectFile( KI_TEST::ToWxPath( boardPath ) );
+    projectFile.SetExt( FILEEXT::ProjectFileExtension );
+
+    if( PROJECT* project = Pgm().GetSettingsManager().GetProject( projectFile.GetFullPath() ) )
+        Pgm().GetSettingsManager().UnloadProject( project, false );
+}
+
 
 BOOST_AUTO_TEST_SUITE_END()
