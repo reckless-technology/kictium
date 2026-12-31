@@ -20,6 +20,16 @@
 #include <qa_utils/wx_utils/unit_test_utils.h>
 #include <connectivity/conn_bus.h>
 
+#include <bus_alias.h>
+#include <connection_graph.h>
+#include <sch_connection.h>
+#include <sch_sheet_path.h>
+#include <schematic.h>
+#include <settings/settings_manager.h>
+
+#include <wx/filename.h>
+#include <wx/stdpaths.h>
+
 #include <limits>
 
 using namespace SCH_CONNECTIVITY;
@@ -74,6 +84,48 @@ BOOST_AUTO_TEST_CASE( RejectsAliasCycles )
 {
     BOOST_CHECK( !BUS_SCHEMA::Parse( "{A}", { { "A", { "B" } }, { "B", { "A" } } } ) );
     BOOST_CHECK( !BUS_SCHEMA::Parse( "{A}", { { "A", { "A" } } } ) );
+}
+
+// The connection graph's own expansion of a bus group, which the parser above does not serve: an alias whose member
+// is a group holding the alias again, directly or through another, must end
+BOOST_AUTO_TEST_CASE( ConnectionWithACyclicAliasEnds )
+{
+    SETTINGS_MANAGER settingsManager;
+    const wxString   projectPath = wxStandardPaths::Get().GetTempDir() + wxFileName::GetPathSeparator()
+                                   + wxT( "test_cyclic_bus_alias.kicad_pro" );
+    settingsManager.LoadProject( projectPath.ToStdString() );
+
+    SCHEMATIC schematic( nullptr );
+    schematic.SetProject( &settingsManager.Prj() );
+    schematic.CreateDefaultScreens();
+
+    const std::pair<const char*, const char*> aliases[] = { { "SELF", "{SELF}" }, { "A", "{B}" }, { "B", "{A}" } };
+
+    for( const auto& [name, member] : aliases )
+    {
+        std::shared_ptr<BUS_ALIAS> alias = std::make_shared<BUS_ALIAS>();
+        alias->SetName( name );
+        alias->SetMembers( { member } );
+        schematic.AddBusAlias( alias );
+    }
+
+    CONNECTION_GRAPH* graph = schematic.ConnectionGraph();
+    graph->Recalculate( schematic.BuildSheetListSortedByPageNumbers(), true );
+
+    for( const char* text : { "{SELF}", "{A}" } )
+    {
+        SCH_CONNECTION connection( graph );
+        connection.ConfigureFromLabel( text );
+
+        // The alias met again is left as the name it is, so the expansion ends in a net
+        const SCH_CONNECTION* member = &connection;
+
+        for( int depth = 0; depth < 4 && !member->Members().empty(); ++depth )
+            member = member->Members()[0].get();
+
+        BOOST_CHECK( member->Members().empty() );
+        BOOST_CHECK( member->Type() == CONNECTION_TYPE::NET );
+    }
 }
 
 BOOST_AUTO_TEST_CASE( RejectsScalarAndInvalidGroupText )
