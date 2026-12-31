@@ -3381,6 +3381,27 @@ BOOST_AUTO_TEST_CASE( BadRulesAreTreatedAsDrcTreatsThem )
 }
 
 
+/// A custom rule stands in place of the general rule of the same scope, a disabled one too
+BOOST_AUTO_TEST_CASE( NoRuleIsWrittenTwice )
+{
+    std::unique_ptr<BOARD> board = ruleBoard();
+
+    const RULES_WRITTEN written =
+            rulesWritten( *board, "(version 1)\n(rule \"parts\" (constraint courtyard_clearance (min 0.1mm)))\n"
+                                  "(rule \"width\" (constraint track_width (min 0.2mm)))\n" );
+
+    for( const char* kind : { "ComponentClearance", "Width" } )
+    {
+        int count = 0;
+
+        for( const auto& record : written.Of( kind ) )
+            count += record.at( "SCOPE1EXPRESSION" ) == "All";
+
+        BOOST_CHECK_EQUAL( count, 1 );
+    }
+}
+
+
 /// A scope longer than the 255 characters of a short string is written whole
 BOOST_AUTO_TEST_CASE( ALongScopeIsNotCut )
 {
