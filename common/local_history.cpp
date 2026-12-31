@@ -1905,7 +1905,13 @@ bool LOCAL_HISTORY::HeadNewerThanLastSave( const wxString& aProjectPath )
     }
 
     git_commit* head_commit = nullptr;
-    git_commit_lookup( &head_commit, repo, &head_oid );
+
+    if( git_commit_lookup( &head_commit, repo, &head_oid ) != 0 )
+    {
+        git_repository_free( repo );
+        return false;
+    }
+
     git_time_t head_time = git_commit_time( head_commit );
 
     git_strarray tags;

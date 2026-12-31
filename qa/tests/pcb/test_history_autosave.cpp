@@ -1770,6 +1770,28 @@ BOOST_AUTO_TEST_CASE( DiscardOntoALostHistoryIsRefused )
 }
 
 
+// A HEAD whose commit cannot be read has no time, and was taken as newer than the last save
+BOOST_AUTO_TEST_CASE( LostHeadCommitIsNotNewerThanTheLastSave )
+{
+    LIBGIT2_SCOPE              libgit;
+    SCOPED_PGM_BACKUP_SETTINGS backupSettings;
+    HISTORY_PROJECT            project( wxS( "kicad_qa_lost_commit" ) );
+    LOCAL_HISTORY              history;
+
+    project.Register( history );
+    project.Save( history, "(kicad_pcb first)\n", wxS( "pcb" ) );
+
+    const std::string head = headHash( project.m_historyPath );
+    BOOST_REQUIRE_EQUAL( head.size(), 40u );
+
+    const std::filesystem::path object = std::filesystem::path( project.m_historyPath.ToStdString() ) / ".git"
+                                         / "objects" / head.substr( 0, 2 ) / head.substr( 2 );
+    BOOST_REQUIRE( std::filesystem::remove( object ) );
+
+    BOOST_CHECK( !history.HeadNewerThanLastSave( project.m_path ) );
+}
+
+
 // The source of a history entry which cannot be read threw out of the pool task, and no later autosave ran
 BOOST_AUTO_TEST_CASE( UnreadableSourceFailsTheSaveAlone )
 {
