@@ -200,6 +200,12 @@ public:
      */
     bool SaveWorkbook( const wxString& aPath );
 
+    /**
+     * Return a workbook name, which may be stored relative to the project, as a full path.  '$' and '~' are not
+     * expanded: a name chosen in the file dialog may hold them.
+     */
+    wxString GetWorkbookFullPath( const wxString& aFilename ) const;
+
     void LoadSettings( APP_SETTINGS_BASE* aCfg ) override;
 
     void SaveSettings( APP_SETTINGS_BASE* aCfg ) override;
