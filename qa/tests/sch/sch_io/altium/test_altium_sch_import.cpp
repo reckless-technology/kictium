@@ -48,6 +48,7 @@
 #include <sch_screen.h>
 #include <sch_sheet.h>
 #include <sch_sheet_path.h>
+#include <sch_sheet_pin.h>
 #include <sch_symbol.h>
 #include <settings/settings_manager.h>
 #include <import_proj_properties.h>
@@ -1621,6 +1622,79 @@ BOOST_AUTO_TEST_CASE( Issue26130_AutomaticJunctions )
         else if( line->GetStartPoint().y == crossing.y )
             BOOST_CHECK( netOf( line ) != netName );
     }
+}
+
+
+// Altium joins a sheet entry in the middle of a wire, and a bus that leaves the middle of a bus, without a
+// junction of the file's own. Crossing wires, and a wire that ends on a bus, stay apart.
+BOOST_AUTO_TEST_CASE( AltiumAutomaticJunctionsAtSheetEntriesAndBusTees )
+{
+    SCH_IO_ALTIUM plugin;
+
+    SCH_SHEET* rootSheet = plugin.LoadSchematicFile( issue1214DataFile( wxT( "junctions.SchDoc" ) ), &m_schematic );
+    BOOST_REQUIRE( rootSheet );
+
+    SCH_SCREEN* screen = rootSheet->GetScreen();
+    BOOST_REQUIRE( screen );
+
+    std::vector<VECTOR2I> entries;
+
+    for( SCH_ITEM* item : screen->Items().OfType( SCH_SHEET_T ) )
+    {
+        for( SCH_SHEET_PIN* pin : static_cast<SCH_SHEET*>( item )->GetPins() )
+            entries.push_back( pin->GetPosition() );
+    }
+
+    BOOST_REQUIRE_EQUAL( entries.size(), 1 );
+
+    SCH_LINE* branch = nullptr;
+    VECTOR2I  tee;
+
+    for( SCH_ITEM* item : screen->Items().OfType( SCH_LINE_T ) )
+    {
+        SCH_LINE* line = static_cast<SCH_LINE*>( item );
+
+        if( line->IsBus() && line->GetStartPoint().x == line->GetEndPoint().x )
+        {
+            branch = line;
+            tee = line->GetStartPoint();
+        }
+    }
+
+    BOOST_REQUIRE( branch );
+
+    std::set<std::pair<int, int>> junctions;
+
+    for( SCH_ITEM* item : screen->Items().OfType( SCH_JUNCTION_T ) )
+        junctions.emplace( item->GetPosition().x, item->GetPosition().y );
+
+    const std::set<std::pair<int, int>> expected = { { entries[0].x, entries[0].y }, { tee.x, tee.y } };
+
+    BOOST_CHECK( junctions == expected );
+
+    m_schematic.RefreshHierarchy();
+
+    CONNECTION_GRAPH graph;
+    graph.SetSchematic( &m_schematic );
+    graph.Recalculate( m_schematic.BuildSheetListSortedByPageNumbers(), true );
+
+    // The sheet entry is on the wire it sits on
+    const SCH_SHEET_PATH sheetPath = m_schematic.Hierarchy().front();
+
+    for( SCH_ITEM* item : screen->Items().OfType( SCH_SHEET_T ) )
+    {
+        for( SCH_SHEET_PIN* pin : static_cast<SCH_SHEET*>( item )->GetPins() )
+        {
+            SCH_CONNECTION* connection = pin->Connection( &sheetPath );
+            BOOST_REQUIRE( connection );
+            BOOST_CHECK_EQUAL( connection->Name(), wxT( "/MID" ) );
+        }
+    }
+
+    // The branch carries the bus the stem is named as
+    CONNECTION_SUBGRAPH* subgraph = graph.GetSubgraphForItem( branch );
+    BOOST_REQUIRE( subgraph );
+    BOOST_CHECK_EQUAL( subgraph->GetNetName(), wxT( "/D[0..1]" ) );
 }
 
 
