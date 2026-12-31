@@ -25,6 +25,7 @@
 
 #include <pcb_utils/board_test_utils.h>
 #include <pcb_utils/board_file_utils.h>
+#include <qa_utils/file_utils.h>
 #include <qa_utils/wx_utils/unit_test_utils.h>
 
 #include <pcb/pcb_io/cadstar/pcb_io_cadstar_archive.h>
@@ -37,6 +38,9 @@
 #include <pcb_track.h>
 #include <zone.h>
 #include <wx/log.h>
+
+#include <fstream>
+#include <sstream>
 
 
 struct CADSTAR_IMPORT_FIXTURE
@@ -235,6 +239,31 @@ BOOST_AUTO_TEST_CASE( CadstarPartPinsExceedPads )
 
     for( size_t i = 0; i < expected.size(); ++i )
         BOOST_CHECK_EQUAL( j1->Pads()[i]->GetNumber(), expected[i] );
+}
+
+
+/**
+ * A group which names a parent the file does not define is refused as a bad file, not looked up blindly.
+ */
+BOOST_AUTO_TEST_CASE( CadstarMissingParentGroup )
+{
+    const wxString source =
+            KI_TEST::GetPcbnewTestDataDir() + "plugins/cadstar/route_offset/minimal_route_offset_curved_track.cpa";
+
+    std::ifstream     in( source.ToStdString() );
+    std::stringstream contents;
+    contents << in.rdbuf();
+
+    std::string  text = contents.str();
+    const size_t layout = text.find( "(LAYOUT" );
+
+    BOOST_REQUIRE( layout != std::string::npos );
+    text.insert( layout + std::string( "(LAYOUT" ).size(), "\n (GROUP GR1 \"Child\" (GROUPREF GR_ABSENT))" );
+
+    KI_TEST::SCOPED_TEMP_DIR dir( wxS( "kicad_qa_cadstar_group" ) );
+    std::ofstream( dir.Path() / "orphan_group.cpa" ) << text;
+
+    BOOST_CHECK_THROW( cstarPlugin.LoadBoard( dir.ChildPathStr( wxS( "orphan_group.cpa" ) ) ), IO_ERROR );
 }
 
 
