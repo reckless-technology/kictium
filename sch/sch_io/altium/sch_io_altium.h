@@ -189,9 +189,10 @@ private:
      * Add the junctions Altium draws without storing them.
      *
      * Altium joins every point on a wire where three or more connections meet and dots it; only
-     * junctions placed by hand are saved. Wire ends, pin ends, ports and power ports count once
-     * each, and a wire passing through the point counts twice. Wires are broken at each junction
-     * added, as KiCad joins wires only at their ends.
+     * junctions placed by hand are saved. Wire ends, pin ends, ports, sheet entries and power
+     * ports count once each, and a wire passing through the point counts twice; buses, which
+     * signal harnesses are too, count the same way apart from the wires. Wires and buses are
+     * broken at each junction added, as KiCad joins them only at their ends.
      */
     void AddAutomaticJunctions( SCH_SCREEN* aScreen );
 

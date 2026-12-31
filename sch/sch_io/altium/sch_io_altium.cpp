@@ -1406,13 +1406,21 @@ void SCH_IO_ALTIUM::AddAutomaticJunctions( SCH_SCREEN* aScreen )
     SCH_SCREEN* screen = aScreen;
     wxCHECK( screen, /* void */ );
 
-    // Connections ending at each point: wire ends, pin ends, ports and power ports
-    std::map<std::pair<int, int>, int> ends;
-    std::set<std::pair<int, int>>      wireEnds;
-
-    auto addEnd = [&]( const VECTOR2I& aPoint )
+    // What ends at each point. Wires and buses are apart: neither joins the other except by a bus entry.
+    // A pin connects only to a wire, a port or a sheet entry to a wire or a bus, whichever passes there
+    struct ENDS
     {
-        ends[{ aPoint.x, aPoint.y }]++;
+        int m_wires = 0;
+        int m_buses = 0;
+        int m_pins = 0;
+        int m_portsAndSheetEntries = 0;
+    };
+
+    std::map<std::pair<int, int>, ENDS> ends;
+
+    auto endsAt = [&]( const VECTOR2I& aPoint ) -> ENDS&
+    {
+        return ends[{ aPoint.x, aPoint.y }];
     };
 
     for( SCH_ITEM* item : screen->Items() )
@@ -1423,13 +1431,15 @@ void SCH_IO_ALTIUM::AddAutomaticJunctions( SCH_SCREEN* aScreen )
         {
             SCH_LINE* line = static_cast<SCH_LINE*>( item );
 
-            if( !line->IsWire() )
+            if( !line->IsWire() && !line->IsBus() )
                 break;
 
             for( const VECTOR2I& point : { line->GetStartPoint(), line->GetEndPoint() } )
             {
-                addEnd( point );
-                wireEnds.insert( { point.x, point.y } );
+                if( line->IsWire() )
+                    endsAt( point ).m_wires++;
+                else
+                    endsAt( point ).m_buses++;
             }
 
             break;
@@ -1437,32 +1447,45 @@ void SCH_IO_ALTIUM::AddAutomaticJunctions( SCH_SCREEN* aScreen )
 
         case SCH_SYMBOL_T: // components and power ports
             for( const VECTOR2I& point : static_cast<SCH_SYMBOL*>( item )->GetConnectionPoints() )
-                addEnd( point );
+                endsAt( point ).m_pins++;
+
+            break;
+
+        case SCH_SHEET_T:
+            for( SCH_SHEET_PIN* pin : static_cast<SCH_SHEET*>( item )->GetPins() )
+                endsAt( pin->GetPosition() ).m_portsAndSheetEntries++;
 
             break;
 
         case SCH_HIER_LABEL_T: // ports
-        case SCH_GLOBAL_LABEL_T: addEnd( item->GetPosition() ); break;
+        case SCH_GLOBAL_LABEL_T: endsAt( item->GetPosition() ).m_portsAndSheetEntries++; break;
 
         default: break;
         }
     }
 
-    for( const auto& [key, count] : ends )
+    for( const auto& [key, at] : ends )
     {
         const VECTOR2I         point( key.first, key.second );
         std::vector<SCH_LINE*> throughWires;
+        std::vector<SCH_LINE*> throughBuses;
 
         for( SCH_LINE* line : screen->GetBusesAndWires( point, true ) )
         {
             if( line->IsWire() )
                 throughWires.push_back( line );
+            else if( line->IsBus() )
+                throughBuses.push_back( line );
         }
 
-        if( throughWires.empty() && !wireEnds.count( key ) )
-            continue;
+        const int  wireCount = at.m_wires + at.m_pins + at.m_portsAndSheetEntries;
+        const int  busCount = at.m_buses + at.m_portsAndSheetEntries;
+        const bool isWireJunction =
+                ( at.m_wires || !throughWires.empty() ) && wireCount + 2 * static_cast<int>( throughWires.size() ) >= 3;
+        const bool isBusJunction =
+                ( at.m_buses || !throughBuses.empty() ) && busCount + 2 * static_cast<int>( throughBuses.size() ) >= 3;
 
-        if( count + 2 * static_cast<int>( throughWires.size() ) < 3 )
+        if( !isWireJunction && !isBusJunction )
             continue;
 
         if( screen->GetItem( point, 0, SCH_JUNCTION_T ) )
@@ -1471,12 +1494,16 @@ void SCH_IO_ALTIUM::AddAutomaticJunctions( SCH_SCREEN* aScreen )
         SCH_JUNCTION* junction = new SCH_JUNCTION( point );
         SetAltiumJunctionStyle( junction );
         junction->SetFlags( IS_NEW );
+
+        if( !isWireJunction )
+            junction->SetLayer( LAYER_BUS_JUNCTION );
+
         screen->Append( junction );
 
-        for( SCH_LINE* wire : throughWires )
+        for( SCH_LINE* line : isWireJunction ? throughWires : throughBuses )
         {
-            SCH_LINE* newSegment = wire->NonGroupAware_BreakAt( point );
-            screen->Update( wire, false );
+            SCH_LINE* newSegment = line->NonGroupAware_BreakAt( point );
+            screen->Update( line, false );
             screen->Append( newSegment );
         }
     }
