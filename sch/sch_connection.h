@@ -23,6 +23,7 @@
 #define _SCH_CONNECTION_H
 
 #include <memory>
+#include <set>
 #include <unordered_set>
 
 #include <wx/regex.h>
@@ -221,6 +222,9 @@ public:
     static bool MightBeBusLabel( const wxString& aLabel );
 
 private:
+    /// ConfigureFromLabel(), leaving an alias which is being expanded already as the name it is
+    void configureFromLabel( const wxString& aLabel, std::set<wxString>& aExpandingAliases );
+
     void recacheName();
 
     bool m_dirty;

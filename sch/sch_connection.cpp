@@ -137,6 +137,13 @@ bool SCH_CONNECTION::operator!=( const SCH_CONNECTION& aOther ) const
 
 void SCH_CONNECTION::ConfigureFromLabel( const wxString& aLabel )
 {
+    std::set<wxString> expandingAliases;
+    configureFromLabel( aLabel, expandingAliases );
+}
+
+
+void SCH_CONNECTION::configureFromLabel( const wxString& aLabel, std::set<wxString>& aExpandingAliases )
+{
     m_members.clear();
 
     m_name = aLabel;
@@ -182,23 +189,27 @@ void SCH_CONNECTION::ConfigureFromLabel( const wxString& aLabel )
         for( const wxString& group_member : members )
         {
             // Handle alias inside bus group member list
-            if( auto alias = m_graph->GetBusAlias( group_member ) )
+            auto alias = m_graph->GetBusAlias( group_member );
+
+            if( alias && aExpandingAliases.insert( alias->GetName() ).second )
             {
                 for( const wxString& alias_member : alias->Members() )
                 {
                     std::shared_ptr<SCH_CONNECTION> member = std::make_shared<SCH_CONNECTION>( m_parent, m_sheet );
                     member->SetPrefix( prefix );
                     member->SetGraph( m_graph );
-                    member->ConfigureFromLabel( EscapeString( alias_member, CTX_NETNAME ) );
+                    member->configureFromLabel( EscapeString( alias_member, CTX_NETNAME ), aExpandingAliases );
                     m_members.push_back( std::move( member ) );
                 }
+
+                aExpandingAliases.erase( alias->GetName() );
             }
             else
             {
                 std::shared_ptr<SCH_CONNECTION> member = std::make_shared<SCH_CONNECTION>( m_parent, m_sheet );
                 member->SetPrefix( prefix );
                 member->SetGraph( m_graph );
-                member->ConfigureFromLabel( EscapeString( group_member, CTX_NETNAME ) );
+                member->configureFromLabel( EscapeString( group_member, CTX_NETNAME ), aExpandingAliases );
                 m_members.push_back( std::move( member ) );
             }
         }
