@@ -54,20 +54,22 @@ GRID_CELL_URL_EDITOR_CONTEXT MakeGridCellUrlEditorContext( const std::vector<EMB
     GRID_CELL_URL_EDITOR_CONTEXT context;
     std::set<EMBEDDED_FILES*>    filesSeen;
 
+    for( EMBEDDED_FILES* files : aEmbedTargets )
+    {
+        if( files && filesSeen.insert( files ).second )
+            context.m_embedTargets.push_back( files );
+    }
+
+    // A selected parent is also on its child's lookup stack: it stays an embed target, and the
+    // selected files are searched last
     for( EMBEDDED_FILES* files : aAdditionalLookupFiles )
     {
         if( files && filesSeen.insert( files ).second )
             context.m_filesStack.push_back( files );
     }
 
-    for( EMBEDDED_FILES* files : aEmbedTargets )
-    {
-        if( !files || !filesSeen.insert( files ).second )
-            continue;
-
-        context.m_embedTargets.push_back( files );
-        context.m_filesStack.push_back( files );
-    }
+    context.m_filesStack.insert( context.m_filesStack.end(), context.m_embedTargets.begin(),
+                                 context.m_embedTargets.end() );
 
     return context;
 }

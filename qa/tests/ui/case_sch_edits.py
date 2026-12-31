@@ -101,6 +101,24 @@ def set_datasheet( session, key ):
     session.wait_idle()
 
 
+def embed_datasheet( session ):
+    """Embed a file with the button of the datasheet cell."""
+    path = os.path.join( session.project_directory, 'datasheet.pdf' )
+
+    with open( path, 'w' ) as handle:
+        handle.write( 'a datasheet' )
+
+    open_table( session )
+    session.click( *DATASHEET_CELL )
+    session.wait_idle()
+    session.click( *DATASHEET_BUTTON )
+    session.wait_for_window( r'Open file', 60 )
+    session.wait_idle()
+    session._run( [ 'xdotool', 'type', '--delay', '20', path ] )
+    session.key( 'Return' )
+    session.wait_idle()
+
+
 def table_from_schematic_copy( session ):
     open_symbol_editor( session, SYMBOL_R1, 'ctrl+e' )
     open_table( session )
@@ -116,8 +134,41 @@ def table_from_schematic_copy( session ):
                    % property_value( block, 'Datasheet' ) )
 
 
+def table_embed_discarded( session ):
+    open_symbol_editor( session, SYMBOL_R1, 'ctrl+shift+e' )
+    embed_datasheet( session )
+    session.click( *TABLE_CANCEL )
+    session.wait_idle()
+    session.click( *DISCARD_CHANGES )
+    session.wait_idle()
+    # Another change to the same symbol, so that it is saved
+    open_table( session )
+    set_datasheet( session, 'x' )
+    session.key( 'ctrl+s' )
+    session.wait_idle()
+    text = library( session )
+    session.check( property_value( symbol_block( text, 'R' ), 'Datasheet' ) == 'x', 'the library was not saved' )
+    session.check( 'embedded_files' not in text and 'datasheet.pdf' not in text,
+                   'the file embedded and then discarded is in the library' )
+
+
+def table_embed_applied( session ):
+    open_symbol_editor( session, SYMBOL_R1, 'ctrl+shift+e' )
+    embed_datasheet( session )
+    session.click( *TABLE_OK )
+    session.wait_idle()
+    session.key( 'ctrl+s' )
+    session.wait_idle()
+    block = symbol_block( library( session ), 'R' )
+    session.check( property_value( block, 'Datasheet' ) == 'kicad-embed://datasheet.pdf'
+                   and '(name datasheet.pdf)' in block.replace( '"', '' ),
+                   'the embedded datasheet is not in its symbol:\n%s' % block[:3000] )
+
+
 SCENARIOS = {
     'table_from_schematic_copy': table_from_schematic_copy,
+    'table_embed_discarded': table_embed_discarded,
+    'table_embed_applied': table_embed_applied,
 }
 
 

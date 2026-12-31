@@ -30,6 +30,7 @@
 
 #include <mmh3_hash.h>
 #include <embedded_files.h>
+#include <widgets/grid_text_button_helpers.h>
 
 
 using magic_enum::iostream_operators::operator<<;
@@ -405,6 +406,21 @@ BOOST_AUTO_TEST_CASE( AssignSharedFromIsIdempotent )
 
 // AddFile() destroys a name-duplicate, so it must hand back the entry the collection holds;
 // callers that kept using their own pointer were reading freed memory (issue 25362)
+BOOST_AUTO_TEST_CASE( SelectedParentStaysAnEmbedTarget )
+{
+    // A parent selected along with its child is also on the child's lookup stack
+    EMBEDDED_FILES child;
+    EMBEDDED_FILES parent;
+
+    const GRID_CELL_URL_EDITOR_CONTEXT context = MakeGridCellUrlEditorContext( { &child, &parent }, { &parent } );
+
+    const std::vector<EMBEDDED_FILES*> targets = { &child, &parent };
+
+    BOOST_CHECK( context.m_embedTargets == targets );
+    BOOST_CHECK_EQUAL( context.m_filesStack.size(), 2 );
+}
+
+
 BOOST_AUTO_TEST_CASE( AddFileReturnsTheStoredEntry )
 {
     EMBEDDED_FILES files;
