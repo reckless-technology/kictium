@@ -136,6 +136,9 @@ public:
 
     virtual bool LayerFollowsMembers() const { return true; }
 
+    /// A generator which has lost all its members is removed by the commit which emptied it
+    virtual bool RequiresMembers() const { return false; }
+
     virtual bool CanDuplicate() const { return false; }
 
     virtual const STRING_ANY_MAP GetProperties() const;

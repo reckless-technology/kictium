@@ -28,6 +28,7 @@
 #include <footprint.h>
 #include <lset.h>
 #include <pad.h>
+#include <pcb_generator.h>
 #include <pcb_group.h>
 #include <pcb_track.h>
 #include <pcb_shape.h>
@@ -759,6 +760,39 @@ void BOARD_COMMIT::Push( const wxString& aMessage, int aCommitFlags )
     if( m_isBoardEditor )
     {
         size_t originalCount = m_entries.size();
+
+        // A generator which is nothing without its members (a tuning pattern) goes with the last of them
+        std::vector<PCB_GENERATOR*> orphanedGenerators;
+
+        for( PCB_GENERATOR* generator : board->Generators() )
+        {
+            if( generator->RequiresMembers() && generator->GetItems().empty() && !generator->HasFlag( IN_EDIT ) )
+                orphanedGenerators.push_back( generator );
+        }
+
+        for( PCB_GENERATOR* generator : orphanedGenerators )
+        {
+            if( generator->IsSelected() )
+            {
+                if( selTool )
+                    selTool->RemoveItemFromSel( generator, true /* quiet mode */ );
+
+                generator->SetFlags( SELECTED );
+                itemsDeselected = true;
+            }
+
+            if( EDA_GROUP* parentGroup = generator->GetParentGroup() )
+            {
+                Modify( parentGroup->AsEdaItem(), nullptr, RECURSE_MODE::NO_RECURSE );
+                parentGroup->RemoveItem( generator );
+            }
+
+            if( view )
+                view->Remove( generator );
+
+            board->Remove( generator );
+            Removed( generator );
+        }
 
         if( aCommitFlags & SKIP_CONNECTIVITY )
         {
