@@ -1,0 +1,9 @@
+(kicad_sch
+	(version 20261113)
+	(generator "eeschema")
+	(generator_version "10.99")
+	(uuid "30000000-0000-0000-0000-000000000003")
+	(paper "A4")
+	(lib_symbols)
+	(text "note" (exclude_from_sim no) (at 50.8 50.8 0) (effects (font (size 1.27 1.27))) (uuid "30000000-0000-0000-0000-000000000004"))
+)
