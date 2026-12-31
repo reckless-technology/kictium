@@ -425,10 +425,11 @@ std::vector<BUS_BUS_CONFLICT> ENGINE::BusBusConflicts() const
         if( record.kind != KIND::BUNDLE || record.claims.size() < 2 )
             continue;
 
-        const auto&        facts = m_inputs.InstanceScreenFacts( key.inst ).items;
-        const CLAIM*       canonical = nullptr;
-        VECTOR2I           position;
-        std::set<wxString> leaves;
+        const auto&                                          facts = m_inputs.InstanceScreenFacts( key.inst ).items;
+        const CLAIM*                                         canonical = nullptr;
+        VECTOR2I                                             position;
+        std::set<wxString>                                   names;
+        std::set<std::pair<std::vector<wxString>, wxString>> innerNames;
 
         for( const CLAIM& claim : record.claims )
         {
@@ -442,8 +443,12 @@ std::vector<BUS_BUS_CONFLICT> ENGINE::BusBusConflicts() const
                 canonical = &claim;
                 position = fact->ports.front().position;
 
+                // The outer group prefix differs across a sheet pin, so members also match on what is inside it
                 for( const auto& leaf : claim.schema->leaves )
-                    leaves.insert( leaf.name );
+                {
+                    names.insert( leaf.name );
+                    innerNames.insert( { leaf.groupPath, leaf.localName } );
+                }
 
                 continue;
             }
@@ -451,7 +456,8 @@ std::vector<BUS_BUS_CONFLICT> ENGINE::BusBusConflicts() const
             if( std::ranges::any_of( claim.schema->leaves,
                                      [&]( const BUS_SCHEMA::LEAF& leaf )
                                      {
-                                         return leaves.contains( leaf.name );
+                                         return names.contains( leaf.name )
+                                                || innerNames.contains( { leaf.groupPath, leaf.localName } );
                                      } ) )
             {
                 continue;
