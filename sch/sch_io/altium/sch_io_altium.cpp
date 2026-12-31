@@ -671,6 +671,14 @@ SCH_SHEET* SCH_IO_ALTIUM::LoadSchematicFile( const wxString& aFileName, SCHEMATI
     else
         ParseAltiumSch( aFileName );
 
+    // Only now is every page where it stays: the pages of one sheet are read at the same coordinates and placed
+    // one below another, and a pass between them would join and cut wires of different pages. It comes before
+    // net labels are made global, which would make them count as ports
+    SCH_SCREENS parsedSheets( m_rootSheet );
+
+    for( SCH_SCREEN* screen = parsedSheets.GetFirst(); screen; screen = parsedSheets.GetNext() )
+        AddAutomaticJunctions( screen );
+
     if( aFileName.empty() )
     {
         std::vector<SCH_SHEET*> topLevelSheets;
@@ -1393,9 +1401,9 @@ static void SetAltiumJunctionStyle( SCH_JUNCTION* aJunction )
 }
 
 
-void SCH_IO_ALTIUM::AddAutomaticJunctions()
+void SCH_IO_ALTIUM::AddAutomaticJunctions( SCH_SCREEN* aScreen )
 {
-    SCH_SCREEN* screen = getCurrentScreen();
+    SCH_SCREEN* screen = aScreen;
     wxCHECK( screen, /* void */ );
 
     // Connections ending at each point: wire ends, pin ends, ports and power ports
@@ -2273,7 +2281,6 @@ void SCH_IO_ALTIUM::ParseAltiumSch( const wxString& aFileName )
     }
 
     FinishParameterSets();
-    AddAutomaticJunctions();
     FinishDrawingSheet();
 
     SCH_SCREEN* currentScreen = getCurrentScreen();

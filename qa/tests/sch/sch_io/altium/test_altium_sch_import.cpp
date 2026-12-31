@@ -1624,6 +1624,49 @@ BOOST_AUTO_TEST_CASE( Issue26130_AutomaticJunctions )
 }
 
 
+// The pages of a multi-page sheet are read at the same coordinates and then placed one below another. A wire of
+// a later page that would end on a wire of an earlier one must neither join it nor cut it.
+BOOST_AUTO_TEST_CASE( AltiumJunctionsOfMergedPages )
+{
+    SCH_IO_ALTIUM plugin;
+
+    SCH_SHEET* rootSheet = plugin.LoadSchematicFile( issue1214DataFile( wxT( "pages_top.SchDoc" ) ), &m_schematic );
+    BOOST_REQUIRE( rootSheet );
+
+    std::vector<SCH_SHEET*> sheets;
+
+    for( SCH_ITEM* item : rootSheet->GetScreen()->Items().OfType( SCH_SHEET_T ) )
+        sheets.push_back( static_cast<SCH_SHEET*>( item ) );
+
+    BOOST_REQUIRE_EQUAL( sheets.size(), 1 );
+
+    SCH_SCREEN* screen = sheets.front()->GetScreen();
+    BOOST_REQUIRE( screen );
+
+    std::vector<VECTOR2I> sizes;
+
+    for( SCH_ITEM* item : screen->Items().OfType( SCH_LINE_T ) )
+    {
+        SCH_LINE* line = static_cast<SCH_LINE*>( item );
+        VECTOR2I  size = line->GetEndPoint() - line->GetStartPoint();
+        sizes.emplace_back( std::abs( size.x ), std::abs( size.y ) );
+    }
+
+    std::sort( sizes.begin(), sizes.end(),
+               []( const VECTOR2I& a, const VECTOR2I& b )
+               {
+                   return a.x < b.x;
+               } );
+
+    // Each page's one wire, whole: 2000 mil down the second page, 4000 mil across the first
+    BOOST_REQUIRE_EQUAL( sizes.size(), 2 );
+    BOOST_CHECK_EQUAL( sizes[0], VECTOR2I( 0, schIUScale.MilsToIU( 2000 ) ) );
+    BOOST_CHECK_EQUAL( sizes[1], VECTOR2I( schIUScale.MilsToIU( 4000 ), 0 ) );
+
+    BOOST_CHECK( screen->Items().OfType( SCH_JUNCTION_T ).empty() );
+}
+
+
 // https://gitlab.com/kicad/code/kicad/-/issues/26131
 // This project has Altium's Automatic net identifier scope and neither sheet entries nor ports,
 // so Altium connects same-named net labels on its two sheets. The four touchscreen nets are
