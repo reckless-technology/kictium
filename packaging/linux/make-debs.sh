@@ -138,9 +138,6 @@ if [ -n "$source_reference" ]; then
         exit 1
     }
 fi
-# The house fonts' license texts are installed beside the fonts; a copy belongs with the package's other licenses.
-install -d "$documents/third-party/house-fonts"
-install -m 0644 "$stage"/usr/share/kictium/fonts/house/OFL-*.txt "$documents/third-party/house-fonts/"
 cat > "$documents/copyright" <<COPYRIGHT
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: Kictium

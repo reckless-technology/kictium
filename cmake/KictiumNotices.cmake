@@ -341,6 +341,29 @@ else()
         "third-party/gal-bitmap-font/ubuntu-font-licence-1.0.txt, installed beside this list" )
 endif()
 
+# The house fonts (resources/CMakeLists.txt installs them with the program's data).  Their license texts are beside them
+# and, from the install rules below, with the other license texts.
+set( _kictium_font_report "" )
+set( _kictium_house_font_licenses "" )
+
+if( KICAD_HOUSE_FONTS )
+    set( _kictium_house_font_licenses
+         ${PROJECT_SOURCE_DIR}/resources/fonts/house/OFL-NotoSerif.txt
+         ${PROJECT_SOURCE_DIR}/resources/fonts/house/OFL-MonaspaceXenon.txt )
+
+    string( CONCAT _kictium_font_report
+        "Fonts installed with this program\n"
+        "---------------------------------\n\n"
+        "Noto Serif (house font)\n"
+        "    Copyright: Copyright 2022 The Noto Project Authors\n"
+        "    License: OFL-1.1\n"
+        "    License text: third-party/house-fonts/OFL-NotoSerif.txt, installed beside this list\n\n"
+        "Monaspace Xenon (house font)\n"
+        "    Copyright: Copyright (c) 2023, GitHub\n"
+        "    License: OFL-1.1\n"
+        "    License text: third-party/house-fonts/OFL-MonaspaceXenon.txt, installed beside this list\n\n" )
+endif()
+
 string( CONCAT _kictium_header
     "Kictium ${KICTIUM_VERSION}: third-party components and their licenses\n\n"
     "Kictium as a whole is under the GNU General Public License, version 3 only (LICENSE.GPLv3), and is a\n"
@@ -424,7 +447,8 @@ function( kictium_report_late_components )
     endif()
 
     file( APPEND ${KICTIUM_NOTICES_DIRECTORY}/THIRD-PARTY-LICENSES.txt
-          "${_kictium_bundled}${_kictium_thirdparty_report}${_kictium_source_heading}${_kictium_source_report}" )
+          "${_kictium_bundled}${_kictium_thirdparty_report}${_kictium_source_heading}${_kictium_source_report}"
+          "${_kictium_font_report}" )
 endfunction()
 
 cmake_language( DEFER DIRECTORY ${PROJECT_SOURCE_DIR} CALL kictium_report_late_components )
@@ -462,6 +486,11 @@ endforeach()
 
 install( FILES ${PROJECT_SOURCE_DIR}/${_kictium_gal_font_license}
          DESTINATION ${_kictium_notices_destination}/third-party/gal-bitmap-font COMPONENT resources )
+
+if( _kictium_house_font_licenses )
+    install( FILES ${_kictium_house_font_licenses}
+             DESTINATION ${_kictium_notices_destination}/third-party/house-fonts COMPONENT resources )
+endif()
 
 foreach( _file ${_kictium_vcpkg_files} )
     get_filename_component( _port_directory ${_file} DIRECTORY )

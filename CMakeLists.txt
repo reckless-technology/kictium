@@ -1339,7 +1339,8 @@ add_test( NAME reckless_kictium_program_names
 add_test( NAME reckless_kictium_notices
     COMMAND ${PYTHON_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/reckless/test_kictium_notices.py
         --notices ${CMAKE_BINARY_DIR}/kictium-notices --source ${PROJECT_SOURCE_DIR}
-        --cmake ${CMAKE_COMMAND} --sentry $<IF:$<BOOL:${KICAD_USE_SENTRY}>,ON,OFF> )
+        --cmake ${CMAKE_COMMAND} --sentry $<IF:$<BOOL:${KICAD_USE_SENTRY}>,ON,OFF>
+        --house-fonts $<IF:$<BOOL:${KICAD_HOUSE_FONTS}>,ON,OFF> )
 add_test( NAME reckless_product_names
     COMMAND ${PYTHON_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/reckless/product_names.py --check )
 add_test( NAME reckless_check_format_only
