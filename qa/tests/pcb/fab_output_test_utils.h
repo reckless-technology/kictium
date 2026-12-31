@@ -30,6 +30,7 @@
 #include <string>
 #include <vector>
 
+#include <boost/algorithm/string/replace.hpp>
 #include <boost/test/unit_test.hpp>
 
 #include <wx/ffile.h>
@@ -44,7 +45,8 @@
 
 namespace FAB_TEST
 {
-/// Read a whole file, which has to exist, and remove it
+/// Read a whole file, which has to exist, and remove it. On Windows the plotters and the Excellon writer end their lines
+/// with CRLF, which is returned as LF, so that a test reads the same text on every platform
 inline std::string ReadAndRemove( const wxString& aPath )
 {
     std::string text;
@@ -56,6 +58,7 @@ inline std::string ReadAndRemove( const wxString& aPath )
         BOOST_REQUIRE_EQUAL( file.Read( text.data(), text.size() ), text.size() );
     }
 
+    boost::replace_all( text, "\r\n", "\n" );
     wxRemoveFile( aPath );
     return text;
 }
