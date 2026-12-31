@@ -267,6 +267,7 @@ set( QA_COMMON_SRCS
     test_project_template.cpp
     ${CMAKE_SOURCE_DIR}/kicad/project_template.cpp
     test_project_tree_traverser.cpp
+    test_color_theme_files.cpp
     ${CMAKE_SOURCE_DIR}/kicad/project_tree_traverser.cpp
 
     # Project file tests

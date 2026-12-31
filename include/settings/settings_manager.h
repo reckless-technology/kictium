@@ -579,7 +579,8 @@ private:
      */
     COLOR_SETTINGS* loadColorSettingsByName( const wxString& aName );
 
-    COLOR_SETTINGS* registerColorSettings( const wxString& aFilename, bool aAbsolutePath = false );
+    COLOR_SETTINGS* registerColorSettings( const wxString& aFilename, bool aAbsolutePath = false,
+                                           bool aReadOnly = false );
 
     void loadAllColorSettings();
 
@@ -625,6 +626,9 @@ private:
     std::vector<std::unique_ptr<JSON_SETTINGS>> m_settings;
 
     std::unordered_map<wxString, COLOR_SETTINGS*> m_color_settings;
+
+    /// Read-only stand-ins for theme names which no theme has, kept out of the theme list
+    std::unordered_map<wxString, std::unique_ptr<COLOR_SETTINGS>> m_missingColorSettings;
 
     /// Cache for app settings
     std::unordered_map<size_t, JSON_SETTINGS*> m_app_settings_cache;
