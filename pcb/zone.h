@@ -785,6 +785,19 @@ public:
 
     void SetIsIsland( PCB_LAYER_ID aLayer, int aPolyIdx ) { m_insulatedIslands[aLayer].insert( aPolyIdx ); }
 
+    /// Replace the insulated islands of a layer by @a aPolyIdxs, indices into the layer's fill
+    void SetIslands( PCB_LAYER_ID aLayer, std::set<int> aPolyIdxs )
+    {
+        m_insulatedIslands[aLayer] = std::move( aPolyIdxs );
+    }
+
+    /**
+     * Drop the island flags of deleted outlines of a layer and renumber the rest.
+     *
+     * @param aDeleted are the deleted indices into the layer's fill as it was before the deletion
+     */
+    void RemapIslands( PCB_LAYER_ID aLayer, std::vector<int> aDeleted );
+
     bool BuildSmoothedPoly( SHAPE_POLY_SET& aSmoothedPoly, PCB_LAYER_ID aLayer, SHAPE_POLY_SET* aBoardOutline,
                             SHAPE_POLY_SET* aSmoothedPolyWithApron = nullptr ) const;
 

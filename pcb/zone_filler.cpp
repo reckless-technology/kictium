@@ -514,6 +514,51 @@ bool ZONE_FILLER::mayHoldOutOfBoardCopper( const ZONE* aZone ) const
 }
 
 
+bool ZONE_FILLER::removeIsolatedIslands( ZONE* aZone, PCB_LAYER_ID aLayer, const ISOLATED_ISLANDS& aIslands )
+{
+    std::vector<int> islands = aIslands.m_IsolatedOutlines;
+
+    // From last to first, so that a deletion leaves the indices still to come as they were
+    std::sort( islands.begin(), islands.end(), std::greater<int>() );
+
+    std::shared_ptr<SHAPE_POLY_SET> poly = aZone->GetFilledPolysList( aLayer );
+    long long int                   minArea = aZone->GetMinIslandArea();
+    ISLAND_REMOVAL_MODE             mode = aZone->GetIslandRemovalMode();
+    std::vector<int>                kept;
+    int                             deleted = 0;
+
+    for( int idx : islands )
+    {
+        if( mode == ISLAND_REMOVAL_MODE::ALWAYS
+            || ( mode == ISLAND_REMOVAL_MODE::AREA && poly->Outline( idx ).Area( true ) < minArea ) )
+        {
+            poly->DeletePolygonAndTriangulationData( idx, false );
+            deleted++;
+        }
+        else
+        {
+            // Counted as though the deletions still to come, all below it, had been made before its own
+            kept.push_back( idx + deleted );
+        }
+    }
+
+    std::set<int> flags;
+
+    for( int idx : kept )
+        flags.insert( idx - deleted );
+
+    // These are every island of the layer, so notes which an earlier pass left go too
+    aZone->SetIslands( aLayer, std::move( flags ) );
+
+    if( islands.empty() )
+        return false;
+
+    poly->UpdateTriangulationDataHash();
+    aZone->CalculateFilledArea();
+    return deleted > 0;
+}
+
+
 BOX2I ZONE_FILLER::zoneKnockoutQueryBox( const ZONE* aZone ) const
 {
     // Dependency discovery requires this box to cover every indexed zone that can pass
@@ -1275,41 +1320,8 @@ bool ZONE_FILLER::Fill( const std::vector<ZONE*>& aRequestedZones, bool aCheck, 
             if( m_debugZoneFiller && LSET::InternalCuMask().Contains( layer ) )
                 continue;
 
-            if( layerIslands.m_IsolatedOutlines.empty() )
-                continue;
-
-            std::vector<int> islands = layerIslands.m_IsolatedOutlines;
-
-            // The list of polygons to delete must be explored from last to first in list,
-            // to allow deleting a polygon from list without breaking the remaining of the list
-            std::sort( islands.begin(), islands.end(), std::greater<int>() );
-
-            std::shared_ptr<SHAPE_POLY_SET> poly = zone->GetFilledPolysList( layer );
-            long long int                   minArea = zone->GetMinIslandArea();
-            ISLAND_REMOVAL_MODE             mode = zone->GetIslandRemovalMode();
-
-            for( int idx : islands )
-            {
-                SHAPE_LINE_CHAIN& outline = poly->Outline( idx );
-
-                if( mode == ISLAND_REMOVAL_MODE::ALWAYS )
-                {
-                    poly->DeletePolygonAndTriangulationData( idx, false );
-                    zonesWithRemovedIslandLayers.insert( { zone, layer } );
-                }
-                else if( mode == ISLAND_REMOVAL_MODE::AREA && outline.Area( true ) < minArea )
-                {
-                    poly->DeletePolygonAndTriangulationData( idx, false );
-                    zonesWithRemovedIslandLayers.insert( { zone, layer } );
-                }
-                else
-                {
-                    zone->SetIsIsland( layer, idx );
-                }
-            }
-
-            poly->UpdateTriangulationDataHash();
-            zone->CalculateFilledArea();
+            if( removeIsolatedIslands( zone, layer, layerIslands ) )
+                zonesWithRemovedIslandLayers.insert( { zone, layer } );
 
             if( m_progressReporter && m_progressReporter->IsCancelled() )
                 return false;
@@ -1580,9 +1592,6 @@ bool ZONE_FILLER::Fill( const std::vector<ZONE*>& aRequestedZones, bool aCheck, 
                     if( m_debugZoneFiller && LSET::InternalCuMask().Contains( layer ) )
                         continue;
 
-                    if( layerIslands.m_IsolatedOutlines.empty() )
-                        continue;
-
                     // Preserve layers that were initially fully isolated (unconnected pours):
                     // if every outline on this layer is still an island, keep them as-is.
                     if( initiallyFullyIsolatedLayers.count( { zone, layer } ) > 0 )
@@ -1590,31 +1599,13 @@ bool ZONE_FILLER::Fill( const std::vector<ZONE*>& aRequestedZones, bool aCheck, 
                         if( layerIslands.m_IsolatedOutlines.size()
                             == static_cast<size_t>( zone->GetFilledPolysList( layer )->OutlineCount() ) )
                         {
+                            // Notes left by the fill which this wave replaced would name other outlines
+                            zone->SetIslands( layer, {} );
                             continue;
                         }
                     }
 
-                    std::vector<int> islands = layerIslands.m_IsolatedOutlines;
-                    std::sort( islands.begin(), islands.end(), std::greater<int>() );
-
-                    std::shared_ptr<SHAPE_POLY_SET> poly = zone->GetFilledPolysList( layer );
-                    long long int                   minArea = zone->GetMinIslandArea();
-                    ISLAND_REMOVAL_MODE             mode = zone->GetIslandRemovalMode();
-
-                    for( int idx : islands )
-                    {
-                        SHAPE_LINE_CHAIN& outline = poly->Outline( idx );
-
-                        if( mode == ISLAND_REMOVAL_MODE::ALWAYS )
-                            poly->DeletePolygonAndTriangulationData( idx, false );
-                        else if( mode == ISLAND_REMOVAL_MODE::AREA && outline.Area( true ) < minArea )
-                            poly->DeletePolygonAndTriangulationData( idx, false );
-                        else
-                            zone->SetIsIsland( layer, idx );
-                    }
-
-                    poly->UpdateTriangulationDataHash();
-                    zone->CalculateFilledArea();
+                    removeIsolatedIslands( zone, layer, layerIslands );
                 }
             }
 
@@ -1670,6 +1661,7 @@ bool ZONE_FILLER::Fill( const std::vector<ZONE*>& aRequestedZones, bool aCheck, 
     using island_check_return = std::vector<std::pair<std::shared_ptr<SHAPE_POLY_SET>, int>>;
 
     std::vector<std::pair<std::shared_ptr<SHAPE_POLY_SET>, double>> polys_to_check;
+    std::map<const SHAPE_POLY_SET*, std::pair<ZONE*, PCB_LAYER_ID>> polyOwners;
 
     // rough estimate to save re-allocation time
     polys_to_check.reserve( m_board->GetCopperLayerCount() * aZones.size() );
@@ -1695,6 +1687,7 @@ bool ZONE_FILLER::Fill( const std::vector<ZONE*>& aRequestedZones, bool aCheck, 
                 continue;
 
             polys_to_check.emplace_back( zone->GetFilledPolysList( layer ), minArea );
+            polyOwners[polys_to_check.back().first.get()] = { zone, layer };
         }
     }
 
@@ -1783,6 +1776,8 @@ bool ZONE_FILLER::Fill( const std::vector<ZONE*>& aRequestedZones, bool aCheck, 
     if( cancelled.load() )
         return false;
 
+    std::map<const SHAPE_POLY_SET*, std::vector<int>> deletedOutlines;
+
     for( size_t ii = 0; ii < island_returns.size(); ++ii )
     {
         std::future<island_check_return>& ret = island_returns[ii];
@@ -1790,8 +1785,18 @@ bool ZONE_FILLER::Fill( const std::vector<ZONE*>& aRequestedZones, bool aCheck, 
         if( ret.valid() )
         {
             for( auto& action_item : ret.get() )
+            {
                 action_item.first->DeletePolygonAndTriangulationData( action_item.second, true );
+                deletedOutlines[action_item.first.get()].push_back( action_item.second );
+            }
         }
+    }
+
+    // The island notes were made before these deletions
+    for( const auto& [poly, deleted] : deletedOutlines )
+    {
+        const auto& [zone, layer] = polyOwners.at( poly );
+        zone->RemapIslands( layer, deleted );
     }
 
     for( ZONE* zone : aZones )
