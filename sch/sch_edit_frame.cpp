@@ -1615,6 +1615,14 @@ void SCH_EDIT_FRAME::releaseSchematic()
         m_ercDialog = nullptr;
     }
 
+    if( m_symbolFieldsTableDialog )
+    {
+        // The window is deleted later, and must not hear of the items going away meanwhile
+        Schematic().RemoveListener( m_symbolFieldsTableDialog );
+        m_symbolFieldsTableDialog->Destroy();
+        m_symbolFieldsTableDialog = nullptr;
+    }
+
     m_toolManager->GetTool<SCH_EDITOR_CONTROL>()->ForgetClipboardSheets();
 }
 
