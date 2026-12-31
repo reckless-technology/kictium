@@ -283,6 +283,17 @@ std::shared_ptr<EMBEDDED_FILES::EMBEDDED_FILE> ALTIUM_PCB::HelperEmbedModel( FOO
 
 void HelperShapeLineChainFromAltiumVertices( SHAPE_LINE_CHAIN& aLine, const std::vector<ALTIUM_VERTICE>& aVertices )
 {
+    // An arc's ends come from its center, radius and angles, so they miss the vertices beside them by a few nanometers
+    constexpr int COINCIDENT = 10;
+
+    // Is aPoint the end of the arc just appended, which needs no second point beside it?
+    auto isArcEnd = [&]( const VECTOR2I& aPoint )
+    {
+        const int last = aLine.PointCount() - 1;
+
+        return last >= 0 && aLine.IsPtOnArc( last ) && ( aLine.CPoint( last ) - aPoint ).EuclideanNorm() <= COINCIDENT;
+    };
+
     for( const ALTIUM_VERTICE& vertex : aVertices )
     {
         if( vertex.isRound )
@@ -328,10 +339,19 @@ void HelperShapeLineChainFromAltiumVertices( SHAPE_LINE_CHAIN& aLine, const std:
                 }
             }
         }
-        else
+        else if( !isArcEnd( vertex.position ) )
         {
             aLine.Append( vertex.position );
         }
+    }
+
+    // An outline ends with a point where it began, which may be where an arc starts, computed a little off it
+    const int last = aLine.PointCount() - 1;
+
+    if( last > 0 && !aLine.IsPtOnArc( last )
+        && ( aLine.CPoint( last ) - aLine.CPoint( 0 ) ).EuclideanNorm() <= COINCIDENT )
+    {
+        aLine.Remove( last );
     }
 
     aLine.SetClosed( true );

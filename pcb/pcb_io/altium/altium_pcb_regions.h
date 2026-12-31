@@ -53,6 +53,11 @@ struct OUTLINE_VERTEX
 std::vector<OUTLINE_VERTEX> outlineVertices( const SHAPE_LINE_CHAIN& aChain );
 
 
+/// The vertices of the outline of a polygon or of the board: Altium takes the last one as the closing one, so the
+/// outline ends with a point where it began
+std::vector<OUTLINE_VERTEX> closedOutlineVertices( const SHAPE_LINE_CHAIN& aChain );
+
+
 /// A region of a board: an outline with arcs, as the shape-based stream holds it
 void writeOutlineRegion( WRITER& aWriter, BYTES& aStream, int& aCount, const std::vector<OUTLINE_VERTEX>& aVertices,
                          int aLayer, bool aIsBoardCutout );

@@ -73,6 +73,10 @@
 #include <vector>
 
 
+// The importer's outline builder (altium_pcb.cpp)
+void HelperShapeLineChainFromAltiumVertices( SHAPE_LINE_CHAIN& aLine, const std::vector<ALTIUM_VERTICE>& aVertices );
+
+
 struct ALTIUM_PCB_IMPORT_FIXTURE
 {
     ALTIUM_PCB_IMPORT_FIXTURE() = default;
@@ -2669,6 +2673,47 @@ BOOST_AUTO_TEST_CASE( OnlyUserLayersArePaired )
     BOOST_CHECK( PairUserLayers( *board, { { User_1, User_2 }, { User_3, User_2 } } )
                  == ( LAYER_PAIRS{ { User_3, User_2 } } ) );
     checkPaired( *board, User_1, User_2 );
+}
+
+
+/// An arc's computed end misses the vertex beside it by a few nanometers, and that vertex is no corner of its own.
+/// Two corners more than 10 nm apart are both kept, wherever they are
+BOOST_AUTO_TEST_CASE( OutlineKeepsCornersApartAndDropsThoseBesideAnArcEnd )
+{
+    constexpr int R = 1000000; // 1 mm
+
+    // A quarter circle about the origin from (R, 0) to (0, -R), as the file holds it: the y axis of its angles is up
+    const ALTIUM_VERTICE arc( true, R, 0.0, 90.0, VECTOR2I( R, 0 ), VECTOR2I( 0, 0 ) );
+
+    auto outlineOf = [&]( const VECTOR2I& aAfterArc, const VECTOR2I& aClosing )
+    {
+        SHAPE_LINE_CHAIN chain;
+        HelperShapeLineChainFromAltiumVertices(
+                chain, { arc, ALTIUM_VERTICE( aAfterArc ), ALTIUM_VERTICE( VECTOR2I( -R, -R ) ),
+                         ALTIUM_VERTICE( VECTOR2I( -R, 0 ) ), ALTIUM_VERTICE( VECTOR2I( -R, 11 ) ),
+                         ALTIUM_VERTICE( aClosing ) } );
+        return chain;
+    };
+
+    const SHAPE_LINE_CHAIN beside = outlineOf( VECTOR2I( 0, -R - 3 ), VECTOR2I( R, 3 ) );
+    const SHAPE_LINE_CHAIN apart = outlineOf( VECTOR2I( 0, -R - 11 ), VECTOR2I( R, 11 ) );
+
+    // The point after the arc and the closing point are kept only where they are corners of their own
+    BOOST_CHECK_EQUAL( apart.PointCount(), beside.PointCount() + 2 );
+
+    auto hasPoint = []( const SHAPE_LINE_CHAIN& aChain, const VECTOR2I& aPoint )
+    {
+        return std::count( aChain.CPoints().begin(), aChain.CPoints().end(), aPoint ) == 1;
+    };
+
+    BOOST_CHECK( !hasPoint( beside, VECTOR2I( 0, -R - 3 ) ) );
+    BOOST_CHECK( !hasPoint( beside, VECTOR2I( R, 3 ) ) );
+    BOOST_CHECK( hasPoint( apart, VECTOR2I( 0, -R - 11 ) ) );
+    BOOST_CHECK( hasPoint( apart, VECTOR2I( R, 11 ) ) );
+
+    // Straight corners 11 nm apart, away from the arc
+    BOOST_CHECK( hasPoint( beside, VECTOR2I( -R, 0 ) ) );
+    BOOST_CHECK( hasPoint( beside, VECTOR2I( -R, 11 ) ) );
 }
 
 BOOST_AUTO_TEST_SUITE_END()

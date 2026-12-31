@@ -571,8 +571,7 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
                 if( !zone->GetZoneName().IsEmpty() )
                     properties += textProperty( "NAME", zone->GetZoneName() );
 
-                const std::vector<OUTLINE_VERTEX> vertices = outlineVertices( outline );
-                properties += "|POINTCOUNT=" + std::to_string( vertices.size() ) + vertexProperties( vertices );
+                properties += vertexProperties( closedOutlineVertices( outline ) );
                 polygons.Raw( propertyBlock( properties ) );
 
                 // Its poured copper, if the zone has been filled: the part of each fill that lies in this outline
@@ -626,25 +625,12 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
         rectangle.Append( boardEdges.GetLeft(), boardEdges.GetBottom() );
         rectangle.SetClosed( true );
 
-        boardVertices = outlineVertices( rectangle );
-
-        OUTLINE_VERTEX closing;
-        closing.position = boardVertices.front().position;
-        boardVertices.push_back( closing );
-
+        boardVertices = closedOutlineVertices( rectangle );
         m_losses[AltiumPcbLossText( ALTIUM_PCB_LOSS::BOARD_SHAPE_GENERATED )]++;
     }
     else if( aBoard.GetBoardPolygonOutlines( outlines, false, nullptr, true ) && outlines.OutlineCount() > 0 )
     {
-        boardVertices = outlineVertices( outlines.COutline( 0 ) );
-
-        // Altium closes its outline with one more vertex, a point where the outline began
-        if( !boardVertices.empty() )
-        {
-            OUTLINE_VERTEX closing;
-            closing.position = boardVertices.front().position;
-            boardVertices.push_back( closing );
-        }
+        boardVertices = closedOutlineVertices( outlines.COutline( 0 ) );
 
         if( outlines.OutlineCount() > 1 )
             m_losses[AltiumPcbLossText( ALTIUM_PCB_LOSS::BOARD_OUTLINE_BEYOND_FIRST )] += outlines.OutlineCount() - 1;
