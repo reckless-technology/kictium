@@ -19,8 +19,9 @@
 
 #include "model_substitution_helpers.h"
 
+#include <filesystem>
 #include <list>
-#include <unordered_set>
+#include <system_error>
 
 #include <wx/arrstr.h>
 #include <wx/dir.h>
@@ -127,8 +128,8 @@ namespace
     /// dialog's catalog builder so the two agree on where to look.
     std::vector<wxString> gatherScanDirs( const wxString& aProjectPath, const FILENAME_RESOLVER* aResolver )
     {
-        std::vector<wxString>        result;
-        std::unordered_set<wxString> seen;
+        std::vector<wxString> result;
+        SEEN_PATHS            seen;
 
         auto addDir = [&]( const wxString& aDir )
         {
@@ -137,9 +138,7 @@ namespace
 
             wxFileName norm( aDir, wxEmptyString );
             norm.Normalize( wxPATH_NORM_ABSOLUTE | wxPATH_NORM_DOTS );
-            const wxString key = norm.GetPath().Lower();
-
-            if( !seen.insert( key ).second )
+            if( !seen.Insert( norm.GetPath() ) )
                 return;
 
             if( wxDir::Exists( norm.GetPath() ) )
@@ -172,6 +171,23 @@ namespace
     }
 
 } // namespace
+
+
+bool SEEN_PATHS::Insert( const wxString& aPath )
+{
+    std::vector<wxString>& spellings = m_byFoldedPath[aPath.Lower()];
+
+    for( const wxString& spelling : spellings )
+    {
+        std::error_code error;
+
+        if( spelling == aPath || std::filesystem::equivalent( ToFsPath( spelling ), ToFsPath( aPath ), error ) )
+            return false;
+    }
+
+    spellings.push_back( aPath );
+    return true;
+}
 
 
 bool IsWrlExtension( const wxString& aFilename )
@@ -207,33 +223,82 @@ void STEP_CATALOG::Build( const wxString& aProjectPath, const FILENAME_RESOLVER*
 }
 
 
-wxString STEP_CATALOG::FindMatchFor( const wxString& aMissingWrl ) const
+const std::vector<wxString>* STEP_CATALOG::candidatesFor( const wxString& aMissingWrl ) const
 {
     if( !IsWrlExtension( aMissingWrl ) )
-        return wxEmptyString;
+        return nullptr;
 
     const wxString stem = normalizeStem( wxFileName( aMissingWrl ).GetFullName() );
 
     if( stem.IsEmpty() )
-        return wxEmptyString;
+        return nullptr;
 
     auto it = m_byStem.find( stem );
 
     if( it == m_byStem.end() || it->second.empty() )
+        return nullptr;
+
+    return &it->second;
+}
+
+
+wxString STEP_CATALOG::FindMatchFor( const wxString& aMissingWrl ) const
+{
+    const std::vector<wxString>* candidates = candidatesFor( aMissingWrl );
+
+    if( !candidates )
         return wxEmptyString;
 
     const wxString wrlParent = parentDirName( aMissingWrl );
 
     if( !wrlParent.IsEmpty() )
     {
-        for( const wxString& candidate : it->second )
+        for( const wxString& candidate : *candidates )
         {
             if( parentDirName( candidate ).CmpNoCase( wrlParent ) == 0 )
                 return candidate;
         }
     }
 
-    return it->second.front();
+    return candidates->front();
+}
+
+
+wxString STEP_CATALOG::FindUniqueMatchFor( const wxString& aMissingWrl ) const
+{
+    const std::vector<wxString>* candidates = candidatesFor( aMissingWrl );
+
+    if( !candidates )
+        return wxEmptyString;
+
+    const wxString        wrlParent = parentDirName( aMissingWrl );
+    std::vector<wxString> group;
+
+    if( !wrlParent.IsEmpty() )
+    {
+        for( const wxString& candidate : *candidates )
+        {
+            if( parentDirName( candidate ).CmpNoCase( wrlParent ) == 0 )
+                group.push_back( candidate );
+        }
+    }
+
+    if( group.empty() )
+        group = *candidates;
+
+    // Scan directories inside one another reach one file under several paths
+    for( const wxString& candidate : group )
+    {
+        std::error_code error;
+
+        if( candidate != group.front()
+            && !std::filesystem::equivalent( ToFsPath( group.front() ), ToFsPath( candidate ), error ) )
+        {
+            return wxEmptyString;
+        }
+    }
+
+    return group.front();
 }
 
 } // namespace MODEL_SUBSTITUTION
