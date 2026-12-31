@@ -447,6 +447,9 @@ bool DIALOG_PRINT::printViaPdf()
     plotOpts.m_useBackgroundColor = cfg->m_Printing.background;
     plotOpts.m_theme = themeName;
 
+    // An empty variant plots the base design, so name the one the editor shows
+    plotOpts.m_variant = m_parent->Schematic().GetCurrentVariant();
+
     // The platform names the print job and any print-to-file output after the PDF
     SCOPED_TEMP_PATH tmpDir;
     wxString         jobName = wxFileName( m_parent->Schematic().GetFileName() ).GetName();
