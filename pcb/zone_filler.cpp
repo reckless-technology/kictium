@@ -22,6 +22,7 @@
 #include <algorithm>
 #include <atomic>
 #include <cmath>
+#include <exception>
 #include <functional>
 #include <future>
 #include <thread>
@@ -1027,13 +1028,14 @@ bool ZONE_FILLER::Fill( const std::vector<ZONE*>& aRequestedZones, bool aCheck, 
     // slowest fill in each wave.  Release an item's successors the instant its fill publishes
     // and tessellate inline, keeping the pool saturated.  A fill only reads the outlines and
     // published fills of its dependencies, so releasing on completion is safe.
+    // Returns false when a task threw, after which the fills are incomplete
     auto run_fill_waves = [&]( const std::vector<std::pair<ZONE*, PCB_LAYER_ID>>& aFillItems, auto&& aFillFn,
-                               auto&& aTessFn, auto&& aHasDependency, bool aAnyDependencies )
+                               auto&& aTessFn, auto&& aHasDependency, bool aAnyDependencies ) -> bool
     {
         const size_t count = aFillItems.size();
 
         if( count == 0 )
-            return;
+            return true;
 
         std::vector<std::vector<size_t>> successors( count );
         std::vector<std::atomic<int>>    inDegree( count );
@@ -1128,6 +1130,31 @@ bool ZONE_FILLER::Fill( const std::vector<ZONE*>& aRequestedZones, bool aCheck, 
 
         std::function<void( size_t )> process;
 
+        // The pool keeps what a task throws in a future which a detached task does not have, so catch it here: a task
+        // which unwound without counting itself down would leave the wait below going for good
+        std::atomic<bool> didThrow = false;
+
+        auto guarded = [&]( auto&& aFn, size_t idx ) -> int
+        {
+            try
+            {
+                return aFn( aFillItems[idx] );
+            }
+            catch( const std::exception& e )
+            {
+                if( !didThrow.exchange( true ) )
+                    wxLogError( _( "Zone fill failed: %s" ), e.what() );
+            }
+            catch( ... )
+            {
+                if( !didThrow.exchange( true ) )
+                    wxLogError( _( "Zone fill failed." ) );
+            }
+
+            cancelled = true;
+            return 0;
+        };
+
         auto dispatch = [&]( size_t idx )
         {
             inFlight.fetch_add( 1, std::memory_order_relaxed );
@@ -1142,7 +1169,7 @@ bool ZONE_FILLER::Fill( const std::vector<ZONE*>& aRequestedZones, bool aCheck, 
 
         process = [&]( size_t idx )
         {
-            int filled = aFillFn( aFillItems[idx] );
+            int filled = didThrow.load() ? 0 : guarded( aFillFn, idx );
 
             // Release dependents; their fills read this one's now-published result.
             for( size_t succ : successors[idx] )
@@ -1189,9 +1216,12 @@ bool ZONE_FILLER::Fill( const std::vector<ZONE*>& aRequestedZones, bool aCheck, 
         // freed state (issue 24758).  Not tp.wait(), which waits on the whole pool.
         while( inFlight.load( std::memory_order_acquire ) > 0 )
             std::this_thread::sleep_for( std::chrono::milliseconds( 1 ) );
+
+        return !didThrow.load();
     };
 
-    run_fill_waves( toFill, fill_lambda, tesselate_lambda, fill_item_dependency, true );
+    if( !run_fill_waves( toFill, fill_lambda, tesselate_lambda, fill_item_dependency, true ) )
+        return false;
 
     // Now update the connectivity to check for isolated copper islands
     // (NB: FindIsolatedCopperIslands() is multi-threaded)
@@ -1542,8 +1572,11 @@ bool ZONE_FILLER::Fill( const std::vector<ZONE*>& aRequestedZones, bool aCheck, 
                 return 1;
             };
 
-            run_fill_waves( zonesToRefill, cached_refill_fill_lambda, cached_refill_tessellate_lambda, no_dependency,
-                            /* aAnyDependencies */ false );
+            if( !run_fill_waves( zonesToRefill, cached_refill_fill_lambda, cached_refill_tessellate_lambda,
+                                 no_dependency, /* aAnyDependencies */ false ) )
+            {
+                return false;
+            }
 
             // Island detection on the refilled zones only.  Zones that grew into freed space
             // can still develop islands if they are simultaneously blocked on one side by a

@@ -164,4 +164,21 @@ BOOST_AUTO_TEST_CASE( ZonesWithOneIdentifierDoNotShortTheirNets )
 }
 
 
+// The pool swallowed what a fill task threw, and Fill() then waited for that task for good
+BOOST_AUTO_TEST_CASE( AFillTaskWhichThrowsFailsTheFill )
+{
+    BOARD board;
+    addSquareZone( board, wxS( "first" ), 0 );
+
+    wxLogNull         silence;
+    DEADLINE_REPORTER reporter( true );
+    ZONE_FILLER       filler( &board, nullptr );
+    filler.SetProgressReporter( &reporter );
+
+    bool didFill = true;
+    BOOST_CHECK_NO_THROW( didFill = filler.Fill( board.Zones() ) );
+    BOOST_CHECK( !didFill );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
