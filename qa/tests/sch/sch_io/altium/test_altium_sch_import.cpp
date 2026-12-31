@@ -53,6 +53,7 @@
 #include <settings/settings_manager.h>
 #include <import_proj_properties.h>
 #include <libraries/library_manager.h>
+#include <libraries/library_table.h>
 #include <pgm_base.h>
 
 #include <wx/wfstream.h>
@@ -382,6 +383,49 @@ BOOST_AUTO_TEST_CASE( Issue26129_ForeignLibraryNicknameIsNotTaken )
 
     // Leave the library tables as the other tests expect them
     manager.LoadProjectTables( m_settingsManager.Prj().GetProjectDirectory() );
+}
+
+
+// A project can list a source library it does not have, which is then not registered. A library of that name
+// in the global table, a stock one, is not that source library, and its parts must not replace the design's.
+BOOST_AUTO_TEST_CASE( AltiumMissingSourceLibraryDoesNotTakeAStockName )
+{
+    LIBRARY_MANAGER& manager = Pgm().GetLibraryManager();
+    manager.LoadGlobalTables( { LIBRARY_TABLE_TYPE::SYMBOL } );
+
+    std::optional<LIBRARY_TABLE*> global = manager.Table( LIBRARY_TABLE_TYPE::SYMBOL, LIBRARY_TABLE_SCOPE::GLOBAL );
+    BOOST_REQUIRE( global );
+
+    LIBRARY_TABLE_ROW& row = ( *global )->InsertRow();
+    row.SetNickname( wxS( "mounting_holes" ) );
+    row.SetType( wxS( "KiCad" ) );
+    row.SetURI( wxS( "${KIPRJMOD}/stock.kicad_sym" ) );
+
+    std::map<std::string, UTF8> properties;
+    properties[IMPORT_PROJ_PROPS::SOURCE_SYM_LIBS] = "mounting_holes";
+
+    SCH_IO_ALTIUM plugin;
+    SCH_SHEET* rootSheet = plugin.LoadSchematicFile( dataFile( "1_cover.SchDoc" ), &m_schematic, nullptr, &properties );
+
+    int holes = 0;
+
+    if( rootSheet && rootSheet->GetScreen() )
+    {
+        for( SCH_ITEM* item : rootSheet->GetScreen()->Items().OfType( SCH_SYMBOL_T ) )
+        {
+            SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( item );
+
+            if( symbol->GetLibId().GetUniStringLibItemName() == wxT( "MH M3" ) )
+            {
+                BOOST_CHECK( symbol->GetLibId().GetUniStringLibNickname().EndsWith( wxT( "-altium-import" ) ) );
+                holes++;
+            }
+        }
+    }
+
+    ( *global )->Rows().pop_back();
+
+    BOOST_CHECK_GT( holes, 0 );
 }
 
 
