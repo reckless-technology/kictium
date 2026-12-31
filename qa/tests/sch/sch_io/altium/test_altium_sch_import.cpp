@@ -1831,6 +1831,30 @@ BOOST_AUTO_TEST_CASE( AltiumWireWidthsAndColours )
 }
 
 
+// A polygon or a signal harness without a vertex is left out
+BOOST_AUTO_TEST_CASE( AltiumShapesWithoutVerticesAreSkipped )
+{
+    SCH_IO_ALTIUM plugin;
+
+    SCH_SHEET* rootSheet = plugin.LoadSchematicFile( issue1214DataFile( wxT( "empty_shapes.SchDoc" ) ), &m_schematic );
+    BOOST_REQUIRE( rootSheet );
+
+    int wires = 0;
+    int others = 0;
+
+    for( SCH_ITEM* item : rootSheet->GetScreen()->Items() )
+    {
+        if( item->Type() == SCH_LINE_T && static_cast<SCH_LINE*>( item )->IsWire() )
+            wires++;
+        else
+            others++;
+    }
+
+    BOOST_CHECK_EQUAL( wires, 1 );
+    BOOST_CHECK_EQUAL( others, 0 );
+}
+
+
 // An Altium text frame keeps its box with the text flowing from the top, its text margin on every
 // side, its border's width (one of Altium's four) and colour when it shows one, and its fill,
 // white by default, when it is solid.
