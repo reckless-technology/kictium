@@ -125,6 +125,7 @@ void PCB_STACKUP_DOCUMENT::checkAgainstBoard()
         dialog.SetExtendedMessage( _( "Keep your edits and write them over the board's stackup when you apply, or "
                                       "reload the tab from the board and lose them." ) );
         dialog.SetYesNoLabels( _( "&Keep My Edits" ), _( "&Reload" ) );
+        dialog.SetEscapeId( wxID_YES );
 
         const int answer = dialog.ShowModal();
 
@@ -133,10 +134,10 @@ void PCB_STACKUP_DOCUMENT::checkAgainstBoard()
         if( !m_panel )
             return;
 
-        if( answer == wxID_YES )
-            m_panel->KeepEditsOverBoard();
-        else
+        if( answer == wxID_NO )
             m_panel->Reload();
+        else
+            m_panel->KeepEditsOverBoard();
 
         break;
     }

@@ -1072,13 +1072,15 @@ bool KICAD_MANAGER_FRAME::LoadProject( const wxFileName& aProjectFileName )
 
         dlg.SetYesNoLabels( _( "Restore" ), _( "Discard" ) );
 
-        if( dlg.ShowModal() == wxID_YES )
+        const int answer = dlg.ShowModal();
+
+        if( answer == wxID_YES )
         {
             // The dialog above is the confirmation, skip RestoreCommit's own prompt.
             if( Kiway().LocalHistory().RestoreCommit( Prj().GetProjectPath(), head, this, false ) )
                 reloadProjectSettings();
         }
-        else
+        else if( answer == wxID_NO )
         {
             // User declined; commit on-disk state and tag unconditionally so Last_Save anchors
             // at HEAD even if no new commit was needed.

@@ -554,7 +554,7 @@ void PANEL_PACKAGES_VIEW::OnDownloadVersionClicked( wxCommandEvent& event [[mayb
                                     "does not match. Are you sure you want to keep this file?" ),
                                  _( "Keep downloaded file" ), wxICON_EXCLAMATION | wxYES_NO,
                                  wxGetTopLevelParent( this ) )
-                           == wxNO )
+                           != wxYES )
             {
                 wxRemoveFile( path );
             }
@@ -605,7 +605,7 @@ void PANEL_PACKAGES_VIEW::OnVersionActionClicked( wxCommandEvent& event [[maybe_
         && wxMessageBox( _PRODUCT( "This package version is incompatible with your {product} version or "
                                    "platform. Are you sure you want to install it anyway?" ),
                          _( "Install package" ), wxICON_EXCLAMATION | wxYES_NO, wxGetTopLevelParent( this ) )
-                   == wxNO )
+                   != wxYES )
     {
         return;
     }

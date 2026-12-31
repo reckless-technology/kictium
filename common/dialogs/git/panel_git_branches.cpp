@@ -406,6 +406,7 @@ void PANEL_GIT_BRANCHES::onDeleteBranch()
                 wxRichMessageDialog confirm( this, question, _( "Delete Branch" ),
                                              wxYES_NO | wxNO_DEFAULT | wxICON_WARNING | wxCENTER );
                 confirm.SetYesNoLabels( _( "&Delete" ), _( "Cancel" ) );
+                confirm.SetEscapeId( wxID_NO );
 
                 if( confirm.ShowModal() != wxID_YES || !m_dialog->SessionStillCurrent() )
                     return;
@@ -499,6 +500,7 @@ void PANEL_GIT_BRANCHES::onForcePush( bool aRetriedAfterTrust )
                                           outcome->branch ),
                         _( "Force Push" ), wxYES_NO | wxNO_DEFAULT | wxICON_WARNING | wxCENTER );
                 confirm.SetYesNoLabels( _( "Force &Push" ), _( "Cancel" ) );
+                confirm.SetEscapeId( wxID_NO );
 
                 if( confirm.ShowModal() != wxID_YES || !m_dialog->SessionStillCurrent() )
                     return;

@@ -1464,16 +1464,15 @@ void SYMBOL_EDIT_FRAME::updateInfoBar()
 
                                          KIDIALOG errorDlg( this, msg, _( "Select type of item to save" ),
                                                             wxYES_NO | wxCANCEL | wxICON_QUESTION );
-                                         // These buttons are in a weird order(?)
-                                         errorDlg.SetYesNoCancelLabels( _( "Copy symbol" ), _( "Cancel" ),
-                                                                        _( "Copy library" ) );
+                                         errorDlg.SetYesNoCancelLabels( _( "Copy symbol" ), _( "Copy library" ),
+                                                                        _( "Cancel" ) );
 
                                          int choice = errorDlg.ShowModal();
 
                                          switch( choice )
                                          {
                                          case wxID_YES: SaveSymbolCopyAs( true ); break;
-                                         case wxID_CANCEL: SaveLibraryAs(); break;
+                                         case wxID_NO: SaveLibraryAs(); break;
                                          default: return;
                                          }
 

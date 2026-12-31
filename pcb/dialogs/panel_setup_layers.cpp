@@ -1105,7 +1105,7 @@ bool PANEL_SETUP_LAYERS::CheckCopperLayerCount( BOARD* aWorkingBoard, BOARD* aIm
         wxMessageDialog dlg( topLevelParent, msg, _( "Inner Layers to Be Deleted" ),
                              wxICON_WARNING | wxSTAY_ON_TOP | wxYES | wxNO | wxNO_DEFAULT );
 
-        if( wxID_ANY == dlg.ShowModal() )
+        if( dlg.ShowModal() != wxID_YES )
             okToDeleteCopperLayers = false;
     }
 
