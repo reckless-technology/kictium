@@ -407,6 +407,13 @@ private:
 };
 
 /**
+ * Length of the quoted string literal at @p aPos in @p aText, or 0 if none starts there.
+ *
+ * The quote can be an inch unit instead, so the one in `@{1"}` does not start a string.
+ */
+KICOMMON_API size_t ExpressionStringLiteralLength( const wxString& aText, size_t aPos );
+
+/**
  * @brief NUMERIC_EVALUATOR compatible wrapper around EXPRESSION_EVALUATOR
  *
  * This class provides a drop-in replacement for NUMERIC_EVALUATOR that uses
