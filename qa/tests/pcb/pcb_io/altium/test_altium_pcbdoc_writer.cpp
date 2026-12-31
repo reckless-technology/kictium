@@ -41,11 +41,12 @@
 
 #include "altium_authored_reference.h"
 
-#include <drc/drc_engine.h>
 #include <board.h>
 #include <board_design_settings.h>
 #include <component_classes/component_class.h>
 #include <component_classes/component_class_manager.h>
+#include <drc/drc_engine.h>
+#include <drc/drc_rule.h>
 #include <footprint.h>
 #include <geometry/shape_arc.h>
 #include <geometry/shape_compound.h>
@@ -2686,10 +2687,295 @@ BOOST_AUTO_TEST_CASE( CommentedRulesAreNotWrittenAndTheRestIsNamed )
 }
 
 
+namespace
+{
+
+/// A board whose items the custom rules tell apart: two transistors of one footprint, a resistor, tracks on three nets
+/// and a via, with a net class of its own and no smallest sizes, as a board imported from Altium has none that its rules
+/// do not ask for
+std::unique_ptr<BOARD> ruleBoard()
+{
+    std::unique_ptr<BOARD> board = std::make_unique<BOARD>();
+    board->SetCopperLayerCount( 2 );
+
+    NETINFO_ITEM* vcc = addNet( *board, wxS( "VCC" ) );
+    NETINFO_ITEM* gnd = addNet( *board, wxS( "GND" ) );
+    NETINFO_ITEM* signal = addNet( *board, wxS( "SIG" ) );
+
+    BOARD_DESIGN_SETTINGS& settings = board->GetDesignSettings();
+    settings.m_MinClearance = 0;
+    settings.m_TrackMinWidth = 100000;
+    settings.m_ViasMinSize = 400000;
+    settings.m_MinThroughDrill = 200000;
+
+    std::shared_ptr<NET_SETTINGS> netSettings = settings.m_NetSettings;
+    std::shared_ptr<NETCLASS>     power = std::make_shared<NETCLASS>( wxS( "Power" ), false );
+    power->SetClearance( 300000 );
+    netSettings->SetNetclass( wxS( "Power" ), power );
+    netSettings->SetNetclassPatternAssignment( wxS( "VCC" ), wxS( "Power" ) );
+    netSettings->SetNetclassPatternAssignment( wxS( "GND" ), wxS( "Power" ) );
+    netSettings->RecomputeEffectiveNetclasses();
+
+    for( NETINFO_ITEM* net : { vcc, gnd, signal } )
+        net->SetNetClass( netSettings->GetEffectiveNetClass( net->GetNetname() ) );
+
+    auto part = [&]( const wxString& aReference, const wxString& aName, int aX, NETINFO_ITEM* aFirst,
+                     NETINFO_ITEM* aSecond )
+    {
+        FOOTPRINT* footprint = addFootprint( *board, aReference, aName, VECTOR2I( aX, 5 * MM ) );
+        addPad( *footprint, wxS( "1" ), VECTOR2I( aX, 5 * MM ), PAD_ATTRIB::SMD, PAD_SHAPE::RECTANGLE,
+                VECTOR2I( 500000, 500000 ), aFirst );
+        addPad( *footprint, wxS( "2" ), VECTOR2I( aX, 6 * MM ), PAD_ATTRIB::SMD, PAD_SHAPE::RECTANGLE,
+                VECTOR2I( 500000, 500000 ), aSecond );
+    };
+
+    part( wxS( "Q1" ), wxS( "TO92" ), 5 * MM, vcc, signal );
+    part( wxS( "Q2" ), wxS( "TO92" ), 10 * MM, gnd, signal );
+    part( wxS( "R1" ), wxS( "R_0603" ), 15 * MM, vcc, gnd );
+
+    int length = 1 * MM;
+
+    for( NETINFO_ITEM* net : { vcc, gnd, signal } )
+    {
+        PCB_TRACK* track = new PCB_TRACK( board.get() );
+        track->SetLayer( F_Cu );
+        track->SetStart( VECTOR2I( 2 * MM, 10 * MM + length ) );
+        track->SetEnd( VECTOR2I( 2 * MM + length, 10 * MM + length ) );
+        track->SetWidth( 250000 );
+        track->SetNet( net );
+        board->Add( track );
+        length += 1 * MM;
+    }
+
+    PCB_VIA* via = new PCB_VIA( board.get() );
+    via->SetPosition( VECTOR2I( 25 * MM, 12 * MM ) );
+    via->SetWidth( PADSTACK::ALL_LAYERS, 600000 );
+    via->SetDrill( 300000 );
+    via->SetLayerPair( F_Cu, B_Cu );
+    via->SetNet( signal );
+    board->Add( via );
+
+    ZONE* zone = new ZONE( board.get() );
+    zone->SetLayer( B_Cu );
+    zone->SetNet( gnd );
+
+    for( const VECTOR2I& corner :
+         { VECTOR2I( 0, 0 ), VECTOR2I( 30 * MM, 0 ), VECTOR2I( 30 * MM, 20 * MM ), VECTOR2I( 0, 20 * MM ) } )
+    {
+        zone->AppendCorner( corner, -1 );
+    }
+
+    board->Add( zone );
+
+    for( const auto& [from, to] : std::vector<std::pair<VECTOR2I, VECTOR2I>>{ { { 0, 0 }, { 30 * MM, 0 } },
+                                                                              { { 30 * MM, 0 }, { 30 * MM, 20 * MM } },
+                                                                              { { 30 * MM, 20 * MM }, { 0, 20 * MM } },
+                                                                              { { 0, 20 * MM }, { 0, 0 } } } )
+    {
+        PCB_SHAPE* edge = new PCB_SHAPE( board.get(), SHAPE_T::SEGMENT );
+        edge->SetLayer( Edge_Cuts );
+        edge->SetStart( from );
+        edge->SetEnd( to );
+        board->Add( edge );
+    }
+
+    return board;
+}
+
+
+/// The items of a board by names that are the same before and after a round trip
+std::map<std::string, BOARD_ITEM*> namedItems( BOARD& aBoard )
+{
+    std::map<std::string, BOARD_ITEM*> items;
+
+    for( FOOTPRINT* footprint : aBoard.Footprints() )
+    {
+        for( PAD* pad : footprint->Pads() )
+            items[std::string( ( footprint->GetReference() + wxS( "-" ) + pad->GetNumber() ).utf8_str() )] = pad;
+    }
+
+    for( PCB_TRACK* track : aBoard.Tracks() )
+    {
+        const std::string what = track->Type() == PCB_VIA_T ? "via " : "track ";
+        items[what + std::string( track->GetNetname().utf8_str() )] = track;
+    }
+
+    for( ZONE* zone : aBoard.Zones() )
+        items["zone " + std::string( zone->GetNetname().utf8_str() )] = zone;
+
+    return items;
+}
+
+
+/// What DRC holds each item, and each pair of them, to under the rules in \a aRules
+std::map<std::string, int> appliedRules( BOARD& aBoard, const std::string& aRules,
+                                         const std::vector<DRC_CONSTRAINT_T>& aTypes )
+{
+    const wxFileName path( wxFileName::GetTempDir(), wxS( "kictium_rules_applied.kicad_dru" ) );
+
+    FILE* out = wxFopen( path.GetFullPath(), wxS( "wb" ) );
+    BOOST_REQUIRE( out );
+    fwrite( aRules.data(), 1, aRules.size(), out );
+    fclose( out );
+
+    aBoard.BuildConnectivity();
+    DRC_ENGINE engine( &aBoard, &aBoard.GetDesignSettings() );
+    engine.InitEngine( path );
+    wxRemoveFile( path.GetFullPath() );
+
+    const std::map<std::string, BOARD_ITEM*> items = namedItems( aBoard );
+    std::map<std::string, int>               applied;
+
+    auto value = [&]( const DRC_CONSTRAINT& aConstraint, const std::string& aKey )
+    {
+        const MINOPTMAX<int>& v = aConstraint.GetValue();
+
+        if( aConstraint.m_Type == ZONE_CONNECTION_CONSTRAINT )
+            applied[aKey] = static_cast<int>( aConstraint.m_ZoneConnection );
+        else if( aConstraint.m_Type == THERMAL_SPOKE_WIDTH_CONSTRAINT )
+            applied[aKey] = v.HasOpt() ? v.Opt() : -1;
+        else
+        {
+            applied[aKey + " min"] = v.HasMin() ? v.Min() : 0;
+
+            // Altium has no smallest or largest where the board has none: the file writes its largest value for none
+            if( v.HasMax() && v.Max() < 200 * MM )
+                applied[aKey + " max"] = v.Max();
+        }
+    };
+
+    for( DRC_CONSTRAINT_T type : aTypes )
+    {
+        const bool isUnary =
+                type == TRACK_WIDTH_CONSTRAINT || type == VIA_DIAMETER_CONSTRAINT || type == HOLE_SIZE_CONSTRAINT;
+
+        for( const auto& [name, item] : items )
+        {
+            const std::string key = std::to_string( type ) + " " + name;
+
+            if( isUnary )
+            {
+                const bool isTrack = name.rfind( "track", 0 ) == 0;
+                const bool isVia = name.rfind( "via", 0 ) == 0;
+
+                if( type == TRACK_WIDTH_CONSTRAINT ? isTrack : isVia )
+                    value( engine.EvalRules( type, item, nullptr, item->GetLayer() ), key );
+
+                continue;
+            }
+
+            for( const auto& [otherName, other] : items )
+            {
+                if( name < otherName )
+                    value( engine.EvalRules( type, item, other, F_Cu ), key + " / " + otherName );
+            }
+        }
+    }
+
+    return applied;
+}
+
+
+/// Checks that the rules apply to the same items of \a aBoard after a round trip through the Altium writer and importer
+void checkRulesSurvive( BOARD& aBoard, const std::string& aRules, const std::vector<DRC_CONSTRAINT_T>& aTypes )
+{
+    const std::map<std::string, int> before = appliedRules( aBoard, aRules, aTypes );
+
+    const wxFileName path = tempBoard( wxS( "kictium_pcbdoc_rulestrip" ) );
+    aBoard.SetFileName( path.GetFullPath() );
+
+    wxFileName rulesPath( path );
+    rulesPath.SetExt( wxS( "kicad_dru" ) );
+
+    FILE* out = wxFopen( rulesPath.GetFullPath(), wxS( "wb" ) );
+    BOOST_REQUIRE( out );
+    fwrite( aRules.data(), 1, aRules.size(), out );
+    fclose( out );
+
+    ALTIUM_PCBDOC_WRITER writer;
+    writer.Write( path.GetFullPath(), aBoard );
+    wxRemoveFile( rulesPath.GetFullPath() );
+
+    for( const auto& [reason, count] : writer.GetLosses() )
+        BOOST_CHECK_MESSAGE( !reason.Contains( wxS( "custom" ) ), reason );
+
+    PCB_IO_ALTIUM_DESIGNER plugin;
+    std::unique_ptr<BOARD> back = plugin.LoadBoard( path.GetFullPath(), nullptr );
+    wxRemoveFile( path.GetFullPath() );
+    BOOST_REQUIRE( back );
+
+    const std::map<std::string, int> after =
+            appliedRules( *back, std::string( plugin.GetImportedDesignRules().utf8_str() ), aTypes );
+
+    BOOST_REQUIRE_GT( before.size(), 10u );
+
+    for( const auto& [key, expected] : before )
+    {
+        BOOST_TEST_CONTEXT( key )
+        {
+            auto found = after.find( key );
+            BOOST_REQUIRE( found != after.end() );
+            BOOST_CHECK_LE( std::abs( found->second - expected ), LENGTH_TOLERANCE );
+        }
+    }
+}
+
+} // namespace
+
+
+/// A scoped clearance of each kind the importer writes, with the higher priority last in the file, goes to Altium and
+/// back and applies to the same pairs
+BOOST_AUTO_TEST_CASE( ScopedClearancesSurviveTheRoundTrip )
+{
+    std::unique_ptr<BOARD> board = ruleBoard();
+
+    const std::string rules =
+            "(version 1)\n"
+            "(rule \"net\" (constraint clearance (min 0.5mm)) (condition \"A.NetName == 'SIG'\"))\n"
+            "(rule \"class\" (constraint clearance (min 0.4mm)) (condition \"A.hasNetclass('Power')\"))\n"
+            "(rule \"footprint\" (constraint clearance (min 0.1mm))\n"
+            "  (condition \"A.Library_Link == '*:TO92' && B.Library_Link == '*:TO92'\"))\n"
+            "(rule \"part and type\" (constraint clearance (min 0.15mm))\n"
+            "  (condition \"A.Reference == 'R1' && A.Type == 'Pad'\"))\n"
+            "(rule \"not\" (constraint clearance (min 0.25mm))\n"
+            "  (condition \"A.Type == 'Track' && !(A.NetName == 'SIG') && B.Type == 'Via'\"))\n"
+            "(rule \"either\" (constraint clearance (min 0.35mm))\n"
+            "  (condition \"(A.Reference == 'Q2' || A.NetName == 'VCC') && B.Type == 'Zone'\"))\n"
+            "(rule \"star\" (constraint clearance (min -1mm))\n"
+            "  (condition \"A.Reference == 'Q1' && B.Reference == 'Q1'\"))\n";
+
+    checkRulesSurvive( *board, rules, { CLEARANCE_CONSTRAINT } );
+
+    const RULES_WRITTEN written = rulesWritten( *board, rules );
+
+    std::vector<std::string> scopes;
+
+    for( const auto& record : written.Of( "Clearance" ) )
+        scopes.push_back( record.at( "SCOPE1EXPRESSION" ) + " | " + record.at( "SCOPE2EXPRESSION" ) );
+
+    // The highest priority, the last of the file, comes first; the general rules and net classes after
+    const std::vector<std::string> expected = {
+        "InComponent('Q2') Or InNet('VCC') | InPolygon",
+        "(IsTrack Or IsArc) And Not InNet('SIG') | IsVia",
+        "InComponent('R1') And IsPad | All",
+        "HasFootprint('TO92') | HasFootprint('TO92')",
+        "InNetClass('Power') | All",
+        "InNet('SIG') | All",
+        "InPolygon | All",
+        "All | All",
+    };
+    BOOST_CHECK_EQUAL_COLLECTIONS( scopes.begin(), scopes.end(), expected.begin(), expected.end() );
+
+    BOOST_REQUIRE_EQUAL( written.Of( "ShortCircuit" ).size(), 1u );
+    BOOST_CHECK_EQUAL( written.Of( "ShortCircuit" )[0].at( "SCOPE1EXPRESSION" ), "InComponent('Q1')" );
+    BOOST_CHECK_EQUAL( written.Of( "ShortCircuit" )[0].at( "ALLOWED" ), "TRUE" );
+}
+
+
 /// A rule DRC ignores is named, and the file's other rules are written; of a file DRC cannot parse, none are
 BOOST_AUTO_TEST_CASE( BadRulesAreTreatedAsDrcTreatsThem )
 {
-    std::unique_ptr<BOARD> board = syntheticBoard();
+    std::unique_ptr<BOARD> board = ruleBoard();
 
     const RULES_WRITTEN written = rulesWritten(
             *board, "(version 1)\n(rule \"good\" (constraint clearance (min 0.7mm)))\n"
@@ -2723,6 +3009,123 @@ BOOST_AUTO_TEST_CASE( BadRulesAreTreatedAsDrcTreatsThem )
 
     for( const auto& record : unread.Of( "Clearance" ) )
         BOOST_CHECK_NE( record.at( "GAP" ), written.Of( "Clearance" ).front().at( "GAP" ) );
+}
+
+
+/// A scope longer than the 255 characters of a short string is written whole
+BOOST_AUTO_TEST_CASE( ALongScopeIsNotCut )
+{
+    std::unique_ptr<BOARD> board = ruleBoard();
+
+    std::string condition;
+
+    for( int i = 0; i < 30; i++ )
+        condition += ( i ? " || " : "" ) + std::string( "A.Reference == 'PART" ) + std::to_string( i ) + "'";
+
+    const RULES_WRITTEN written =
+            rulesWritten( *board, "(version 1)\n(rule \"many\" (constraint clearance (min 0.2mm))\n"
+                                  "  (condition \""
+                                          + condition + "\"))\n" );
+    const std::string scope = written.Of( "Clearance" ).front().at( "SCOPE1EXPRESSION" );
+
+    BOOST_CHECK_GT( scope.size(), 500u );
+    BOOST_CHECK( scope.ends_with( "InComponent('PART29')" ) );
+}
+
+
+/// Each rule's scope names a class of its own pads, whatever the rules are called
+BOOST_AUTO_TEST_CASE( PadClassesKeepTheirOwnPads )
+{
+    std::unique_ptr<BOARD>        board = ruleBoard();
+    std::shared_ptr<NET_SETTINGS> netSettings = board->GetDesignSettings().m_NetSettings;
+
+    // A net class with the name a pad class of the rule "z" would take
+    std::shared_ptr<NETCLASS> taken = std::make_shared<NETCLASS>( wxS( "z pads" ), false );
+    taken->SetClearance( 300000 );
+    netSettings->SetNetclass( wxS( "z pads" ), taken );
+    netSettings->SetNetclassPatternAssignment( wxS( "SIG" ), wxS( "z pads" ) );
+    netSettings->RecomputeEffectiveNetclasses();
+
+    for( NETINFO_ITEM* net : board->GetNetInfo() )
+        net->SetNetClass( netSettings->GetEffectiveNetClass( net->GetNetname() ) );
+
+    const std::vector<std::pair<std::string, std::string>> rules = {
+        { "x", "R1-1" }, { "x", "R1-2" }, { "y*", "Q1-1" }, { "y?", "Q1-2" }, { "z", "Q2-1" }
+    };
+    std::string text = "(version 1)\n";
+
+    for( size_t i = 0; i < rules.size(); i++ )
+    {
+        const std::string& pad = rules[i].second;
+        text += "(rule \"" + rules[i].first + "\" (constraint clearance (min " + std::to_string( i + 1 )
+                + "mm))\n  (condition \"A.Reference == '" + pad.substr( 0, 2 ) + "' && A.Pad_Number == '"
+                + pad.substr( 3 ) + "'\"))\n";
+    }
+
+    const RULES_WRITTEN written = rulesWritten( *board, text );
+    int                 found = 0;
+
+    for( const auto& record : written.Of( "Clearance" ) )
+    {
+        const std::string scope = record.at( "SCOPE1EXPRESSION" );
+
+        if( !scope.starts_with( "InPadClass('" ) )
+            continue;
+
+        const wxString name = wxString::FromUTF8( scope.substr( 12, scope.size() - 14 ) );
+        const size_t   rule = std::lround( std::stod( record.at( "GAP" ) ) * 0.0254 ) - 1;
+        int            classes = 0;
+
+        BOOST_CHECK( name != wxS( "z pads" ) );
+
+        for( const auto& [className, members] : written.padClasses )
+        {
+            if( className == name )
+            {
+                classes++;
+                BOOST_REQUIRE_EQUAL( members.size(), 1u );
+                BOOST_CHECK_EQUAL( members.front().ToStdString(), rules.at( rule ).second );
+            }
+        }
+
+        BOOST_CHECK_EQUAL( classes, 1 );
+        found++;
+    }
+
+    BOOST_CHECK_EQUAL( found, 5 );
+}
+
+
+/// A physical clearance is written for every pair, or for one net's own, only where the custom rules allow it
+BOOST_AUTO_TEST_CASE( APhysicalClearanceRespectsTheCustomClearances )
+{
+    std::unique_ptr<BOARD> board = ruleBoard();
+
+    auto rule = []( const std::string& aName, const std::string& aKind, const std::string& aValue )
+    {
+        return "(rule \"" + aName + "\" (constraint " + aKind + " (min " + aValue
+               + "mm)) (condition \"A.NetName == 'SIG'\"))\n";
+    };
+
+    // Above a larger clearance it would win in Altium over what DRC holds
+    RULES_WRITTEN written = rulesWritten( *board, "(version 1)\n" + rule( "large", "clearance", "0.5" )
+                                                          + rule( "body", "physical_clearance", "0.3" ) );
+    BOOST_CHECK_EQUAL( written.Lost( ALTIUM_PCB_LOSS::CUSTOM_RULE_VALUE, wxS( "body" ) ), 1 );
+
+    // And kept to one net's own pairs it would be gone for a smaller clearance's
+    written = rulesWritten( *board, "(version 1)\n" + rule( "small", "clearance", "0.05" )
+                                            + rule( "body", "physical_clearance", "0.1" ) );
+    BOOST_CHECK_EQUAL( written.Lost( ALTIUM_PCB_LOSS::CUSTOM_RULE_VALUE, wxS( "body" ) ), 1 );
+
+    // Under a larger clearance, which Altium tries first, and over every smaller one it holds for every pair
+    written = rulesWritten( *board, "(version 1)\n" + rule( "body", "physical_clearance", "0.5" )
+                                            + rule( "large", "clearance", "0.6" ) );
+    int anyNet = 0;
+
+    for( const auto& record : written.Of( "Clearance" ) )
+        anyNet += record.at( "NETSCOPE" ) == "AnyNet";
+
+    BOOST_CHECK_EQUAL( anyNet, 1 );
 }
 
 

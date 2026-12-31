@@ -828,6 +828,7 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
     std::shared_ptr<NET_SETTINGS> netSettings = settings.m_NetSettings;
 
     std::vector<std::pair<std::string, std::shared_ptr<NETCLASS>>> namedClasses; // the classes with rules of their own
+    std::set<wxString>                                             componentClassNames;
 
     {
         CLASS_RECORD everyNet;
@@ -904,6 +905,9 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
             }
         }
 
+        for( const auto& [name, members] : componentClasses )
+            componentClassNames.insert( name );
+
         if( !componentClasses.empty() )
         {
             CLASS_RECORD everyComponent;
@@ -928,6 +932,8 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
 
     // The design rules: what the reader turns back into the board's minimums and net classes
     RULE_RECORDS rules;
+
+    std::set<std::tuple<std::string, std::string, std::string>> customScopes;
 
     {
         constexpr int NO_LIMIT = 254000000; // 10000 mil: Altium rules want a limit, KiCad has none
@@ -957,7 +963,53 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
 
         // The board's custom rules come first, so that they win, and the general rules and net classes after them
         {
-            const CUSTOM_RULES custom = customRules( aBoard );
+            CUSTOM_RULE_CONTEXT context;
+            context.otherClearances = { clearance };
+
+            if( zoneClearance > 0 )
+                context.otherClearances.push_back( zoneClearance );
+
+            for( const NETINFO_ITEM* net : aBoard.GetNetInfo() )
+            {
+                if( auto found = netIndex.find( net->GetNetCode() ); found != netIndex.end() && found->second >= 0 )
+                    context.nets[net->GetNetname().Lower()] = netNames[found->second];
+            }
+
+            for( const auto& [name, netclass] : namedClasses )
+            {
+                const wxString text = wxString::FromUTF8( name );
+                context.netClasses[text.Lower()] = text;
+
+                if( netclass->HasClearance() )
+                    context.otherClearances.push_back( netclass->GetClearance() );
+            }
+
+            for( const auto& [footprint, index] : componentFootprints )
+            {
+                const LIB_ID&    id = footprint->GetFPID();
+                const wxString   name = id.GetLibItemName().wx_str();
+                FOOTPRINT_NAMES& names = context.footprints[name.Lower()];
+                names.name = name;
+                names.libraries.insert( id.GetLibNickname().wx_str() );
+            }
+
+            for( const wxString& className : componentClassNames )
+                context.componentClasses[className.Lower()] = className;
+
+            const LSEQ copper = aBoard.GetEnabledLayers().CuStack();
+
+            for( size_t i = 0; i < copper.size() && i < copperNumbers.size(); i++ )
+            {
+                auto              found = stack.find( copperNumbers[i] );
+                const std::string name = found != stack.end() && !found->second.name.empty()
+                                                 ? found->second.name
+                                                 : defaultLayerName( copperNumbers[i] );
+
+                context.copperLayers[LSET::Name( copper[i] ).Lower()] = wxString::FromUTF8( name );
+                context.copperLayers[aBoard.GetLayerName( copper[i] ).Lower()] = wxString::FromUTF8( name );
+            }
+
+            const CUSTOM_RULES custom = customRules( aBoard, context );
 
             for( const auto& [reason, count] : custom.losses )
                 m_losses[reason] += count;
@@ -969,22 +1021,33 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
             }
 
             for( const CUSTOM_RECORD& record : custom.records )
+            {
                 rules.Add( record.kind, record.scope1, record.extra, record.netScope, true, record.scope2 );
+                customScopes.insert( { record.kind, record.scope1, record.scope2 } );
+            }
         }
+
+        // A general rule of the same scopes as a custom one could never apply, so it is not written a second time
+        auto addGeneral = [&]( const std::string& aKind, const std::string& aScope, const std::string& aExtra,
+                               const std::string& aNetScope = "AnyNet" )
+        {
+            if( customScopes.count( { aKind, aScope, "All" } ) == 0 )
+                rules.Add( aKind, aScope, aExtra, aNetScope );
+        };
 
         for( const auto& [name, netclass] : namedClasses )
         {
             if( netclass->HasClearance() )
-                rules.Add( "Clearance", scopeOf( name ), clearanceProperties( netclass->GetClearance() ),
-                           "DifferentNets" );
+                addGeneral( "Clearance", scopeOf( name ), clearanceProperties( netclass->GetClearance() ),
+                            "DifferentNets" );
         }
 
         // The clearance of a polygon is the one rule that names polygons: the most common of the zones' own, voted
         // above
         if( zoneClearance > 0 )
-            rules.Add( "Clearance", "InPolygon", clearanceProperties( zoneClearance ), "DifferentNets" );
+            addGeneral( "Clearance", "InPolygon", clearanceProperties( zoneClearance ), "DifferentNets" );
 
-        rules.Add( "Clearance", "All", clearanceProperties( clearance ), "DifferentNets" );
+        addGeneral( "Clearance", "All", clearanceProperties( clearance ), "DifferentNets" );
 
         auto widthProperties = [&]( int aMinimum, int aPreferred )
         {
@@ -996,13 +1059,13 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
         {
             if( netclass->HasTrackWidth() )
             {
-                rules.Add( "Width", scopeOf( name ),
-                           widthProperties( std::min( netclass->GetTrackWidth(), settings.m_TrackMinWidth ),
-                                            netclass->GetTrackWidth() ) );
+                addGeneral( "Width", scopeOf( name ),
+                            widthProperties( std::min( netclass->GetTrackWidth(), settings.m_TrackMinWidth ),
+                                             netclass->GetTrackWidth() ) );
             }
         }
 
-        rules.Add( "Width", "All", widthProperties( settings.m_TrackMinWidth, trackWidth ) );
+        addGeneral( "Width", "All", widthProperties( settings.m_TrackMinWidth, trackWidth ) );
 
         auto viaProperties = [&]( int aDiameter, int aDrill, int aMinimumDiameter, int aMinimumDrill )
         {
@@ -1019,20 +1082,20 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
                 const int diameter = netclass->GetViaDiameterOpt().value_or( viaDiameter );
                 const int drill = netclass->GetViaDrillOpt().value_or( viaDrill );
 
-                rules.Add( "RoutingVias", scopeOf( name ),
-                           viaProperties( diameter, drill, std::min( diameter, settings.m_ViasMinSize ),
-                                          std::min( drill, settings.m_MinThroughDrill ) ) );
+                addGeneral( "RoutingVias", scopeOf( name ),
+                            viaProperties( diameter, drill, std::min( diameter, settings.m_ViasMinSize ),
+                                           std::min( drill, settings.m_MinThroughDrill ) ) );
             }
         }
 
-        rules.Add( "RoutingVias", "All",
-                   viaProperties( viaDiameter, viaDrill, settings.m_ViasMinSize, settings.m_MinThroughDrill ) );
+        addGeneral( "RoutingVias", "All",
+                    viaProperties( viaDiameter, viaDrill, settings.m_ViasMinSize, settings.m_MinThroughDrill ) );
 
-        rules.Add( "HoleSize", "All",
-                   "|ABSOLUTEVALUES=TRUE|MAXLIMIT=" + milText( NO_LIMIT ) + "|MINLIMIT="
-                           + milText( settings.m_MinThroughDrill ) + "|MAXPERCENT=80.000|MINPERCENT=20.000" );
-        rules.Add( "HoleToHoleClearance", "All",
-                   "|GAP=" + milText( settings.m_HoleToHoleMin ) + "|ALLOWSTACKEDMICROVIAS=TRUE" );
+        addGeneral( "HoleSize", "All",
+                    "|ABSOLUTEVALUES=TRUE|MAXLIMIT=" + milText( NO_LIMIT ) + "|MINLIMIT="
+                            + milText( settings.m_MinThroughDrill ) + "|MAXPERCENT=80.000|MINPERCENT=20.000" );
+        addGeneral( "HoleToHoleClearance", "All",
+                    "|GAP=" + milText( settings.m_HoleToHoleMin ) + "|ALLOWSTACKEDMICROVIAS=TRUE" );
 
         // The checks the designs this was compared with switch off, which Altium switches on again when it fills in
         // the rules a file lacks: KiCad has no counterpart of any of the three
@@ -1072,11 +1135,11 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
         }
 
         // Altium switches this check on when a file has no rule; KiCad's own minimum is what the board keeps
-        rules.Add( "MinimumSolderMaskSliver", "All",
-                   "|MINSOLDERMASKWIDTH=" + milText( settings.m_SolderMaskMinWidth ) );
-        rules.Add( "SolderMaskExpansion", "All",
-                   "|EXPANSION=" + milText( settings.m_SolderMaskExpansion ) + "|ISTENTINGTOP=FALSE" );
-        rules.Add( "PasteMaskExpansion", "All", "|EXPANSION=" + milText( settings.m_SolderPasteMargin ) );
+        addGeneral( "MinimumSolderMaskSliver", "All",
+                    "|MINSOLDERMASKWIDTH=" + milText( settings.m_SolderMaskMinWidth ) );
+        addGeneral( "SolderMaskExpansion", "All",
+                    "|EXPANSION=" + milText( settings.m_SolderMaskExpansion ) + "|ISTENTINGTOP=FALSE" );
+        addGeneral( "PasteMaskExpansion", "All", "|EXPANSION=" + milText( settings.m_SolderPasteMargin ) );
 
         if( settings.m_SolderPasteMarginRatio != 0.0 )
             m_losses[AltiumPcbLossText( ALTIUM_PCB_LOSS::SOLDER_PASTE_MARGIN_RATIO )]++;
@@ -1116,11 +1179,11 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
 
             static const char* const styles[3] = { "Direct", "Relief", "NoConnect" };
 
-            rules.Add( "PolygonConnect", "All",
-                       std::string( "|CONNECTSTYLE=" ) + styles[common.connect]
-                               + "|RELIEFCONDUCTORWIDTH=" + milText( common.spoke )
-                               + "|RELIEFENTRIES=4|POLYGONRELIEFANGLE=90 Angle|AIRGAPWIDTH=" + milText( common.gap ) );
-            rules.Add( "PlaneClearance", "All", "|CLEARANCE=" + milText( clearance ) );
+            addGeneral( "PolygonConnect", "All",
+                        std::string( "|CONNECTSTYLE=" ) + styles[common.connect]
+                                + "|RELIEFCONDUCTORWIDTH=" + milText( common.spoke )
+                                + "|RELIEFENTRIES=4|POLYGONRELIEFANGLE=90 Angle|AIRGAPWIDTH=" + milText( common.gap ) );
+            addGeneral( "PlaneClearance", "All", "|CLEARANCE=" + milText( clearance ) );
         }
     }
 

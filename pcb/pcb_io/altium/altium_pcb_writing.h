@@ -161,6 +161,9 @@ std::string degreesText( double aDegrees );
 std::string delphiExponent( double aValue );
 
 
+/// As textProperty(), but a value of any length: a rule's scope names as many objects as the rule holds
+std::string longTextProperty( const std::string& aKey, const wxString& aValue );
+
 /// A text property, in the encodings the reader looks for: Latin-1 as it is, anything else as UTF-8
 std::string textProperty( const std::string& aKey, const wxString& aValue );
 

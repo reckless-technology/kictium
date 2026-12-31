@@ -34,6 +34,29 @@ class BOARD;
 namespace ALTIUM_PCB_WRITING
 {
 
+/// The footprints of one name the file holds, by the libraries they come from
+struct FOOTPRINT_NAMES
+{
+    wxString           name; ///< as the file writes it
+    std::set<wxString> libraries;
+};
+
+
+/// What the file being written holds, by which a condition can name it, and the board's values that fill in what a
+/// custom rule leaves out
+struct CUSTOM_RULE_CONTEXT
+{
+    // Each name as the file writes it, found by the name in lower case, which is how a condition compares
+    std::map<wxString, wxString>        nets;
+    std::map<wxString, wxString>        netClasses;
+    std::map<wxString, wxString>        componentClasses;
+    std::map<wxString, wxString>        copperLayers;
+    std::map<wxString, FOOTPRINT_NAMES> footprints;
+
+    std::vector<int> otherClearances; ///< the clearances of the net classes, zones and board
+};
+
+
 /// One record of Rules6
 struct CUSTOM_RECORD
 {
@@ -61,7 +84,7 @@ struct CUSTOM_RULES
  * order.  A rule, or one constraint of it, that Altium cannot say exactly is left out and counted in the losses: a rule
  * with a part of its condition missing would allow what the board forbids.
  */
-CUSTOM_RULES customRules( const BOARD& aBoard );
+CUSTOM_RULES customRules( const BOARD& aBoard, const CUSTOM_RULE_CONTEXT& aContext );
 
 } // namespace ALTIUM_PCB_WRITING
 

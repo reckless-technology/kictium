@@ -259,6 +259,22 @@ std::string textProperty( const std::string& aKey, const wxString& aValue )
 }
 
 
+std::string longTextProperty( const std::string& aKey, const wxString& aValue )
+{
+    wxString clean = aValue;
+    clean.Replace( wxS( "|" ), wxS( "_" ) );
+    clean.Replace( wxS( "\n" ), wxS( " " ) );
+    clean.Replace( wxS( "\r" ), wxS( " " ) );
+
+    bool isLossless = true;
+
+    if( isLatin1( clean ) )
+        return "|" + aKey + "=" + ALTIUM_WRITING::toLatin1( clean, isLossless );
+
+    return "|%UTF8%" + aKey + "=" + std::string( clean.utf8_str() );
+}
+
+
 std::string guidText( const std::string& aSeed )
 {
     uint8_t bytes[16];

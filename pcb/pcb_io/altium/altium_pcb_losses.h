@@ -81,6 +81,7 @@ enum class ALTIUM_PCB_LOSS
     CUSTOM_RULE_CONDITION,
     CUSTOM_RULE_ON_LAYERS,
     CUSTOM_RULE_IGNORED,
+    CUSTOM_RULE_VALUE,
     CUSTOM_RULE_REJECTED,
     COUNT ///< not a kind: the number of kinds
 };
@@ -164,6 +165,7 @@ inline wxString AltiumPcbLossText( ALTIUM_PCB_LOSS aKind )
     case ALTIUM_PCB_LOSS::CUSTOM_RULE_CONDITION: return wxS( "custom rule whose condition Altium cannot say" );
     case ALTIUM_PCB_LOSS::CUSTOM_RULE_ON_LAYERS: return wxS( "custom rule limited to layers" );
     case ALTIUM_PCB_LOSS::CUSTOM_RULE_IGNORED: return wxS( "custom rule whose violations are ignored" );
+    case ALTIUM_PCB_LOSS::CUSTOM_RULE_VALUE: return wxS( "custom rule whose value Altium cannot hold" );
     case ALTIUM_PCB_LOSS::CUSTOM_RULE_REJECTED: return wxS( "custom rule DRC ignores" );
     case ALTIUM_PCB_LOSS::COUNT: break;
     }
