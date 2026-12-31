@@ -33,6 +33,9 @@
 #include <pcb_view.h>
 #include <footprint.h>
 #include <pad.h>
+#include <pcb_shape.h>
+
+#include <optional>
 #include <gal/gal_display_options.h>
 #include <gal/graphics_abstraction_layer.h>
 
@@ -136,6 +139,11 @@ public:
 
     void DrawArc( const VECTOR2D&, double, const EDA_ANGLE&, const EDA_ANGLE& ) override { record(); }
 
+    void DrawSegmentChain( const SHAPE_LINE_CHAIN&, double ) override { m_chainStyle = { GetIsFill(), GetIsStroke() }; }
+
+    // Whether the last chain of segments was drawn filled, and whether stroked
+    std::optional<std::pair<bool, bool>> ChainStyle() const { return m_chainStyle; }
+
     // Mirrors the real backends, which rewrite the colour of every vertex in the group.
     void ChangeGroupColor( int aGroupNumber, const KIGFX::COLOR4D& aNewColor ) override
     {
@@ -167,11 +175,46 @@ private:
     }
 
     std::map<int, std::vector<KIGFX::COLOR4D>> m_groups;
+    std::optional<std::pair<bool, bool>>       m_chainStyle;
     int                                        m_nextGroup = 1;
     int                                        m_openGroup = -1;
 };
 
 } // namespace
+
+
+BOOST_AUTO_TEST_SUITE( PcbShapeFill )
+
+
+// A filled view draws an elliptical arc as a filled stroke, whatever the item drawn before it left set
+BOOST_AUTO_TEST_CASE( EllipticalArcFollowsTheGraphicsFillSetting )
+{
+    KIGFX::GAL_DISPLAY_OPTIONS options;
+    RECORDING_GAL              gal( options );
+    KIGFX::PCB_PAINTER         painter( &gal, FRAME_PCB_EDITOR );
+    BOARD                      board;
+
+    PCB_SHAPE* arc = new PCB_SHAPE( &board, SHAPE_T::ELLIPSE_ARC );
+    arc->SetLayer( F_SilkS );
+    arc->SetEllipseCenter( { 0, 0 } );
+    arc->SetEllipseMajorRadius( pcbIUScale.mmToIU( 4 ) );
+    arc->SetEllipseMinorRadius( pcbIUScale.mmToIU( 2 ) );
+    arc->SetEllipseStartAngle( ANGLE_0 );
+    arc->SetEllipseEndAngle( ANGLE_180 );
+    arc->SetWidth( pcbIUScale.mmToIU( 0.2 ) );
+    board.Add( arc );
+
+    gal.SetIsFill( false );
+    gal.SetIsStroke( true );
+    painter.Draw( arc, F_SilkS );
+
+    BOOST_REQUIRE( gal.ChainStyle().has_value() );
+    BOOST_CHECK( gal.ChainStyle()->first );
+    BOOST_CHECK( !gal.ChainStyle()->second );
+}
+
+
+BOOST_AUTO_TEST_SUITE_END()
 
 
 BOOST_AUTO_TEST_SUITE( PcbViaHoleRecolour )
