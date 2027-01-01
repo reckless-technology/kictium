@@ -943,6 +943,59 @@ BOOST_AUTO_TEST_CASE( AmbiguousSpellingInDirective )
 }
 
 
+// Dividers on nets whose names the netlist's replacements make one: "a b" and "a_b", say.  Each stays a net (#1335).
+BOOST_AUTO_TEST_CASE( NamesWhichTheReplacementsJoin )
+{
+    LOCALE_IO dummy;
+
+    TestNetlist( "space_underscore" );
+
+    // In the order of the dividers, by the names the netlist gives them.  The name which needs no replacement keeps
+    // it; the others are numbered in the order of the names they have on the schematic.
+    const std::vector<std::string> names = { "/a_b_2",  "/a_b",   "/c_d",    "/c_d_2", "/e_f_2", "/e_f_3",
+                                             "/e_f_6",  "/e_f_7", "/e_f_4",  "/e_f_5", "/e_f_8", "/e_f",
+                                             "/VOUT_2", "/VOUT",  "/_CLK_2", "/_CLK",  "/b_2",   "/b" };
+
+    for( size_t ii = 0; ii < names.size(); ++ii )
+    {
+        BOOST_TEST_CONTEXT( names[ii] )
+        {
+            TestOpPoint( 5.0 * ( ii + 1 ) / ( ii + 2 ), "V(" + names[ii] + ")" );
+        }
+    }
+
+    // The voltages which the schematic shows, by the names of its nets
+    LoadSchematic( SchematicQAPath( wxS( "space_underscore" ) ) );
+
+    NETLIST_EXPORTER_SPICE exporter( m_schematic.get(), nullptr );
+    WX_STRING_REPORTER     reporter;
+    STRING_FORMATTER       formatter;
+
+    BOOST_REQUIRE( exporter.DoWriteNetlist( wxEmptyString, 0, formatter, reporter ) );
+
+    BOOST_CHECK_EQUAL( exporter.SpiceNetName( wxS( "/a b" ) ), wxS( "/a_b_2" ) );
+    BOOST_CHECK_EQUAL( exporter.SpiceNetName( wxS( "/a_b" ) ), wxS( "/a_b" ) );
+
+    NGSPICE* ngspice = static_cast<NGSPICE*>( m_simulator.get() );
+
+    m_schematic->ClearOperatingPoints();
+    m_schematic->SetSimulationNetNames( exporter.GetNetNames() );
+
+    for( const std::string& vector : ngspice->AllVectors() )
+    {
+        const std::vector<double> value = ngspice->GetRealVector( vector, 1 );
+
+        BOOST_REQUIRE( !value.empty() );
+        m_schematic->SetOperatingPoint( wxString::FromUTF8( vector ), value[0] );
+    }
+
+    BOOST_CHECK_EQUAL( m_schematic->GetOperatingPoint( wxS( "/a b" ), 3, wxS( "V" ) ), wxS( "2.50V" ) );
+    BOOST_CHECK_EQUAL( m_schematic->GetOperatingPoint( wxS( "/a_b" ), 3, wxS( "V" ) ), wxS( "3.33V" ) );
+    BOOST_CHECK_EQUAL( m_schematic->GetOperatingPoint( wxS( "/V_{OUT}" ), 3, wxS( "V" ) ), wxS( "4.64V" ) );
+    BOOST_CHECK_EQUAL( m_schematic->GetOperatingPoint( wxS( "{slash}b" ), 3, wxS( "V" ) ), wxS( "4.72V" ) );
+}
+
+
 // A root sheet's label "/x" is "/root/x" in the netlist, as is the net of a sheet named "root" (#1325).  The second of
 // these is the global label "/root/x", and "//y" meets nothing, so stays "/root/y".
 BOOST_AUTO_TEST_CASE( RootLabelBeginningWithSlash )
@@ -956,9 +1009,18 @@ BOOST_AUTO_TEST_CASE( RootLabelBeginningWithSlash )
     TestOpPoint( 5.0 * 3 / 4, "V(/root/y)" );
 
     // The voltages which the schematic shows, by the names of its nets
+    LoadSchematic( SchematicQAPath( wxS( "root_label" ) ) );
+
+    NETLIST_EXPORTER_SPICE exporter( m_schematic.get(), nullptr );
+    WX_STRING_REPORTER     reporter;
+    STRING_FORMATTER       formatter;
+
+    BOOST_REQUIRE( exporter.DoWriteNetlist( wxEmptyString, 0, formatter, reporter ) );
+
     NGSPICE* ngspice = static_cast<NGSPICE*>( m_simulator.get() );
 
     m_schematic->ClearOperatingPoints();
+    m_schematic->SetSimulationNetNames( exporter.GetNetNames() );
 
     for( const std::string& vector : ngspice->AllVectors() )
     {
@@ -993,71 +1055,80 @@ BOOST_AUTO_TEST_CASE( SubcircuitPortsMeetTheirNets )
 {
     LOCALE_IO dummy;
 
-    LoadSchematic( SchematicQAPath( wxS( "subckt_ports" ) ) );
-
-    NETLIST_EXPORTER_SPICE_MODEL exporter( m_schematic.get(), nullptr );
-    WX_STRING_REPORTER           reporter;
-    STRING_FORMATTER             formatter;
-
-    BOOST_REQUIRE( exporter.DoWriteNetlist( wxEmptyString, 0, formatter, reporter ) );
-
-    // The voltage of each port's divider, by the name of its net
-    const std::map<std::string, double> expected = {
-        { "my_in", 5.0 / 2 }, { "out_A", 5.0 * 2 / 3 }, { "out_a", 5.0 * 3 / 4 }, { "x;y", 5.0 * 4 / 5 }
+    // The voltage of each port's divider, by the name of its net.  In the second, "a b" and "a_b" are two ports, and
+    // so are "c(d" and "c)d".  In the third, the root sheet and its sheet "amp" each have a port "in": the root's
+    // keeps that name, though "/amp/in" comes before "/in" in the alphabet (#1335).
+    const std::map<std::string, std::map<std::string, double>> projects = {
+        { "subckt_ports",
+          { { "my_in", 5.0 / 2 }, { "out_A", 5.0 * 2 / 3 }, { "out_a", 5.0 * 3 / 4 }, { "x;y", 5.0 * 4 / 5 } } },
+        { "space_ports",
+          { { "a_b_2", 5.0 / 2 }, { "a_b", 5.0 * 2 / 3 }, { "c_d", 5.0 * 3 / 4 }, { "c_d_2", 5.0 * 4 / 5 } } },
+        { "root_port", { { "in", 5.0 / 2 }, { "in_2", 5.0 * 2 / 3 } } }
     };
 
-    std::vector<std::string> ports;
-    std::string              subcircuit;
-    wxStringTokenizer        lines( wxString::FromUTF8( formatter.GetString() ), wxS( "\n" ), wxTOKEN_RET_EMPTY_ALL );
-
-    while( lines.HasMoreTokens() )
+    for( const auto& [project, expected] : projects )
     {
-        const wxString line = lines.GetNextToken();
-        wxString       name;
+        LoadSchematic( SchematicQAPath( wxString::FromUTF8( project ) ) );
 
-        if( line.StartsWith( wxS( "+ " ), &name ) )
-            ports.push_back( name.BeforeLast( ';' ).Trim( true ).Trim( false ).utf8_string() );
+        NETLIST_EXPORTER_SPICE_MODEL exporter( m_schematic.get(), nullptr );
+        WX_STRING_REPORTER           reporter;
+        STRING_FORMATTER             formatter;
 
-        if( line.StartsWith( wxS( ".subckt " ), &name ) )
-            subcircuit = name.utf8_string();
-    }
+        BOOST_REQUIRE( exporter.DoWriteNetlist( wxEmptyString, 0, formatter, reporter ) );
 
-    BOOST_REQUIRE_EQUAL( ports.size(), expected.size() );
+        std::vector<std::string> ports;
+        std::string              subcircuit;
+        wxStringTokenizer lines( wxString::FromUTF8( formatter.GetString() ), wxS( "\n" ), wxTOKEN_RET_EMPTY_ALL );
 
-    std::string netlist = ".title ports\n" + formatter.GetString() + "\nX1";
-
-    for( size_t ii = 0; ii < ports.size(); ++ii )
-        netlist += " p" + std::to_string( ii );
-
-    netlist += " " + subcircuit + "\n";
-
-    for( size_t ii = 0; ii < ports.size(); ++ii )
-        netlist += "R" + std::to_string( ii ) + " p" + std::to_string( ii ) + " 0 1e12\n";
-
-    netlist += ".op\n.end\n";
-
-    NGSPICE* ngspice = static_cast<NGSPICE*>( m_simulator.get() );
-
-    ngspice->SetReporter( &reporter );
-    ngspice->Clean();
-
-    const bool isLoaded = ngspice->LoadNetlist( netlist );
-
-    if( isLoaded )
-        ngspice->Command( "run" );
-
-    ngspice->SetReporter( nullptr );
-
-    BOOST_REQUIRE_MESSAGE( isLoaded, netlist );
-
-    for( size_t ii = 0; ii < ports.size(); ++ii )
-    {
-        const std::string name = SPICE_NAME_CODEC::Decode( ports[ii] );
-
-        BOOST_TEST_CONTEXT( "port " << name << "\n" << netlist )
+        while( lines.HasMoreTokens() )
         {
-            BOOST_REQUIRE( expected.contains( name ) );
-            TestOpPoint( expected.at( name ), "V(p" + std::to_string( ii ) + ")" );
+            const wxString line = lines.GetNextToken();
+            wxString       name;
+
+            if( line.StartsWith( wxS( "+ " ), &name ) )
+                ports.push_back( name.BeforeLast( ';' ).Trim( true ).Trim( false ).utf8_string() );
+
+            if( line.StartsWith( wxS( ".subckt " ), &name ) )
+                subcircuit = name.utf8_string();
+        }
+
+        BOOST_REQUIRE_EQUAL( ports.size(), expected.size() );
+
+        std::string netlist = ".title ports\n" + formatter.GetString() + "\nX1";
+
+        for( size_t ii = 0; ii < ports.size(); ++ii )
+            netlist += " p" + std::to_string( ii );
+
+        netlist += " " + subcircuit + "\n";
+
+        for( size_t ii = 0; ii < ports.size(); ++ii )
+            netlist += "R" + std::to_string( ii ) + " p" + std::to_string( ii ) + " 0 1e12\n";
+
+        netlist += ".op\n.end\n";
+
+        NGSPICE* ngspice = static_cast<NGSPICE*>( m_simulator.get() );
+
+        ngspice->SetReporter( &reporter );
+        ngspice->Clean();
+
+        const bool isLoaded = ngspice->LoadNetlist( netlist );
+
+        if( isLoaded )
+            ngspice->Command( "run" );
+
+        ngspice->SetReporter( nullptr );
+
+        BOOST_REQUIRE_MESSAGE( isLoaded, netlist );
+
+        for( size_t ii = 0; ii < ports.size(); ++ii )
+        {
+            const std::string name = SPICE_NAME_CODEC::Decode( ports[ii] );
+
+            BOOST_TEST_CONTEXT( "port " << name << "\n" << netlist )
+            {
+                BOOST_REQUIRE( expected.contains( name ) );
+                TestOpPoint( expected.at( name ), "V(p" + std::to_string( ii ) + ")" );
+            }
         }
     }
 }

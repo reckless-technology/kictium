@@ -46,9 +46,12 @@ private:
     {
         wxString         m_name;
         LABEL_FLAG_SHAPE m_dir;
+        bool             m_isTop;
     };
 
     void readPorts( unsigned aNetlistOptions );
+
+    bool isTopPort( const wxString& aNetName ) const override;
 
     std::map<wxString, PORT_INFO> m_ports;
 };

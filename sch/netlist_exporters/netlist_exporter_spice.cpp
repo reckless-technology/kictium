@@ -141,6 +141,7 @@ bool NETLIST_EXPORTER_SPICE::ReadSchematicAndLibraries( unsigned aNetlistOptions
     ReadDirectives( aNetlistOptions );
 
     m_nets.clear();
+    m_netNames.clear();
     m_items.clear();
     m_multiunitModels.clear();
     m_modelNameGenerator.Clear();
@@ -256,6 +257,92 @@ bool NETLIST_EXPORTER_SPICE::ReadSchematicAndLibraries( unsigned aNetlistOptions
 }
 
 
+void NETLIST_EXPORTER_SPICE::separateNets()
+{
+    // By the name in the netlist, the schematic's nets which have it
+    std::map<std::string, std::set<wxString>> sources;
+
+    for( const SPICE_ITEM& item : m_items )
+    {
+        for( size_t ii = 0; ii < item.pinSchematicNames.size(); ++ii )
+            sources[item.pinNetNames[ii]].insert( item.pinSchematicNames[ii] );
+    }
+
+    std::set<std::string> taken;
+
+    for( const wxString& net : m_nets )
+        taken.insert( SPICE_NAME_CODEC::FoldCase( net.utf8_string() ) );
+
+    std::map<wxString, std::string> netNames; // by the schematic's name, those which are not as ConvertToSpiceMarkup()
+
+    for( const auto& [netName, nets] : sources )
+    {
+        std::vector<wxString> ordered( nets.begin(), nets.end() );
+        const wxString        name = wxString::FromUTF8( netName );
+
+        // The top sheet's port keeps its name, which a symbol's pin assignment knows it by.  Then the net which needed
+        // no replacement does, and of those alike the one nearest the root: the schematic's names hold a "/" for each
+        // sheet, and "{slash}" for one in a label
+        std::ranges::stable_sort( ordered, {},
+                                  [&]( const wxString& aNet )
+                                  {
+                                      return std::tuple( !isTopPort( aNet ), aNet != name,
+                                                         UnescapeString( aNet ) != name,
+                                                         !UnescapeString( aNet ).EndsWith( name ), aNet.Freq( '/' ) );
+                                  } );
+
+        // All the names of the ground are one net
+        const bool isGround = name == wxS( "0" ) || name.IsSameAs( wxS( "gnd" ), false );
+        int        number = 1;
+
+        for( size_t ii = 0; ii < ordered.size(); ++ii )
+        {
+            std::string own = netName;
+
+            if( ii > 0 && !isGround )
+            {
+                do
+                {
+                    own = netName + "_" + std::to_string( ++number );
+                } while( !taken.insert( SPICE_NAME_CODEC::FoldCase( own ) ).second );
+
+                m_nets.insert( wxString::FromUTF8( own ) );
+            }
+
+            wxString converted = ordered[ii];
+            ConvertToSpiceMarkup( &converted );
+
+            if( converted.utf8_string() != own )
+                netNames[ordered[ii]] = own;
+        }
+    }
+
+    for( SPICE_ITEM& item : m_items )
+    {
+        for( size_t ii = 0; ii < item.pinSchematicNames.size(); ++ii )
+        {
+            if( auto it = netNames.find( item.pinSchematicNames[ii] ); it != netNames.end() )
+                item.pinNetNames[ii] = it->second;
+        }
+    }
+
+    for( const auto& [net, own] : netNames )
+        m_netNames[net] = wxString::FromUTF8( own );
+}
+
+
+wxString NETLIST_EXPORTER_SPICE::SpiceNetName( const wxString& aNetName ) const
+{
+    if( auto it = m_netNames.find( aNetName ); it != m_netNames.end() )
+        return it->second;
+
+    wxString netName = aNetName;
+    ConvertToSpiceMarkup( &netName );
+
+    return netName;
+}
+
+
 void NETLIST_EXPORTER_SPICE::nameNodes( REPORTER& aReporter )
 {
     // "//" opens a comment, so a root sheet's label "/x" goes to ngspice as "/root/x".  Where another net has that
@@ -278,6 +365,17 @@ void NETLIST_EXPORTER_SPICE::nameNodes( REPORTER& aReporter )
     for( const std::string& name : renamed )
         m_nets.insert( wxS( "/root/" ) + wxString::FromUTF8( name.substr( 2 ) ) );
 
+    for( SPICE_ITEM& item : m_items )
+    {
+        for( std::string& pinNetName : item.pinNetNames )
+        {
+            if( renamed.contains( pinNetName ) )
+                pinNetName = "/root/" + pinNetName.substr( 2 );
+        }
+    }
+
+    separateNets();
+
     std::set<std::string> names;
 
     for( const wxString& net : m_nets )
@@ -290,9 +388,6 @@ void NETLIST_EXPORTER_SPICE::nameNodes( REPORTER& aReporter )
     {
         for( std::string& pinNetName : item->pinNetNames )
         {
-            if( renamed.contains( pinNetName ) )
-                pinNetName = "/root/" + pinNetName.substr( 2 );
-
             if( auto it = spiceNames.find( pinNetName ); it != spiceNames.end() )
                 pinNetName = it->second;
         }
@@ -785,6 +880,7 @@ void NETLIST_EXPORTER_SPICE::readPinNetNames( SCH_SYMBOL& aSymbol [[maybe_unused
             netName = wxS( "//" ) + netName.Mid( 6 );
 
         aItem.pinNetNames.push_back( netName.utf8_string() );
+        aItem.pinSchematicNames.push_back( pinInfo.netName );
         m_nets.insert( netName );
     }
 }

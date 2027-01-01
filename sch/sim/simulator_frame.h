@@ -140,6 +140,11 @@ public:
     /// @return the schematic net names.
     const std::vector<wxString>& Netnames();
 
+    /**
+     * @return the netlist's name for the net which the schematic calls @p aNetName.
+     */
+    wxString SpiceNetName( const wxString& aNetName ) const;
+
     /// @return the component voltages, such as "V(R1)".
     std::vector<wxString> DeviceVoltages();
 

@@ -31,6 +31,7 @@ struct SPICE_ITEM
     std::string              refName;
     std::vector<std::string> pinNumbers;
     std::vector<std::string> pinNetNames;
+    std::vector<wxString>    pinSchematicNames; ///< the nets of pinNetNames, as the schematic names them
     std::string              baseModelName;
     std::string              modelName;
     const SIM_MODEL*         model = nullptr;

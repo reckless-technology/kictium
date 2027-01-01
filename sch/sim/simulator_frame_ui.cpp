@@ -5883,6 +5883,8 @@ void SIMULATOR_FRAME_UI::OnSimRefresh( bool aFinal )
 
             m_schematicFrame->Schematic().SetOperatingPoint( signal, val_list.at( 0 ) );
         }
+
+        m_schematicFrame->Schematic().SetSimulationNetNames( circuitModel()->GetNetNames() );
     }
     else if( simType == ST_PZ && aFinal )
     {
