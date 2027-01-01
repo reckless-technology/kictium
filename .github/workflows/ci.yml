@@ -265,7 +265,9 @@ jobs:
     name: ${{ (github.event_name == 'pull_request' || inputs.linux) && 'linux' || 'linux (left out)' }}
     needs: [ changes, linux-tests, linux-ui ]
     if: always() && (github.event_name == 'pull_request' || inputs.linux)
-    runs-on: [self-hosted, Linux, X64]
+    # On a Mac so it does not queue for a Linux machine (#1342): it checks nothing out, while `changes` does, and a
+    # checkout on a Mac would clean away the build tree the `macos` job keeps.
+    runs-on: [self-hosted, macOS, ARM64]
     timeout-minutes: 5
     steps:
       - name: Every Linux job passed
