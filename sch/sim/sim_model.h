@@ -369,7 +369,7 @@ public:
     void AddPin( const SIM_MODEL_PIN& aPin );
     void ClearPins();
 
-    int  FindModelPinIndex( const std::string& aSymbolPinNumber );
+    int  FindModelPinIndex( const wxString& aSymbolPinNumber );
     void AddParam( const PARAM::INFO& aInfo );
 
     DEVICE_INFO GetDeviceInfo() const { return DeviceInfo( GetDeviceType() ); }

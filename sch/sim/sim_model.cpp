@@ -404,8 +404,8 @@ SIM_MODEL::SPICE_INFO SIM_MODEL::SpiceInfo( TYPE aType )
 TYPE SIM_MODEL::ReadTypeFromFields( const std::vector<SCH_FIELD>& aFields, bool aResolve, int aDepth,
                                     REPORTER& aReporter )
 {
-    std::string deviceTypeFieldValue = GetFieldValue( &aFields, SIM_DEVICE_FIELD, aResolve, aDepth );
-    std::string typeFieldValue = GetFieldValue( &aFields, SIM_DEVICE_SUBTYPE_FIELD, aResolve, aDepth );
+    std::string deviceTypeFieldValue = GetFieldValue( &aFields, SIM_DEVICE_FIELD, aResolve, aDepth ).utf8_string();
+    std::string typeFieldValue = GetFieldValue( &aFields, SIM_DEVICE_SUBTYPE_FIELD, aResolve, aDepth ).utf8_string();
 
     if( !deviceTypeFieldValue.empty() )
     {
@@ -440,35 +440,21 @@ TYPE SIM_MODEL::ReadTypeFromFields( const std::vector<SCH_FIELD>& aFields, bool 
 }
 
 
-/**
- * The pin map field as the serializer reads it, in UTF-8 whatever the computer's character set (#1267).
- */
-static std::string pinMapFieldText( const std::vector<SCH_FIELD>* aFields, bool aResolve, int aDepth )
-{
-    const SCH_FIELD* field = aFields ? FindField( *aFields, SIM_PINS_FIELD ) : nullptr;
-
-    if( !field )
-        return "";
-
-    return ( aResolve ? field->GetShownText( INTERNAL, aDepth ) : field->GetText() ).utf8_string();
-}
-
-
 void SIM_MODEL::ReadDataFields( const std::vector<SCH_FIELD>* aFields, bool aResolve, int aDepth,
                                 std::span<const wxString> aPins )
 {
     bool diffMode = GetFieldValue( aFields, SIM_LIBRARY_IBIS::DIFF_FIELD, aResolve, aDepth ) == "1";
     SwitchSingleEndedDiff( diffMode );
 
-    m_serializer->ParseEnable( GetFieldValue( aFields, SIM_LEGACY_ENABLE_FIELD_V7, aResolve, aDepth ) );
+    m_serializer->ParseEnable( GetFieldValue( aFields, SIM_LEGACY_ENABLE_FIELD_V7, aResolve, aDepth ).utf8_string() );
 
     createPins( aPins );
-    m_serializer->ParsePins( pinMapFieldText( aFields, aResolve, aDepth ) );
+    m_serializer->ParsePins( GetFieldValue( aFields, SIM_PINS_FIELD, aResolve, aDepth ).utf8_string() );
 
-    std::string paramsField = GetFieldValue( aFields, SIM_PARAMS_FIELD, aResolve, aDepth );
+    std::string paramsField = GetFieldValue( aFields, SIM_PARAMS_FIELD, aResolve, aDepth ).utf8_string();
 
     if( !m_serializer->ParseParams( paramsField ) )
-        m_serializer->ParseValue( GetFieldValue( aFields, SIM_VALUE_FIELD, aResolve, aDepth ) );
+        m_serializer->ParseValue( GetFieldValue( aFields, SIM_VALUE_FIELD, aResolve, aDepth ).utf8_string() );
 }
 
 
@@ -493,20 +479,23 @@ void SIM_MODEL::WriteFields( std::vector<SCH_FIELD>& aFields, const SCH_SHEET_PA
             aFields.erase( aFields.begin() + ii );
     }
 
-    SetFieldValue( aFields, SIM_DEVICE_FIELD, m_serializer->GenerateDevice(), false, aSheetPath, aVariantName );
-    SetFieldValue( aFields, SIM_DEVICE_SUBTYPE_FIELD, m_serializer->GenerateDeviceSubtype(), false, aSheetPath,
+    SetFieldValue( aFields, SIM_DEVICE_FIELD, wxString::FromUTF8( m_serializer->GenerateDevice() ), false, aSheetPath,
                    aVariantName );
+    SetFieldValue( aFields, SIM_DEVICE_SUBTYPE_FIELD, wxString::FromUTF8( m_serializer->GenerateDeviceSubtype() ),
+                   false, aSheetPath, aVariantName );
 
-    SetFieldValue( aFields, SIM_LEGACY_ENABLE_FIELD_V7, m_serializer->GenerateEnable(), false, aSheetPath,
-                   aVariantName );
+    SetFieldValue( aFields, SIM_LEGACY_ENABLE_FIELD_V7, wxString::FromUTF8( m_serializer->GenerateEnable() ), false,
+                   aSheetPath, aVariantName );
 
     SetFieldValue( aFields, SIM_PINS_FIELD, wxString::FromUTF8( m_serializer->GeneratePins() ), false, aSheetPath,
                    aVariantName );
 
-    SetFieldValue( aFields, SIM_PARAMS_FIELD, m_serializer->GenerateParams(), false, aSheetPath, aVariantName );
+    SetFieldValue( aFields, SIM_PARAMS_FIELD, wxString::FromUTF8( m_serializer->GenerateParams() ), false, aSheetPath,
+                   aVariantName );
 
     if( IsStoredInValue() )
-        SetFieldValue( aFields, SIM_VALUE_FIELD, m_serializer->GenerateValue(), false, aSheetPath, aVariantName );
+        SetFieldValue( aFields, SIM_VALUE_FIELD, wxString::FromUTF8( m_serializer->GenerateValue() ), false, aSheetPath,
+                       aVariantName );
 }
 
 
@@ -653,17 +642,17 @@ std::unique_ptr<SIM_MODEL> SIM_MODEL::Create( const std::vector<SCH_FIELD>& aFie
         // Just because we can't parse it doesn't mean that a SPICE interpreter can't.  Fall
         // back to a raw spice code model.
 
-        std::string modelData = GetFieldValue( &aFields, SIM_PARAMS_FIELD, aResolve, aDepth );
+        std::string modelData = GetFieldValue( &aFields, SIM_PARAMS_FIELD, aResolve, aDepth ).utf8_string();
 
         if( modelData.empty() )
-            modelData = GetFieldValue( &aFields, SIM_VALUE_FIELD, aResolve, aDepth );
+            modelData = GetFieldValue( &aFields, SIM_VALUE_FIELD, aResolve, aDepth ).utf8_string();
 
         model = std::make_unique<SIM_MODEL_RAW_SPICE>( modelData );
 
         try
         {
             model->createPins( aPins );
-            model->m_serializer->ParsePins( pinMapFieldText( &aFields, aResolve, aDepth ) );
+            model->m_serializer->ParsePins( GetFieldValue( &aFields, SIM_PINS_FIELD, aResolve, aDepth ).utf8_string() );
         }
         catch( const IO_ERROR& err )
         {
@@ -693,7 +682,7 @@ void SIM_MODEL::ClearPins()
 }
 
 
-int SIM_MODEL::FindModelPinIndex( const std::string& aSymbolPinNumber )
+int SIM_MODEL::FindModelPinIndex( const wxString& aSymbolPinNumber )
 {
     for( int modelPinIndex = 0; modelPinIndex < GetPinCount(); ++modelPinIndex )
     {
@@ -965,7 +954,7 @@ void SIM_MODEL::createPins( std::span<const wxString> aSymbolPins )
 
     for( unsigned modelPinIndex = 0; modelPinIndex < pinNames.size(); ++modelPinIndex )
     {
-        wxString pinName = pinNames[modelPinIndex];
+        wxString pinName = wxString::FromUTF8( pinNames[modelPinIndex] );
         bool     optional = false;
 
         if( pinName.StartsWith( '<' ) && pinName.EndsWith( '>' ) )
@@ -976,7 +965,7 @@ void SIM_MODEL::createPins( std::span<const wxString> aSymbolPins )
 
         if( modelPinIndex < aSymbolPins.size() )
         {
-            AddPin( { pinNames.at( modelPinIndex ), aSymbolPins[modelPinIndex].ToStdString() } );
+            AddPin( { pinNames.at( modelPinIndex ), aSymbolPins[modelPinIndex] } );
         }
         else if( !optional )
         {
@@ -1078,6 +1067,15 @@ bool SIM_MODEL::InferSimModel( const wxString& aPrefix, std::span<const wxString
     //
     // Or we could just say inferred values are locale-independent, with "." used as a decimal
     // separator and "," used as a thousands separator.  3,300uF works, but 3,3 does not.
+
+    // Text with the user's in it is joined here, not printed: on macOS a Printf goes through the character set of the
+    // locale and gives nothing at all for a letter which that cannot hold (#1288).
+
+    // The two pins of a passive part or a source, as + and -
+    auto twoPinMap = [&]()
+    {
+        return aPins[0] + wxS( "=+ " ) + aPins[1] + wxS( "=-" );
+    };
 
     auto convertNotation = [&]( const wxString& units ) -> wxString
     {
@@ -1213,7 +1211,7 @@ bool SIM_MODEL::InferSimModel( const wxString& aPrefix, std::span<const wxString
     *aDeviceType = GetFieldValue( aFields, SIM_DEVICE_FIELD, aResolve, aDepth );
     *aModelType = GetFieldValue( aFields, SIM_DEVICE_SUBTYPE_FIELD, aResolve, aDepth );
     *aModelParams = GetFieldValue( aFields, SIM_PARAMS_FIELD, aResolve, aDepth );
-    *aPinMap = wxString::FromUTF8( pinMapFieldText( aFields, aResolve, aDepth ) );
+    *aPinMap = GetFieldValue( aFields, SIM_PINS_FIELD, aResolve, aDepth );
 
     if( aPins.size() != 2 )
         return false;
@@ -1244,20 +1242,19 @@ bool SIM_MODEL::InferSimModel( const wxString& aPrefix, std::span<const wxString
 
                 if( valueMantissa.Contains( wxT( "." ) ) || valueFraction.IsEmpty() )
                 {
-                    aModelParams->Printf( wxT( "%s=\"%s%s\"" ), aPrefix.Left( 1 ).Lower(), std::move( valueMantissa ),
-                                          convertNotation( valueExponent ) );
+                    *aModelParams = aPrefix.Left( 1 ).Lower() + wxS( "=\"" ) + valueMantissa
+                                    + convertNotation( valueExponent ) + wxS( "\"" );
                 }
                 else
                 {
-                    aModelParams->Printf( wxT( "%s=\"%s.%s%s\"" ), aPrefix.Left( 1 ).Lower(),
-                                          std::move( valueMantissa ), std::move( valueFraction ),
-                                          convertNotation( valueExponent ) );
+                    *aModelParams = aPrefix.Left( 1 ).Lower() + wxS( "=\"" ) + valueMantissa + wxS( "." )
+                                    + valueFraction + convertNotation( valueExponent ) + wxS( "\"" );
                 }
             }
             else // Behavioral
             {
                 *aModelType = wxT( "=" );
-                aModelParams->Printf( wxT( "%s=\"%s\"" ), aPrefix.Left( 1 ).Lower(), std::move( value ) );
+                *aModelParams = aPrefix.Left( 1 ).Lower() + wxS( "=\"" ) + value + wxS( "\"" );
             }
         }
 
@@ -1265,7 +1262,7 @@ bool SIM_MODEL::InferSimModel( const wxString& aPrefix, std::span<const wxString
             *aDeviceType = aPrefix.Left( 1 );
 
         if( aPinMap->IsEmpty() )
-            aPinMap->Printf( wxT( "%s=+ %s=-" ), aPins[0], aPins[1] );
+            *aPinMap = twoPinMap();
 
         return true;
     }
@@ -1308,18 +1305,18 @@ bool SIM_MODEL::InferSimModel( const wxString& aPrefix, std::span<const wxString
 
                 if( valueMantissa.Contains( wxT( "." ) ) || valueFraction.IsEmpty() )
                 {
-                    aModelParams->Printf( wxT( "%s=\"%s%s\" %s" ), std::move( param ), std::move( valueMantissa ),
-                                          convertNotation( valueExponent ), *aModelParams );
+                    *aModelParams = param + wxS( "=\"" ) + valueMantissa + convertNotation( valueExponent )
+                                    + wxS( "\" " ) + *aModelParams;
                 }
                 else
                 {
-                    aModelParams->Printf( wxT( "%s=\"%s.%s%s\" %s" ), std::move( param ), std::move( valueMantissa ),
-                                          std::move( valueFraction ), convertNotation( valueExponent ), *aModelParams );
+                    *aModelParams = param + wxS( "=\"" ) + valueMantissa + wxS( "." ) + valueFraction
+                                    + convertNotation( valueExponent ) + wxS( "\" " ) + *aModelParams;
                 }
             }
             else
             {
-                aModelParams->Printf( wxT( "%s=\"%s\" %s" ), std::move( param ), std::move( value ), *aModelParams );
+                *aModelParams = param + wxS( "=\"" ) + value + wxS( "\" " ) + *aModelParams;
             }
         }
 
@@ -1330,7 +1327,7 @@ bool SIM_MODEL::InferSimModel( const wxString& aPrefix, std::span<const wxString
             *aModelType = wxT( "DC" );
 
         if( aPinMap->IsEmpty() )
-            aPinMap->Printf( wxT( "%s=+ %s=-" ), aPins[0], aPins[1] );
+            *aPinMap = twoPinMap();
 
         return true;
     }
@@ -1498,7 +1495,8 @@ void SIM_MODEL::MigrateSimModel( T& aSymbol, const PROJECT* aProject )
             if( ii > 0 )
                 pinMap.Append( wxS( " " ) );
 
-            pinMap.Append( wxString::Format( wxT( "%s=%u" ), sourcePins[ii]->GetNumber(), ii + 1 ) );
+            // Joined, not printed, as in InferSimModel()
+            pinMap.Append( sourcePins[ii]->GetNumber() + wxS( "=" ) + wxString::Format( wxS( "%u" ), ii + 1 ) );
         }
 
         return pinMap;
@@ -1615,11 +1613,11 @@ void SIM_MODEL::MigrateSimModel( T& aSymbol, const PROJECT* aProject )
             {
                 if( pinIndexes[0] == wxT( "2" ) )
                 {
-                    pinMap.Printf( wxT( "%s=- %s=+" ), sourcePins[0]->GetNumber(), sourcePins[1]->GetNumber() );
+                    pinMap = sourcePins[0]->GetNumber() + wxS( "=- " ) + sourcePins[1]->GetNumber() + wxS( "=+" );
                 }
                 else
                 {
-                    pinMap.Printf( wxT( "%s=+ %s=-" ), sourcePins[0]->GetNumber(), sourcePins[1]->GetNumber() );
+                    pinMap = sourcePins[0]->GetNumber() + wxS( "=+ " ) + sourcePins[1]->GetNumber() + wxS( "=-" );
                 }
             }
             else
@@ -1629,7 +1627,7 @@ void SIM_MODEL::MigrateSimModel( T& aSymbol, const PROJECT* aProject )
                     if( ii > 0 )
                         pinMap.Append( wxS( " " ) );
 
-                    pinMap.Append( wxString::Format( wxT( "%s=%s" ), sourcePins[ii]->GetNumber(), pinIndexes[ii] ) );
+                    pinMap.Append( sourcePins[ii]->GetNumber() + wxS( "=" ) + pinIndexes[ii] );
                 }
             }
 
@@ -1686,7 +1684,7 @@ void SIM_MODEL::MigrateSimModel( T& aSymbol, const PROJECT* aProject )
 
         lazySortSourcePins();
 
-        SIM_LIBRARY::MODEL simModel = libMgr.CreateModel( lib, model.ToStdString(), emptyFields, false, 0,
+        SIM_LIBRARY::MODEL simModel = libMgr.CreateModel( lib, model.utf8_string(), emptyFields, false, 0,
                                                           PinNumbers( sourcePins ), reporter );
 
         if( reporter.HasMessage() )
@@ -1741,14 +1739,14 @@ void SIM_MODEL::MigrateSimModel( T& aSymbol, const PROJECT* aProject )
                         {
                             for( int ii = 0; tokenizer.HasMoreTokens(); ++ii )
                             {
-                                simModel->SetParamValue( ii, tokenizer.GetNextToken().ToStdString(),
+                                simModel->SetParamValue( ii, tokenizer.GetNextToken().utf8_string(),
                                                          SIM_VALUE_GRAMMAR::NOTATION::SPICE );
                             }
 
                             deviceSubtypeInfo.m_Text = SIM_MODEL::TypeInfo( type ).fieldValue;
 
                             spiceParamsInfo = modelInfo;
-                            spiceParamsInfo.m_Text = wxString( simModel->Serializer().GenerateParams() );
+                            spiceParamsInfo.m_Text = wxString::FromUTF8( simModel->Serializer().GenerateParams() );
                         }
 
                         internalModel = true;
@@ -1838,7 +1836,8 @@ void SIM_MODEL::MigrateSimModel( T& aSymbol, const PROJECT* aProject )
         }
         else
         {
-            spiceParamsInfo.m_Text.Printf( wxT( "type=\"%s\" model=\"%s\" lib=\"%s\"" ), device, model, lib );
+            spiceParamsInfo.m_Text =
+                    wxS( "type=\"" ) + device + wxS( "\" model=\"" ) + model + wxS( "\" lib=\"" ) + lib + wxS( "\"" );
         }
 
         deviceInfo.m_Text = SIM_MODEL::DeviceInfo( SIM_MODEL::DEVICE_T::SPICE ).fieldValue;

@@ -54,10 +54,10 @@ std::vector<std::string> SPICE_GENERATOR_IBIS::CurrentNames( const SPICE_ITEM& a
 std::string SPICE_GENERATOR_IBIS::IbisDevice( const SPICE_ITEM& aItem, SCHEMATIC* aSchematic, const wxString& aCacheDir,
                                               REPORTER& aReporter ) const
 {
-    std::string ibisLibFilename = GetFieldValue( &aItem.fields, SIM_LIBRARY::LIBRARY_FIELD, true, 0 );
-    std::string ibisCompName = GetFieldValue( &aItem.fields, SIM_LIBRARY::NAME_FIELD, true, 0 );
-    std::string ibisPinName = GetFieldValue( &aItem.fields, SIM_LIBRARY_IBIS::PIN_FIELD, true, 0 );
-    std::string ibisModelName = GetFieldValue( &aItem.fields, SIM_LIBRARY_IBIS::MODEL_FIELD, true, 0 );
+    wxString    ibisLibFilename = GetFieldValue( &aItem.fields, SIM_LIBRARY::LIBRARY_FIELD, true, 0 );
+    std::string ibisCompName = GetFieldValue( &aItem.fields, SIM_LIBRARY::NAME_FIELD, true, 0 ).utf8_string();
+    std::string ibisPinName = GetFieldValue( &aItem.fields, SIM_LIBRARY_IBIS::PIN_FIELD, true, 0 ).utf8_string();
+    std::string ibisModelName = GetFieldValue( &aItem.fields, SIM_LIBRARY_IBIS::MODEL_FIELD, true, 0 ).utf8_string();
     bool        diffMode = GetFieldValue( &aItem.fields, SIM_LIBRARY_IBIS::DIFF_FIELD, true, 0 ) == "1";
 
     WX_STRING_REPORTER reporter;
@@ -72,8 +72,8 @@ std::string SPICE_GENERATOR_IBIS::IbisDevice( const SPICE_ITEM& aItem, SCHEMATIC
     if( reporter.HasMessage() )
         THROW_IO_ERROR( reporter.GetMessages() );
 
-    KIBIS kibis( std::string( path.c_str() ) );
-    kibis.m_cacheDir = std::string( aCacheDir.c_str() );
+    KIBIS kibis( path.utf8_string() );
+    kibis.m_cacheDir = aCacheDir.utf8_string();
     kibis.m_Reporter = &aReporter;
 
     if( !kibis.m_valid )
@@ -82,27 +82,29 @@ std::string SPICE_GENERATOR_IBIS::IbisDevice( const SPICE_ITEM& aItem, SCHEMATIC
     KIBIS_COMPONENT* kcomp = kibis.GetComponent( std::string( ibisCompName ) );
 
     if( !kcomp )
-        THROW_IO_ERRORF( _( "Could not find IBIS component '%s'" ), ibisCompName );
+        THROW_IO_ERRORF( _( "Could not find IBIS component '%s'" ), wxString::FromUTF8( ibisCompName ) );
 
     KIBIS_PIN* kpin = kcomp->GetPin( ibisPinName );
 
 
     if( !kcomp->m_valid )
-        THROW_IO_ERRORF( _( "Invalid IBIS component '%s'" ), ibisCompName );
+        THROW_IO_ERRORF( _( "Invalid IBIS component '%s'" ), wxString::FromUTF8( ibisCompName ) );
 
     if( !kpin )
-        THROW_IO_ERRORF( _( "Could not find IBIS pin '%s' in component '%s'" ), ibisPinName, ibisCompName );
+        THROW_IO_ERRORF( _( "Could not find IBIS pin '%s' in component '%s'" ), wxString::FromUTF8( ibisPinName ),
+                         wxString::FromUTF8( ibisCompName ) );
 
     if( !kpin->m_valid )
-        THROW_IO_ERRORF( _( "Invalid IBIS pin '%s' in component '%s'" ), ibisPinName, ibisCompName );
+        THROW_IO_ERRORF( _( "Invalid IBIS pin '%s' in component '%s'" ), wxString::FromUTF8( ibisPinName ),
+                         wxString::FromUTF8( ibisCompName ) );
 
     KIBIS_MODEL* kmodel = kibis.GetModel( ibisModelName );
 
     if( !kmodel )
-        THROW_IO_ERRORF( _( "Could not find IBIS model '%s'" ), ibisModelName );
+        THROW_IO_ERRORF( _( "Could not find IBIS model '%s'" ), wxString::FromUTF8( ibisModelName ) );
 
     if( !kmodel->m_valid )
-        THROW_IO_ERRORF( _( "Invalid IBIS model '%s'" ), ibisModelName );
+        THROW_IO_ERRORF( _( "Invalid IBIS model '%s'" ), wxString::FromUTF8( ibisModelName ) );
 
     KIBIS_PARAMETER kparams;
 
@@ -262,7 +264,7 @@ std::vector<wxString> SIM_MODEL_IBIS::GetSpiceIncludes( const SPICE_ITEM& aItem,
     wxString    cacheFilepath = cacheFn.GetPath( wxPATH_GET_VOLUME | wxPATH_GET_SEPARATOR );
     std::string modelData = spiceGenerator.IbisDevice( aItem, aSchematic, cacheFilepath, aReporter );
 
-    cacheFile.Write( wxString( modelData ) );
+    cacheFile.Write( modelData.data(), modelData.size() );
 
     return { cacheFn.GetFullPath() };
 }

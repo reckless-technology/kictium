@@ -800,8 +800,10 @@ void SCH_FIELD::OnScintillaCharAdded( SCINTILLA_TRICKS* aScintillaTricks, wxStyl
 
                     SIM_MODEL& model = mgr.CreateModel( &sheet, *symbol, true, 0, variant, devnull ).model;
 
-                    for( wxString pin : model.GetPinNames() )
+                    for( const std::string& pinName : model.GetPinNames() )
                     {
+                        wxString pin = wxString::FromUTF8( pinName );
+
                         if( pin.StartsWith( '<' ) && pin.EndsWith( '>' ) )
                             autocompleteTokens.push_back( pin.Mid( 1, pin.Length() - 2 ) );
                         else

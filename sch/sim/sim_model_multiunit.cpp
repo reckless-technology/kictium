@@ -197,7 +197,7 @@ SIM_MODEL_MULTIUNIT::SIM_MODEL_MULTIUNIT( const SIM_MODEL& aBaseModel, const wxS
 
     for( const std::reference_wrapper<const SIM_MODEL_PIN>& pin : aBaseModel.GetPins() )
     {
-        wxString name( pin.get().modelPinName );
+        wxString name = wxString::FromUTF8( pin.get().modelPinName );
         basePinOrder.push_back( name );
         basePinSet.insert( name );
     }
@@ -345,7 +345,7 @@ SIM_MODEL_MULTIUNIT::SIM_MODEL_MULTIUNIT( const SIM_MODEL& aBaseModel, const wxS
     auto addOuterPin = [&]( const wxString& aNode, const wxString& aSymbolPin )
     {
         if( addedNodes.insert( aNode ).second )
-            AddPin( { aNode.ToStdString(), aSymbolPin } );
+            AddPin( { aNode.utf8_string(), aSymbolPin } );
     };
 
     for( const UNIT_INFO& unit : units )
@@ -384,7 +384,7 @@ SIM_MODEL_MULTIUNIT::SIM_MODEL_MULTIUNIT( const SIM_MODEL& aBaseModel, const wxS
 
 wxString SIM_MODEL_MULTIUNIT::computeSignature() const
 {
-    std::string canon = m_baseModelName.ToStdString();
+    std::string canon = m_baseModelName.utf8_string();
     canon += '|';
 
     for( const std::reference_wrapper<const SIM_MODEL_PIN>& pin : GetPins() )
@@ -395,7 +395,7 @@ wxString SIM_MODEL_MULTIUNIT::computeSignature() const
     for( const INSTANCE& instance : m_instances )
     {
         for( const wxString& node : instance.nodes )
-            canon += node.ToStdString() + ',';
+            canon += node.utf8_string() + ',';
 
         canon += ';';
     }
@@ -415,7 +415,7 @@ const SIM_MODEL_MULTIUNIT& SPICE_GENERATOR_MULTIUNIT::multiunit() const
 
 std::string SPICE_GENERATOR_MULTIUNIT::ModelName( const SPICE_ITEM& aItem [[maybe_unused]] ) const
 {
-    return multiunit().m_signature.ToStdString();
+    return multiunit().m_signature.utf8_string();
 }
 
 
@@ -423,7 +423,7 @@ std::string SPICE_GENERATOR_MULTIUNIT::ModelLine( const SPICE_ITEM& aItem [[mayb
 {
     const SIM_MODEL_MULTIUNIT& model = multiunit();
 
-    std::string result = fmt::format( ".subckt {}", model.m_signature.ToStdString() );
+    std::string result = fmt::format( ".subckt {}", model.m_signature.utf8_string() );
 
     for( const std::reference_wrapper<const SIM_MODEL_PIN>& pin : GetPins() )
         result += " " + pin.get().modelPinName;
@@ -437,9 +437,9 @@ std::string SPICE_GENERATOR_MULTIUNIT::ModelLine( const SPICE_ITEM& aItem [[mayb
         result += fmt::format( "X{}", index++ );
 
         for( const wxString& node : instance.nodes )
-            result += " " + node.ToStdString();
+            result += " " + node.utf8_string();
 
-        result += " " + model.m_baseModelName.ToStdString() + '\n';
+        result += " " + model.m_baseModelName.utf8_string() + '\n';
     }
 
     result += ".ends\n";

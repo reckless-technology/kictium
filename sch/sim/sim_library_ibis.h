@@ -36,7 +36,7 @@ public:
     // @copydoc SIM_LIBRARY::ReadFile()
     void ReadFile( const wxString& aFilePath, REPORTER& aReporter ) override;
 
-    bool InitModel( SIM_MODEL_IBIS& aModel, wxString aCompName );
+    bool InitModel( SIM_MODEL_IBIS& aModel, const std::string& aCompName );
     bool isPinDiff( const std::string& aComp, const std::string& aPinNumber ) const;
 
 protected:

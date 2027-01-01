@@ -293,10 +293,10 @@ SIM_LIBRARY::MODEL SIM_LIB_MGR::createModel( const std::vector<SCH_FIELD>& aFiel
                                              std::span<const wxString> aPins, REPORTER& aReporter,
                                              bool aAllowRawFallback )
 {
-    std::string libraryPath = GetFieldValue( &aFields, SIM_LIBRARY::LIBRARY_FIELD, aResolve, aDepth );
-    std::string baseModelName = GetFieldValue( &aFields, SIM_LIBRARY::NAME_FIELD, aResolve, aDepth );
+    wxString    libraryPath = GetFieldValue( &aFields, SIM_LIBRARY::LIBRARY_FIELD, aResolve, aDepth );
+    std::string baseModelName = GetFieldValue( &aFields, SIM_LIBRARY::NAME_FIELD, aResolve, aDepth ).utf8_string();
 
-    if( libraryPath != "" )
+    if( !libraryPath.IsEmpty() )
     {
         return CreateModel( libraryPath, baseModelName, aFields, aResolve, aDepth, aPins, aReporter );
     }
@@ -340,7 +340,7 @@ SIM_LIBRARY::MODEL SIM_LIB_MGR::CreateModel( const wxString& aLibraryPath, const
 
         aReporter.Report( msg, RPT_SEVERITY_ERROR );
 
-        modelName = _( "unknown" ).ToStdString();
+        modelName = _( "unknown" ).utf8_string();
     }
     else if( library )
     {
@@ -351,7 +351,7 @@ SIM_LIBRARY::MODEL SIM_LIB_MGR::CreateModel( const wxString& aLibraryPath, const
         {
             msg.Printf( _( "Error loading simulation model: could not find base model '%s' "
                            "in library '%s'" ),
-                        aBaseModelName, path );
+                        wxString::FromUTF8( aBaseModelName ), path );
 
             aReporter.Report( msg, RPT_SEVERITY_ERROR );
         }
