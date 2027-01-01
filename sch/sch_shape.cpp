@@ -503,8 +503,6 @@ void SCH_SHAPE::Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& 
 
         switch( GetShape() )
         {
-        case SHAPE_T::ARC: endingShape.SetArcGeometry( startPt, mid, endPt ); break;
-
         case SHAPE_T::POLY:
             if( lineEndingPlotPoints.size() >= 2 )
             {
@@ -543,9 +541,10 @@ void SCH_SHAPE::Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& 
 
         endingShape.GetEndingTangents( startTangent, endTangent, pen_size );
 
-        // An elliptical arc has no end points to rebuild it from, so its directions are still those of the shape as
-        // stored, and have to be turned and mirrored with it here
-        if( GetShape() == SHAPE_T::ELLIPSE_ARC )
+        // Arcs are not rebuilt from the transformed points: an elliptical arc has none to be rebuilt from, and a mirror
+        // makes SetArcGeometry() exchange the ends of a circular one.  Their directions are those of the shape as
+        // stored, turned and mirrored here
+        if( GetShape() == SHAPE_T::ARC || GetShape() == SHAPE_T::ELLIPSE_ARC )
         {
             auto transformed = [&]( const EDA_ANGLE& aAngle )
             {
