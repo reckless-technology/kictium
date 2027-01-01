@@ -132,6 +132,25 @@ static bool isCompoundDateTimePicker( const wxWindow* aWin )
 }
 
 
+namespace
+{
+/// How many JOB_SETTINGS_SCOPE objects exist
+int s_jobSettingsScopes = 0;
+} // namespace
+
+
+DIALOG_SHIM::JOB_SETTINGS_SCOPE::JOB_SETTINGS_SCOPE()
+{
+    s_jobSettingsScopes++;
+}
+
+
+DIALOG_SHIM::JOB_SETTINGS_SCOPE::~JOB_SETTINGS_SCOPE()
+{
+    s_jobSettingsScopes--;
+}
+
+
 DIALOG_SHIM::DIALOG_SHIM( wxWindow* aParent, wxWindowID id, const wxString& title, const wxPoint& pos,
                           const wxSize& size, long style, const wxString& name ) :
         wxDialog( aParent, id, title, pos, size, style, name ),
@@ -141,6 +160,7 @@ DIALOG_SHIM::DIALOG_SHIM( wxWindow* aParent, wxWindowID id, const wxString& titl
         m_firstPaintEvent( true ),
         m_initialFocusTarget( nullptr ),
         m_isClosing( false ),
+        m_isEditingJob( s_jobSettingsScopes > 0 ),
         m_qmodal_loop( nullptr ),
         m_qmodal_showing( false ),
         m_qmodal_parent_disabler( nullptr ),
@@ -924,6 +944,9 @@ void DIALOG_SHIM::SaveControlState( const std::optional<wxPoint>& aPosition )
             return;
     }
 
+    if( m_isEditingJob )
+        return;
+
     for( wxWindow* child : GetChildren() )
         saveFn( child );
 }
@@ -933,7 +956,7 @@ void DIALOG_SHIM::LoadControlState()
 {
     COMMON_SETTINGS* settings = Pgm().GetCommonSettings();
 
-    if( !settings )
+    if( !settings || m_isEditingJob )
         return;
 
     std::string dialogKey = GetPersistenceKey();

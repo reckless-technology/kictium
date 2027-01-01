@@ -418,18 +418,21 @@ bool DIALOG_PLOT::TransferDataToWindow()
     if( !m_job && !projectFile.m_PcbLastPath[LAST_PATH_PLOT].IsEmpty() )
         m_plotOpts.SetOutputDirectory( projectFile.m_PcbLastPath[LAST_PATH_PLOT] );
 
-    if( m_job
-        && !( m_job->m_plotFormat == JOB_EXPORT_PCB_PLOT::PLOT_FORMAT::POST
-              && static_cast<JOB_EXPORT_PCB_PS*>( m_job )->m_useGlobalSettings ) )
+    if( m_job )
     {
-        // When we are using a job we get the PS adjust values from the plot options
-        // The exception is when this is a fresh job and we want to get the global values as defaults
-        m_fineAdjustXCtrl->SetValue( EDA_UNIT_UTILS::UI::StringFromValue( unityScale, EDA_UNITS::UNSCALED,
-                                                                          m_plotOpts.GetFineScaleAdjustX() ) );
+        // A job which still uses the board's plot settings starts from those, and any other from its own.  The
+        // fields are read back on OK whichever it is, so they are never left empty.
+        const bool usesBoardSettings = m_job->m_plotFormat == JOB_EXPORT_PCB_PLOT::PLOT_FORMAT::POST
+                                       && static_cast<JOB_EXPORT_PCB_PS*>( m_job )->m_useGlobalSettings;
 
-        m_fineAdjustYCtrl->SetValue( EDA_UNIT_UTILS::UI::StringFromValue( unityScale, EDA_UNITS::UNSCALED,
-                                                                          m_plotOpts.GetFineScaleAdjustY() ) );
-        m_trackWidthCorrection.SetValue( m_plotOpts.GetWidthAdjust() );
+        const PCB_PLOT_PARAMS& source = usesBoardSettings ? m_editFrame->GetPlotSettings() : m_plotOpts;
+
+        m_fineAdjustXCtrl->SetValue(
+                EDA_UNIT_UTILS::UI::StringFromValue( unityScale, EDA_UNITS::UNSCALED, source.GetFineScaleAdjustX() ) );
+
+        m_fineAdjustYCtrl->SetValue(
+                EDA_UNIT_UTILS::UI::StringFromValue( unityScale, EDA_UNITS::UNSCALED, source.GetFineScaleAdjustY() ) );
+        m_trackWidthCorrection.SetValue( source.GetWidthAdjust() );
         m_zoneFillCheck->SetValue( m_job->m_checkZonesBeforePlot );
     }
 

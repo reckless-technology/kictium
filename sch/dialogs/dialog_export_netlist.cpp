@@ -309,6 +309,13 @@ DIALOG_EXPORT_NETLIST::DIALOG_EXPORT_NETLIST( SCH_EDIT_FRAME* aEditFrame, wxWind
         m_MessagesBox->Hide();
         m_outputPath->SetValue( m_job->GetConfiguredOutputPath() );
 
+        // OK reads these back into the job
+        EXPORT_NETLIST_PAGE* spice = m_PanelNetType[PANELSPICE];
+        spice->m_SaveAllVoltages->SetValue( m_job->m_spiceSaveAllVoltages );
+        spice->m_SaveAllCurrents->SetValue( m_job->m_spiceSaveAllCurrents );
+        spice->m_SaveAllDissipations->SetValue( m_job->m_spiceSaveAllDissipations );
+        spice->m_SaveAllEvents->SetValue( m_job->m_spiceSaveAllEvents );
+
         SetupStandardButtons();
 
         // custom netlist (external invokes, not supported)
