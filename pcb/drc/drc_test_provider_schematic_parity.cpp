@@ -111,7 +111,6 @@ void DRC_TEST_PROVIDER_SCHEMATIC_PARITY::testNetlist( NETLIST& aNetlist )
             }
         }
 
-        const wxString valueField = GetDefaultFieldName( FIELD_T::VALUE, UNTRANSLATED );
         const wxString componentValue = component->GetValue( variant );
 
         if( footprint == nullptr )
@@ -129,12 +128,17 @@ void DRC_TEST_PROVIDER_SCHEMATIC_PARITY::testNetlist( NETLIST& aNetlist )
         }
         else
         {
-            if( componentValue != footprint->GetFieldValueForVariant( variant, valueField )
+            const PCB_FIELD* valueField = footprint->GetField( FIELD_T::VALUE );
+            const wxString   shownValue = valueField->GetShownText( variant, RESOLVED );
+
+            // The netlist's text has its variables resolved, so the footprint's is resolved to compare.  Text which
+            // is the same as written is in sync too: updating the board writes the netlist's text there
+            if( componentValue != shownValue
+                && componentValue != footprint->GetFieldValueForVariant( variant, valueField->GetName() )
                 && !m_drcEngine->IsErrorLimitExceeded( DRCE_SCHEMATIC_PARITY ) )
             {
                 wxString msg;
-                msg.Printf( _( "Value (%s) doesn't match symbol value (%s)" ),
-                            footprint->GetFieldValueForVariant( variant, valueField ), componentValue );
+                msg.Printf( _( "Value (%s) doesn't match symbol value (%s)" ), shownValue, componentValue );
 
                 std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( DRCE_SCHEMATIC_PARITY );
                 drcItem->SetErrorMessage( msg );
@@ -230,6 +234,7 @@ void DRC_TEST_PROVIDER_SCHEMATIC_PARITY::testNetlist( NETLIST& aNetlist )
             if( !m_drcEngine->IsErrorLimitExceeded( DRCE_SCHEMATIC_FIELDS_PARITY ) )
             {
                 std::unordered_map<wxString, wxString> fpFieldsAsMap;
+                std::unordered_map<wxString, wxString> fpFieldsAsWritten;
 
                 for( PCB_FIELD* field : footprint->GetFields() )
                 {
@@ -238,13 +243,17 @@ void DRC_TEST_PROVIDER_SCHEMATIC_PARITY::testNetlist( NETLIST& aNetlist )
                     if( field->IsReference() || field->IsValue() || field->IsComponentClass() )
                         continue;
 
-                    fpFieldsAsMap[field->GetName()] = field->GetText();
+                    fpFieldsAsMap[field->GetName()] = field->GetShownText( variant, RESOLVED );
+                    fpFieldsAsWritten[field->GetName()] = field->GetText();
                 }
 
                 if( const FOOTPRINT_VARIANT* fpVariant = footprint->GetVariant( variant ) )
                 {
                     for( const auto& [name, value] : fpVariant->GetFields() )
+                    {
                         fpFieldsAsMap[name] = value;
+                        fpFieldsAsWritten[name] = value;
+                    }
                 }
 
                 // Remove the extra component fields we don't want to evaluate here
@@ -279,7 +288,7 @@ void DRC_TEST_PROVIDER_SCHEMATIC_PARITY::testNetlist( NETLIST& aNetlist )
                     if( name == datasheetName && isBlank( it->second ) && isBlank( value ) )
                         continue;
 
-                    if( it->second != value )
+                    if( it->second != value && fpFieldsAsWritten[name] != value )
                     {
                         fieldsMatch = false;
                         mismatchDetail = wxString::Format( _( "Field '%s' differs (PCB: '%s', Schematic: '%s')" ), name,
