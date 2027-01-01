@@ -20,6 +20,7 @@
  */
 
 #include "spice_circuit_model.h"
+#include <sim/sim_signal_utils.h>
 #include "spice_settings.h"
 
 #include <wx/regex.h>
@@ -276,9 +277,14 @@ void SPICE_CIRCUIT_MODEL::WriteDirectives( const wxString& aSimCommand, unsigned
 
     if( !aSimCommand.IsEmpty() )
     {
+        const std::set<wxString> nets = GetNets();
+
+        // It names nets as the schematic's directives do
+        const wxString command = SIM_SIGNAL::EncodeDirectiveReferences( aSimCommand, { nets.begin(), nets.end() } );
+
         if( CommandToSimType( aSimCommand ) == ST_FFT )
-            aFormatter.Print( 0, ".control\n%s\n.endc\n", TO_UTF8( aSimCommand ) );
+            aFormatter.Print( 0, ".control\n%s\n.endc\n", TO_UTF8( command ) );
         else
-            aFormatter.Print( 0, "%s\n", TO_UTF8( aSimCommand ) );
+            aFormatter.Print( 0, "%s\n", TO_UTF8( command ) );
     }
 }
