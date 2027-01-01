@@ -63,6 +63,17 @@ libraries_check() { python3 $checks libraries "${1:-/tmp/files-kictium}" "${2:-$
 must_pass "the programs, the About box and what they write" run_installed
 must_pass "the third-party list" libraries_check
 
+# The recommended packages and the bill of materials
+must_pass "a bill of materials through xsltproc" bill_of_materials
+check_recommended no-such-package-for-kictium > /tmp/proof.log 2>&1
+caught "a recommended package that does not exist" /tmp/proof.log \
+    'recommended package no-such-package-for-kictium cannot be installed'
+stand_in xsltproc 'exit 1'
+bill_of_materials > /tmp/proof.log 2>&1 && echo "NOT CAUGHT: a broken xsltproc passed" &&
+    proof_failures=$((proof_failures + 1))
+restore xsltproc
+caught "a bill of materials not made" /tmp/proof.log 'xsltproc cannot make a bill of materials'
+
 # The programs: one shows a window without its file, the About box lacks the thanks and the license's version and is
 # expected to give other versions, and a program writes in KiCad's settings.
 cp /usr/bin/kictium /tmp/kictium.real

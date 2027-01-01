@@ -22,6 +22,8 @@ Each prints what it found, a line starting "FAIL: " for every fault, and exits 1
 
   round-trip <demo> <work>      Kictium opens a project KiCad wrote, saves its board and schematic, and KiCad reads the
                                 saved files and exports the same positions, netlist and drill data from them
+  bom <project> <work>          Kictium exports the project's netlist as XML and xsltproc, which the package
+                                recommends, makes a bill of materials of it that names every component
   kicad-starts <project> <work> KiCad's board and schematic editors start and show the project's files
   libraries <files> <list>      every library a program in the package needs, and every directory of fonts the package
                                 carries, is in the third-party license list
@@ -37,6 +39,7 @@ import re
 import shutil
 import subprocess
 import sys
+from xml.etree import ElementTree
 
 sys.path.insert( 0, os.path.join( os.path.dirname( os.path.abspath( __file__ ) ), '..', '..', 'tools', 'reckless' ) )
 import check_kictium_install as install
@@ -156,6 +159,56 @@ def kicad_starts( project, work ):
             install.stop( process )
 
     return failures
+
+
+# -- a bill of materials -----------------------------------------------------------------------------------------------
+
+# Kictium ships no XSLT generator of its own: this is the smallest one a user could write.
+BOM_STYLESHEET = '''<?xml version="1.0" encoding="utf-8"?>
+<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+  <xsl:output method="text"/>
+  <xsl:template match="/">
+    <xsl:for-each select="export/components/comp">
+      <xsl:value-of select="@ref"/>,<xsl:value-of select="value"/><xsl:text>&#10;</xsl:text>
+    </xsl:for-each>
+  </xsl:template>
+</xsl:stylesheet>
+'''
+
+
+def bill_of_materials( demo, work ):
+    project = os.path.join( work, 'project' )
+    shutil.copytree( demo, project )
+    netlist, stylesheet, bom = ( os.path.join( work, name ) for name in ( 'netlist.xml', 'bom.xsl', 'bom.csv' ) )
+
+    with open( stylesheet, 'w', encoding = 'utf-8' ) as handle:
+        handle.write( BOM_STYLESHEET )
+
+    result = install.run( [ 'kictium-cli', 'sch', 'export', 'netlist', '--format', 'kicadxml', '-o', netlist,
+                            os.path.join( project, PROJECT + '.kicad_sch' ) ] )
+
+    if result.returncode != 0 or not os.path.isfile( netlist ):
+        return [ 'kictium-cli cannot export the XML netlist (%d): %s' % (
+                 result.returncode, result.stdout.decode( errors = 'replace' )[-400:] ) ]
+
+    if not shutil.which( 'xsltproc' ):
+        return [ 'xsltproc is not installed, so no XSLT generator runs' ]
+
+    # The command line the netlist dialog builds for an XSLT generator
+    result = install.run( [ 'xsltproc', '-o', bom, stylesheet, netlist ] )
+
+    if result.returncode != 0 or not os.path.isfile( bom ):
+        return [ 'xsltproc cannot make a bill of materials (%d): %s' % (
+                 result.returncode, result.stdout.decode( errors = 'replace' )[-400:] ) ]
+
+    components = [ component.get( 'ref' ) for component in ElementTree.parse( netlist ).findall( 'components/comp' ) ]
+    listed = [ line.split( ',' )[0] for line in listing( bom ) ]
+
+    if not components or [ name for name in listed if name.strip() ] != components:
+        return [ 'the bill of materials lists %d of the %d components' % ( len( listed ), len( components ) ) ]
+
+    print( 'xsltproc made a bill of materials of %d components' % len( components ) )
+    return []
 
 
 # -- the third-party list ----------------------------------------------------------------------------------------------
@@ -296,6 +349,8 @@ def main( arguments ):
 
     if check == 'round-trip':
         failures = round_trip( arguments[1], arguments[2] )
+    elif check == 'bom':
+        failures = bill_of_materials( arguments[1], arguments[2] )
     elif check == 'kicad-starts':
         failures = kicad_starts( arguments[1], arguments[2] )
     elif check == 'libraries':
