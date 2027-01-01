@@ -71,11 +71,24 @@ private:
 };
 
 
+/// What a part's component has in the schematic documents, which its component on the board has to have too
+struct ALTIUM_PART_SOURCE
+{
+    wxString                                   m_library;     ///< of its symbol, "Nickname.SchLib", or empty
+    wxString                                   m_symbol;      ///< the symbol's name in that library
+    wxString                                   m_description; ///< the component's
+    std::vector<std::pair<wxString, wxString>> m_parameters;  ///< name and value, as the documents have them
+};
+
+
 /// The parts of a schematic as its board names them, each with the name Altium knows the part by
 struct ALTIUM_BOARD_LINKS
 {
     /// A footprint's path, whichever unit of the part it names, to the part's SOURCEUNIQUEID
     std::map<wxString, wxString> m_parts;
+
+    /// By SOURCEUNIQUEID
+    std::map<wxString, ALTIUM_PART_SOURCE> m_sources;
 
     /// As text, to pass from the schematic's half of the program to the board's
     std::string ToText() const;

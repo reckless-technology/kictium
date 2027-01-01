@@ -108,6 +108,43 @@ std::string unicodeProperty( const std::string& aKey, const wxString& aValue, bo
     return text;
 }
 
+/// The parameters of a component's part: the groups Altium writes, and their number
+uint32_t addParameters( BYTES& aStream, const std::string& aUniqueId, uint16_t aIndex, const ALTIUM_PART_SOURCE& aPart )
+{
+    const std::string head = "|PRIMITIVEID=" + aUniqueId + "|ID=Component#" + std::to_string( aIndex );
+
+    for( const char* appurtenance : { "Footprint", "System" } )
+    {
+        aStream.Raw(
+                propertyBlock( head + "|APPURTENANCE=" + appurtenance + "|VARIANTGUID=" + appurtenance + "|COUNT=0" ) );
+    }
+
+    aStream.Raw( propertyBlock( head + "|VARIANTGUID=|COUNT=" + std::to_string( aPart.m_parameters.size() ) ) );
+
+    // a record of one line, as every record here
+    const auto oneLine = []( wxString aText )
+    {
+        aText.Replace( wxS( "\n" ), wxS( " " ) );
+        aText.Replace( wxS( "\r" ), wxS( " " ) );
+        return aText;
+    };
+
+    for( const auto& [name, value] : aPart.m_parameters )
+    {
+        bool        hasUnicode = false;
+        std::string text = unicodeProperty( "NAME", oneLine( name ), hasUnicode )
+                           + unicodeProperty( "VALUE", oneLine( value ), hasUnicode ) + "|ISIMPORTED=TRUE";
+
+        if( hasUnicode )
+            text = "|UNICODE=EXISTS" + text + "|UNICODE=EXISTS";
+
+        aStream.Raw( propertyBlock( text ) );
+    }
+
+    return 3;
+}
+
+
 /// The margin a board shape generated for a board with no outline keeps around the items (#967)
 constexpr int GENERATED_SHAPE_MARGIN = 2000000; // 2 mm, in nanometers
 
@@ -328,6 +365,10 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
 
     std::vector<std::pair<const FOOTPRINT*, uint16_t>> componentFootprints;
 
+    // The parameters of the components the schematic has: three groups for each, as Altium writes them
+    BYTES    parameters;
+    uint32_t parameterGroups = 0;
+
     for( const FOOTPRINT* footprint : aBoard.Footprints() )
     {
         if( componentCount >= 0xFFFE )
@@ -372,7 +413,28 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
         if( !footprint->GetPath().empty() && !m_links.m_parts.empty() )
         {
             if( auto part = m_links.m_parts.find( footprint->GetPath().AsString() ); part != m_links.m_parts.end() )
+            {
                 properties += textProperty( "SOURCEUNIQUEID", part->second );
+
+                // Altium compares what the schematic's component and the board's say of the part
+                if( auto source = m_links.m_sources.find( part->second ); source != m_links.m_sources.end() )
+                {
+                    const ALTIUM_PART_SOURCE& said = source->second;
+                    const std::string         uniqueId =
+                            uniqueIdText( "component" + std::string( footprint->m_Uuid.AsString().utf8_str() ) );
+
+                    if( !said.m_library.IsEmpty() )
+                        properties += textProperty( "SOURCECOMPONENTLIBRARY", said.m_library );
+
+                    properties += textProperty( "SOURCELIBREFERENCE", said.m_symbol );
+
+                    if( !said.m_description.IsEmpty() )
+                        properties += textProperty( "SOURCEDESCRIPTION", said.m_description );
+
+                    properties += "|UNIQUEID=" + uniqueId;
+                    parameterGroups += addParameters( parameters, uniqueId, index, said );
+                }
+            }
             else
                 m_losses[AltiumPcbLossText( ALTIUM_PCB_LOSS::FOOTPRINT_NOT_IN_SCHEMATIC )]++;
         }
@@ -1426,6 +1488,9 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
         }
 
         addStream( "Components6", static_cast<uint32_t>( componentCount ), components.Data() );
+
+        if( parameterGroups > 0 )
+            addStream( "PrimitiveParameters", parameterGroups, parameters.Data() );
 
         // Primitives, one stream a kind
         const std::vector<std::pair<int, std::string>> kinds = { { RECORD_ARC, "Arcs6" },

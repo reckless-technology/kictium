@@ -18,6 +18,7 @@
 
 #include <sch_io/altium/altium_schematic_links.h>
 
+#include <sch_io/altium/altium_writer_common.h>
 #include <sch_screen.h>
 #include <sch_sheet.h>
 #include <sch_sheet_path.h>
@@ -26,6 +27,9 @@
 
 #include <map>
 #include <tuple>
+
+
+using namespace ALTIUM_WRITING;
 
 
 ALTIUM_UNIQUE_IDS AltiumSchematicIds( const SCHEMATIC& aSchematic )
@@ -58,6 +62,34 @@ wxString AltiumPathOf( const SCH_SHEET_PATH& aSheet, const KIID& aSymbol, const 
 
     path << '\\' << aIds.IdOf( aSymbol );
     return path;
+}
+
+
+/// What the schematic documents say of a part, in the words their records have
+static ALTIUM_PART_SOURCE partSource( const SCH_SYMBOL& aSymbol )
+{
+    ALTIUM_PART_SOURCE source;
+    const wxString     library = aSymbol.GetLibId().GetLibNickname().wx_str();
+
+    if( !library.IsEmpty() )
+        source.m_library = altiumStringValue( library + wxS( ".SchLib" ) );
+
+    source.m_symbol = altiumStringValue( altiumLibraryReference( aSymbol ) );
+    source.m_description = altiumStringValue( UnescapeString( aSymbol.GetField( FIELD_T::DESCRIPTION )->GetText() ) );
+
+    std::vector<SCH_FIELD*> fields;
+
+    for( const SCH_FIELD& field : aSymbol.GetFields() )
+        fields.push_back( const_cast<SCH_FIELD*>( &field ) );
+
+    for( const auto& [name, field] : altiumParametersOf( fields ) )
+    {
+        source.m_parameters.emplace_back(
+                altiumStringValue( UnescapeString( name ) ),
+                altiumStringValue( altiumSpecialText( UnescapeString( field->GetText() ) ) ) );
+    }
+
+    return source;
 }
 
 
@@ -112,6 +144,12 @@ ALTIUM_BOARD_LINKS AltiumBoardLinks( const SCHEMATIC& aSchematic )
                           } );
 
         const wxString part = AltiumPathOf( units.front().m_sheet, units.back().m_symbol, ids );
+
+        for( const SCH_ITEM* item : units.front().m_sheet.LastScreen()->Items().OfType( SCH_SYMBOL_T ) )
+        {
+            if( item->m_Uuid == units.front().m_symbol )
+                links.m_sources[part] = partSource( *static_cast<const SCH_SYMBOL*>( item ) );
+        }
 
         for( const UNIT& unit : units )
         {

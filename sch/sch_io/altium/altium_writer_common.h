@@ -224,6 +224,54 @@ inline int lineStyleIndex( LINE_STYLE aStyle )
 }
 
 
+/// A string's value as a record holds it
+inline wxString altiumStringValue( const wxString& aText )
+{
+    // The importer escapes the text variables its text holds, so a text it escaped is written as it was
+    wxString value = aText;
+    value.Replace( wxS( "\\${" ), wxS( "${" ) );
+    value.Replace( wxS( "\\@{" ), wxS( "@{" ) );
+
+    // A record ends a value at "|", so none may hold one
+    value.Replace( wxS( "|" ), wxS( "_" ) );
+    return value;
+}
+
+
+/// The name by which a placed symbol is known in its library
+inline wxString altiumLibraryReference( const SCH_SYMBOL& aSymbol )
+{
+    const wxString name = UnescapeString( aSymbol.GetLibId().GetLibItemName().wx_str() );
+
+    if( !name.IsEmpty() || !aSymbol.GetLibSymbolRef() )
+        return name;
+
+    return UnescapeString( aSymbol.GetLibSymbolRef()->GetName() );
+}
+
+
+/**
+ * The parameters a component has besides its "Comment", which is its value: each under the name it is written with.
+ * A field whose name Altium keeps for itself is renamed.
+ */
+inline std::vector<std::pair<wxString, const SCH_FIELD*>> altiumParametersOf( const std::vector<SCH_FIELD*>& aFields )
+{
+    std::vector<std::pair<wxString, const SCH_FIELD*>> parameters;
+
+    for( const SCH_FIELD* field : aFields )
+    {
+        if( field->GetId() == FIELD_T::USER && IsAltiumReservedParameter( field->GetName() ) )
+            parameters.emplace_back( ALTIUM_RENAMED_FIELD_PREFIX + field->GetName(), field );
+        else if( field->GetId() == FIELD_T::USER )
+            parameters.emplace_back( field->GetName(), field );
+        else if( field->GetId() == FIELD_T::DATASHEET && !field->GetText().IsEmpty() )
+            parameters.emplace_back( wxS( "Datasheet" ), field );
+    }
+
+    return parameters;
+}
+
+
 /**
  * A text of KiCad's as Altium states it, for the texts whose special strings the importer turns into variables.
  * KiCad's variables become Altium's special strings ("${ALTIUM_VALUE}" is "=VALUE"), the text between them
@@ -339,13 +387,7 @@ public:
     /// A string: Latin-1 as Altium's files have it, with the UTF-8 form beside it where Latin-1 cannot hold it
     void AddString( const std::string& aKey, const wxString& aText )
     {
-        // The importer escapes the text variables its text holds, so a text it escaped is written as it was
-        wxString aValue = aText;
-        aValue.Replace( wxS( "\\${" ), wxS( "${" ) );
-        aValue.Replace( wxS( "\\@{" ), wxS( "@{" ) );
-
-        // A record ends a value at "|", so none may hold one
-        aValue.Replace( wxS( "|" ), wxS( "_" ) );
+        const wxString aValue = altiumStringValue( aText );
 
         bool        isLossless = true;
         std::string latin1 = toLatin1( aValue, isLossless );
@@ -1473,19 +1515,12 @@ private:
             m_symbol.GetFields( fields );
         }
 
-        for( const SCH_FIELD* field : fields )
+        for( const auto& [name, field] : altiumParametersOf( fields ) )
         {
-            if( field->GetId() == FIELD_T::USER && IsAltiumReservedParameter( field->GetName() ) )
-            {
+            if( name != field->GetName() && field->GetId() == FIELD_T::USER )
                 m_losses[RENAMED_FIELD_LOSS]++;
-                addParameter( ALTIUM_RENAMED_FIELD_PREFIX + field->GetName(), *field );
-            }
-            else if( field->GetId() == FIELD_T::USER )
-            {
-                addParameter( field->GetName(), *field );
-            }
-            else if( field->GetId() == FIELD_T::DATASHEET && !field->GetText().IsEmpty() )
-                addParameter( wxS( "Datasheet" ), *field );
+
+            addParameter( name, *field );
         }
 
         wxString footprint =
