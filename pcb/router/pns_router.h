@@ -23,6 +23,7 @@
 #define __PNS_ROUTER_H
 
 #include <chrono>
+#include <functional>
 #include <list>
 #include <memory>
 #include <optional>
@@ -270,6 +271,12 @@ public:
     /// The text said for each refusal, short enough for one row of the routing line
     static wxString FinishRefusal( FINISH_REFUSAL aWhy );
 
+    /// A test's say on each fix a Finish() is about to make: false refuses it.  Nothing else sets one.
+    void SetFinishFixFilter( std::function<bool()> aFilter ) { m_finishFixFilter = std::move( aFilter ); }
+
+    /// A test's own limit on a Finish()'s search, so that what it tries does not depend on the machine's speed
+    void SetFinishTimeLimit( std::chrono::milliseconds aLimit ) { m_finishTimeLimit = aLimit; }
+
     /// How many ways the last Ctrl+click laid (each way laid again to be fixed counted too)
     int FinishWaysLaid() const { return m_finishWaysLaid; }
 
@@ -422,7 +429,8 @@ private:
     bool movePlacing( const VECTOR2I& aP, ITEM* aItem );
     bool moveDragging( const VECTOR2I& aP, ITEM* aItem );
 
-    /// Finish()'s search: the shortest of a few ways to the target that reach it, fixed; else the route as it was
+    /// Finish()'s search: the shortest of a few ways to the target that reach it and whose fix is accepted; else the
+    /// route as it was
     bool finishByWayRound( const VECTOR2I& aTarget, ITEM* aTargetItem );
 
     void updateView( NODE* aNode, ITEM_SET& aCurrent, bool aDragging = false );
@@ -434,6 +442,9 @@ private:
 
 
 private:
+    std::function<bool()>     m_finishFixFilter;                      ///< SetFinishFixFilter()
+    std::chrono::milliseconds m_finishTimeLimit{ FINISH_TIME_LIMIT }; ///< SetFinishTimeLimit()
+
     BOX2I       m_visibleViewArea;
     RouterState m_state;
 

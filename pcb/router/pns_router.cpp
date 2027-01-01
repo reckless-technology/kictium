@@ -778,7 +778,7 @@ bool ROUTER::finishByWayRound( const VECTOR2I& aTarget, ITEM* aTargetItem )
             triesLeft--;
         } while( placer->CurrentEnd() != moveResultPoint && triesLeft );
 
-        if( placer->CurrentEnd() != aTarget )
+        if( !placer->HasReached( aTarget ) )
             return std::nullopt;
 
         long long length = 0;
@@ -806,7 +806,7 @@ bool ROUTER::finishByWayRound( const VECTOR2I& aTarget, ITEM* aTargetItem )
         if( ii == inForce && best )
             break;
 
-        if( std::chrono::steady_clock::now() - started > FINISH_TIME_LIMIT )
+        if( std::chrono::steady_clock::now() - started > m_finishTimeLimit )
         {
             isOutOfTime = true;
             break;
@@ -826,7 +826,7 @@ bool ROUTER::finishByWayRound( const VECTOR2I& aTarget, ITEM* aTargetItem )
 
     // The way laid last is in hand already
     if( best && ( best == lastLaid || layTo( ways[*best] ) ) )
-        isFixed = FixRoute( aTarget, aTargetItem, false, false );
+        isFixed = ( !m_finishFixFilter || m_finishFixFilter() ) && FixRoute( aTarget, aTargetItem, false, false );
 
     if( !isFixed )
     {

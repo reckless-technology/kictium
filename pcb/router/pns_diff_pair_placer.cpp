@@ -1355,6 +1355,27 @@ void DIFF_PAIR_PLACER::ForgetUnfixedPart()
     // shove on it, as FixRoute() gives one. Nothing is deleted: the shove's old nodes go when the root's children do.
     m_currentNode = m_world;
     m_shove = std::make_unique<SHOVE>( m_currentNode, Router() );
+
+    // Nor is the pair as last laid kept: a Move() which finds no new shape would leave it standing as this one's
+    m_currentTrace.Clear();
+    m_currentTraceOk = false;
+    m_snapOnTarget = false;
+    m_fitOk = false;
+}
+
+
+bool DIFF_PAIR_PLACER::HasReached( const VECTOR2I& aTarget [[maybe_unused]] )
+{
+    // CurrentEnd() is the cursor, which is at the target whether or not the pair got there. The two anchors it is to
+    // get to are those of the pair which the last Move() found at the target item.
+    if( !m_fitOk || !m_snapOnTarget || !m_target || !m_currentTrace.CP().SegmentCount()
+        || !m_currentTrace.CN().SegmentCount() )
+    {
+        return false;
+    }
+
+    return m_currentTrace.CP().CLastPoint() == m_target->AnchorP()
+           && m_currentTrace.CN().CLastPoint() == m_target->AnchorN();
 }
 
 

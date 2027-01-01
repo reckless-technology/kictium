@@ -66,6 +66,11 @@ public:
     {
         return aNet ? static_cast<NETINFO_ITEM*>( aNet )->GetNetCode() : -1;
     }
+
+    /// Each commit is a change to the board, and a step of its undo
+    void Commit() override { m_commits++; }
+
+    int m_commits = 0;
 };
 
 
@@ -82,6 +87,12 @@ struct FINISH_FIXTURE
         m_board.Add( m_other );
 
         m_start = addPad( m_net, VECTOR2I( mm( 5 ), mm( 10 ) ), VECTOR2I( mm( 1.5 ), mm( 1.5 ) ), F_Cu );
+
+        // No way is left untried and no step taken back for want of time, however busy the machine is
+        m_settings.Store();
+        m_settings.Set( "shove_time_limit", 1000000 );
+        m_settings.Load();
+        m_router.SetFinishTimeLimit( std::chrono::minutes( 10 ) );
     }
 
     PAD* addPad( NETINFO_ITEM* aNet, const VECTOR2I& aPosition, const VECTOR2I& aSize, PCB_LAYER_ID aLayer )
@@ -125,6 +136,7 @@ struct FINISH_FIXTURE
         m_router.UpdateSizes( sizes );
         BOOST_REQUIRE(
                 m_router.StartRouting( m_start->GetPosition(), start, m_iface.GetPNSLayerFromBoardLayer( F_Cu ) ) );
+
         m_router.Move( VECTOR2I( mm( 8 ), mm( 10 ) ), nullptr );
     }
 
@@ -173,6 +185,53 @@ struct FINISH_FIXTURE
         BOOST_CHECK( isAtTarget );
     }
 
+    /// The two nets of a pair from (5, 40) to (30, 40), half a millimeter apart; the pads it starts from
+    std::vector<PAD*> addPairPads()
+    {
+        std::vector<PAD*> pads;
+
+        for( int side = 0; side < 2; side++ )
+        {
+            NETINFO_ITEM* net = new NETINFO_ITEM( &m_board, side ? wxT( "D_N" ) : wxT( "D_P" ), 3 + side );
+            m_board.Add( net );
+            pads.push_back(
+                    addPad( net, VECTOR2I( mm( 5 ), mm( 40 + 0.5 * side ) ), VECTOR2I( mm( 0.3 ), mm( 0.3 ) ), F_Cu ) );
+            m_pairTargets.push_back( addPad( net, VECTOR2I( mm( 30 ), mm( 40 + 0.5 * side ) ),
+                                             VECTOR2I( mm( 0.3 ), mm( 0.3 ) ), F_Cu ) );
+        }
+
+        return pads;
+    }
+
+    /// Start the pair at its pads in the conflict mode, and lay it a little way towards the targets
+    void startPair( const PAD* aStart, PNS::CONFLICT_MODE aMode )
+    {
+        m_board.BuildConnectivity();
+        m_iface.SetBoard( &m_board );
+        m_router.SetInterface( &m_iface );
+
+        if( m_router.RoutingInProgress() )
+            m_router.StopRouting();
+
+        PNS::SetConflictMode( m_settings, aMode );
+        m_router.LoadSettings( &m_settings );
+        m_router.ClearWorld();
+        m_router.SyncWorld();
+        m_router.SetMode( PNS::PNS_MODE_ROUTE_DIFF_PAIR );
+
+        PNS::ITEM*          start = m_router.GetWorld()->FindItemByParent( aStart );
+        PNS::SIZES_SETTINGS sizes( m_router.Sizes() );
+        sizes.SetDiffPairWidth( mm( 0.2 ) );
+        sizes.SetDiffPairGap( mm( 0.3 ) );
+        sizes.SetTrackWidth( mm( 0.2 ) );
+        m_router.UpdateSizes( sizes );
+        BOOST_REQUIRE_MESSAGE(
+                m_router.StartRouting( aStart->GetPosition(), start, m_iface.GetPNSLayerFromBoardLayer( F_Cu ) ),
+                m_router.FailureReason() );
+        m_router.Move( VECTOR2I( mm( 9 ), mm( 40.25 ) ), nullptr );
+    }
+
+    std::vector<PAD*>     m_pairTargets;
     SETTINGS_MANAGER      m_settingsManager;
     BOARD                 m_board;
     PNS::ROUTING_SETTINGS m_settings;
@@ -388,6 +447,92 @@ BOOST_AUTO_TEST_CASE( APairFinishesBehindAnObstacleAndARefusalKeepsItsPosture )
     BOOST_CHECK( m_router.RoutingInProgress() );
     BOOST_CHECK_EQUAL( placer->IsStartDiagonal(), isDiagonal );
     BOOST_CHECK( PNS::ConflictModeOf( m_settings ) == PNS::CONFLICT_MODE::SHOVE );
+}
+
+
+BOOST_AUTO_TEST_SUITE_END()
+
+
+BOOST_FIXTURE_TEST_SUITE( PnsFinishWayRoundPairModes, FINISH_FIXTURE )
+
+
+BOOST_AUTO_TEST_CASE( APairGoesRoundALockedTrackInEveryMode )
+{
+    const std::vector<PAD*> starts = addPairPads();
+
+    PCB_TRACK* wall = new PCB_TRACK( &m_board );
+    wall->SetStart( VECTOR2I( mm( 20.5 ), mm( 37.75 ) ) );
+    wall->SetEnd( VECTOR2I( mm( 23 ), mm( 41.25 ) ) );
+    wall->SetWidth( mm( 0.25 ) );
+    wall->SetLayer( F_Cu );
+    wall->SetNet( m_other );
+    wall->SetLocked( true );
+    m_board.Add( wall );
+
+    for( PNS::CONFLICT_MODE mode : PNS::CONFLICT_MODE_CYCLE )
+    {
+        BOOST_TEST_CONTEXT( "mode " << static_cast<int>( mode ) )
+        {
+            startPair( starts[0], mode );
+
+#if !defined( KICAD_SANITIZE_THREADS ) && !defined( KICAD_SANITIZE_ADDRESS )
+            BOOST_REQUIRE( finish() );
+
+            for( const PAD* target : m_pairTargets )
+            {
+                std::set<PNS::ITEM*> items;
+                bool                 isAtTarget = false;
+
+                m_router.GetWorld()->AllItemsInNet( target->GetNet(), items, PNS::ITEM::SEGMENT_T );
+
+                for( PNS::ITEM* item : items )
+                {
+                    const SEG seg = static_cast<const PNS::SEGMENT*>( item )->Seg();
+                    isAtTarget |= seg.A == target->GetPosition() || seg.B == target->GetPosition();
+                    BOOST_CHECK( !m_router.GetWorld()->CheckColliding( item ) );
+                }
+
+                BOOST_CHECK( isAtTarget );
+            }
+#else
+            finish();
+#endif
+        }
+    }
+}
+
+
+BOOST_AUTO_TEST_CASE( APairWalledInIsRefusedOnlyAfterEveryWay )
+{
+    const std::vector<PAD*> starts = addPairPads();
+
+    for( int side = 0; side < 2; side++ )
+    {
+        addPad( m_other, VECTOR2I( mm( 30 + ( side ? 2 : -2 ) ), mm( 40.25 ) ), VECTOR2I( mm( 1 ), mm( 6 ) ), F_Cu );
+        addPad( m_other, VECTOR2I( mm( 30 ), mm( 40.25 + ( side ? 2.5 : -2.5 ) ) ), VECTOR2I( mm( 5 ), mm( 1 ) ),
+                F_Cu );
+    }
+
+    for( PNS::CONFLICT_MODE mode : PNS::CONFLICT_MODE_CYCLE )
+    {
+        BOOST_TEST_CONTEXT( "mode " << static_cast<int>( mode ) )
+        {
+            startPair( starts[0], mode );
+
+            const VECTOR2I wasAt = m_router.Placer()->CurrentEnd();
+
+            BOOST_CHECK( !finish() );
+
+            // The two postures of Walk around, and of Shove or of Highlight and Stop's own mode before it
+            const bool isOwnWayTried =
+                    m_settings.Mode() != PNS::RM_Walkaround && m_settings.Mode() != PNS::RM_MarkObstacles;
+
+            BOOST_CHECK_EQUAL( m_router.FinishWaysLaid(), isOwnWayTried ? 4 : 2 );
+            BOOST_CHECK( m_router.RoutingInProgress() );
+            BOOST_CHECK( m_router.Placer()->CurrentEnd() == wasAt );
+            BOOST_CHECK_EQUAL( m_iface.m_commits, 0 );
+        }
+    }
 }
 
 

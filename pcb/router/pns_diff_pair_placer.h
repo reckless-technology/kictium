@@ -150,6 +150,9 @@ public:
      */
     void ForgetUnfixedPart() override;
 
+    /// Whether both lines of the pair, fitting, end on the target pair which the last Move() found
+    bool HasReached( const VECTOR2I& aTarget ) override;
+
     /**
      * Perform on-the-fly update of the width, via diameter & drill size from a settings class.
      *
