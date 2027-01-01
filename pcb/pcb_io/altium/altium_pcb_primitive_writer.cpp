@@ -50,6 +50,7 @@
 #include <pcb_textbox.h>
 #include <pcb_dimension.h>
 #include <geometry/eda_angle.h>
+#include <gr_text.h>
 #include <zone.h>
 #include <geometry/shape_arc.h>
 #include <geometry/shape_line_chain.h>
@@ -70,6 +71,21 @@ using namespace ALTIUM_PCB_WRITING;
 
 namespace
 {
+
+/// The stroke width Altium is to hold. A bold stroke text's is its held width made bold, not clamped to the text's
+/// size, so that the reader, which divides it out again, gets the held width back
+int altiumStrokeWidth( const EDA_TEXT& aText )
+{
+    const int held = aText.GetTextThickness();
+
+    if( held <= 0 )
+        return aText.GetEffectiveTextPenWidth();
+
+    const bool isStrokeFont = !aText.GetFont() || !aText.GetFont()->IsOutline();
+
+    return aText.IsBold() && isStrokeFont ? KiROUND( held * BOLD_STROKE_MULTIPLIER ) : held;
+}
+
 
 /// A field of a binary record: where it starts, and how many bytes it takes
 struct RECORD_FIELD
@@ -1354,7 +1370,7 @@ void WRITER::writeText( const BOARD_ITEM& aItem, const EDA_TEXT& aText, int aLay
     if( !measure )
         return;
 
-    const int strokeWidth = aText.GetTextThickness() > 0 ? aText.GetTextThickness() : aText.GetEffectiveTextPenWidth();
+    const int strokeWidth = altiumStrokeWidth( aText );
 
     const bool isTrueType = aText.GetFont() && aText.GetFont()->IsOutline();
 
@@ -1373,9 +1389,10 @@ void WRITER::writeText( const BOARD_ITEM& aItem, const EDA_TEXT& aText, int aLay
         measure->SetFont( nullptr );
     }
 
+    // Measured as the reader will hold it, which changes where a bold string's glyphs start
     measure->SetTextThickness( strokeWidth );
-    measure->SetBold( false );
-    measure->SetBoldFlag( false );
+    measure->SetBoldFlag( aText.IsBold() );
+    measure->MigrateLegacyBoldStrokeWidth();
 
     VECTOR2I position;
     VECTOR2I location;
@@ -1766,8 +1783,7 @@ void WRITER::writeTextBox( const PCB_TEXTBOX& aTextBox, int aLayer )
     place.margin = std::max( *largest, 0 );
     place.isFrame = true;
 
-    const int strokeWidth =
-            aTextBox.GetTextThickness() > 0 ? aTextBox.GetTextThickness() : aTextBox.GetEffectiveTextPenWidth();
+    const int strokeWidth = altiumStrokeWidth( aTextBox );
 
     emitText( aTextBox, text, aLayer, place, altiumHeight, strokeWidth, false, false );
 }

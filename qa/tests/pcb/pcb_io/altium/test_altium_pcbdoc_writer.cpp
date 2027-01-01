@@ -5924,6 +5924,76 @@ BOOST_AUTO_TEST_CASE( ExtrudedBodyHoleIsKept )
 }
 
 
+/// A bold text keeps the width it holds and stays where it was: Altium's stroke width is the width before it is
+/// clamped to the text's size (#1259)
+BOOST_AUTO_TEST_CASE( BoldTextKeepsItsPenWidth )
+{
+    struct CASE
+    {
+        const wxChar* content;
+        int           width;
+        int           height;
+        int           thickness;
+        bool          isMirrored;
+    };
+
+    // The first is wide enough for its bold pen, the others are clamped
+    for( const CASE& c :
+         { CASE{ wxS( "BOLD" ), MM, MM, MM / 10, false }, CASE{ wxS( "1" ), 532525, 700000, 93750, false },
+           CASE{ wxS( "4" ), 698493, 700000, 93750, true }, CASE{ wxS( "T" ), 699753, 600000, 93750, false } } )
+    {
+        BOARD board;
+        board.SetCopperLayerCount( 2 );
+
+        // A line whose start says by how much the export moved the board
+        PCB_SHAPE* marker = new PCB_SHAPE( &board, SHAPE_T::SEGMENT );
+        marker->SetLayer( F_SilkS );
+        marker->SetStart( VECTOR2I( 0, 0 ) );
+        marker->SetEnd( VECTOR2I( MM, 0 ) );
+        marker->SetWidth( MM / 10 );
+        board.Add( marker );
+
+        PCB_TEXT* text = new PCB_TEXT( &board );
+        text->SetLayer( F_SilkS );
+        text->SetText( c.content );
+        text->SetTextSize( VECTOR2I( c.width, c.height ) );
+        text->SetTextThickness( c.thickness );
+        text->SetBoldFlag( true );
+        text->SetMirrored( c.isMirrored );
+        text->SetHorizJustify( GR_TEXT_H_ALIGN_LEFT );
+        text->SetVertJustify( GR_TEXT_V_ALIGN_BOTTOM );
+        text->SetTextPos( VECTOR2I( 10 * MM, 10 * MM ) );
+        board.Add( text );
+
+        std::unique_ptr<BOARD> back;
+        roundTripBoard( board, wxS( "kictium_pcbdoc_bold" ), nullptr, &back );
+        BOOST_REQUIRE( back );
+
+        VECTOR2I        moved;
+        const PCB_TEXT* read = nullptr;
+
+        for( const BOARD_ITEM* item : back->Drawings() )
+        {
+            const PCB_SHAPE* shape = dynamic_cast<const PCB_SHAPE*>( item );
+
+            if( shape && shape->GetLayer() == F_SilkS )
+                moved = shape->GetStart();
+            else if( !read )
+                read = dynamic_cast<const PCB_TEXT*>( item );
+        }
+
+        BOOST_REQUIRE( read );
+        BOOST_TEST_CONTEXT( wxString( c.content ) )
+        {
+            BOOST_CHECK( read->IsBold() );
+            BOOST_CHECK_LE( std::abs( read->GetTextThickness() - c.thickness ), 20 );
+            BOOST_CHECK_LE( std::abs( read->GetTextWidth() - c.width ), c.width / 100 );
+            BOOST_CHECK_LT( ( read->GetTextPos() - moved - text->GetTextPos() ).EuclideanNorm(), MM / 100 );
+        }
+    }
+}
+
+
 /// A frame of Altium's has no negative margin, and the report says so (#1259)
 BOOST_AUTO_TEST_CASE( TextBoxNegativeMarginsAreReported )
 {
