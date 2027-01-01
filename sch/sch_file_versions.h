@@ -159,3 +159,10 @@
 //#define SEXPR_SCHEMATIC_FILE_VERSION 20261025  // Reference image rotation and opacity
 //#define SEXPR_SCHEMATIC_FILE_VERSION 20261106  // Persist custom properties for pins and sheet pins
 #define SEXPR_SCHEMATIC_FILE_VERSION 20261113 // Rule area variants
+
+/**
+ * The first schematic version in the numbers Kictium shares with KiCad 11.  A file older than this may lack junctions
+ * which its wires imply, and they are added when it is opened.  One of this version or newer is taken as it is: adding
+ * junctions to it could connect two wires that cross on purpose.
+ */
+#define SEXPR_SCHEMATIC_JUNCTIONS_WRITTEN 20261113

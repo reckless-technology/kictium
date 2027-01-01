@@ -333,7 +333,8 @@ SCHEMATIC* EESCHEMA_HELPERS::LoadSchematic( const wxString& aFileName, SCH_IO_MG
     // limited to pre-current files (the current version writes those junctions on save, so running
     // it on a current file could silently connect an intentional crossing) and to callers that
     // actually want connectivity.
-    if( aCalculateConnectivity && schematic->RootScreen()->GetFileFormatVersionAtLoad() < SEXPR_SCHEMATIC_FILE_VERSION )
+    if( aCalculateConnectivity
+        && schematic->RootScreen()->GetFileFormatVersionAtLoad() < SEXPR_SCHEMATIC_JUNCTIONS_WRITTEN )
         schematic->FixupJunctionsAfterImport();
 
     schematic->ConnectionGraph()->Reset();
