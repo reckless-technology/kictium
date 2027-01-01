@@ -30,7 +30,9 @@
 #include <schematic_utils/schematic_file_util.h>
 #include <settings/settings_manager.h>
 
+#include <sch/altium_export.h>
 #include <sch/sch_io/altium/altium_schdoc_writer.h>
+#include <sch/sch_io/altium/altium_schematic_links.h>
 #include <sch/sch_io/altium/altium_sheet_nets.h>
 #include <sch/sch_io/altium/altium_writer_common.h>
 #include <sch/sch_io/altium/sch_io_altium.h>
@@ -40,6 +42,7 @@
 #include <eeschema_helpers.h>
 #include <compoundfilereader.h>
 #include <io/altium/altium_binary_parser.h>
+#include <io/altium/altium_design_links.h>
 #include <lib_id.h>
 #include <lib_symbol.h>
 #include <page_info.h>
@@ -821,6 +824,13 @@ struct SCHDOC_FIXTURE
 
             for( const wxString& document : documentsOf( aFile ) )
                 properties["sch" + std::to_string( index++ )] = document.ToStdString();
+
+            // as the program's import does
+            wxFileName annotation( aFile );
+            annotation.SetExt( wxS( "Annotation" ) );
+
+            if( annotation.FileExists() )
+                properties["annotation_file"] = annotation.GetFullPath().ToStdString();
 
             reader.LoadSchematicFile( wxEmptyString, schematic.get(), nullptr, &properties );
         }
@@ -5466,6 +5476,165 @@ BOOST_AUTO_TEST_CASE( GroupBusesReadBackWithTheirNets )
     BOOST_CHECK_EQUAL( result.m_netlistsDiffer, 0 );
 
     wxFileName::Rmdir( directory, wxPATH_RMDIR_RECURSIVE );
+}
+
+
+/// The whole export of a design of the test data, as the program makes it, in a directory of its own
+struct EXPORTED_PROJECT
+{
+    EXPORTED_PROJECT( const wxString& aDesign, const wxString& aProjectName )
+    {
+        const wxString path = wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() ) + wxS( "altium_net_fallback/" )
+                              + aDesign + wxS( "/" ) + aDesign + wxS( ".kicad_sch" );
+        m_source.reset( EESCHEMA_HELPERS::LoadSchematic( path, true, false ) );
+        BOOST_REQUIRE( m_source );
+
+        m_directory = wxFileName::CreateTempFileName( wxS( "kictium_altium_project" ) );
+        wxRemoveFile( m_directory );
+        wxFileName::Mkdir( m_directory, wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL );
+
+        m_report = ExportSchematicToAltium( *m_source, m_directory, aProjectName );
+        m_project = m_directory + wxS( "/" ) + aProjectName + wxS( ".PrjPcb" );
+    }
+
+    ~EXPORTED_PROJECT() { wxFileName::Rmdir( m_directory, wxPATH_RMDIR_RECURSIVE ); }
+
+    /// The names of the schematic documents the project lists
+    std::set<wxString> Documents() const
+    {
+        std::set<wxString> names;
+
+        for( const wxString& file : SCHDOC_FIXTURE::documentsOf( m_project ) )
+            names.insert( wxFileName( file ).GetFullName() );
+
+        return names;
+    }
+
+    std::unique_ptr<SCHEMATIC> m_source;
+    wxString                   m_directory;
+    wxString                   m_project;
+    ALTIUM_EXPORT_REPORT       m_report;
+};
+
+
+/// The designator of each part by the ids of Altium its sheets and it are imported with
+static std::map<wxString, wxString> partsOf( const SCHEMATIC& aSchematic )
+{
+    std::map<wxString, wxString> parts;
+
+    for( const SCH_SHEET_PATH& path : aSchematic.Hierarchy() )
+    {
+        for( const SCH_ITEM* item : path.LastScreen()->Items().OfType( SCH_SYMBOL_T ) )
+        {
+            const SCH_SYMBOL* symbol = static_cast<const SCH_SYMBOL*>( item );
+            KIID_PATH         id( path.PathAsString() );
+            id.push_back( symbol->m_Uuid );
+            parts[id.AsString()] = symbol->GetRef( &path, false );
+        }
+    }
+
+    return parts;
+}
+
+
+BOOST_AUTO_TEST_CASE( SeveralTopLevelSheetsGetASheetAboveThem )
+{
+    const EXPORTED_PROJECT exported( wxS( "three_tops" ), wxS( "three_tops" ) );
+
+    BOOST_CHECK( exported.Documents()
+                 == std::set<wxString>( { wxS( "alpha.SchDoc" ), wxS( "beta.SchDoc" ), wxS( "gamma.SchDoc" ),
+                                          wxS( "channel_top.SchDoc" ), wxS( "three_tops_top.SchDoc" ) } ) );
+
+    const std::vector<SCHDOC_RECORD> records = recordsOf( exported.m_directory + wxS( "/three_tops_top.SchDoc" ) );
+    const std::vector<SCHDOC_RECORD> symbols = recordsOfKind( records, 15 );
+
+    BOOST_REQUIRE_EQUAL( symbols.size(), 3u );
+    BOOST_CHECK( recordsOfKind( records, 16 ).empty() );
+
+    for( const SCHDOC_RECORD& symbol : symbols )
+        BOOST_CHECK( IsAltiumTopSheetId( valueOf( symbol, wxS( "UNIQUEID" ) ) ) );
+
+    std::set<wxString> files;
+
+    for( const SCHDOC_RECORD& record : recordsOfKind( records, 33 ) )
+        files.insert( valueOf( record, wxS( "TEXT" ) ) );
+
+    BOOST_CHECK( files
+                 == std::set<wxString>( { wxS( "alpha.SchDoc" ), wxS( "beta.SchDoc" ), wxS( "gamma.SchDoc" ) } ) );
+
+    BOOST_CHECK( std::ranges::any_of( exported.m_report.m_losses,
+                                      []( const auto& aLoss )
+                                      {
+                                          return aLoss.first.Contains( wxS( "three_tops_top.SchDoc" ) );
+                                      } ) );
+
+    // every part's path begins with the id of the symbol of its top-level sheet, and so does the annotation file
+    for( const auto& [footprint, path] : AltiumBoardLinks( *exported.m_source ).m_parts )
+        BOOST_CHECK_MESSAGE( IsAltiumTopSheetId( path.Mid( 1 ).BeforeFirst( '\\' ) ), path );
+
+    wxString annotation;
+    BOOST_REQUIRE(
+            wxFFile( exported.m_directory + wxS( "/three_tops.Annotation" ), wxS( "rb" ) ).ReadAll( &annotation ) );
+
+    for( const ALTIUM_ANNOTATION_ENTRY& entry : ParseAltiumAnnotation( annotation ) )
+        BOOST_CHECK( IsAltiumTopSheetId( entry.m_uniqueId.Mid( 1 ).BeforeFirst( '\\' ) ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( TheSheetAboveTakesNoNameTheDesignUses )
+{
+    // the design has a sheet file channel_top.kicad_sch
+    const EXPORTED_PROJECT exported( wxS( "three_tops" ), wxS( "channel" ) );
+
+    BOOST_CHECK( exported.Documents().count( wxS( "channel_top.SchDoc" ) ) );
+    BOOST_CHECK( exported.Documents().count( wxS( "channel_top_1.SchDoc" ) ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( OurImportTakesTheSheetAboveAwayAgain )
+{
+    const EXPORTED_PROJECT exported( wxS( "three_tops" ), wxS( "three_tops" ) );
+
+    SETTINGS_MANAGER           settings;
+    std::unique_ptr<SCHEMATIC> back = load( exported.m_project, settings, true );
+
+    std::set<wxString> tops;
+
+    for( const SCH_SHEET* sheet : back->GetTopLevelSheets() )
+        tops.insert( wxFileName( sheet->GetFileName() ).GetName() );
+
+    BOOST_CHECK( tops == std::set<wxString>( { wxS( "alpha" ), wxS( "beta" ), wxS( "gamma" ) } ) );
+    BOOST_CHECK_EQUAL( back->Hierarchy().size(), exported.m_source->Hierarchy().size() );
+
+    // each part of the board, by its footprint's path from the SOURCEUNIQUEID, has the designator it had
+    const std::map<wxString, wxString> parts = partsOf( *back );
+    const std::map<wxString, wxString> source = partsOf( *exported.m_source );
+    const ALTIUM_BOARD_LINKS           links = AltiumBoardLinks( *exported.m_source );
+
+    BOOST_CHECK_EQUAL( links.m_parts.size(), 7u );
+
+    for( const auto& [footprint, id] : links.m_parts )
+    {
+        const wxString imported = AltiumFootprintPath( id, wxEmptyString ).AsString();
+
+        BOOST_REQUIRE_MESSAGE( parts.count( imported ) && source.count( footprint ), id );
+        BOOST_CHECK_EQUAL( parts.at( imported ), source.at( footprint ) );
+    }
+}
+
+
+BOOST_AUTO_TEST_CASE( ASheetOfSymbolsAloneWhichIsNotOursStays )
+{
+    // its top-level sheet holds two sheet symbols without entries, as the one the export adds does
+    const EXPORTED_PROJECT exported( wxS( "no_room" ), wxS( "no_room" ) );
+
+    BOOST_CHECK_EQUAL( exported.Documents().size(), 3u );
+
+    SETTINGS_MANAGER           settings;
+    std::unique_ptr<SCHEMATIC> back = load( exported.m_project, settings, true );
+
+    BOOST_REQUIRE_EQUAL( back->GetTopLevelSheets().size(), 1u );
+    BOOST_CHECK_EQUAL( back->Hierarchy().size(), 3u );
 }
 
 

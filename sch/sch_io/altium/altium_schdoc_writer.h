@@ -130,6 +130,16 @@ public:
                                           ALTIUM_HARNESS_TYPES*                 aHarnessTypes = nullptr,
                                           std::vector<ALTIUM_ANNOTATION_ENTRY>* aAnnotations = nullptr ) const;
 
+    /**
+     * Write the sheet above the top-level sheets of a design that has several, as Altium compiles one top sheet only:
+     * a sheet symbol without entries for each. Names which cross them are joined as they are without it.
+     *
+     * @param aTops are the top-level sheets, each with the name of its document.
+     * @throw IO_ERROR if the file cannot be written
+     */
+    void WriteTopSheet( const wxString& aPath, const std::vector<std::pair<SCH_SHEET*, wxString>>& aTops,
+                        SCHEMATIC& aSchematic ) const;
+
     /// Write the project's .Annotation file
     static void WriteAnnotationFile( const wxString& aPath, const std::vector<ALTIUM_ANNOTATION_ENTRY>& aEntries );
 

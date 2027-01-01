@@ -454,6 +454,83 @@ wxFileName SCH_IO_ALTIUM::getLibFileName()
 }
 
 
+/**
+ * The sheet which our export puts above the top-level sheets of a design that has several, as Altium compiles one top
+ * sheet only: the id of each of its sheet symbols by the lower case name of its document, or nothing for any other
+ * sheet. It holds sheet symbols with ids of ours and nothing of a design; one that was drawn on since is kept.
+ */
+static std::map<wxString, wxString> addedTopSheetSymbols( const wxString& aFileName )
+{
+    std::map<wxString, wxString> symbols;
+    wxString                     id;
+
+    try
+    {
+        ALTIUM_COMPOUND_FILE            file( aFileName );
+        const CFB::COMPOUND_FILE_ENTRY* entry = file.FindStream( { "FileHeader" } );
+
+        if( !entry )
+            return {};
+
+        ALTIUM_BINARY_PARSER reader( file, entry );
+        int                  index = -1; // of a record among those after the header
+        int                  templateIndex = -1;
+
+        while( reader.GetRemainingBytes() > 0 )
+        {
+            const std::map<wxString, wxString> properties = reader.ReadProperties();
+
+            // the header has no record number
+            if( !properties.count( wxS( "RECORD" ) ) )
+                continue;
+
+            index++;
+
+            // the border and title block are the template's, not a drawing
+            if( templateIndex >= 0
+                && ALTIUM_PROPS_UTILS::ReadInt( properties, wxS( "OWNERINDEX" ), -1 ) == templateIndex )
+            {
+                continue;
+            }
+
+            switch( static_cast<ALTIUM_SCH_RECORD>( ALTIUM_PROPS_UTILS::ReadInt( properties, wxS( "RECORD" ), 0 ) ) )
+            {
+            case ALTIUM_SCH_RECORD::SHEET_SYMBOL:
+                id = ALTIUM_PROPS_UTILS::ReadString( properties, wxS( "UNIQUEID" ), wxEmptyString );
+
+                if( !IsAltiumTopSheetId( id ) )
+                    return {};
+
+                break;
+
+            case ALTIUM_SCH_RECORD::FILE_NAME:
+                symbols[wxFileName( ALTIUM_PROPS_UTILS::ReadString( properties, wxS( "TEXT" ), wxEmptyString ),
+                                    wxPATH_WIN )
+                                .GetFullName()
+                                .Lower()] = id;
+                break;
+
+            case ALTIUM_SCH_RECORD::TEMPLATE: templateIndex = index; break;
+
+            // what a document has besides a drawing: its own settings and parameters
+            case ALTIUM_SCH_RECORD::SHEET:
+            case ALTIUM_SCH_RECORD::SHEET_NAME:
+            case ALTIUM_SCH_RECORD::PARAMETER: break;
+
+            default: return {};
+            }
+        }
+    }
+    catch( const std::exception& )
+    {
+        // no compound file is none of ours; the parser says what is wrong with it
+        return {};
+    }
+
+    return symbols;
+}
+
+
 SCH_SHEET* SCH_IO_ALTIUM::LoadSchematicProject( SCHEMATIC*                         aSchematic [[maybe_unused]],
                                                 const std::map<std::string, UTF8>* aProperties )
 {
@@ -470,12 +547,21 @@ SCH_SHEET* SCH_IO_ALTIUM::LoadSchematicProject( SCHEMATIC*                      
             m_projectDocuments.emplace_back( filestring );
     }
 
+    // the ids of the symbols on the sheet our export added, which is not read
+    std::map<wxString, wxString> topSymbols;
+
     for( auto& [key, filestring] : *aProperties )
     {
         if( !key.starts_with( "sch" ) )
             continue;
 
         wxFileName fn( filestring );
+
+        if( std::map<wxString, wxString> added = addedTopSheetSymbols( fn.GetFullPath() ); !added.empty() )
+        {
+            topSymbols.merge( added );
+            continue;
+        }
 
         // Check if this file was already loaded as a subsheet of another sheet.
         // This can happen when the project file lists sheets in an order where a parent
@@ -559,6 +645,10 @@ SCH_SHEET* SCH_IO_ALTIUM::LoadSchematicProject( SCHEMATIC*                      
     {
         if( m_subsheetFiles.contains( sourceKey ) )
             getCurrentScreen()->Remove( sheet );
+
+        // the annotation file names the parts below through the symbol which is not read
+        if( auto id = topSymbols.find( wxFileName( sourceKey ).GetFullName().Lower() ); id != topSymbols.end() )
+            m_altiumSheetToUid[sheet] = id->second;
     }
 
     return m_rootSheet;
