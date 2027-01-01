@@ -201,6 +201,7 @@ set( QA_PCBNEW_SRCS
     test_teardrop_shorts.cpp
     test_teardrop_uuid.cpp
     test_tracks_cleaner.cpp
+    test_diff_phase_skew.cpp
     test_triangulation.cpp
     test_tuning_pattern_layer.cpp
     test_via_stitch.cpp
