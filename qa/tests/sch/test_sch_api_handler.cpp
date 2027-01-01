@@ -128,6 +128,24 @@ kiapi::common::ApiRequest makeGetErcTaskResultRequest( const std::string& aToken
 }
 
 
+// Sends a command as the client given
+API_RESULT sendAs( API_HANDLER_SCH& aHandler, const std::string& aClient, const google::protobuf::Message& aCommand )
+{
+    kiapi::common::ApiRequest request;
+    request.mutable_header()->set_client_name( aClient );
+    BOOST_REQUIRE( request.mutable_message()->PackFrom( aCommand ) );
+
+    return aHandler.Handle( request );
+}
+
+
+// A check's message is built whether or not it fails, so it must not take the error of a success
+std::string whyRefused( const API_RESULT& aResult )
+{
+    return aResult.has_value() ? std::string() : aResult.error().error_message();
+}
+
+
 } // namespace
 
 
@@ -745,5 +763,38 @@ BOOST_AUTO_TEST_CASE( GetErcTaskResultRejectsUnknownToken )
     BOOST_REQUIRE( !result.has_value() );
     BOOST_CHECK_EQUAL( result.error().status(), kiapi::common::ApiStatusCode::AS_BAD_REQUEST );
 }
+
+// A request which fails must not leave its client with a commit it never began
+BOOST_AUTO_TEST_CASE( FailedCreateLeavesNoCommit )
+{
+    SCHEMATIC*      schematic = loadSchematic( wxS( "api_kitchen_sink" ) );
+    API_HANDLER_SCH handler( m_context );
+
+    kiapi::common::commands::BeginCommit begin;
+    *begin.mutable_header()->mutable_document() = makeDocument( *schematic );
+
+    // A container which is not there
+    kiapi::common::commands::CreateItems nowhere;
+    *nowhere.mutable_header()->mutable_document() = makeDocument( *schematic );
+    nowhere.mutable_header()->mutable_container()->set_value( KIID().AsStdString() );
+    kiapi::schematic::types::SchematicText text;
+    BOOST_REQUIRE( nowhere.add_items()->PackFrom( text ) );
+
+    BOOST_CHECK( !sendAs( handler, "kicad.qa.container", nowhere ).has_value() );
+    API_RESULT begun = sendAs( handler, "kicad.qa.container", begin );
+    BOOST_CHECK_MESSAGE( begun.has_value(), whyRefused( begun ) );
+
+    // An item which cannot be unpacked
+    kiapi::common::commands::CreateItems unreadable;
+    *unreadable.mutable_header()->mutable_document() = makeDocument( *schematic );
+    google::protobuf::Any* item = unreadable.add_items();
+    item->PackFrom( text );
+    item->set_value( "\xff\xff\xff" );
+
+    BOOST_CHECK( !sendAs( handler, "kicad.qa.item", unreadable ).has_value() );
+    begun = sendAs( handler, "kicad.qa.item", begin );
+    BOOST_CHECK_MESSAGE( begun.has_value(), whyRefused( begun ) );
+}
+
 
 BOOST_AUTO_TEST_SUITE_END()
