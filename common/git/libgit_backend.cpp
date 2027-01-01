@@ -81,11 +81,11 @@ void LIBGIT_BACKEND::Shutdown()
     // Wait for any abandoned git cleanup threads to finish before tearing
     // down libgit2.  A worker still inside libgit2 (for example, blocked on
     // recv() under git_remote_fetch) would otherwise race teardown and
-    // invoke undefined behaviour.  Five seconds is long enough to cover a
-    // transport error timeout but short enough to avoid a perceptibly slow
-    // exit when the remote is truly unreachable.
+    // invoke undefined behaviour.  A thread which is finishing does so at once,
+    // and one waiting on a remote which does not answer is not worth holding up
+    // the exit for (#1233).
 
-    constexpr auto kOrphanJoinTimeout = std::chrono::seconds( 5 );
+    constexpr auto kOrphanJoinTimeout = std::chrono::seconds( 1 );
     size_t         stuck = m_orphanRegistry.JoinAll( kOrphanJoinTimeout );
 
     if( stuck > 0 )
