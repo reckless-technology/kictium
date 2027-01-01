@@ -59,6 +59,7 @@
 #include <pcb_track.h>
 #include <pcb_shape.h>
 #include <pcb_text.h>
+#include <pcb_textbox.h>
 #include <pcb_dimension.h>
 #include <netclass.h>
 #include <project/net_settings.h>
@@ -365,6 +366,16 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
                 writer.loss( ALTIUM_PCB_LOSS::TEXT_ON_UNMAPPED_LAYER );
             else
                 writer.writeText( *text, *text, layer, false, false );
+        }
+        else if( item->Type() == PCB_TEXTBOX_T )
+        {
+            const PCB_TEXTBOX* box = static_cast<const PCB_TEXTBOX*>( item );
+            const int          layer = plan.Altium( box->GetLayer() );
+
+            if( layer == 0 )
+                writer.loss( ALTIUM_PCB_LOSS::TEXT_ON_UNMAPPED_LAYER );
+            else
+                writer.writeTextBox( *box, layer );
         }
         else if( item->Type() == PCB_DIM_ALIGNED_T || item->Type() == PCB_DIM_RADIAL_T
                  || item->Type() == PCB_DIM_CENTER_T )

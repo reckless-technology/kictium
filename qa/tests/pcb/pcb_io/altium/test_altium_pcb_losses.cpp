@@ -46,7 +46,7 @@ BOOST_AUTO_TEST_CASE( EveryKindHasASentenceOfItsOwn )
         }
     }
 
-    BOOST_CHECK_EQUAL( sentences.size(), 57u );
+    BOOST_CHECK_EQUAL( sentences.size(), 61u );
     BOOST_CHECK( AltiumPcbLossText( ALTIUM_PCB_LOSS::COUNT ).IsEmpty() );
 }
 

@@ -39,6 +39,7 @@
 #include <pcb_track.h>
 #include <pcb_shape.h>
 #include <pcb_dimension.h>
+#include <pcb_textbox.h>
 #include <geometry/eda_angle.h>
 #include <zone.h>
 #include <geometry/shape_arc.h>
@@ -140,6 +141,7 @@ public:
     void writeVia( const PCB_VIA& aVia );
     void writeShape( const PCB_SHAPE& aShape );
     void writeText( const BOARD_ITEM& aItem, const EDA_TEXT& aText, int aLayer, bool aIsDesignator, bool aIsComment );
+    void writeTextBox( const PCB_TEXTBOX& aTextBox, int aLayer );
     void writeTrack( const VECTOR2I& aStart, const VECTOR2I& aEnd, int aWidth, int aLayer );
     void writeArcShape( const SHAPE_ARC& aArc, int aWidth, int aLayer );
     void writeRuleArea( const ZONE& aZone );
@@ -148,6 +150,22 @@ public:
     void loss( ALTIUM_PCB_LOSS aKind, int aCount = 1 ) { m_losses[AltiumPcbLossText( aKind )] += aCount; }
 
 private:
+    /// Where a text record stands, and how Altium is to place its text there
+    struct TEXT_PLACE
+    {
+        VECTOR2I position;      ///< the lower left corner of the text or of its frame
+        VECTOR2I location;      ///< the point of the frame the justification names
+        double   rectWidth = 0; ///< the size of the frame, or of the box of a string
+        int      rectHeight = 0;
+        int      justification = 3; ///< ALTIUM_TEXT_POSITION
+        double   rotationDegrees = 0;
+        int      margin = 0; ///< a frame's margin
+        bool     isFrame = false;
+    };
+
+    void emitText( const EDA_TEXT& aText, wxString aString, int aLayer, const TEXT_PLACE& aPlace, int aHeight,
+                   int aStrokeWidth, bool aIsDesignator, bool aIsComment );
+
     void writeFootprintContent( const FOOTPRINT& aFootprint );
 
     /// The header every primitive starts with, owned as the board says
