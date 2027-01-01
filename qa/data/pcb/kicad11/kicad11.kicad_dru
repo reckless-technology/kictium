@@ -1,0 +1,11 @@
+(version 1)
+# Saved with a board from KiCad 11
+(rule "power clearance"
+  (constraint clearance (min 0.3mm))
+  (condition "A.NetName == 'VDD' && B.Type == 'Track'"))
+(rule "via size"
+  (constraint hole_size (min 0.3mm) (max 6mm))
+  (constraint via_diameter (min 0.6mm)))
+(rule "assert"
+  (constraint assertion "A.Width >= 0.2mm")
+  (condition "A.Type == 'Track'"))
