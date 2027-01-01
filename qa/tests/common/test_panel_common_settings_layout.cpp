@@ -375,7 +375,8 @@ void checkCommonPageLayout( bool aIsEditorExpanded, std::optional<wxSize> aDispl
 } // namespace
 
 
-BOOST_AUTO_TEST_SUITE( PanelCommonSettingsLayout )
+// Each case has an application object, which a window needs and the test program does not have
+BOOST_FIXTURE_TEST_SUITE( PanelCommonSettingsLayout, KI_TEST::WINDOW_APP_FIXTURE )
 
 
 BOOST_AUTO_TEST_CASE( OpenedFromTheProjectManagerEveryControlHasItsRoom )

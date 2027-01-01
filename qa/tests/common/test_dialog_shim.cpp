@@ -76,6 +76,9 @@ BOOST_AUTO_TEST_CASE( OptOutControlNotRestored )
 {
     SKIP_IF_HEADLESS();
 
+    // A dialog needs an application object, which the test program does not have
+    KI_TEST::WINDOW_APP_FIXTURE app;
+
     wxString title = wxS( "PersistTestOptOutLoad" );
 
     TEST_PERSIST_DIALOG* seed = new TEST_PERSIST_DIALOG( title, false );
@@ -102,6 +105,9 @@ BOOST_AUTO_TEST_CASE( OptOutControlNotRestored )
 BOOST_AUTO_TEST_CASE( OptOutControlNotSaved )
 {
     SKIP_IF_HEADLESS();
+
+    // A dialog needs an application object, which the test program does not have
+    KI_TEST::WINDOW_APP_FIXTURE app;
 
     wxString title = wxS( "PersistTestOptOutSave" );
 

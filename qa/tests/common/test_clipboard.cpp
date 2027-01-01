@@ -54,7 +54,7 @@
         }                                                                                                              \
     } while( 0 )
 
-BOOST_AUTO_TEST_SUITE( ClipboardTests )
+BOOST_FIXTURE_TEST_SUITE( ClipboardTests, KI_TEST::WINDOW_APP_FIXTURE )
 
 BOOST_AUTO_TEST_CASE( SaveClipboard_BasicText )
 {
