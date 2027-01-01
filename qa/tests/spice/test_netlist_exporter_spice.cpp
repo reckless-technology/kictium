@@ -23,6 +23,7 @@
 #include <qa_utils/wx_utils/latin1_locale.h>
 #include <netlist_exporter_spice.h>
 #include <netlist_exporter_spice_model.h>
+#include <sim/spice_circuit_model.h>
 #include <sim/spice_name_codec.h>
 #include <sim/sim_signal_utils.h>
 #include <mock_pgm_base.h>
@@ -1059,6 +1060,39 @@ BOOST_AUTO_TEST_CASE( SubcircuitPortsMeetTheirNets )
             TestOpPoint( expected.at( name ), "V(p" + std::to_string( ii ) + ")" );
         }
     }
+}
+
+
+// The simulation command of the simulator's tab names nets as the schematic's directives do (#1305)
+BOOST_AUTO_TEST_CASE( SimulationCommandNamesNets )
+{
+    LOCALE_IO dummy;
+
+    LoadSchematic( SchematicQAPath( wxS( "case_names" ) ) );
+
+    SPICE_CIRCUIT_MODEL model( m_schematic.get(), nullptr );
+    WX_STRING_REPORTER  reporter;
+    STRING_FORMATTER    formatter;
+
+    BOOST_REQUIRE( model.GetNetlist( wxS( ".tf v(/A) V1" ), 0, &formatter, reporter ) );
+
+    NGSPICE* ngspice = static_cast<NGSPICE*>( m_simulator.get() );
+
+    ngspice->SetReporter( &reporter );
+    ngspice->Clean();
+
+    const bool isLoaded = ngspice->LoadNetlist( formatter.GetString() );
+
+    if( isLoaded )
+        ngspice->Command( "run" );
+
+    const std::vector<double> gain = ngspice->GetRealVector( "transfer_function" );
+
+    ngspice->SetReporter( nullptr );
+
+    BOOST_TEST_INFO( reporter.GetMessages() );
+    BOOST_REQUIRE_EQUAL( gain.size(), 1 );
+    BOOST_CHECK_CLOSE( gain[0], 2.0 / 3, 0.1 );
 }
 
 
