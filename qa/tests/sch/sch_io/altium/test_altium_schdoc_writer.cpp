@@ -5708,4 +5708,69 @@ BOOST_AUTO_TEST_CASE( TheSheetAboveWhichWasDrawnOnStays )
 }
 
 
+/// Altium reports a bus label where the bus turns or branches as placed on a wire
+BOOST_AUTO_TEST_CASE( BusLabelsKeepOffTheCornersOfTheirBuses )
+{
+    // as the command line loads it, with the project's text sizes, which say how much room a label takes
+    const wxString path =
+            wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() ) + wxS( "issue21798/issue21798.kicad_sch" );
+    std::unique_ptr<SCHEMATIC> schematic( EESCHEMA_HELPERS::LoadSchematic( path, true, false ) );
+    BOOST_REQUIRE( schematic );
+
+    const LINKED_EXPORT written( *schematic );
+
+    // a point of a record in 0.0001 mil, which is what a fraction of Altium's unit of 10 mil is a millionth part of
+    const auto pointOf = []( const SCHDOC_RECORD& aRecord, const wxString& aX, const wxString& aY )
+    {
+        const auto value = [&]( const wxString& aKey )
+        {
+            long whole = 0;
+            long fraction = 0;
+            valueOf( aRecord, aKey ).ToLong( &whole );
+            valueOf( aRecord, aKey + wxS( "_FRAC" ) ).ToLong( &fraction );
+            return whole * 100000LL + fraction;
+        };
+
+        return std::make_pair( value( aX ), value( aY ) );
+    };
+
+    int busLabels = 0;
+
+    for( const auto& [document, records] : written.m_records )
+    {
+        for( const SCHDOC_RECORD& label : recordsOfKind( records, 25 ) )
+        {
+            if( valueOf( label, wxS( "TEXT" ) ) != wxS( "D[0..1]" ) )
+                continue;
+
+            const auto at = pointOf( label, wxS( "LOCATION.X" ), wxS( "LOCATION.Y" ) );
+            bool       isOnHorizontal = false;
+            bool       isOnVertical = false;
+
+            for( const SCHDOC_RECORD& bus : recordsOfKind( records, 26 ) )
+            {
+                const auto start = pointOf( bus, wxS( "X1" ), wxS( "Y1" ) );
+                const auto end = pointOf( bus, wxS( "X2" ), wxS( "Y2" ) );
+
+                if( at.first < std::min( start.first, end.first ) || at.first > std::max( start.first, end.first )
+                    || at.second < std::min( start.second, end.second )
+                    || at.second > std::max( start.second, end.second ) )
+                {
+                    continue;
+                }
+
+                isOnHorizontal = isOnHorizontal || start.second == end.second;
+                isOnVertical = isOnVertical || start.first == end.first;
+            }
+
+            busLabels++;
+            // on its bus, and on a straight piece of it
+            BOOST_CHECK_MESSAGE( isOnHorizontal != isOnVertical, document );
+        }
+    }
+
+    BOOST_CHECK_EQUAL( busLabels, 2 );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
