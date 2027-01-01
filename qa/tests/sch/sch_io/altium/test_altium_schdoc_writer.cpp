@@ -39,6 +39,8 @@
 #include <sch/sch_io/altium/sch_io_altium.h>
 
 #include <connection_graph.h>
+#include <qa_utils/file_utils.h>
+#include <sch_io/kicad_sexpr/sch_io_kicad_sexpr.h>
 #include <drawing_sheet/ds_data_model.h>
 #include <eeschema_helpers.h>
 #include <compoundfilereader.h>
@@ -6003,6 +6005,108 @@ BOOST_AUTO_TEST_CASE( NetsWhichDifferInCaseAloneKeepApart )
 
     BOOST_CHECK( back.m_netNames == expected );
     BOOST_CHECK( back.m_parts == links.m_parts );
+}
+
+
+// The members of group buses, with a prefix and through an alias, and a member of a vector bus which the sheet above
+// names (#1349)
+BOOST_AUTO_TEST_CASE( BusMembersWhichDifferInCaseAloneKeepApart )
+{
+    const EXPORTED_PROJECT exported( wxS( "case_buses" ), wxS( "case_buses" ) );
+
+    const std::map<wxString, wxString> expected = { { wxS( "/X.a" ), wxS( "/X.a_2" ) },
+                                                    { wxS( "/b" ), wxS( "/b_2" ) },
+                                                    { wxS( "/d0" ), wxS( "/d_2_0" ) } };
+
+    const ALTIUM_CASE_NAMES names( *exported.m_source );
+
+    BOOST_CHECK( names.NetNames() == expected );
+
+    // parts' hidden power pins cannot be renamed: the report says that Altium joins them
+    BOOST_CHECK( std::ranges::any_of( exported.m_report.m_losses,
+                                      []( const auto& aLoss )
+                                      {
+                                          return aLoss.first.StartsWith( wxS( "net vcc (a part's hidden power pin" ) );
+                                      } ) );
+}
+
+
+// The design which the export renames may be the one a user has open: it comes back as it was, after an export and
+// after one which fails (#1349)
+BOOST_AUTO_TEST_CASE( TheDesignComesBackFromAnExportWhichRenamed )
+{
+    for( const wxString& design : { wxS( "case_names" ), wxS( "case_buses" ) } )
+    {
+        BOOST_TEST_CONTEXT( design )
+        {
+            const wxString path = wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() )
+                                  + wxS( "altium_net_fallback/" ) + design + wxS( "/" ) + design + wxS( ".kicad_sch" );
+            std::unique_ptr<SCHEMATIC> schematic( EESCHEMA_HELPERS::LoadSchematic( path, true, false ) );
+            BOOST_REQUIRE( schematic );
+
+            KI_TEST::SCOPED_TEMP_DIR directory( "altium-case-restore" );
+
+            // every sheet as it would be saved, whether it counts as changed, the net of every pin and the bus aliases
+            const auto state = [&]()
+            {
+                std::vector<wxString> all;
+                std::set<SCH_SCREEN*> saved;
+
+                for( const SCH_SHEET_PATH& sheet : schematic->Hierarchy() )
+                {
+                    SCH_SCREEN* screen = sheet.LastScreen();
+
+                    for( const SCH_ITEM* item : screen->Items().OfType( SCH_SYMBOL_T ) )
+                    {
+                        for( const SCH_PIN* pin : static_cast<const SCH_SYMBOL*>( item )->GetPins( &sheet ) )
+                        {
+                            if( const SCH_CONNECTION* connection = pin->Connection( &sheet ) )
+                            {
+                                all.push_back( sheet.PathAsString() + pin->m_Uuid.AsString() + wxS( " " )
+                                               + connection->Name() );
+                            }
+                        }
+                    }
+
+                    if( !saved.insert( screen ).second )
+                        continue;
+
+                    all.push_back( screen->IsContentModified() ? wxS( "modified" ) : wxS( "as loaded" ) );
+
+                    const wxString     file = directory.PathStr() + wxS( "/sheet.kicad_sch" );
+                    SCH_IO_KICAD_SEXPR io;
+                    io.SaveSchematicFile( file, sheet.Last(), schematic.get() );
+
+                    wxString text;
+                    BOOST_REQUIRE( wxFFile( file, wxS( "rb" ) ).ReadAll( &text ) );
+                    all.push_back( text );
+                }
+
+                for( const std::shared_ptr<BUS_ALIAS>& alias : schematic->GetAllBusAliases() )
+                {
+                    all.push_back( alias->GetName() );
+
+                    for( const wxString& member : alias->Members() )
+                        all.push_back( member );
+                }
+
+                std::sort( all.begin(), all.end() );
+                return all;
+            };
+
+            const std::vector<wxString> before = state();
+
+            KI_TEST::SCOPED_TEMP_DIR out( "altium-case-export" );
+            ExportSchematicToAltium( *schematic, out.PathStr(), design );
+            BOOST_CHECK( state() == before );
+
+            // a directory where a sheet's document is to be written
+            KI_TEST::SCOPED_TEMP_DIR blocked( "altium-case-blocked" );
+            BOOST_REQUIRE( wxFileName::Mkdir( blocked.PathStr() + wxS( "/kid.SchDoc" ) ) );
+            BOOST_CHECK_THROW( ExportSchematicToAltium( *schematic, blocked.PathStr(), design ), IO_ERROR );
+            BOOST_CHECK( state() == before );
+        }
+    }
 }
 
 
