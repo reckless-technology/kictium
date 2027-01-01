@@ -23,6 +23,7 @@
 #ifndef DIRECTION45_H
 #define DIRECTION45_H
 
+#include <optional>
 #include <geometry/seg.h>
 #include <geometry/shape_line_chain.h>
 #include <math/vector2d.h>
@@ -216,10 +217,20 @@ public:
      * @param aStartDiagonal whether the first segment has to be diagonal
      * @param aMode How the corner is made. If it is a 90° corner, aStartDiagonal means
      *  start with the shorter direction first / use arc before the straight segment.
+     * @param aRadius the radius of a rounded corner's arc. Without one, or with one that does not fit, the arc takes
+     *  the whole of the shorter leg, LargestCornerRadius(); 0 is a sharp corner.
      * @return the trace
      */
     const SHAPE_LINE_CHAIN BuildInitialTrace( const VECTOR2I& aP0, const VECTOR2I& aP1, bool aStartDiagonal = false,
-                                              CORNER_MODE aMode = CORNER_MODE::MITERED_45 ) const;
+                                              CORNER_MODE        aMode = CORNER_MODE::MITERED_45,
+                                              std::optional<int> aRadius = std::nullopt ) const;
+
+    /**
+     * The radius of the largest arc that fits the corner of BuildInitialTrace()'s trace, in either corner mode of the
+     * same angle: nothing when the trace is a straight line and has no corner.
+     */
+    std::optional<int> LargestCornerRadius( const VECTOR2I& aP0, const VECTOR2I& aP1, bool aStartDiagonal,
+                                            CORNER_MODE aMode ) const;
 
     bool operator==( const DIRECTION_45& aOther ) const { return aOther.m_dir == m_dir; }
 

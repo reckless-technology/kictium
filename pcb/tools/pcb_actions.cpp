@@ -4016,6 +4016,32 @@ TOOL_ACTION PCB_ACTIONS::routerSwapTargetSubnet( TOOL_ACTION_ARGS()
         .FriendlyName( _( "Swap Target Subnet" ) )
         .Tooltip( _( "Make the route head for the next nearest unconnected item of its net" ) ) );
 
+TOOL_ACTION PCB_ACTIONS::routerCornerRadiusDecrease( TOOL_ACTION_ARGS()
+        .Name( "pcb.InteractiveRouter.CornerRadiusDecrease" )
+        .Scope( AS_CONTEXT )
+        .FriendlyName( _( "Decrease Corner Radius" ) )
+        .Tooltip( _( "Make the arcs of rounded corners smaller while routing, down to a sharp corner." ) ) );
+
+TOOL_ACTION PCB_ACTIONS::routerCornerRadiusIncrease( TOOL_ACTION_ARGS()
+        .Name( "pcb.InteractiveRouter.CornerRadiusIncrease" )
+        .Scope( AS_CONTEXT )
+        .FriendlyName( _( "Increase Corner Radius" ) )
+        .Tooltip( _( "Make the arcs of rounded corners larger while routing. A step that reaches the largest "
+                     "radius which fits the corner goes back to taking the largest that fits." ) ) );
+
+TOOL_ACTION PCB_ACTIONS::routerCornerRadiusDecreaseCoarse( TOOL_ACTION_ARGS()
+        .Name( "pcb.InteractiveRouter.CornerRadiusDecreaseCoarse" )
+        .Scope( AS_CONTEXT )
+        .FriendlyName( _( "Decrease Corner Radius by Ten Steps" ) )
+        .Tooltip( _( "Make the arcs of rounded corners smaller while routing, down to a sharp corner." ) ) );
+
+TOOL_ACTION PCB_ACTIONS::routerCornerRadiusIncreaseCoarse( TOOL_ACTION_ARGS()
+        .Name( "pcb.InteractiveRouter.CornerRadiusIncreaseCoarse" )
+        .Scope( AS_CONTEXT )
+        .FriendlyName( _( "Increase Corner Radius by Ten Steps" ) )
+        .Tooltip( _( "Make the arcs of rounded corners larger while routing. A step that reaches the largest "
+                     "radius which fits the corner goes back to taking the largest that fits." ) ) );
+
 TOOL_ACTION PCB_ACTIONS::routerCycleDiffPairGap( TOOL_ACTION_ARGS()
         .Name( "pcb.InteractiveRouter.CycleDiffPairGap" )
         .Scope( AS_CONTEXT )

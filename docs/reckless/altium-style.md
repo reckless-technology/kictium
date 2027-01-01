@@ -301,6 +301,10 @@ it is on the stack, so the global action holding a key idle keeps it. The table'
   continues from the other end, `Ctrl`+click attempts to finish (`isFinishClick`). `1` (`ToggleLookAhead`) flips
   look-ahead for the session: off, the owner's way, a click fixes everything up to the cursor
   (`PNS::ROUTING_SETTINGS::GetFixAllSegments`). `Shift+D` (`ToggleLoopRemoval`) flips the stored `remove_loops`.
+- **Corner radius.** With the arc corner modes `,` and `.` shrink and grow the arcs' radius by 1 mil or 0.025 mm,
+  and `<` and `>` (Shift with the two on a US layout; on others set the keys in Preferences) by ten times that
+  (`CornerRadiusDecrease` and kin, `PNS::StepCornerRadius`; the steps are our choice, not seen in Altium). The rules
+  are in [interactive-routing.md](interactive-routing.md), R15.
 - **Widths and vias.** `3` and `4` step to the next track width and via size; `Shift+W` and `Shift+V` show the width
   and via lists at the cursor (`ShowTrackWidthMenu`, `ShowViaSizeMenu`), where the width's source is chosen: starting
   track (on unless the project says otherwise, `board.auto_track_width_mode`), net class or custom. `2` places a through

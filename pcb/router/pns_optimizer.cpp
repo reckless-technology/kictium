@@ -921,7 +921,8 @@ bool OPTIMIZER::mergeStep( LINE* aLine, SHAPE_LINE_CHAIN& aCurrentPath, int step
 
         for( int i = 0; i < 2; i++ )
         {
-            SHAPE_LINE_CHAIN bypass = DIRECTION_45().BuildInitialTrace( s1.A, s2.B, i, cornerMode );
+            SHAPE_LINE_CHAIN bypass = DIRECTION_45().BuildInitialTrace(
+                    s1.A, s2.B, i, cornerMode, ROUTER::GetInstance()->Settings().GetCornerRadius() );
             cost[i] = INT_MAX;
 
             // The constraints first: they are cheap tests on the path, and the restricted area turns most bypasses
@@ -1327,8 +1328,9 @@ bool OPTIMIZER::fanoutCleanup( LINE* aLine )
     {
         for( int i = 0; i < 2; i++ )
         {
-            SHAPE_LINE_CHAIN l2 = DIRECTION_45().BuildInitialTrace( p_start, p_end, i, cornerMode );
-            LINE             repl;
+            SHAPE_LINE_CHAIN l2 = DIRECTION_45().BuildInitialTrace(
+                    p_start, p_end, i, cornerMode, ROUTER::GetInstance()->Settings().GetCornerRadius() );
+            LINE repl;
             repl = LINE( *aLine, l2 );
 
             if( !m_world->CheckColliding( &repl ) )

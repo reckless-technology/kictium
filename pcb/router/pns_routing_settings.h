@@ -156,6 +156,10 @@ public:
     DIRECTION_45::CORNER_MODE GetCornerMode() const { return m_cornerMode; }
     void                      SetCornerMode( DIRECTION_45::CORNER_MODE aMode ) { m_cornerMode = aMode; }
 
+    /// The radius of the arcs of rounded corners, kept for the session; without one they take the largest that fits
+    std::optional<int> GetCornerRadius() const { return m_cornerRadius; }
+    void               SetCornerRadius( std::optional<int> aRadius ) { m_cornerRadius = aRadius; }
+
     bool GetOptimizeEntireDraggedTrack() const { return m_optimizeEntireDraggedTrack; }
     void SetOptimizeEntireDraggedTrack( bool aEnable ) { m_optimizeEntireDraggedTrack = aEnable; }
 
@@ -232,6 +236,7 @@ private:
     bool                m_keepDPCouplingWhenDragging;
 
     DIRECTION_45::CORNER_MODE m_cornerMode;
+    std::optional<int>        m_cornerRadius;
 
     int                     m_routingModeSetting; ///< MODE_FOLLOWS_PROFILE, or a PNS_MODE value
     PNS_OPTIMIZATION_EFFORT m_optimizerEffort;
@@ -247,6 +252,17 @@ private:
 
     int m_moveTimeLimit; ///< milliseconds for a whole step of the router
 };
+
+/**
+ * The corner radius after one press of a radius key.
+ *
+ * @param aSet the session's value.
+ * @param aLargest the largest radius that fits the corner being routed, when there is a corner.
+ * @param aIsUp true to grow, false to shrink.
+ * @param aStep the step: the result is the next multiple of it in that direction, from the radius shown.
+ * @return the new value: none, the largest that fits, when growing reaches that; never below 0.
+ */
+std::optional<int> StepCornerRadius( std::optional<int> aSet, std::optional<int> aLargest, bool aIsUp, int aStep );
 
 } // namespace PNS
 

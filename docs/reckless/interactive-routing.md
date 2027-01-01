@@ -306,6 +306,26 @@ an obstacle only for as long as the cursor keeps it there.
 **R15. `,` and `.` set the arc radius of arc corners.** *Done when:* the radius is a session value shown in the
 heads-up line, the corner builder honors it where the geometry allows, and a unit test covers the built corner.
 
+*Built (#530).* That `,` and `.` shrink and grow the radius is Altium's (above). **The steps and the rules below are
+our choice, not seen in Altium.**
+
+- With no radius set, as every session starts, the arc is the largest that fits its corner, as before.
+- `,` and `.` step the radius by 1 mil, or 0.025 mm with metric units, onto a multiple of the step. With Shift, where
+  the two keys type `<` and `>`, the step is ten times that. The floor is 0, a sharp corner.
+- A step that reaches the largest radius which fits the corner in hand goes back to no radius, and with no radius set
+  growing changes nothing. So the number never runs past what can be laid.
+- The radius is kept for the session. Where it does not fit a corner, that arc takes the largest that fits and the
+  value stays; the routing line says both.
+- The routing line and the message panel show the radius while it is set. In a mitered mode, at any angle and for a
+  differential pair the keys change nothing and the routing line says why.
+- A radius key lays the part of the route that is not fixed again, in the posture it is shown in. What a click has
+  fixed keeps its arcs. While a radius is set, `Space` lays that part again too, in the other posture. Pairs do not
+  read the radius.
+
+The keys are bound as the characters `,` `.` `<` `>`. On a keyboard layout where `<` and `>` are not Shift with `,`
+and `.`, set the two keys of the ten-fold steps in Preferences, Hotkeys (Decrease and Increase Corner Radius by Ten
+Steps).
+
 **R19. Follow mode.** `Shift+F`, then a click on an object: the route follows its outline at clearance until the
 next click. *Done when:* a router-level test follows a board-edge arc and a track.
 

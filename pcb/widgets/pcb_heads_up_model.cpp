@@ -229,6 +229,8 @@ HEADS_UP_ROUTE HeadsUpRouteFromRouter( const PNS::ROUTING_SETTINGS& aSettings, c
         }
     }
 
+    route.cornerRadius = aSettings.GetCornerRadius();
+
     switch( aSettings.Mode() )
     {
     case PNS::PNS_MODE::RM_MarkObstacles:
@@ -514,6 +516,19 @@ std::vector<wxString> BuildDrcRunBoxLines( const DRC_RUN_BOX_STATE& aState )
 }
 
 
+wxString HeadsUpCornerRadiusText( int aRadius, std::optional<int> aLargest, EDA_UNITS aUnits )
+{
+    wxString text =
+            wxString::Format( _( "radius %s" ), formatDistance( aUnits, static_cast<double>( aRadius ), true ) );
+
+    if( aLargest && *aLargest < aRadius )
+        text << wxS( " " )
+             << wxString::Format( _( "(%s fits)" ), formatDistance( aUnits, static_cast<double>( *aLargest ), true ) );
+
+    return text;
+}
+
+
 std::vector<wxString> BuildHeadsUpRouteLines( const HEADS_UP_ROUTE& aRoute, EDA_UNITS aUnits )
 {
     wxString corner;
@@ -526,6 +541,12 @@ std::vector<wxString> BuildHeadsUpRouteLines( const HEADS_UP_ROUTE& aRoute, EDA_
     case HEADS_UP_CORNER_MODE::MITERED_90: corner = _( "90-degree" ); break;
     case HEADS_UP_CORNER_MODE::ROUNDED_90: corner = _( "90-degree rounded" ); break;
     }
+
+    const bool isRounded = aRoute.cornerMode == HEADS_UP_CORNER_MODE::ROUNDED_45
+                           || aRoute.cornerMode == HEADS_UP_CORNER_MODE::ROUNDED_90;
+
+    if( isRounded && aRoute.cornerRadius )
+        corner << wxS( " " ) << HeadsUpCornerRadiusText( *aRoute.cornerRadius, aRoute.largestCornerRadius, aUnits );
 
     wxString mode;
 

@@ -21,10 +21,88 @@
 #include <trigo.h>
 
 
+namespace
+{
+
+/// A corner of two straight legs: the tangent of half the angle it turns by, and the shorter leg
+struct CORNER
+{
+    double halfTurnTangent;
+    double shorterLeg;
+};
+
+
+std::optional<CORNER> cornerOf( const SHAPE_LINE_CHAIN& aMitered )
+{
+    if( aMitered.PointCount() != 3 )
+        return std::nullopt;
+
+    const VECTOR2D in( aMitered.CPoint( 1 ) - aMitered.CPoint( 0 ) );
+    const VECTOR2D out( aMitered.CPoint( 2 ) - aMitered.CPoint( 1 ) );
+    const double   turn = std::abs( std::atan2( in.Cross( out ), in.Dot( out ) ) );
+
+    return CORNER{ std::tan( turn / 2 ), std::min( in.EuclideanNorm(), out.EuclideanNorm() ) };
+}
+
+
+DIRECTION_45::CORNER_MODE miteredOf( DIRECTION_45::CORNER_MODE aMode )
+{
+    return aMode == DIRECTION_45::ROUNDED_90 || aMode == DIRECTION_45::MITERED_90 ? DIRECTION_45::MITERED_90
+                                                                                  : DIRECTION_45::MITERED_45;
+}
+
+} // namespace
+
+
+std::optional<int> DIRECTION_45::LargestCornerRadius( const VECTOR2I& aP0, const VECTOR2I& aP1, bool aStartDiagonal,
+                                                      CORNER_MODE aMode ) const
+{
+    const std::optional<CORNER> corner = cornerOf( BuildInitialTrace( aP0, aP1, aStartDiagonal, miteredOf( aMode ) ) );
+
+    if( !corner )
+        return std::nullopt;
+
+    return KiROUND( corner->shorterLeg / corner->halfTurnTangent );
+}
+
+
 const SHAPE_LINE_CHAIN DIRECTION_45::BuildInitialTrace( const VECTOR2I& aP0, const VECTOR2I& aP1, bool aStartDiagonal,
-                                                        CORNER_MODE aMode ) const
+                                                        CORNER_MODE aMode, std::optional<int> aRadius ) const
 
 {
+    // A radius that fits rounds the sharp corner; without one, or with one too large, the arc is built as ever
+    if( aRadius && ( aMode == CORNER_MODE::ROUNDED_45 || aMode == CORNER_MODE::ROUNDED_90 ) )
+    {
+        const SHAPE_LINE_CHAIN      sharp = BuildInitialTrace( aP0, aP1, aStartDiagonal, miteredOf( aMode ) );
+        const std::optional<CORNER> corner = cornerOf( sharp );
+
+        if( corner && *aRadius < KiROUND( corner->shorterLeg / corner->halfTurnTangent ) )
+        {
+            const VECTOR2I vertex = sharp.CPoint( 1 );
+            const VECTOR2D toStart = VECTOR2D( sharp.CPoint( 0 ) - vertex ).Resize( 1.0 );
+            const VECTOR2D toEnd = VECTOR2D( sharp.CPoint( 2 ) - vertex ).Resize( 1.0 );
+            const double   tangent = *aRadius * corner->halfTurnTangent;
+            const VECTOR2I start = vertex + VECTOR2I( KiROUND( toStart.x * tangent ), KiROUND( toStart.y * tangent ) );
+            const VECTOR2I end = vertex + VECTOR2I( KiROUND( toEnd.x * tangent ), KiROUND( toEnd.y * tangent ) );
+
+            if( start == vertex || end == vertex )
+                return sharp;
+
+            // the arc's middle lies towards the corner's vertex from its center
+            const double   cosine = 1.0 / std::sqrt( 1.0 + corner->halfTurnTangent * corner->halfTurnTangent );
+            const double   depth = *aRadius / cosine - *aRadius;
+            const VECTOR2D inward = ( toStart + toEnd ).Resize( depth );
+            const VECTOR2I middle = vertex + VECTOR2I( KiROUND( inward.x ), KiROUND( inward.y ) );
+
+            SHAPE_LINE_CHAIN rounded;
+            rounded.Append( sharp.CPoint( 0 ) );
+            rounded.Append( SHAPE_ARC( start, middle, end, 0 ) );
+            rounded.Append( sharp.CPoint( 2 ) );
+            rounded.Simplify();
+            return rounded;
+        }
+    }
+
     bool startDiagonal;
 
     if( m_dir == UNDEFINED )

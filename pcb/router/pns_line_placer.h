@@ -111,6 +111,9 @@ private:
 class LINE_PLACER : public PLACEMENT_ALGO
 {
 public:
+    /// The largest corner radius that fits the corner of the segment last laid on the cursor, if it had one
+    std::optional<int> LargestCornerRadius() const { return m_largestCornerRadius; }
+
     LINE_PLACER( ROUTER* aRouter );
     ~LINE_PLACER();
 
@@ -231,7 +234,21 @@ public:
     }
 
     /// The next Move() lays the part that is not fixed again from the last fixed point (PLACEMENT_ALGO)
-    void ForgetUnfixedPart() override { m_isForgettingUnfixedPart = !m_idle; }
+    void ForgetUnfixedPart() override
+    {
+        m_isForgettingUnfixedPart = !m_idle;
+        m_isFlippingPosture = false;
+    }
+
+    /**
+     * ForgetUnfixedPart() for a change of the corners' shape only: the corners already merged into the tail are laid
+     * again, in the posture the route is shown in.
+     */
+    void ForgetUnfixedCorners()
+    {
+        ForgetUnfixedPart();
+        m_isKeepingPosture = m_isForgettingUnfixedPart;
+    }
 
     /**
      * Perform on-the-fly update of the width, via diameter & drill size from a settings class.
@@ -405,6 +422,8 @@ private:
     bool m_idle;
     bool m_chainedPlacement;
     bool m_isForgettingUnfixedPart = false; ///< the next Move() lays the unfixed part again (ForgetUnfixedPart)
+    bool m_isKeepingPosture = false;        ///< and in the posture now shown (ForgetUnfixedCorners)
+    bool m_isFlippingPosture = false;       ///< and in the posture just asked for (FlipPosture)
 
     /// The direction, the mouse trail and the node as Start(), FixRoute() and UnfixRoute() leave them at the last
     /// fixed point, which ForgetUnfixedPart() lays the unfixed part again from
@@ -438,9 +457,13 @@ private:
         LINE                    m_currentTrace;
         MOUSE_TRAIL_TRACER      m_mouseTrailTracer;
         bool                    m_isForgettingUnfixedPart; ///< a step taken back asks again (ForgetUnfixedPart)
+        bool                    m_isKeepingPosture;
+        bool                    m_isFlippingPosture;
     };
 
     std::optional<STEP> m_step;
+
+    std::optional<int> m_largestCornerRadius;
 };
 
 } // namespace PNS

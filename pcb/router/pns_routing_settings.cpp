@@ -125,4 +125,30 @@ int ROUTING_SETTINGS::ShoveIterationLimit() const
     return m_shoveIterationLimit;
 }
 
+
+std::optional<int> StepCornerRadius( std::optional<int> aSet, std::optional<int> aLargest, bool aIsUp, int aStep )
+{
+    // With no value the arc is the largest already
+    if( aIsUp && !aSet )
+        return aSet;
+
+    std::optional<int> shown = aSet ? aSet : aLargest;
+
+    if( !shown )
+        return aSet;
+
+    if( aLargest )
+        shown = std::min( *shown, *aLargest );
+
+    if( !aIsUp )
+        return std::max( 0, ( *shown - 1 ) / aStep * aStep );
+
+    const int next = ( *shown / aStep + 1 ) * aStep;
+
+    if( aLargest && next >= *aLargest )
+        return std::nullopt;
+
+    return next;
+}
+
 } // namespace PNS
