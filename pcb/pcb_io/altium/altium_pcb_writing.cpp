@@ -249,7 +249,8 @@ std::string unicodeProperty( const std::string& aKey, const wxString& aValue, bo
 {
     bool isLossless = true;
 
-    if( isLatin1( aValue ) )
+    // "|" ends a property: the plain value has "_" for it, and the codes the character itself
+    if( isLatin1( aValue ) && !aValue.Contains( wxS( "|" ) ) )
         return "|" + aKey + "=" + ALTIUM_WRITING::toLatin1( aValue, isLossless );
 
     // Altium shows the codes only when there are as many of them as the plain value has characters, once it has
@@ -268,7 +269,7 @@ std::string unicodeProperty( const std::string& aKey, const wxString& aValue, bo
 
     const auto add = [&]( uint32_t aUnit )
     {
-        plain.push_back( aUnit < 0x100 ? static_cast<char>( aUnit ) : '?' );
+        plain.push_back( aUnit == '|' ? '_' : aUnit < 0x100 ? static_cast<char>( aUnit ) : '?' );
         codes += ( codes.empty() ? "" : "," ) + std::to_string( aUnit );
     };
 

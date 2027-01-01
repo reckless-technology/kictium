@@ -3087,4 +3087,25 @@ BOOST_AUTO_TEST_CASE( TextBoxNegativeMarginsAreKeptInALibrary )
 }
 
 
+// "|" ends a property: a footprint's name and description must not put one into the library's records
+BOOST_AUTO_TEST_CASE( SeparatorInANameOrDescriptionDoesNotEndItsProperty )
+{
+    std::unique_ptr<FOOTPRINT> footprint = makeFootprint( wxS( "R|1" ) );
+    footprint->SetLibDescription( wxS( "one|two" ) );
+
+    const std::vector<uint8_t> buffer = ALTIUM_PCBLIB_WRITER().Serialize( { footprint.get() } );
+    ALTIUM_COMPOUND_FILE       file( buffer.data(), buffer.size() );
+
+    const std::vector<uint8_t> toc = streamOf( file, { "Library", "ComponentParamsTOC", "Data" } );
+    BOOST_CHECK( std::string( toc.begin(), toc.end() ).find( "Name=R_1|Pad Count=" ) != std::string::npos );
+    BOOST_CHECK( std::string( toc.begin(), toc.end() ).find( "Description=one_two\r\n" ) != std::string::npos );
+
+    const std::vector<uint8_t> parameters = streamOf( file, { "R|1", "Parameters" } );
+    const std::string          text( parameters.begin(), parameters.end() );
+
+    BOOST_CHECK( text.find( "|PATTERN=R_1|UNICODE__PATTERN=82,124,49|" ) != std::string::npos );
+    BOOST_CHECK( text.find( "|DESCRIPTION=one_two|" ) != std::string::npos );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
