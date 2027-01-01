@@ -1044,4 +1044,64 @@ BOOST_AUTO_TEST_CASE( ReloadLibraryOfANameOutsideAscii )
 }
 
 
+// A session which cannot be read must take nothing from the client's commit, and open none
+BOOST_AUTO_TEST_CASE( FailedSpecctraImportLeavesCommitsAsTheyWere )
+{
+    BOARD*          board = loadBoard( wxS( "issue5830" ) );
+    API_HANDLER_PCB handler( m_context );
+
+    KI_TEST::SCOPED_TEMP_DIR directory( wxS( "api_specctra" ) );
+    const std::string        session = ( directory.Path() / "unreadable.ses" ).string();
+    std::ofstream( session ) << "(not_a_session)";
+
+    kiapi::board::commands::ImportSpecctraSession import;
+    *import.mutable_board() = makeBoardDocument( *board );
+    import.set_session_path( session );
+
+    kiapi::common::ApiRequest request;
+    request.mutable_header()->set_client_name( "kicad.qa.other" );
+    BOOST_REQUIRE( request.mutable_message()->PackFrom( import ) );
+    BOOST_REQUIRE( !handler.Handle( request ).has_value() );
+
+    request = makeBeginCommitRequest();
+    request.mutable_header()->set_client_name( "kicad.qa.other" );
+    API_RESULT begun = handler.Handle( request );
+    BOOST_CHECK_MESSAGE( begun.has_value(), ( begun.has_value() ? std::string() : begun.error().error_message() ) );
+
+    // A client which had begun a commit keeps what it did in it
+    request = makeBeginCommitRequest();
+    API_RESULT mine = handler.Handle( request );
+    BOOST_REQUIRE( mine.has_value() );
+
+    kiapi::common::commands::BeginCommitResponse commit;
+    BOOST_REQUIRE( mine->message().UnpackTo( &commit ) );
+
+    PCB_SHAPE line( board, SHAPE_T::SEGMENT );
+    line.SetLayer( F_SilkS );
+    line.SetEnd( VECTOR2I( pcbIUScale.mmToIU( 5 ), 0 ) );
+
+    kiapi::common::commands::CreateItems create;
+    *create.mutable_header()->mutable_document() = makeBoardDocument( *board );
+    line.Serialize( *create.add_items() );
+
+    request.mutable_message()->PackFrom( create );
+    BOOST_REQUIRE( handler.Handle( request ).has_value() );
+
+    const size_t drawings = board->Drawings().size();
+
+    request.mutable_message()->PackFrom( import );
+    BOOST_REQUIRE( !handler.Handle( request ).has_value() );
+
+    kiapi::common::commands::EndCommit end;
+    *end.mutable_header()->mutable_document() = makeBoardDocument( *board );
+    *end.mutable_id() = commit.id();
+    end.set_action( kiapi::common::commands::CMA_COMMIT );
+
+    request.mutable_message()->PackFrom( end );
+    BOOST_REQUIRE( handler.Handle( request ).has_value() );
+
+    BOOST_CHECK_EQUAL( board->Drawings().size(), drawings + 1 );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()

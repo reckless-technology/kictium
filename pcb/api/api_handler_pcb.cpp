@@ -1910,6 +1910,7 @@ API_HANDLER_PCB::handleImportSpecctraSession( const HANDLER_CONTEXT<ImportSpecct
 
     int                skippedCount = 0;
     BOARD_COMMIT*      commit = static_cast<BOARD_COMMIT*>( getCurrentCommit( aCtx.ClientName ) );
+    const int          commitCheckpoint = commit->Checkpoint();
     WX_STRING_REPORTER reporter;
 
     try
@@ -1918,7 +1919,11 @@ API_HANDLER_PCB::handleImportSpecctraSession( const HANDLER_CONTEXT<ImportSpecct
     }
     catch( const IO_ERROR& ioe )
     {
-        commit->Revert();
+        // Only what the import did: the client may have begun this commit and put changes of its own in it
+        commit->RevertToCheckpoint( commitCheckpoint );
+
+        if( !m_activeClients.count( aCtx.ClientName ) )
+            pushCurrentCommit( aCtx.ClientName, wxEmptyString );
 
         ApiResponseStatus e;
         e.set_status( ApiStatusCode::AS_BAD_REQUEST );
