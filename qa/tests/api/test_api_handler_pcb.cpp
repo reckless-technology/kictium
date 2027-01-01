@@ -17,6 +17,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <clocale>
+#include <fstream>
 #include <memory>
 #include <vector>
 
@@ -33,6 +35,10 @@
 #include <drc/drc_item.h>
 #include <drc/drc_rule.h>
 #include <footprint.h>
+#include <footprint_library_adapter.h>
+#include <libraries/library_manager.h>
+#include <pgm_base.h>
+#include <qa_utils/file_utils.h>
 #include <pcb_group.h>
 #include <pcb_marker.h>
 #include <pcb_shape.h>
@@ -41,7 +47,9 @@
 #include <zone.h>
 #include <zone_filler.h>
 
+#include <api/api_handler_fp_libraries.h>
 #include <api/api_handler_pcb.h>
+#include <api/common/commands/library_commands.pb.h>
 #include <api/api_task_scheduler.h>
 #include <api/headless_pcb_context.h>
 #include <api/board/board_commands.pb.h>
@@ -936,6 +944,48 @@ BOOST_AUTO_TEST_CASE( RequestThatChangesNothingLeavesNoCommit )
     request.mutable_header()->set_client_name( "kicad.qa.other" );
     begun = handler.Handle( request );
     BOOST_CHECK_MESSAGE( begun.has_value(), why( "after an unreadable item: ", begun ) );
+}
+
+
+// A library's nickname arrives as UTF-8, whatever character set the computer is set to
+BOOST_AUTO_TEST_CASE( ReloadLibraryOfANameOutsideAscii )
+{
+    KI_TEST::SCOPED_TEMP_DIR directory( wxS( "api_reload_library" ) );
+    const std::string        nickname = "caf\xc3\xa9";
+
+    {
+        std::ofstream table( directory.Path() / "fp-lib-table" );
+        table << "(fp_lib_table\n (version 7)\n (lib (name \"" << nickname
+              << "\")(type \"KiCad\")(uri \"${KIPRJMOD}\")(options \"\")(descr \"\"))\n)\n";
+    }
+
+    LIBRARY_MANAGER& manager = Pgm().GetLibraryManager();
+
+    if( !manager.Adapter( LIBRARY_TABLE_TYPE::FOOTPRINT ) )
+    {
+        manager.RegisterAdapter( LIBRARY_TABLE_TYPE::FOOTPRINT,
+                                 std::make_unique<FOOTPRINT_LIBRARY_ADAPTER>( manager ) );
+    }
+
+    manager.LoadProjectTables( directory.PathStr(), { LIBRARY_TABLE_TYPE::FOOTPRINT } );
+
+    kiapi::common::commands::ReloadLibrary command;
+    command.set_type( kiapi::common::types::LT_FOOTPRINT );
+    command.set_scope( kiapi::common::types::LTS_PROJECT );
+    command.add_nickname( nickname );
+
+    API_HANDLER_FP_LIBRARIES handler;
+
+    const std::string locale = setlocale( LC_CTYPE, nullptr );
+    setlocale( LC_CTYPE, "C" );
+    API_RESULT result = sendCommand( handler, command );
+    setlocale( LC_CTYPE, locale.c_str() );
+
+    BOOST_REQUIRE( result.has_value() );
+
+    kiapi::common::types::LibraryCommandStatus status;
+    BOOST_REQUIRE( result->message().UnpackTo( &status ) );
+    BOOST_CHECK_MESSAGE( status.code() == kiapi::common::types::LibraryCommandStatus::LCS_OK, status.error_message() );
 }
 
 

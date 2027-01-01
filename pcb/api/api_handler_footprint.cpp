@@ -105,8 +105,8 @@ API_HANDLER_FOOTPRINT::validateDocumentInternal( const DocumentSpecifier& aDocum
         return tl::unexpected( e );
     }
 
-    std::string actual_lib = target_fp.GetUniStringLibNickname().ToStdString();
-    std::string actual_name = target_fp.GetUniStringLibItemName().ToStdString();
+    std::string actual_lib( target_fp.GetUniStringLibNickname().ToUTF8() );
+    std::string actual_name( target_fp.GetUniStringLibItemName().ToUTF8() );
 
     if( 0 != aDocument.lib_id().library_nickname().compare( actual_lib ) )
     {
@@ -166,8 +166,8 @@ HANDLER_RESULT<Empty> API_HANDLER_FOOTPRINT::handleOpenLibraryItem( const HANDLE
 
     FOOTPRINT_LIBRARY_ADAPTER* adapter = PROJECT_PCB::FootprintLibAdapter( &frame()->Prj() );
 
-    wxString libraryName = aCtx.Request.identifier().library_nickname();
-    wxString fpName = aCtx.Request.identifier().entry_name();
+    wxString libraryName = wxString::FromUTF8( aCtx.Request.identifier().library_nickname() );
+    wxString fpName = wxString::FromUTF8( aCtx.Request.identifier().entry_name() );
 
     LIB_ID fpid( libraryName, fpName );
     // preload the footprint to make sure it exists and so that we can make a nice error
