@@ -758,6 +758,7 @@ SCH_SHEET* SCH_IO_ALTIUM::LoadSchematicFile( const wxString& aFileName, SCHEMATI
     if( !aAppendToMe )
     {
         NormalizeRepeatedSheetInstances();
+        OrderSheetPinIdentities();
         EnsureSymbolInstancesOnHierarchy();
         ApplyAnnotation();
     }
@@ -1879,6 +1880,56 @@ void SCH_IO_ALTIUM::NormalizeRepeatedSheetInstances()
 
         if( !m_schematic->RefSuffixCollisions( true ).empty() )
             m_schematic->Settings().m_AnnotateReusedSheetSuffixes = false;
+    }
+}
+
+
+/**
+ * Nets which only their sheet pins name, and name alike, are told apart by a suffix, handed out in the order of the
+ * pins' identifiers.  An import makes those anew each time, so they are shared out again by where the pins are drawn.
+ */
+void SCH_IO_ALTIUM::OrderSheetPinIdentities()
+{
+    wxCHECK( m_schematic, /* void */ );
+
+    std::set<SCH_SCREEN*> seen;
+
+    for( const SCH_SHEET_PATH& sheetPath : m_schematic->Hierarchy() )
+    {
+        SCH_SCREEN* screen = sheetPath.LastScreen();
+
+        if( !screen || !seen.insert( screen ).second )
+            continue;
+
+        std::vector<std::pair<std::tuple<int, int, int, int, wxString>, SCH_SHEET_PIN*>> pins;
+
+        for( SCH_ITEM* item : screen->Items().OfType( SCH_SHEET_T ) )
+        {
+            SCH_SHEET* sheet = static_cast<SCH_SHEET*>( item );
+
+            for( SCH_SHEET_PIN* pin : sheet->GetPins() )
+            {
+                pins.emplace_back( std::make_tuple( sheet->GetPosition().y, sheet->GetPosition().x,
+                                                    pin->GetPosition().y, pin->GetPosition().x, pin->GetText() ),
+                                   pin );
+            }
+        }
+
+        std::sort( pins.begin(), pins.end(),
+                   []( const auto& aFirst, const auto& aSecond )
+                   {
+                       return aFirst.first < aSecond.first;
+                   } );
+
+        std::vector<KIID> ids;
+
+        for( const auto& [place, pin] : pins )
+            ids.push_back( pin->m_Uuid );
+
+        std::sort( ids.begin(), ids.end() );
+
+        for( size_t ii = 0; ii < pins.size(); ++ii )
+            const_cast<KIID&>( pins[ii].second->m_Uuid ) = ids[ii];
     }
 }
 
