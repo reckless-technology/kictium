@@ -28,7 +28,7 @@ Each prints what it found, a line starting "FAIL: " for every fault, and exits 1
   snapshot <out>                the files of the system, outside the places that hold no package's files
   changed <before> <after> <files>
                                 between two snapshots, around an install of the package whose file listing is <files>,
-                                nothing was made but the package's files and nothing else changed but the system's caches
+                                nothing was made but the package's files and nothing changed but system caches
 """
 
 import json
