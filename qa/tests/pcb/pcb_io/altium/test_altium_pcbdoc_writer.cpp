@@ -83,6 +83,7 @@
 #include <zone.h>
 
 #include <wx/dir.h>
+#include <wx/ffile.h>
 #include <wx/filename.h>
 #include <wx/utils.h>
 
@@ -7049,6 +7050,7 @@ BOOST_AUTO_TEST_CASE( ALinkedPartHasWhatTheSchematicSaysOfIt )
     source.m_library = wxS( "Device.SchLib" );
     source.m_symbol = wxS( "R_Small" );
     source.m_description = wxS( "Resistor, a back\\slash\tand a tab" );
+    source.m_componentKind = 5;
     source.m_parameters = { { wxS( "Tolerance" ), wxString::FromUTF8( "\xC2\xB1"
                                                                       "1%" ) },
                             { wxS( "Note" ), wxS( "two\nlines" ) },
@@ -7063,6 +7065,7 @@ BOOST_AUTO_TEST_CASE( ALinkedPartHasWhatTheSchematicSaysOfIt )
     BOOST_CHECK( read.m_symbol == source.m_symbol );
     BOOST_CHECK( read.m_description == source.m_description );
     BOOST_CHECK( read.m_parameters == source.m_parameters );
+    BOOST_CHECK_EQUAL( read.m_componentKind, 5 );
 
     ALTIUM_PCBDOC_WRITER writer;
     writer.SetLinks( passed );
@@ -7076,6 +7079,8 @@ BOOST_AUTO_TEST_CASE( ALinkedPartHasWhatTheSchematicSaysOfIt )
     BOOST_CHECK_EQUAL( component.at( "SOURCEUNIQUEID" ), "\\ABCDEFGH" );
     BOOST_CHECK_EQUAL( component.at( "SOURCECOMPONENTLIBRARY" ), "Device.SchLib" );
     BOOST_CHECK_EQUAL( component.at( "SOURCELIBREFERENCE" ), "R_Small" );
+    // the schematic's kind, whatever the footprint says of itself
+    BOOST_CHECK_EQUAL( component.at( "COMPONENTKINDVERSION2" ), "5" );
     BOOST_CHECK( component.count( "SOURCEDESCRIPTION" ) );
     BOOST_REQUIRE( component.count( "UNIQUEID" ) );
 
@@ -7255,6 +7260,84 @@ BOOST_AUTO_TEST_CASE( SeparatorInATextDoesNotEndItsProperty )
     BOOST_CHECK( readBack( records[3], wxS( "VALUE" ) ) == wxS( "10k|1%" ) );
     BOOST_CHECK( readBack( records[4], wxS( "VALUE" ) ) == longText );
     BOOST_CHECK( records[4].count( "PRIMITIVEID" ) == 0 );
+}
+
+
+// A footprint the schematic does not have says its kind itself: Standard (No BOM) where it is left out of the bill of
+// materials, and a net tie's own kind in and out of it; read back, each is left out or not as it was (#1355)
+BOOST_AUTO_TEST_CASE( FootprintsLeftOutOfTheBillOfMaterialsStayOutOfIt )
+{
+    std::unique_ptr<BOARD> board = std::make_unique<BOARD>();
+    addRectangleOutline( *board );
+
+    auto add = [&]( const wxString& aReference, bool aIsTie, bool aIsLeftOut )
+    {
+        FOOTPRINT* footprint = new FOOTPRINT( board.get() );
+        footprint->SetReference( aReference );
+
+        if( aIsTie )
+            footprint->SetKeywords( wxS( "net tie" ) );
+
+        footprint->SetExcludedFromBOM( aIsLeftOut );
+        board->Add( footprint );
+    };
+
+    add( wxS( "R1" ), false, false );
+    add( wxS( "R2" ), false, true );
+    add( wxS( "NT3" ), true, true );
+    add( wxS( "NT4" ), true, false );
+
+    ALTIUM_PCBDOC_WRITER       writer;
+    const std::vector<uint8_t> bytes = writer.Serialize( *board );
+    ALTIUM_PCB_COMPOUND_FILE   file( bytes.data(), bytes.size() );
+    const std::vector<uint8_t> components = streamBytes( file, "Components6", "Data" );
+
+    std::map<std::string, std::string> kinds;
+
+    for( size_t at = 0; at + 4 <= components.size(); )
+    {
+        const uint32_t length = u32At( components, at ) & 0x00FFFFFF;
+        const auto     component = propertiesAt( components, at + 4, length );
+        const auto     kind = component.find( "COMPONENTKINDVERSION2" );
+
+        kinds[component.at( "SOURCEDESIGNATOR" )] = kind == component.end() ? "<none>" : kind->second;
+        at += 4 + length;
+    }
+
+    BOOST_CHECK_EQUAL( kinds["R1"], "<none>" );
+    BOOST_CHECK_EQUAL( kinds["R2"], "5" );
+    BOOST_CHECK_EQUAL( kinds["NT3"], "4" );
+    BOOST_CHECK_EQUAL( kinds["NT4"], "3" );
+
+    wxFileName path( wxFileName::GetTempDir(), wxS( "bill-of-materials.PcbDoc" ) );
+    BOOST_REQUIRE( wxFFile( path.GetFullPath(), wxS( "wb" ) ).Write( bytes.data(), bytes.size() ) == bytes.size() );
+
+    PCB_IO_ALTIUM_DESIGNER plugin;
+    std::unique_ptr<BOARD> back = plugin.LoadBoard( path.GetFullPath(), nullptr );
+    wxRemoveFile( path.GetFullPath() );
+    BOOST_REQUIRE_EQUAL( back->Footprints().size(), 4u );
+
+    for( const FOOTPRINT* footprint : back->Footprints() )
+    {
+        BOOST_CHECK_EQUAL( footprint->IsExcludedFromBOM(),
+                           footprint->GetReference() == wxS( "R2" ) || footprint->GetReference() == wxS( "NT3" ) );
+    }
+
+    // written again, the net ties are still net ties
+    const std::vector<uint8_t> again = ALTIUM_PCBDOC_WRITER().Serialize( *back );
+    ALTIUM_PCB_COMPOUND_FILE   secondFile( again.data(), again.size() );
+    const std::vector<uint8_t> second = streamBytes( secondFile, "Components6", "Data" );
+
+    for( size_t at = 0; at + 4 <= second.size(); )
+    {
+        const uint32_t length = u32At( second, at ) & 0x00FFFFFF;
+        const auto     component = propertiesAt( second, at + 4, length );
+        const auto     kind = component.find( "COMPONENTKINDVERSION2" );
+
+        BOOST_CHECK_EQUAL( kind == component.end() ? "<none>" : kind->second,
+                           kinds[component.at( "SOURCEDESIGNATOR" )] );
+        at += 4 + length;
+    }
 }
 
 

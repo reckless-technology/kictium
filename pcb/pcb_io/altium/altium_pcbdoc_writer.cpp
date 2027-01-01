@@ -33,6 +33,7 @@
 #include "altium_pcb_model_bodies.h"
 #include "altium_pcb_losses.h"
 
+#include <io/altium/altium_component_kind.h>
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -423,6 +424,11 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
         properties += "|HEIGHT=" + milText( footprint->GetHeight() );
         properties += textProperty( "SOURCEDESIGNATOR", footprint->GetReference() );
 
+        // The part's kind is the schematic's, which Altium compares, and the footprint's own where there is none
+        int kind = ALTIUM_COMPONENT_KIND::Of( footprint->IsNetTie()
+                                                      || footprint->GetKeywords().Lower().Contains( wxS( "net tie" ) ),
+                                              false, footprint->IsExcludedFromBOM() );
+
         // A footprint with no path is a part of the board only, and one the schematic does not have is said to be
         if( !footprint->GetPath().empty() && !m_links.m_parts.empty() )
         {
@@ -441,6 +447,7 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
                         properties += textProperty( "SOURCECOMPONENTLIBRARY", said.m_library );
 
                     properties += textProperty( "SOURCELIBREFERENCE", said.m_symbol );
+                    kind = said.m_componentKind;
 
                     if( !said.m_description.IsEmpty() )
                         properties += textProperty( "SOURCEDESCRIPTION", said.m_description );
@@ -452,6 +459,9 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
             else
                 m_losses[AltiumPcbLossText( ALTIUM_PCB_LOSS::FOOTPRINT_NOT_IN_SCHEMATIC )]++;
         }
+
+        for( const auto& [field, value] : ALTIUM_COMPONENT_KIND::Fields( kind ) )
+            properties += "|" + std::string( wxString( field ).Upper().utf8_str() ) + "=" + std::to_string( value );
 
         const wxString library = footprint->GetFPID().GetLibNickname().wx_str();
 

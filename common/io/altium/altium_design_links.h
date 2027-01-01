@@ -89,10 +89,11 @@ private:
 /// What a part's component has in the schematic documents, which its component on the board has to have too
 struct ALTIUM_PART_SOURCE
 {
-    wxString                                   m_library;     ///< of its symbol, "Nickname.SchLib", or empty
-    wxString                                   m_symbol;      ///< the symbol's name in that library
-    wxString                                   m_description; ///< the component's
-    std::vector<std::pair<wxString, wxString>> m_parameters;  ///< name and value, as the documents have them
+    wxString                                   m_library;           ///< of its symbol, "Nickname.SchLib", or empty
+    wxString                                   m_symbol;            ///< the symbol's name in that library
+    wxString                                   m_description;       ///< the component's
+    int                                        m_componentKind = 0; ///< Altium's ComponentKind
+    std::vector<std::pair<wxString, wxString>> m_parameters;        ///< name and value, as the documents have them
 };
 
 

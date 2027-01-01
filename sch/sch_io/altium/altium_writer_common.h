@@ -30,6 +30,7 @@
  * table, Altium's units and enumerations, and the writer of one component's records. Internal to the two writers.
  */
 
+#include <io/altium/altium_component_kind.h>
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -432,15 +433,48 @@ private:
 };
 
 
-/// Altium's ComponentKind of a part which is not in the bill of materials and which it compares with no board
-constexpr int COMPONENT_KIND_GRAPHICAL = 2;
-
-/// Altium's ComponentKind of a part which is in the bill of materials and has no electrical part in the design
-constexpr int COMPONENT_KIND_MECHANICAL = 1;
-
 /// The parameter which says that a mechanical or graphical part of ours is one kept off the board: Altium's own parts
 /// of those kinds may have footprints on its board
 constexpr const char* OFF_BOARD_PARAMETER = "KiCad_ExcludedFromBoard";
+
+
+/// Whether a symbol is a net tie: KiCad's net tie symbols say so in their keywords and footprint filters, and name a
+/// footprint of the NetTie library or one so called
+inline bool isNetTieSymbol( const SCH_SYMBOL& aSymbol )
+{
+    const LIB_SYMBOL* part = aSymbol.GetLibSymbolRef().get();
+
+    if( part )
+    {
+        if( part->GetKeyWords().Lower().Contains( wxS( "net tie" ) ) )
+            return true;
+
+        for( const wxString& filter : part->GetFPFilters() )
+        {
+            if( filter.Lower().StartsWith( wxS( "net" ) ) && filter.Lower().Contains( wxS( "tie" ) ) )
+                return true;
+        }
+    }
+
+    LIB_ID footprint;
+    footprint.Parse( aSymbol.GetField( FIELD_T::FOOTPRINT )->GetText(), true );
+
+    return footprint.GetLibNickname().wx_str() == wxS( "NetTie" )
+           || footprint.GetLibItemName().wx_str().StartsWith( wxS( "NetTie" ) );
+}
+
+
+/// A part's ComponentKind, which its component on the board has too
+inline int altiumComponentKind( const SCH_SYMBOL& aSymbol )
+{
+    // A power flag is there for the rule check alone, and the board has no part for it. As a graphical part Altium
+    // compares no component, pin or net of it with the board, and reports no net undriven for it
+    if( aSymbol.IsPower() )
+        return ALTIUM_COMPONENT_KIND::GRAPHICAL;
+
+    return ALTIUM_COMPONENT_KIND::Of( isNetTieSymbol( aSymbol ), aSymbol.GetExcludedFromBoard(),
+                                      aSymbol.GetExcludedFromBOM() );
+}
 
 
 /// A parameter's value as it is written. Altium drops the spaces at its ends on a board when it next saves it, so
@@ -920,14 +954,6 @@ private:
             aRecord.AddInt( "OwnerPartDisplayMode", aMode );
     }
 
-    /// Altium's ComponentKind, in the three fields its versions read it from
-    static void addComponentKind( TEXT_RECORD& aRecord, int aKind )
-    {
-        aRecord.AddInt( "ComponentKind", aKind );
-        aRecord.AddInt( "ComponentKindVersion2", aKind );
-        aRecord.AddInt( "ComponentKindVersion3", aKind );
-    }
-
     void addComponent()
     {
         int unitCount = std::max( 1, m_symbol.GetUnitCount() );
@@ -974,13 +1000,8 @@ private:
 
             record.AddRaw( "UniqueID", m_placement->m_uniqueId );
 
-            // A power flag is there for the rule check alone, and the board has no part for it. As a graphical part
-            // Altium compares no component, pin or net of it with the board, and reports no net undriven for it
-            if( symbol->IsPower() )
-                addComponentKind( record, COMPONENT_KIND_GRAPHICAL );
-            else if( symbol->GetExcludedFromBoard() )
-                addComponentKind( record,
-                                  symbol->GetExcludedFromBOM() ? COMPONENT_KIND_GRAPHICAL : COMPONENT_KIND_MECHANICAL );
+            for( const auto& [field, kind] : ALTIUM_COMPONENT_KIND::Fields( altiumComponentKind( *symbol ) ) )
+                record.AddInt( field, kind );
         }
         else
         {

@@ -160,7 +160,7 @@ struct ASCH_SYMBOL
     int displaymodecount;
     int displaymode;
 
-    int componentkind; ///< Altium's ComponentKind: 2 is a graphical part
+    int componentkind; ///< Altium's ComponentKind (ALTIUM_COMPONENT_KIND)
 
     explicit ASCH_SYMBOL( const std::map<wxString, wxString>& aProps );
 };

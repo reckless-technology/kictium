@@ -243,7 +243,8 @@ std::string ALTIUM_BOARD_LINKS::ToText() const
     for( const auto& [part, source] : m_sources )
     {
         text += "=" + escapedField( part ) + "\t" + escapedField( source.m_library ) + "\t"
-                + escapedField( source.m_symbol ) + "\t" + escapedField( source.m_description );
+                + escapedField( source.m_symbol ) + "\t" + escapedField( source.m_description ) + "\t"
+                + std::to_string( source.m_componentKind );
 
         for( const auto& [name, value] : source.m_parameters )
             text += "\t" + escapedField( name ) + "\t" + escapedField( value );
@@ -267,7 +268,7 @@ ALTIUM_BOARD_LINKS ALTIUM_BOARD_LINKS::FromText( const std::string& aText )
             // every field, the empty ones too
             const wxArrayString fields = wxStringTokenize( line.Mid( 1 ), wxS( "\t" ), wxTOKEN_RET_EMPTY_ALL );
 
-            if( fields.size() < 4 )
+            if( fields.size() < 5 )
                 continue;
 
             ALTIUM_PART_SOURCE& source = links.m_sources[unescapedField( fields[0] )];
@@ -275,7 +276,11 @@ ALTIUM_BOARD_LINKS ALTIUM_BOARD_LINKS::FromText( const std::string& aText )
             source.m_symbol = unescapedField( fields[2] );
             source.m_description = unescapedField( fields[3] );
 
-            for( size_t i = 4; i + 1 < fields.size(); i += 2 )
+            long kind = 0;
+            fields[4].ToCLong( &kind );
+            source.m_componentKind = static_cast<int>( kind );
+
+            for( size_t i = 5; i + 1 < fields.size(); i += 2 )
                 source.m_parameters.emplace_back( unescapedField( fields[i] ), unescapedField( fields[i + 1] ) );
 
             continue;

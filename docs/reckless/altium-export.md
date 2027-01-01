@@ -48,6 +48,15 @@ the `.PcbDoc` and the `.PcbLib` embed the model's STEP file, once for each file 
 The embedded files make the documents larger, by the compressed size of the STEP files used. The exported files of this
 change have not yet been opened in Altium.
 
+## Component kinds
+
+A part's Altium ComponentKind says whether it is in the bill of materials
+(`common/io/altium/altium_component_kind.h`). The export writes Standard (No BOM) for a part left out of the bill and
+on the board, Net Tie (In BOM) or Net Tie for a net tie, Mechanical or Graphical for a part kept off the board and
+Graphical for a power flag; the board says what the schematic does. The import leaves Graphical, Net Tie and Standard
+(No BOM) parts out of the bill. "Do not populate" is not written: Altium has it per variant, and the export writes no
+variants.
+
 ## Command line
 
 ```sh
