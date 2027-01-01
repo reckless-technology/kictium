@@ -330,6 +330,19 @@ static ALTIUM_JOIN_LABEL placeLabel( const ALTIUM_DRAWING& aScreen, const ALTIUM
             if( aPieces.IsOfOtherPiece( point, piece ) )
                 continue;
 
+            // Altium takes a bus label where its bus turns or branches for one placed on a wire
+            const bool isOnCorner = line->IsBus()
+                                    && std::any_of( aPieces.LinesOf( piece ).begin(), aPieces.LinesOf( piece ).end(),
+                                                    [&]( const SCH_LINE* aOther )
+                                                    {
+                                                        const VECTOR2I other =
+                                                                aOther->GetEndPoint() - aOther->GetStartPoint();
+
+                                                        return along.Cross( other ) != 0
+                                                               && IsPointOnSegment( aOther->GetStartPoint(),
+                                                                                    aOther->GetEndPoint(), point );
+                                                    } );
+
             BOX2I box = isVertical ? BOX2I( point - VECTOR2I( height, length ), VECTOR2I( height, length ) )
                                    : BOX2I( point - VECTOR2I( 0, height ), VECTOR2I( length, height ) );
             box.Inflate( -schIUScale.MilsToIU( 5 ) );
@@ -347,8 +360,8 @@ static ALTIUM_JOIN_LABEL placeLabel( const ALTIUM_DRAWING& aScreen, const ALTIUM
 
             // beside the port rather than on it, and as near to it as there is room
             const int64_t distance = ( point - aPort->GetPosition() ).EuclideanNorm();
-            const int64_t cost =
-                    int64_t( covered ) * 1000000000 + distance + ( distance < 2 * GRID_STEP ? 100000000 : 0 );
+            const int64_t cost = int64_t( covered ) * 1000000000 + ( isOnCorner ? 500000000 : 0 ) + distance
+                                 + ( distance < 2 * GRID_STEP ? 100000000 : 0 );
 
             if( bestCost < 0 || cost < bestCost )
             {
