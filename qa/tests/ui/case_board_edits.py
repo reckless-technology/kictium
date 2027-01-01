@@ -22,11 +22,11 @@ pointer cancels the paste, leaving nothing to undo; and a tuning pattern deleted
 import os
 import re
 import sys
-import time
 
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
+from ui_common.held_input import send
 
 # The board's one line on the screen, zoomed to fit
 BOARD_LINE = ( 400, 409 )
@@ -40,15 +40,6 @@ OPEN = ( 1298, 889 )
 # "Tracks & vias" and "OK" of the Global Deletions dialog
 DELETE_TRACKS = ( 664, 480 )
 DELETE_OK = ( 907, 679 )
-
-
-def send( session, *arguments ):
-    """
-    Send input without waiting for the editor to settle, which it does not while items are on the pointer, then give it
-    time to take it.
-    """
-    session._run( ['xdotool'] + list( arguments ) )
-    time.sleep( 2 * harness.TIME_SCALE )
 
 
 def save( session ):

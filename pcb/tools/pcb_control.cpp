@@ -74,6 +74,7 @@
 #include <pcb_group.h>
 #include <pcb_layer_presentation.h>
 #include <widgets/pcb_layer_tab_bar_model.h>
+#include <pcb_point.h>
 #include <pcb_reference_image.h>
 #include <pcb_textbox.h>
 #include <board_tables/generated_table_refresh.h>
@@ -1385,6 +1386,20 @@ static void pasteFootprintItemsToFootprintEditor( FOOTPRINT* aClipFootprint, BOA
 
     aClipFootprint->Zones().clear();
 
+    for( PCB_POINT* point : aClipFootprint->Points() )
+    {
+        point->Rotate( point->GetPosition(), -aClipFootprint->GetOrientation() );
+        point->Rotate( point->GetPosition(), editorFootprint->GetOrientation() );
+
+        VECTOR2I pos = point->GetFPRelativePosition();
+        point->SetParent( editorFootprint );
+        point->SetFPRelativePosition( pos );
+
+        aPastedItems.push_back( point );
+    }
+
+    aClipFootprint->Points().clear();
+
     for( PCB_GROUP* group : aClipFootprint->Groups() )
     {
         group->SetParent( editorFootprint );
@@ -1658,6 +1673,9 @@ int PCB_CONTROL::Paste( const TOOL_EVENT& aEvent )
             for( FOOTPRINT* clipFootprint : clipBoard->Footprints() )
                 pasteFootprintItemsToFootprintEditor( clipFootprint, board(), pastedItems );
 
+            // What a footprint cannot hold is not pasted, and is counted so that the user is told
+            size_t leftOut = clipBoard->Tracks().size() + clipBoard->Generators().size();
+
             for( BOARD_ITEM* clipDrawItem : clipBoard->Drawings() )
             {
                 switch( clipDrawItem->Type() )
@@ -1672,7 +1690,7 @@ int PCB_CONTROL::Paste( const TOOL_EVENT& aEvent )
                 case PCB_DIM_LEADER_T:
                 case PCB_DIM_ORTHOGONAL_T:
                 case PCB_DIM_RADIAL_T:
-                case PCB_POINT_T:
+                case PCB_REFERENCE_IMAGE_T:
                     clipDrawItem->SetParent( editorFootprint );
                     pastedItems.push_back( clipDrawItem );
                     break;
@@ -1683,8 +1701,22 @@ int PCB_CONTROL::Paste( const TOOL_EVENT& aEvent )
                     if( EDA_GROUP* parentGroup = clipDrawItem->GetParentGroup() )
                         parentGroup->RemoveItem( clipDrawItem );
 
+                    leftOut++;
                     break;
                 }
+            }
+
+            // A board keeps its points and zones apart from its drawings
+            for( PCB_POINT* point : clipBoard->Points() )
+            {
+                point->SetParent( editorFootprint );
+                pastedItems.push_back( point );
+            }
+
+            for( ZONE* zone : clipBoard->Zones() )
+            {
+                zone->SetParent( editorFootprint );
+                pastedItems.push_back( zone );
             }
 
             // Board-scoped constraints ride along like the footprint-scoped ones above, so a
@@ -1699,7 +1731,7 @@ int PCB_CONTROL::Paste( const TOOL_EVENT& aEvent )
 
             // NB: PCB_SHAPE_T actually removes everything in Drawings() (including PCB_TEXTs,
             // PCB_TABLEs, PCB_BARCODEs, dimensions, etc.), not just PCB_SHAPEs.)
-            clipBoard->RemoveAll( { PCB_SHAPE_T, PCB_CONSTRAINT_T } );
+            clipBoard->RemoveAll( { PCB_SHAPE_T, PCB_CONSTRAINT_T, PCB_POINT_T, PCB_ZONE_T } );
 
             clipBoard->Visit(
                     [&]( EDA_ITEM* item, void* testData [[maybe_unused]] )
@@ -1728,6 +1760,17 @@ int PCB_CONTROL::Paste( const TOOL_EVENT& aEvent )
 
             if( !cancelled )
                 recordPastedItems( m_toolMgr, pastedItems );
+
+            // Said whatever became of the rest: with nothing else on the clipboard there was nothing to place
+            if( leftOut > 0 )
+            {
+                m_frame->ShowInfoBarWarning(
+                        wxString::Format( wxPLURAL( "%zu item was not pasted: a footprint cannot hold it.",
+                                                    "%zu items were not pasted: a footprint cannot hold them.",
+                                                    leftOut ),
+                                          leftOut ),
+                        true );
+            }
         }
         else // isBoardEditor
         {
