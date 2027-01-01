@@ -4051,9 +4051,11 @@ BOOST_AUTO_TEST_CASE( ABusIsTiedToItsWiresByANetLabel )
         bus( 8, wxS( "BACK[7..0]" ) );
         busLabel( 8, wxS( "BACK[7..0]" ) );
 
-        // a port on no bus has nothing to name
+        // a port on no bus whose members the sheet uses gets a short bus and a label on it; one whose members it does
+        // not use gets neither
         screen->Append( new SCH_HIERLABEL( at( 0, 10 ), wxS( "BARE[0..3]" ) ) );
         member( 10, wxS( "BARE1" ) );
+        screen->Append( new SCH_HIERLABEL( at( 0, 14 ), wxS( "LONE[0..3]" ) ) );
 
         // a bus from a sheet entry to wires of its members. The sheets first: appending would upset the walk
         std::vector<SCH_SHEET*> sheets;
@@ -4092,10 +4094,45 @@ BOOST_AUTO_TEST_CASE( ABusIsTiedToItsWiresByANetLabel )
         }
     }
 
-    const std::multiset<wxString> expected = { wxS( "ADR[2..6]" ), wxS( "BACK[0..7]" ), wxS( "ENTRY[0..1]" ),
-                                               wxS( "INNER[8..15]" ), wxS( "NAMED[0..7]" ) };
+    const std::multiset<wxString> expected = { wxS( "ADR[2..6]" ),   wxS( "BACK[0..7]" ),   wxS( "BARE[0..3]" ),
+                                               wxS( "ENTRY[0..1]" ), wxS( "INNER[8..15]" ), wxS( "NAMED[0..7]" ) };
 
     BOOST_CHECK_EQUAL_COLLECTIONS( labels.begin(), labels.end(), expected.begin(), expected.end() );
+
+    // the short bus runs from the port to the label
+    auto point = []( const SCHDOC_RECORD& aRecord, const wxString& aX, const wxString& aY )
+    {
+        return valueOf( aRecord, aX ) + wxS( "." ) + valueOf( aRecord, aX + wxS( "_FRAC" ) ) + wxS( "," )
+               + valueOf( aRecord, aY ) + wxS( "." ) + valueOf( aRecord, aY + wxS( "_FRAC" ) );
+    };
+
+    wxString portAt;
+    wxString labelAt;
+
+    for( const SCHDOC_RECORD& record : recordsOfKind( records, 18 ) )
+    {
+        if( valueOf( record, wxS( "NAME" ) ) == wxS( "BARE[0..3]" ) )
+            portAt = point( record, wxS( "LOCATION.X" ), wxS( "LOCATION.Y" ) );
+    }
+
+    for( const SCHDOC_RECORD& record : recordsOfKind( records, 25 ) )
+    {
+        if( valueOf( record, wxS( "TEXT" ) ) == wxS( "BARE[0..3]" ) )
+            labelAt = point( record, wxS( "LOCATION.X" ), wxS( "LOCATION.Y" ) );
+    }
+
+    int stubs = 0;
+
+    for( const SCHDOC_RECORD& record : recordsOfKind( records, 26 ) )
+    {
+        const wxString first = point( record, wxS( "X1" ), wxS( "Y1" ) );
+        const wxString second = point( record, wxS( "X2" ), wxS( "Y2" ) );
+
+        if( ( first == portAt && second == labelAt ) || ( first == labelAt && second == portAt ) )
+            stubs++;
+    }
+
+    BOOST_CHECK_EQUAL( stubs, 1 );
 
     std::set<wxString> ports;
 
@@ -4191,6 +4228,115 @@ BOOST_AUTO_TEST_CASE( ASheetEntryIsWrittenOnItsWire )
     }
 
     BOOST_CHECK_EQUAL( entries, 8 );
+}
+
+
+BOOST_AUTO_TEST_CASE( AShortBusKeepsClearOfTheOthersAndOfPorts )
+{
+    constexpr int MIL_50 = 12700;
+
+    auto prepare = []( SCHEMATIC& aSchematic )
+    {
+        SCH_SCREEN* screen = aSchematic.GetTopLevelSheets()[0]->GetScreen();
+
+        // far from what the synthetic sheet holds, in steps of 50 mil
+        auto at = []( int aX, int aY )
+        {
+            return VECTOR2I( ( 400 + aX ) * MIL_50, ( 200 + aY ) * MIL_50 );
+        };
+
+        auto port = [&]( const VECTOR2I& aAt, const wxString& aName, SPIN_STYLE::SPIN aSpin )
+        {
+            SCH_HIERLABEL* label = new SCH_HIERLABEL( aAt, aName );
+            label->SetSpinStyle( aSpin );
+            screen->Append( label );
+        };
+
+        auto member = [&]( int aY, const wxString& aName )
+        {
+            addLine( screen, at( 60, aY ), at( 66, aY ), LAYER_WIRE );
+            screen->Append( new SCH_LABEL( at( 60, aY ), aName ) );
+        };
+
+        // LEFT_ONE's bus runs rightwards from it, and DOWN_ONE's upwards would end in the middle of that one
+        port( at( 0, 0 ), wxS( "LEFT_ONE[0..1]" ), SPIN_STYLE::LEFT );
+        port( at( 1, 2 ), wxS( "DOWN_ONE[0..1]" ), SPIN_STYLE::BOTTOM );
+        member( 0, wxS( "LEFT_ONE0" ) );
+        member( 2, wxS( "DOWN_ONE0" ) );
+
+        // two wires pass where FAR's bus would end, so that it runs 200 mil, and CROSSED's name would end it on that
+        port( at( 0, 20 ), wxS( "FAR[0..1]" ), SPIN_STYLE::LEFT );
+        addLine( screen, at( 1, 17 ), at( 1, 22 ), LAYER_WIRE );
+        addLine( screen, at( 2, 17 ), at( 2, 22 ), LAYER_WIRE );
+        port( at( 3, 34 ), wxS( "CROSSED" ), SPIN_STYLE::UP );
+        addLine( screen, at( 3, 34 ), at( 3, 40 ), LAYER_WIRE );
+        member( 20, wxS( "FAR0" ) );
+
+        aSchematic.RebuildConnectivity();
+    };
+
+    WRITTEN_DESIGN             written( {}, wxEmptyString, prepare );
+    std::vector<SCHDOC_RECORD> records = written.Records( wxS( "synthetic.SchDoc" ) );
+
+    // in hundred-thousandths of an Altium unit
+    auto number = []( const SCHDOC_RECORD& aRecord, const wxString& aKey )
+    {
+        long whole = 0;
+        long fraction = 0;
+        valueOf( aRecord, aKey ).ToLong( &whole );
+        valueOf( aRecord, aKey + wxS( "_FRAC" ) ).ToLong( &fraction );
+        return int64_t( whole ) * 100000 + fraction;
+    };
+
+    using POINT = std::pair<int64_t, int64_t>;
+
+    auto isOn = []( const POINT& aStart, const POINT& aEnd, const POINT& aPoint )
+    {
+        return aPoint.first >= std::min( aStart.first, aEnd.first )
+               && aPoint.first <= std::max( aStart.first, aEnd.first )
+               && aPoint.second >= std::min( aStart.second, aEnd.second )
+               && aPoint.second <= std::max( aStart.second, aEnd.second )
+               && ( aStart.first == aEnd.first || aStart.second == aEnd.second );
+    };
+
+    std::vector<std::pair<POINT, POINT>> buses;
+
+    for( const SCHDOC_RECORD& record : recordsOfKind( records, 26 ) )
+    {
+        buses.push_back( { { number( record, wxS( "X1" ) ), number( record, wxS( "Y1" ) ) },
+                           { number( record, wxS( "X2" ) ), number( record, wxS( "Y2" ) ) } } );
+    }
+
+    // no end of one bus is on another
+    for( size_t i = 0; i < buses.size(); i++ )
+    {
+        for( size_t j = 0; j < buses.size(); j++ )
+        {
+            if( i == j )
+                continue;
+
+            BOOST_CHECK( !isOn( buses[j].first, buses[j].second, buses[i].first ) );
+            BOOST_CHECK( !isOn( buses[j].first, buses[j].second, buses[i].second ) );
+        }
+    }
+
+    int crossed = 0;
+
+    for( const SCHDOC_RECORD& record : recordsOfKind( records, 18 ) )
+    {
+        if( valueOf( record, wxS( "NAME" ) ) != wxS( "CROSSED" ) )
+            continue;
+
+        crossed++;
+
+        const POINT anchor{ number( record, wxS( "LOCATION.X" ) ), number( record, wxS( "LOCATION.Y" ) ) };
+        const POINT end{ anchor.first, anchor.second + number( record, wxS( "WIDTH" ) ) };
+
+        for( const auto& [first, second] : buses )
+            BOOST_CHECK_MESSAGE( !isOn( first, second, end ), "the far end of CROSSED is on a bus" );
+    }
+
+    BOOST_CHECK_EQUAL( crossed, 1 );
 }
 
 

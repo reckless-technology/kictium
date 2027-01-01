@@ -959,17 +959,22 @@ private:
             if( !line->IsBus() || m_harnesses.m_lines.count( line ) )
                 continue;
 
-            TEXT_RECORD record( RECORD_BUS );
-            record.AddInt( "IndexInSheet", -1 );
-            record.AddInt( "OwnerPartId", -1 );
-
-            if( line->GetLineWidth() > 0 )
-                record.AddCoordinate( "LineWidth", line->GetLineWidth() );
-
-            record.AddInt( "Color", 0x800000 );
-            addVertices( record, { line->GetStartPoint(), line->GetEndPoint() } );
-            addRecord( record );
+            addBus( line->GetStartPoint(), line->GetEndPoint(), line->GetLineWidth() );
         }
+    }
+
+    void addBus( const VECTOR2I& aStart, const VECTOR2I& aEnd, int aWidth = 0 )
+    {
+        TEXT_RECORD record( RECORD_BUS );
+        record.AddInt( "IndexInSheet", -1 );
+        record.AddInt( "OwnerPartId", -1 );
+
+        if( aWidth > 0 )
+            record.AddCoordinate( "LineWidth", aWidth );
+
+        record.AddInt( "Color", 0x800000 );
+        addVertices( record, { aStart, aEnd } );
+        addRecord( record );
     }
 
     void addBusEntries()
@@ -1090,6 +1095,9 @@ private:
             record.AddInt( "FontID", m_fonts.IdFor( styleOf( *port, m_fonts.DefaultFace() ) ) );
             record.AddSpecialText( "Text", overbarToAltium( AltiumBusName( label.m_text ) ) );
             addRecord( record );
+
+            if( label.m_busStart )
+                addBus( *label.m_busStart, label.m_position );
         }
     }
 

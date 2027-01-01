@@ -223,7 +223,7 @@ static wxString textOf( const SCH_ITEM* aName )
 static ALTIUM_JOIN_LABEL placeLabel( const SCH_SCREEN& aScreen, const ALTIUM_SHEET_PIECES& aPieces,
                                      const SCH_ITEM* aPort )
 {
-    ALTIUM_JOIN_LABEL label{ textOf( aPort ), aPort->GetPosition(), false, aPort };
+    ALTIUM_JOIN_LABEL label{ textOf( aPort ), aPort->GetPosition(), false, aPort, std::nullopt };
     const int         piece = aPieces.PieceOf( aPort );
 
     // the label's text, near enough: it reads rightwards above the point, or upwards left of it
@@ -311,15 +311,107 @@ wxString AltiumBusName( const wxString& aText )
 }
 
 
+/// The way from a port or sheet entry away from what it is drawn as
+static VECTOR2I awayFrom( const SCH_ITEM* aName )
+{
+    if( aName->Type() == SCH_SHEET_PIN_T )
+    {
+        switch( static_cast<const SCH_SHEET_PIN*>( aName )->GetSide() )
+        {
+        case SHEET_SIDE::LEFT: return VECTOR2I( -1, 0 );
+        case SHEET_SIDE::TOP: return VECTOR2I( 0, -1 );
+        case SHEET_SIDE::BOTTOM: return VECTOR2I( 0, 1 );
+        default: return VECTOR2I( 1, 0 );
+        }
+    }
+
+    switch( static_cast<const SCH_LABEL_BASE*>( aName )->GetSpinStyle() )
+    {
+    case SPIN_STYLE::LEFT: return VECTOR2I( 1, 0 );
+    case SPIN_STYLE::UP: return VECTOR2I( 0, 1 );
+    case SPIN_STYLE::BOTTOM: return VECTOR2I( 0, -1 );
+    default: return VECTOR2I( -1, 0 );
+    }
+}
+
+
+/**
+ * A short bus from \a aName, with its net label at the far end: one which meets nothing else, as it would be joined
+ * to it. None where there is no room. A line which only crosses it is no harm: Altium joins a wire to a bus only through
+ * a bus entry, and two buses only where an end or a junction is on the crossing.
+ */
+static std::optional<ALTIUM_JOIN_LABEL> placeBus( const SCH_SCREEN& aScreen, const SCH_ITEM* aName,
+                                                  const std::vector<ALTIUM_JOIN_LABEL>& aLabels )
+{
+    const VECTOR2I start = aName->GetPosition();
+    const VECTOR2I away = awayFrom( aName );
+    const VECTOR2I aside( away.y, away.x );
+
+    auto isClear = [&]( const VECTOR2I& aEnd )
+    {
+        auto isMet = [&]( const VECTOR2I& aPoint )
+        {
+            return aPoint != start && IsPointOnSegment( start, aEnd, aPoint );
+        };
+
+        for( const SCH_ITEM* item : aScreen.Items() )
+        {
+            if( item->Type() == SCH_LINE_T )
+            {
+                const SCH_LINE* line = static_cast<const SCH_LINE*>( item );
+
+                if( ( line->IsBus() || line->IsWire() )
+                    && ( isMet( line->GetStartPoint() ) || isMet( line->GetEndPoint() )
+                         || IsPointOnSegment( line->GetStartPoint(), line->GetEndPoint(), aEnd ) ) )
+                {
+                    return false;
+                }
+            }
+            else if( item != aName && item->IsConnectable() )
+            {
+                for( const VECTOR2I& point : item->GetConnectionPoints() )
+                {
+                    if( isMet( point ) )
+                        return false;
+                }
+            }
+        }
+
+        // nor another label, nor another short bus, which this one would end on
+        return std::none_of( aLabels.begin(), aLabels.end(),
+                             [&]( const ALTIUM_JOIN_LABEL& aOther )
+                             {
+                                 return IsPointOnSegment( start, aEnd, aOther.m_position )
+                                        || ( aOther.m_busStart
+                                             && IsPointOnSegment( *aOther.m_busStart, aOther.m_position, aEnd ) );
+                             } );
+    };
+
+    for( const VECTOR2I& way : { away, aside, VECTOR2I( -aside.x, -aside.y ) } )
+    {
+        for( int steps : { 2, 1, 4 } )
+        {
+            const VECTOR2I end = start + way * ( steps * GRID_STEP );
+
+            if( isClear( end ) )
+                return ALTIUM_JOIN_LABEL{ textOf( aName ), end, way.x == 0, aName, start };
+        }
+    }
+
+    return std::nullopt;
+}
+
+
 /**
  * Altium ties a bus to the wires of its sheet by a net label on the bus, and by nothing else. A bus which has none,
  * and members of which the sheet uses, gets the name its port or sheet entry has for those members. A bus that only
  * runs from a port or entry to another needs none, and one that has a label keeps it alone: members are matched by
- * position, which a second name would spoil.
+ * position, which a second name would spoil. A port or entry on no bus, members of which the sheet uses, gets a short
+ * bus to label: KiCad joins those members by name, and Altium does not.
  */
 static void labelBusesByTheirWires( const SCH_SCREEN& aScreen, const ALTIUM_SHEET_PIECES& aBuses,
                                     const std::vector<const SCH_ITEM*>& aPortLabels,
-                                    std::vector<ALTIUM_JOIN_LABEL>&     aLabels )
+                                    std::vector<ALTIUM_JOIN_LABEL>& aLabels, std::vector<wxString>* aUntied )
 {
     auto isConnector = [&]( const SCH_ITEM* aName )
     {
@@ -329,6 +421,7 @@ static void labelBusesByTheirWires( const SCH_SCREEN& aScreen, const ALTIUM_SHEE
 
     std::set<int>                               labelled;
     std::map<int, std::vector<const SCH_ITEM*>> connectors;
+    std::vector<const SCH_ITEM*>                lone;
 
     for( const ALTIUM_JOIN_LABEL& label : aLabels )
     {
@@ -340,8 +433,16 @@ static void labelBusesByTheirWires( const SCH_SCREEN& aScreen, const ALTIUM_SHEE
     {
         const int piece = aBuses.PieceOf( name );
 
-        if( membersOf( textOf( name ) ).empty() || aBuses.LinesOf( piece ).empty() )
+        if( membersOf( textOf( name ) ).empty() )
             continue;
+
+        if( aBuses.LinesOf( piece ).empty() )
+        {
+            if( isConnector( name ) )
+                lone.push_back( name );
+
+            continue;
+        }
 
         if( isConnector( name ) )
             connectors[piece].push_back( name );
@@ -394,12 +495,40 @@ static void labelBusesByTheirWires( const SCH_SCREEN& aScreen, const ALTIUM_SHEE
         if( namer )
             aLabels.push_back( placeLabel( aScreen, aBuses, namer ) );
     }
+
+    // in an order that is the drawing's, not the container's
+    std::sort( lone.begin(), lone.end(),
+               []( const SCH_ITEM* aFirst, const SCH_ITEM* aSecond )
+               {
+                   return std::make_pair( aFirst->GetPosition().x, aFirst->GetPosition().y )
+                          < std::make_pair( aSecond->GetPosition().x, aSecond->GetPosition().y );
+               } );
+
+    for( const SCH_ITEM* name : lone )
+    {
+        const std::vector<wxString> members = membersOf( textOf( name ) );
+
+        if( std::none_of( members.begin(), members.end(),
+                          [&]( const wxString& aMember )
+                          {
+                              return wireNames.count( aMember ) > 0;
+                          } ) )
+        {
+            continue;
+        }
+
+        if( std::optional<ALTIUM_JOIN_LABEL> label = placeBus( aScreen, name, aLabels ) )
+            aLabels.push_back( *label );
+        else if( aUntied )
+            aUntied->push_back( textOf( name ) );
+    }
 }
 
 
 std::vector<ALTIUM_JOIN_LABEL> AltiumJoinLabels( const SCH_SCREEN&                   aScreen,
                                                  const std::vector<const SCH_ITEM*>& aPortLabels,
-                                                 const std::set<const SCH_ITEM*>&    aMemberNamers )
+                                                 const std::set<const SCH_ITEM*>&    aMemberNamers,
+                                                 std::vector<wxString>*              aUntied )
 {
     std::vector<ALTIUM_JOIN_LABEL> labels;
 
@@ -461,7 +590,7 @@ std::vector<ALTIUM_JOIN_LABEL> AltiumJoinLabels( const SCH_SCREEN&              
         }
 
         if( isBus )
-            labelBusesByTheirWires( aScreen, pieces, aPortLabels, labels );
+            labelBusesByTheirWires( aScreen, pieces, aPortLabels, labels, aUntied );
     }
 
     return labels;
@@ -1053,6 +1182,16 @@ static void setPortWidths( ALTIUM_SHEET_HARNESSES& aHarnesses, const SCH_SCREEN&
         {
             const VECTOR2I end = farEndOf( port, aWidth );
 
+            // a port's end anywhere on the short bus of another is joined to it
+            for( const ALTIUM_JOIN_LABEL& label : aHarnesses.m_joinLabels )
+            {
+                if( label.m_busStart && label.m_port != port
+                    && IsPointOnSegment( *label.m_busStart, label.m_position, end ) )
+                {
+                    return false;
+                }
+            }
+
             auto isInTheWay = [&]( const VECTOR2I& aPoint )
             {
                 return !aMayMeetOwnNet || isOfOtherNet( aPoint );
@@ -1378,7 +1517,16 @@ ALTIUM_SHEET_HARNESSES AltiumSheetHarnesses( const SCH_SCREEN& aScreen, const SC
         }
     }
 
-    harnesses.m_joinLabels = AltiumJoinLabels( aScreen, aPortLabels, harnesses.m_memberNamers );
+    std::vector<wxString> untied;
+
+    harnesses.m_joinLabels = AltiumJoinLabels( aScreen, aPortLabels, harnesses.m_memberNamers, &untied );
+
+    for( const wxString& name : untied )
+    {
+        harnesses.m_notKept[wxString::Format( wxS( "bus %s (no room to label it: Altium does not join its nets to "
+                                                   "the wires)" ),
+                                              name )]++;
+    }
 
     // a harness is joined by its connectors
     std::erase_if( harnesses.m_joinLabels,
