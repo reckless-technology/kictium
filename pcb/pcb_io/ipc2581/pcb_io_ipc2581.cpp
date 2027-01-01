@@ -1853,7 +1853,7 @@ wxXmlNode* PCB_IO_IPC2581::generateBOMSection( wxXmlNode* aEcadNode )
         if( fp->IsFlipped() )
             fp->Flip( fp->GetPosition(), FLIP_DIRECTION::TOP_BOTTOM );
 
-        size_t hash = hash_fp_item( fp.get(), HASH_POS | RELATIVE_TO_PARENT_COORDS );
+        size_t hash = hash_fp_item( fp.get(), HASH_POS | RELATIVE_TO_PARENT_COORDS | HASH_PAD_NUMBER );
         auto   iter = m_footprint_dict.find( hash );
 
         if( iter == m_footprint_dict.end() )
@@ -3317,7 +3317,7 @@ wxXmlNode* PCB_IO_IPC2581::addPackage( wxXmlNode* aContentNode, FOOTPRINT* aFp )
     if( fp->IsFlipped() )
         fp->Flip( fp->GetPosition(), FLIP_DIRECTION::TOP_BOTTOM );
 
-    size_t   hash = hash_fp_item( fp.get(), HASH_POS | RELATIVE_TO_PARENT_COORDS );
+    size_t   hash = hash_fp_item( fp.get(), HASH_POS | RELATIVE_TO_PARENT_COORDS | HASH_PAD_NUMBER );
     wxString name = genString(
             wxString::Format( "%s_%zu", fp->GetFPID().GetLibItemName().wx_str(), m_footprint_dict.size() + 1 ) );
 

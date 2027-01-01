@@ -714,7 +714,8 @@ void GENCAD_EXPORTER::createPadsShapesSection()
 }
 
 
-/// Compute hashes for footprints without taking into account their position, rotation or layer.
+/// Compute hashes for footprints without taking into account their position, rotation or layer.  Footprints of one
+/// hash share a shape, so it holds everything a shape's pins are written from.
 static size_t hashFootprint( const FOOTPRINT* aFootprint )
 {
     size_t        ret = 0x11223344;
@@ -725,7 +726,7 @@ static size_t hashFootprint( const FOOTPRINT* aFootprint )
         ret += hash_fp_item( i, flags );
 
     for( PAD* i : aFootprint->Pads() )
-        ret += hash_fp_item( i, flags );
+        ret += hash_fp_item( i, flags | HASH_PAD_NUMBER ); // the pin's name
 
     return ret;
 }

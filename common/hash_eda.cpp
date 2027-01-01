@@ -157,6 +157,9 @@ size_t hash_fp_item( const EDA_ITEM* aItem, int aFlags )
 
         hash_combine( ret, hash_board_item( pad, aFlags ) );
 
+        if( aFlags & HASH_PAD_NUMBER )
+            hash_combine( ret, pad->GetNumber().ToStdString( wxMBConvUTF8() ) );
+
         if( aFlags & HASH_POS )
         {
             if( aFlags & RELATIVE_TO_PARENT_COORDS )
