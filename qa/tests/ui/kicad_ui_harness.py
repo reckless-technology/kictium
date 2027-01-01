@@ -1730,6 +1730,28 @@ gtk-xft-dpi=98304
         """Wait for every popup menu to be closed (see popup_windows)."""
         wait_for( lambda: not self.popup_windows( known ), timeout, 'the popup menu to close' )
 
+    def click_menu_path( self, *points ):
+        """
+        Click a menu title, point at each submenu on the way and click the last entry, waiting after each step for the
+        menu it opens to be up. A submenu is pointed at and not clicked: on a loaded machine a click on its entry can
+        leave it closed for good (still closed 60 s later), and the click meant for an entry of it then closes the menus
+        instead. The still screen of wait_idle() does not show this, and waiting longer after the click does not help
+        (#1262).
+        """
+        known = { window[0] for window in self.mapped_windows() }
+
+        for depth, point in enumerate( points, 1 ):
+            if depth == 1 or depth == len( points ):
+                self.click( *point )
+            else:
+                self.move( *point )
+
+            if depth < len( points ):
+                wait_for( lambda: len( self.popup_windows( known ) ) >= depth, 60,
+                          'menu %d of the path to open' % depth )
+
+            self.wait_idle()
+
     def dismiss_error_dialogs( self ):
         """
         Close the error boxes a build tree can raise (a data file that only an installation has): they are modal, and
