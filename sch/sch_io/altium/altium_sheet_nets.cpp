@@ -41,6 +41,7 @@
 #include <connectivity/conn_bus.h>
 #include <string_utils.h>
 #include <trigo.h>
+#include <wx/regex.h>
 
 
 static const int GRID_STEP = schIUScale.MilsToIU( 50 );
@@ -281,6 +282,121 @@ static ALTIUM_JOIN_LABEL placeLabel( const SCH_SCREEN& aScreen, const ALTIUM_SHE
 }
 
 
+/// The nets a vector bus name stands for, none for any other name
+static std::vector<wxString> membersOf( const wxString& aText )
+{
+    std::vector<wxString> members;
+
+    if( !NET_SETTINGS::ParseBusVector( aText, nullptr, &members ) )
+        members.clear();
+
+    return members;
+}
+
+
+wxString AltiumBusName( const wxString& aText )
+{
+    static const wxRegEx range( wxS( "^(.*\\[)([0-9]+)(\\.\\.)([0-9]+)(\\].*)$" ) );
+    long                 first = 0;
+    long                 last = 0;
+
+    if( !range.Matches( aText ) || !range.GetMatch( aText, 2 ).ToLong( &first )
+        || !range.GetMatch( aText, 4 ).ToLong( &last ) || first <= last )
+    {
+        return aText;
+    }
+
+    return range.GetMatch( aText, 1 ) + range.GetMatch( aText, 4 ) + range.GetMatch( aText, 3 )
+           + range.GetMatch( aText, 2 ) + range.GetMatch( aText, 5 );
+}
+
+
+/**
+ * Altium ties a bus to the wires of its sheet by a net label on the bus, and by nothing else. A bus which has none,
+ * and members of which the sheet uses, gets the name its port or sheet entry has for those members. A bus that only
+ * runs from a port or entry to another needs none, and one that has a label keeps it alone: members are matched by
+ * position, which a second name would spoil.
+ */
+static void labelBusesByTheirWires( const SCH_SCREEN& aScreen, const ALTIUM_SHEET_PIECES& aBuses,
+                                    const std::vector<const SCH_ITEM*>& aPortLabels,
+                                    std::vector<ALTIUM_JOIN_LABEL>&     aLabels )
+{
+    auto isConnector = [&]( const SCH_ITEM* aName )
+    {
+        return aName->Type() == SCH_SHEET_PIN_T
+               || std::find( aPortLabels.begin(), aPortLabels.end(), aName ) != aPortLabels.end();
+    };
+
+    std::set<int>                               labelled;
+    std::map<int, std::vector<const SCH_ITEM*>> connectors;
+
+    for( const ALTIUM_JOIN_LABEL& label : aLabels )
+    {
+        if( !membersOf( label.m_text ).empty() )
+            labelled.insert( aBuses.PieceOf( label.m_port ) );
+    }
+
+    for( const SCH_ITEM* name : aBuses.Names() )
+    {
+        const int piece = aBuses.PieceOf( name );
+
+        if( membersOf( textOf( name ) ).empty() || aBuses.LinesOf( piece ).empty() )
+            continue;
+
+        if( isConnector( name ) )
+            connectors[piece].push_back( name );
+        else
+            labelled.insert( piece );
+    }
+
+    // the names of the sheet's single nets, whose wires a bus reaches by name
+    std::set<wxString> wireNames;
+
+    for( const SCH_ITEM* item : aScreen.Items() )
+    {
+        if( item->Type() == SCH_LABEL_T || item->Type() == SCH_GLOBAL_LABEL_T || item->Type() == SCH_HIER_LABEL_T )
+            wireNames.insert( textOf( item ) );
+    }
+
+    std::vector<std::pair<int, std::vector<const SCH_ITEM*>>> ordered( connectors.begin(), connectors.end() );
+
+    for( auto& [piece, names] : ordered )
+    {
+        if( labelled.count( piece ) )
+            continue;
+
+        std::sort( names.begin(), names.end(),
+                   []( const SCH_ITEM* aFirst, const SCH_ITEM* aSecond )
+                   {
+                       return std::make_pair( aFirst->GetPosition().x, aFirst->GetPosition().y )
+                              < std::make_pair( aSecond->GetPosition().x, aSecond->GetPosition().y );
+                   } );
+
+        const SCH_ITEM* namer = nullptr;
+        size_t          most = 0;
+
+        for( const SCH_ITEM* name : names )
+        {
+            const std::vector<wxString> members = membersOf( textOf( name ) );
+            const size_t                used = std::count_if( members.begin(), members.end(),
+                                                              [&]( const wxString& aMember )
+                                                              {
+                                                   return wireNames.count( aMember ) > 0;
+                                                              } );
+
+            if( used > most )
+            {
+                namer = name;
+                most = used;
+            }
+        }
+
+        if( namer )
+            aLabels.push_back( placeLabel( aScreen, aBuses, namer ) );
+    }
+}
+
+
 std::vector<ALTIUM_JOIN_LABEL> AltiumJoinLabels( const SCH_SCREEN&                   aScreen,
                                                  const std::vector<const SCH_ITEM*>& aPortLabels,
                                                  const std::set<const SCH_ITEM*>&    aMemberNamers )
@@ -343,6 +459,9 @@ std::vector<ALTIUM_JOIN_LABEL> AltiumJoinLabels( const SCH_SCREEN&              
             labels.push_back( placeLabel( aScreen, pieces, port ) );
             labelled.emplace( piece, text );
         }
+
+        if( isBus )
+            labelBusesByTheirWires( aScreen, pieces, aPortLabels, labels );
     }
 
     return labels;
@@ -1267,6 +1386,44 @@ ALTIUM_SHEET_HARNESSES AltiumSheetHarnesses( const SCH_SCREEN& aScreen, const SC
                    {
                        return harnesses.m_names.count( aLabel.m_port ) > 0;
                    } );
+
+    // Two names on one bus are two lists of members to Altium, which KiCad matches by position into one
+    std::map<int, std::set<wxString>> busNames;
+    std::set<int>                     carried;
+
+    for( const ALTIUM_JOIN_LABEL& label : harnesses.m_joinLabels )
+    {
+        if( SCH_CONNECTION::IsBusLabel( label.m_text ) )
+            busNames[pieces.PieceOf( label.m_port )].insert( AltiumBusName( label.m_text ) );
+    }
+
+    for( const SCH_ITEM* name : pieces.Names() )
+    {
+        if( harnesses.m_names.count( name ) || !SCH_CONNECTION::IsBusLabel( textOf( name ) ) )
+            continue;
+
+        const bool isConnector = name->Type() == SCH_SHEET_PIN_T
+                                 || std::find( aPortLabels.begin(), aPortLabels.end(), name ) != aPortLabels.end();
+
+        if( isConnector )
+            carried.insert( pieces.PieceOf( name ) );
+        else
+            busNames[pieces.PieceOf( name )].insert( AltiumBusName( textOf( name ) ) );
+    }
+
+    for( const auto& [busPiece, namesOnIt] : busNames )
+    {
+        if( namesOnIt.size() < 2 || !carried.count( busPiece ) )
+            continue;
+
+        wxString list;
+
+        for( const wxString& name : namesOnIt )
+            list << ( list.IsEmpty() ? wxS( "" ) : wxS( ", " ) ) << name;
+
+        harnesses.m_notKept[wxString::Format( wxS( "bus labeled %s (Altium may not join the nets of two names)" ),
+                                              list )]++;
+    }
 
     // the ports first: the connectors and their lines keep clear of them
     setPortWidths( harnesses, aScreen, aPortLabels, wires, pieces );
