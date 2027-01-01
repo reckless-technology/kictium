@@ -562,11 +562,13 @@ bool IDF_EXPORTER::exportFootprintIdfModels( FOOTPRINT* aFootprint, IDF3_BOARD& 
 
 
 IDF3_COMP_OUTLINE* IDF_EXPORTER::createOutlineFromExtrudedBody( const FOOTPRINT* aFootprint, IDF3_BOARD& aIDFBoard,
-                                                                const EXTRUDED_3D_BODY& aBody ) const
+                                                                const PCB_3D_BODY*      aBodyItem,
+                                                                const EXTRUDED_3D_BODY& aBody,
+                                                                const std::string&      aNameSuffix ) const
 {
     SHAPE_POLY_SET outline;
 
-    if( !GetExtrusionOutline( aFootprint, outline ) || outline.OutlineCount() < 1 )
+    if( !GetBodyOutline( aFootprint, aBodyItem, outline ) || outline.OutlineCount() < 1 )
     {
         if( m_reporter )
         {
@@ -632,8 +634,9 @@ IDF3_COMP_OUTLINE* IDF_EXPORTER::createOutlineFromExtrudedBody( const FOOTPRINT*
     if( !field )
         field = &aFootprint->Value();
 
-    IDF3_COMP_OUTLINE* libOutline = aIDFBoard.GetComponentOutline( aFootprint->GetFPID().Format(),
-                                                                   std::string( field->GetShownText( RESOLVED ) ) );
+    IDF3_COMP_OUTLINE* libOutline =
+            aIDFBoard.GetComponentOutline( std::string( aFootprint->GetFPID().Format() ) + aNameSuffix,
+                                           std::string( field->GetShownText( RESOLVED ) ) );
 
     if( !libOutline )
     {
@@ -932,28 +935,34 @@ void IDF_EXPORTER::exportFootprint( FOOTPRINT* aFootprint, IDF3_BOARD& aIDFBoard
     if( aFootprint->GetDNPForVariant( m_board->GetCurrentVariant() ) && !m_settings->m_includeDNP )
         return;
 
-    int standoffHeight = 0;
-
     // add any valid models to the library item list
     if( !exportFootprintIdfModels( aFootprint, aIDFBoard ) )
     {
-        // No explicit models found: use the existing extruded body, or generate one
-        IDF3_COMP_OUTLINE* libOutline = nullptr;
-        EXTRUDED_3D_BODY   generatedBody;
-        EXTRUDED_3D_BODY*  body = nullptr;
+        // No explicit models found: use the existing extruded bodies, or generate one
+        std::vector<std::pair<IDF3_COMP_OUTLINE*, int>> outlines; // each with its standoff height
+        EXTRUDED_3D_BODY                                generatedBody;
+        bool                                            hasBody = false;
 
-        if( PCB_3D_BODY* bodyItem = aFootprint->GetBody() )
+        for( size_t ii = 0; ii < aFootprint->Bodies().size(); ++ii )
         {
-            EXTRUDED_3D_BODY* extruded = bodyItem->MutableExtruded();
+            const PCB_3D_BODY* bodyItem = aFootprint->Bodies()[ii];
 
-            if( extruded->m_height > 0 )
+            if( bodyItem->GetExtruded()->m_height <= 0 )
+                continue;
+
+            hasBody = true;
+
+            // The first body's geometry has the footprint's own name; each further one is numbered
+            const std::string suffix = ii == 0 ? std::string() : "#" + std::to_string( ii + 1 );
+
+            if( IDF3_COMP_OUTLINE* outline = createOutlineFromExtrudedBody( aFootprint, aIDFBoard, bodyItem,
+                                                                            *bodyItem->GetExtruded(), suffix ) )
             {
-                standoffHeight = extruded->m_standoff;
-                body = extruded;
+                outlines.emplace_back( outline, bodyItem->GetExtruded()->m_standoff );
             }
         }
 
-        if( !body )
+        if( !hasBody )
         {
             int height = aFootprint->GetHeight();
 
@@ -964,12 +973,15 @@ void IDF_EXPORTER::exportFootprint( FOOTPRINT* aFootprint, IDF3_BOARD& aIDFBoard
                 return;
 
             generatedBody.m_height = height;
-            body = &generatedBody;
+
+            if( IDF3_COMP_OUTLINE* outline = createOutlineFromExtrudedBody( aFootprint, aIDFBoard,
+                                                                            aFootprint->GetBody(), generatedBody, "" ) )
+            {
+                outlines.emplace_back( outline, 0 );
+            }
         }
 
-        libOutline = createOutlineFromExtrudedBody( aFootprint, aIDFBoard, *body );
-
-        if( libOutline )
+        if( !outlines.empty() )
         {
             std::string refdes = TO_UTF8( aFootprint->Reference().GetShownText( RESOLVED ) );
 
@@ -1035,9 +1047,12 @@ void IDF_EXPORTER::exportFootprint( FOOTPRINT* aFootprint, IDF3_BOARD& aIDFBoard
             double unitScale =
                     m_settings->m_units == IDF_SETTINGS::UNITS::MILS ? pcbIUScale.MILS_PER_IU : pcbIUScale.MM_PER_IU;
 
-            IDF3_COMP_OUTLINE_DATA* data = new IDF3_COMP_OUTLINE_DATA( comp, libOutline );
-            data->SetOffsets( 0.0, 0.0, standoffHeight * unitScale, 0.0 );
-            comp->AddOutlineData( data );
+            for( const auto& [libOutline, standoffHeight] : outlines )
+            {
+                IDF3_COMP_OUTLINE_DATA* data = new IDF3_COMP_OUTLINE_DATA( comp, libOutline );
+                data->SetOffsets( 0.0, 0.0, standoffHeight * unitScale, 0.0 );
+                comp->AddOutlineData( data );
+            }
 
             if( m_reporter )
             {
