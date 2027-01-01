@@ -70,6 +70,7 @@
 #include <settings/settings_manager.h>
 #include <title_block.h>
 
+#include <wx/crt.h>
 #include <wx/dir.h>
 #include <wx/ffile.h>
 #include <wx/fileconf.h>

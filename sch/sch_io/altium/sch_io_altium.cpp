@@ -75,6 +75,7 @@
 #include <wx/fileconf.h>
 #include <wx/intl.h>
 #include <wx/log.h>
+#include <wx/crt.h>
 #include <wx/dir.h>
 #include <wx/mstream.h>
 #include <wx/zstream.h>
