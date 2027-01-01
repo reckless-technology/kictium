@@ -213,6 +213,14 @@ public:
     int  GetNumberTextSize() const;
     void SetNumberTextSize( int aSize );
 
+    /// How KiCad 11 is to draw this pin's stacked number and whether it draws the stack icon beside the name.  A
+    /// schematic symbol's pin answers with its library pin's.  Neither changes what Kictium draws.
+    PIN_NUMBER_DISPLAY GetNumberDisplay() const;
+    void               SetNumberDisplay( PIN_NUMBER_DISPLAY aDisplay );
+
+    bool GetStackIconOnName() const;
+    void SetStackIconOnName( bool aShow );
+
     const std::map<wxString, ALT>& GetAlternates() const
     {
         if( m_libPin )
@@ -488,6 +496,8 @@ protected:
     wxString            m_number;
     std::optional<int>  m_numTextSize; // Pin num and Pin name sizes
     std::optional<int>  m_nameTextSize;
+    PIN_NUMBER_DISPLAY  m_numberDisplay = PIN_NUMBER_DISPLAY::ALL;
+    bool                m_stackIconOnName = false;
     wxString            m_alt; // The current alternate for an instance
 
     wxString m_operatingPoint;

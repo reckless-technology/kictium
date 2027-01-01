@@ -795,6 +795,13 @@ void SCH_IO_KICAD_SEXPR_LIB_CACHE::savePin( SCH_PIN* aPin, OUTPUTFORMATTER& aFor
                       EDA_UNIT_UTILS::FormatInternalUnits( schIUScale, aPin->GetNumberTextSize() ).c_str() );
 
 
+    // Left out at the default, so that a symbol which never asked is written as it always was
+    if( aPin->GetNumberDisplay() != PIN_NUMBER_DISPLAY::ALL )
+        aFormatter.Print( "(number_display %s)", getPinNumberDisplayToken( aPin->GetNumberDisplay() ) );
+
+    if( aPin->GetStackIconOnName() )
+        aFormatter.Print( "(stack_icon_on_name yes)" );
+
     for( const std::pair<const wxString, SCH_PIN::ALT>& alt : aPin->GetAlternates() )
     {
         // There was a bug somewhere in the alternate pin code that allowed pin alternates with no

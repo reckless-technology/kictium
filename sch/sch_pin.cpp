@@ -230,6 +230,8 @@ SCH_PIN::SCH_PIN( const SCH_PIN& aPin ) :
         m_hidden( aPin.m_hidden ),
         m_numTextSize( aPin.m_numTextSize ),
         m_nameTextSize( aPin.m_nameTextSize ),
+        m_numberDisplay( aPin.m_numberDisplay ),
+        m_stackIconOnName( aPin.m_stackIconOnName ),
         m_alt( aPin.m_alt ),
         m_isDangling( aPin.m_isDangling )
 {
@@ -262,6 +264,8 @@ SCH_PIN& SCH_PIN::operator=( const SCH_PIN& aPin )
     m_hidden = aPin.m_hidden;
     m_numTextSize = aPin.m_numTextSize;
     m_nameTextSize = aPin.m_nameTextSize;
+    m_numberDisplay = aPin.m_numberDisplay;
+    m_stackIconOnName = aPin.m_stackIconOnName;
     m_isDangling = aPin.m_isDangling;
     m_layoutCache.reset();
 
@@ -288,6 +292,8 @@ void SCH_PIN::swapData( SCH_ITEM* aItem )
     std::swap( m_hidden, pin->m_hidden );
     std::swap( m_numTextSize, pin->m_numTextSize );
     std::swap( m_nameTextSize, pin->m_nameTextSize );
+    std::swap( m_numberDisplay, pin->m_numberDisplay );
+    std::swap( m_stackIconOnName, pin->m_stackIconOnName );
     std::swap( m_isDangling, pin->m_isDangling );
 }
 
@@ -312,6 +318,13 @@ void SCH_PIN::Serialize( google::protobuf::Any& aContainer ) const
 
     PackDistance( *pin.mutable_name_text_size(), GetNameTextSize(), schIUScale );
     PackDistance( *pin.mutable_number_text_size(), GetNumberTextSize(), schIUScale );
+
+    // A schematic symbol's pin takes these from its library pin, which is where they are written
+    if( !m_libPin )
+    {
+        pin.set_number_display( ToProtoEnum<PIN_NUMBER_DISPLAY, SchematicPinNumberDisplay>( m_numberDisplay ) );
+        pin.set_stack_icon_on_name( m_stackIconOnName );
+    }
 
     for( const ALT& alt : GetAlternates() | std::views::values )
     {
@@ -355,6 +368,13 @@ bool SCH_PIN::Deserialize( const google::protobuf::Any& aContainer )
 
     m_nameTextSize = UnpackDistance( pin.name_text_size(), schIUScale );
     m_numTextSize = UnpackDistance( pin.number_text_size(), schIUScale );
+
+    // A client written before KiCad 11 does not send the fields, which keeps what the pin has
+    if( pin.has_number_display() )
+    {
+        m_numberDisplay = FromProtoEnum<PIN_NUMBER_DISPLAY>( pin.number_display() );
+        m_stackIconOnName = pin.stack_icon_on_name();
+    }
 
     std::map<wxString, ALT>& alts = GetAlternates();
 
@@ -896,6 +916,30 @@ void SCH_PIN::SetNameTextSize( int aSize )
 
     if( m_layoutCache )
         m_layoutCache->MarkDirty( PIN_LAYOUT_CACHE::DIRTY_FLAGS::NAME );
+}
+
+
+PIN_NUMBER_DISPLAY SCH_PIN::GetNumberDisplay() const
+{
+    return m_libPin ? m_libPin->GetNumberDisplay() : m_numberDisplay;
+}
+
+
+void SCH_PIN::SetNumberDisplay( PIN_NUMBER_DISPLAY aDisplay )
+{
+    m_numberDisplay = aDisplay;
+}
+
+
+bool SCH_PIN::GetStackIconOnName() const
+{
+    return m_libPin ? m_libPin->GetStackIconOnName() : m_stackIconOnName;
+}
+
+
+void SCH_PIN::SetStackIconOnName( bool aShow )
+{
+    m_stackIconOnName = aShow;
 }
 
 
@@ -1961,6 +2005,8 @@ struct PIN_COMPARISON_VIEW
     std::optional<bool>                      hidden;
     std::optional<int>                       numberTextSize;
     std::optional<int>                       nameTextSize;
+    PIN_NUMBER_DISPLAY                       numberDisplay;
+    bool                                     isStackIconOnName;
     const std::map<wxString, PIN_ALTERNATE>& alternates;
 
     int Compare( const PIN_COMPARISON_VIEW& aOther, int aCompareFlags ) const
@@ -2007,6 +2053,12 @@ struct PIN_COMPARISON_VIEW
         if( nameTextSize != aOther.nameTextSize )
             return nameTextSize.value_or( 0 ) - aOther.nameTextSize.value_or( 0 );
 
+        if( numberDisplay != aOther.numberDisplay )
+            return static_cast<int>( numberDisplay ) - static_cast<int>( aOther.numberDisplay );
+
+        if( isStackIconOnName != aOther.isStackIconOnName )
+            return isStackIconOnName ? 1 : -1;
+
         if( !( aCompareFlags & SCH_ITEM::COMPARE_FLAGS::PIN_ALT_DEFS ) )
             return 0;
 
@@ -2042,9 +2094,14 @@ struct PIN_COMPARISON_VIEW
 
 PIN_COMPARISON_VIEW pinComparisonView( const PIN_COMPARISON_DATA& aData )
 {
-    return { aData.unit,           aData.bodyStyle,    aData.isPrivate, aData.position, aData.number,
-             aData.length,         aData.orientation,  aData.shape,     aData.type,     aData.hidden,
-             aData.numberTextSize, aData.nameTextSize, aData.alternates };
+    return { aData.unit,           aData.bodyStyle,
+             aData.isPrivate,      aData.position,
+             aData.number,         aData.length,
+             aData.orientation,    aData.shape,
+             aData.type,           aData.hidden,
+             aData.numberTextSize, aData.nameTextSize,
+             aData.numberDisplay,  aData.isStackIconOnName,
+             aData.alternates };
 }
 } // namespace
 
@@ -2056,8 +2113,9 @@ int PIN_COMPARISON_DATA::Compare( const PIN_COMPARISON_DATA& aOther, int aCompar
 PIN_COMPARISON_DATA SCH_PIN::ComparisonData() const
 {
     wxCHECK( dynamic_cast<const LIB_SYMBOL*>( GetParentSymbol() ), {} );
-    return { GetUnit(),     GetBodyStyle(), IsPrivate(), m_position, m_number,      m_name,         m_length,
-             m_orientation, m_shape,        m_type,      m_hidden,   m_numTextSize, m_nameTextSize, m_alternates };
+    return { GetUnit(),      GetBodyStyle(),  IsPrivate(),       m_position,  m_number, m_name,
+             m_length,       m_orientation,   m_shape,           m_type,      m_hidden, m_numTextSize,
+             m_nameTextSize, m_numberDisplay, m_stackIconOnName, m_alternates };
 }
 
 
@@ -2076,13 +2134,15 @@ int SCH_PIN::compare( const SCH_ITEM& aOther, int aCompareFlags ) const
 
     if( dynamic_cast<const LIB_SYMBOL*>( GetParentSymbol() ) )
     {
-        const PIN_COMPARISON_VIEW lhs{ GetUnit(),     GetBodyStyle(), IsPrivate(), m_position, m_number,
-                                       m_length,      m_orientation,  m_shape,     m_type,     m_hidden,
-                                       m_numTextSize, m_nameTextSize, m_alternates };
-        const PIN_COMPARISON_VIEW rhs{ tmp->GetUnit(),   tmp->GetBodyStyle(), tmp->IsPrivate(),   tmp->m_position,
-                                       tmp->m_number,    tmp->m_length,       tmp->m_orientation, tmp->m_shape,
-                                       tmp->m_type,      tmp->m_hidden,       tmp->m_numTextSize, tmp->m_nameTextSize,
-                                       tmp->m_alternates };
+        const PIN_COMPARISON_VIEW lhs{ GetUnit(),       GetBodyStyle(),    IsPrivate(),   m_position,
+                                       m_number,        m_length,          m_orientation, m_shape,
+                                       m_type,          m_hidden,          m_numTextSize, m_nameTextSize,
+                                       m_numberDisplay, m_stackIconOnName, m_alternates };
+        const PIN_COMPARISON_VIEW rhs{ tmp->GetUnit(),       tmp->GetBodyStyle(),    tmp->IsPrivate(),
+                                       tmp->m_position,      tmp->m_number,          tmp->m_length,
+                                       tmp->m_orientation,   tmp->m_shape,           tmp->m_type,
+                                       tmp->m_hidden,        tmp->m_numTextSize,     tmp->m_nameTextSize,
+                                       tmp->m_numberDisplay, tmp->m_stackIconOnName, tmp->m_alternates };
         return lhs.Compare( rhs, aCompareFlags );
     }
 
@@ -2218,6 +2278,12 @@ bool SCH_PIN::operator==( const SCH_PIN& aPin ) const
     if( GetNameTextSize() != aPin.GetNameTextSize() )
         return false;
 
+    if( GetNumberDisplay() != aPin.GetNumberDisplay() )
+        return false;
+
+    if( GetStackIconOnName() != aPin.GetStackIconOnName() )
+        return false;
+
     return true;
 }
 
@@ -2269,6 +2335,12 @@ double SCH_PIN::Similarity( const SCH_ITEM& aOther ) const
         similarity *= 0.9;
 
     if( m_nameTextSize != other->m_nameTextSize )
+        similarity *= 0.9;
+
+    if( m_numberDisplay != other->m_numberDisplay )
+        similarity *= 0.9;
+
+    if( m_stackIconOnName != other->m_stackIconOnName )
         similarity *= 0.9;
 
     if( m_alternates.size() != other->m_alternates.size() )

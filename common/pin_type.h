@@ -85,6 +85,19 @@ enum class GRAPHIC_PINSHAPE
 #define GRAPHIC_PINSHAPES_TOTAL ( static_cast<int>( GRAPHIC_PINSHAPE::LAST_OPTION ) + 1 )
 
 /**
+ * How much of a stacked pin's number block, such as [1,3,5], KiCad 11 draws.  Read, kept and written again: Kictium
+ * draws the whole block whatever it says.
+ */
+enum class PIN_NUMBER_DISPLAY
+{
+    ALL,             ///< The whole bracketed list
+    FIRST,           ///< The first number alone
+    FIRST_AND_ICON,  ///< The first number and a stack icon
+    FIRST_AND_COUNT, ///< The first number, the stack icon and the pad count
+    ICON_ONLY        ///< The stack icon alone
+};
+
+/**
  *  The symbol library pin object orientations.
  */
 enum class PIN_ORIENTATION
