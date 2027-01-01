@@ -24,6 +24,9 @@
 #include <board_design_settings.h>
 #include <footprint.h>
 #include <pcb_marker.h>
+#include <pcb_shape.h>
+#include <drc/drc_interactive_courtyard_clearance.h>
+#include <view/view.h>
 #include <drc/drc_item.h>
 #include <drc/drc_engine.h>
 #include <widgets/ui_common.h>
@@ -198,6 +201,95 @@ static void DoCourtyardOverlapTest( const COURTYARD_OVERLAP_TEST_CASE& aCase )
     drcEngine.RunTests( EDA_UNITS::MM, true, false );
 
     CheckCollisionsMatchExpected( *board, markers, aCase.m_collisions );
+}
+
+
+/// A footprint whose front courtyard is a rectangle centered on it
+static FOOTPRINT* addCourtyardFootprint( BOARD& aBoard, const wxString& aReference, const VECTOR2D& aCenterMm,
+                                         const VECTOR2D& aSizeMm )
+{
+    FOOTPRINT*     footprint = new FOOTPRINT( &aBoard );
+    const VECTOR2I half( pcbIUScale.mmToIU( aSizeMm.x / 2 ), pcbIUScale.mmToIU( aSizeMm.y / 2 ) );
+    PCB_SHAPE*     courtyard = new PCB_SHAPE( footprint, SHAPE_T::RECTANGLE );
+
+    courtyard->SetLayer( F_CrtYd );
+    courtyard->SetStart( -half );
+    courtyard->SetEnd( half );
+    footprint->Add( courtyard );
+    footprint->SetReference( aReference );
+    footprint->SetPosition( VECTOR2I( pcbIUScale.mmToIU( aCenterMm.x ), pcbIUScale.mmToIU( aCenterMm.y ) ) );
+    aBoard.Add( footprint );
+
+    return footprint;
+}
+
+
+// The move tool's courtyard test must see a footprint in the orientation and on the side it has now
+BOOST_AUTO_TEST_CASE( InteractiveOverlapFollowsRotationAndFlip )
+{
+    BOARD board;
+
+    std::shared_ptr<DRC_ENGINE> drcEngine = std::make_shared<DRC_ENGINE>( &board, &board.GetDesignSettings() );
+
+    drcEngine->InitEngine( wxFileName() );
+    board.GetDesignSettings().m_DRCEngine = drcEngine;
+
+    // Two 2.0 x 0.5mm courtyards 0.6mm apart clear each other until the moving one is turned a quarter
+    FOOTPRINT* stationary = addCourtyardFootprint( board, wxS( "C1" ), { 0.0, 0.0 }, { 2.0, 0.5 } );
+    FOOTPRINT* moving = addCourtyardFootprint( board, wxS( "C2" ), { 0.0, 0.6 }, { 2.0, 0.5 } );
+
+    moving->SetSelected();
+
+    KIGFX::VIEW                         view;
+    DRC_INTERACTIVE_COURTYARD_CLEARANCE drc( drcEngine );
+
+    drc.Init( &board );
+    drc.m_FpInMove.push_back( moving );
+
+    const auto isConflictReported = [&]()
+    {
+        drc.Run();
+        drc.UpdateConflicts( &view, true );
+        return stationary->HasFlag( COURTYARD_CONFLICT ) && moving->HasFlag( COURTYARD_CONFLICT );
+    };
+
+    BOOST_CHECK( !isConflictReported() );
+
+    moving->Rotate( moving->GetPosition(), ANGLE_90 );
+    BOOST_CHECK( isConflictReported() );
+
+    moving->Rotate( moving->GetPosition(), -ANGLE_90 );
+    BOOST_CHECK( !isConflictReported() );
+
+    // A courtyard off the footprint's center comes to the other side of it when the footprint is flipped
+    FOOTPRINT* offCenter = addCourtyardFootprint( board, wxS( "C3" ), { 10.0, 2.0 }, { 2.0, 0.5 } );
+    FOOTPRINT* target = addCourtyardFootprint( board, wxS( "C4" ), { 10.0, 0.0 }, { 2.0, 0.5 } );
+
+    for( BOARD_ITEM* item : offCenter->GraphicalItems() )
+        item->Move( VECTOR2I( 0, pcbIUScale.mmToIU( 2.0 ) ) );
+
+    for( BOARD_ITEM* item : target->GraphicalItems() )
+        item->SetLayer( B_CrtYd );
+
+    offCenter->SetSelected();
+    moving->ClearSelected();
+
+    DRC_INTERACTIVE_COURTYARD_CLEARANCE flipDrc( drcEngine );
+
+    flipDrc.Init( &board );
+    flipDrc.m_FpInMove.push_back( offCenter );
+
+    const auto isFlipConflictReported = [&]()
+    {
+        flipDrc.Run();
+        flipDrc.UpdateConflicts( &view, true );
+        return target->HasFlag( COURTYARD_CONFLICT );
+    };
+
+    BOOST_CHECK( !isFlipConflictReported() );
+
+    offCenter->Flip( offCenter->GetPosition(), FLIP_DIRECTION::TOP_BOTTOM );
+    BOOST_CHECK( isFlipConflictReported() );
 }
 
 

@@ -585,6 +585,9 @@ void SHAPE_LINE_CHAIN::Rotate( const EDA_ANGLE& aAngle, const VECTOR2I& aCenter 
 
     for( SHAPE_ARC& arc : m_arcs )
         arc.Rotate( aAngle, aCenter );
+
+    // The cached box follows the points, as it does on Move()
+    GenerateBBoxCache();
 }
 
 
@@ -1068,6 +1071,8 @@ void SHAPE_LINE_CHAIN::Mirror( const VECTOR2I& aRef, FLIP_DIRECTION aFlipDirecti
 
     for( auto& arc : m_arcs )
         arc.Mirror( aRef, aFlipDirection );
+
+    GenerateBBoxCache();
 }
 
 
@@ -1078,6 +1083,8 @@ void SHAPE_LINE_CHAIN::Mirror( const SEG& axis )
 
     for( auto& arc : m_arcs )
         arc.Mirror( axis );
+
+    GenerateBBoxCache();
 }
 
 
