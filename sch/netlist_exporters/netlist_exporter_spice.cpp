@@ -313,7 +313,7 @@ void NETLIST_EXPORTER_SPICE::nameNodes( REPORTER& aReporter )
     std::set<wxString>          ambiguous;
 
     for( const wxString& directive : m_directives )
-        SIM_SIGNAL::EncodeNetReferences( directive, nets, &ambiguous );
+        SIM_SIGNAL::EncodeDirectiveReferences( directive, nets, &ambiguous );
 
     for( const wxString& spelling : ambiguous )
     {
@@ -986,7 +986,7 @@ void NETLIST_EXPORTER_SPICE::WriteDirectives( const wxString& aSimCommand [[mayb
         }
 
         if( !simCommand || ( aSimOptions & OPTION_SIM_COMMAND ) )
-            aFormatter.Print( 0, "%s\n", UTF8( SIM_SIGNAL::EncodeNetReferences( directive, nets ) ).c_str() );
+            aFormatter.Print( 0, "%s\n", UTF8( SIM_SIGNAL::EncodeDirectiveReferences( directive, nets ) ).c_str() );
     }
 }
 

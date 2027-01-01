@@ -90,6 +90,13 @@ wxString EncodeNetReferences( const wxString& aText, const std::vector<wxString>
                               std::set<wxString>* aAmbiguous = nullptr );
 
 /**
+ * As EncodeNetReferences(), for the text of a directive, whose element lines name nets bare as well: the nodes of each
+ * element of the circuit's own level are given the names ngspice knows them by.
+ */
+wxString EncodeDirectiveReferences( const wxString& aText, const std::vector<wxString>& aNetnames,
+                                    std::set<wxString>* aAmbiguous = nullptr );
+
+/**
  * Quote every whole occurrence of a net name that ngspice would otherwise parse as an expression.
  *
  * Matching ignores case because ngspice node names do; the text keeps the user's spelling.  Names already in
