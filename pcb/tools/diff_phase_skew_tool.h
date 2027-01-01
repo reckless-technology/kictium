@@ -329,6 +329,11 @@ protected:
     /// Splits the calculation items from compound segments in to individual items
     static void splitLengthItems( std::vector<LENGTH_DELAY_CALCULATION_ITEM>& aItems );
 
+    /// Gives the chords which stand for each arc of aPathItems the arc's own length between them, and the delay to
+    /// match.  aItemDetails holds one entry for each item splitLengthItems made of aPathItems.
+    static void applyArcLengths( const std::vector<LENGTH_DELAY_CALCULATION_ITEM>& aPathItems,
+                                 LENGTH_DELAY_ITEM_DETAILS&                        aItemDetails );
+
     /// Finds all parallel segment runs in the selected and coupled tracks
     std::vector<PARALLEL_RUN> findParallelRuns() const;
 
@@ -424,6 +429,9 @@ protected:
     void updateMessagePanel() const;
 
 private:
+    /// The unit tests read the values the tool shows
+    friend struct DIFF_PHASE_SKEW_TEST_ACCESS;
+
     KIGFX::VIEW*                         m_view{ nullptr };
     std::shared_ptr<KIGFX::VIEW_OVERLAY> m_viewOverlay{ nullptr };
     KIGFX::VIEW_CONTROLS*                m_controls{ nullptr };
