@@ -56,6 +56,10 @@ enum MENU_ID
     ID_CONFIGURE_DRILL_SYMBOLS,
     ID_LAYER_DRAWING_ORDER,
     ID_SHOW_TAB_BAR,
+    ID_ELECTRICAL_BOXES,
+    ID_MECHANICAL_BOXES,
+    ID_OTHER_BOXES,
+    ID_BOLD_CURRENT,
     ID_NAMES_SHORT,
     ID_NAMES_MEDIUM,
     ID_NAMES_LONG,
@@ -112,6 +116,32 @@ wxSize PCB_LAYER_TAB_BAR::DoGetBestSize() const
 }
 
 
+bool PCB_LAYER_TAB_BAR::hasColorBox( PCB_LAYER_ID aLayer ) const
+{
+    const PCB_VIEWERS_SETTINGS_BASE* settings = m_frame->GetViewerSettingsBase();
+
+    if( !settings )
+        return true;
+
+    switch( LayerTabGroup( aLayer ) )
+    {
+    case LAYER_TAB_GROUP::ELECTRICAL: return settings->m_IsElectricalTabBoxShown;
+    case LAYER_TAB_GROUP::MECHANICAL: return settings->m_IsMechanicalTabBoxShown;
+    case LAYER_TAB_GROUP::OTHER: return settings->m_IsOtherTabBoxShown;
+    }
+
+    return true;
+}
+
+
+bool PCB_LAYER_TAB_BAR::isCurrentNameBold() const
+{
+    const PCB_VIEWERS_SETTINGS_BASE* settings = m_frame->GetViewerSettingsBase();
+
+    return !settings || settings->m_IsCurrentTabNameBold;
+}
+
+
 PCB_LAYER_TAB_BAR::LAYOUT PCB_LAYER_TAB_BAR::computeLayout() const
 {
     LAYOUT layout;
@@ -133,7 +163,8 @@ PCB_LAYER_TAB_BAR::LAYOUT PCB_LAYER_TAB_BAR::computeLayout() const
     }
 
     wxClientDC dc( const_cast<PCB_LAYER_TAB_BAR*>( this ) );
-    dc.SetFont( GetFont().Bold() ); // a tab is measured in bold so that making it active moves nothing
+    // Where the current name is bold, every tab is measured in bold so that making it active moves nothing
+    dc.SetFont( isCurrentNameBold() ? GetFont().Bold() : GetFont() );
 
     const int tabPadding = FromDIP( 8 );
     const int chipSize = FromDIP( 10 );
@@ -159,9 +190,11 @@ PCB_LAYER_TAB_BAR::LAYOUT PCB_LAYER_TAB_BAR::computeLayout() const
     for( PCB_LAYER_ID layer : order )
     {
         const wxString name = tabLabel( layer );
-        const int      width = tabPadding + chipSize + chipGap + dc.GetTextExtent( name ).x + tabPadding;
+        const bool     isBoxed = hasColorBox( layer );
+        const int      box = isBoxed ? chipSize + chipGap : 0;
+        const int      width = tabPadding + box + dc.GetTextExtent( name ).x + tabPadding;
 
-        layout.tabs.push_back( { layer, name, wxRect( x, tabTop, width, tabHeight ) } );
+        layout.tabs.push_back( { layer, name, isBoxed, wxRect( x, tabTop, width, tabHeight ) } );
         x += width + FromDIP( 2 );
     }
 
@@ -328,18 +361,21 @@ void PCB_LAYER_TAB_BAR::onPaint( wxPaintEvent& )
             dc.DrawRectangle( rect.x, rect.GetBottom() + 1 - FromDIP( 3 ), rect.width, FromDIP( 3 ) );
         }
 
-        const int chipX = rect.x + FromDIP( 8 );
-        const int chipY = rect.y + ( rect.height - chipSize ) / 2;
+        int nameX = rect.x + FromDIP( 8 );
 
-        dc.SetPen( wxPen( text ) );
-        dc.SetBrush( wxBrush( layerColor( tab.layer ) ) );
-        dc.DrawRectangle( chipX, chipY, chipSize, chipSize );
+        if( tab.hasColorBox )
+        {
+            dc.SetPen( wxPen( text ) );
+            dc.SetBrush( wxBrush( layerColor( tab.layer ) ) );
+            dc.DrawRectangle( nameX, rect.y + ( rect.height - chipSize ) / 2, chipSize, chipSize );
+            nameX += chipSize + FromDIP( 6 );
+        }
 
-        dc.SetFont( isActive ? GetFont().Bold() : GetFont() );
+        dc.SetFont( isActive && isCurrentNameBold() ? GetFont().Bold() : GetFont() );
         dc.SetTextForeground( text );
 
         const wxSize extent = dc.GetTextExtent( tab.name );
-        dc.DrawText( tab.name, chipX + chipSize + FromDIP( 6 ), rect.y + ( rect.height - extent.y ) / 2 );
+        dc.DrawText( tab.name, nameX, rect.y + ( rect.height - extent.y ) / 2 );
     }
 
     dc.DestroyClippingRegion();
@@ -533,6 +569,15 @@ void PCB_LAYER_TAB_BAR::showContextMenu( PCB_LAYER_ID aLayer )
 
     wxMenu* tabOptions = new wxMenu;
     tabOptions->AppendCheckItem( ID_SHOW_TAB_BAR, _( "Show Layer Tab Bar" ) )->Check( true );
+    tabOptions->AppendSeparator();
+    tabOptions->AppendCheckItem( ID_ELECTRICAL_BOXES, _( "Color Boxes for Electrical Layers" ) )
+            ->Check( !settings || settings->m_IsElectricalTabBoxShown );
+    tabOptions->AppendCheckItem( ID_MECHANICAL_BOXES, _( "Color Boxes for Mechanical Layers" ) )
+            ->Check( !settings || settings->m_IsMechanicalTabBoxShown );
+    tabOptions->AppendCheckItem( ID_OTHER_BOXES, _( "Color Boxes for Other Layers" ) )
+            ->Check( !settings || settings->m_IsOtherTabBoxShown );
+    tabOptions->AppendSeparator();
+    tabOptions->AppendCheckItem( ID_BOLD_CURRENT, _( "Draw Current Layer Name Bold" ) )->Check( isCurrentNameBold() );
     menu.AppendSubMenu( tabOptions, _( "Layer Tabs options" ) );
     menu.AppendSeparator();
 
@@ -610,6 +655,22 @@ void PCB_LAYER_TAB_BAR::onMenuCommand( wxCommandEvent& aEvent )
     case ID_LAYER_DRAWING_ORDER: m_frame->ShowPreferences( _( "Display Options" ), _( "PCB Editor" ) ); return;
 
     case ID_SHOW_TAB_BAR: m_frame->ToggleLayerTabBar(); return;
+
+    case ID_ELECTRICAL_BOXES:
+    case ID_MECHANICAL_BOXES:
+    case ID_OTHER_BOXES:
+    case ID_BOLD_CURRENT:
+        if( settings )
+        {
+            bool& option = id == ID_ELECTRICAL_BOXES   ? settings->m_IsElectricalTabBoxShown
+                           : id == ID_MECHANICAL_BOXES ? settings->m_IsMechanicalTabBoxShown
+                           : id == ID_OTHER_BOXES      ? settings->m_IsOtherTabBoxShown
+                                                       : settings->m_IsCurrentTabNameBold;
+            option = !option;
+        }
+
+        m_frame->RefreshLayerTabBar();
+        return;
 
     case ID_NAMES_SHORT:
     case ID_NAMES_MEDIUM:

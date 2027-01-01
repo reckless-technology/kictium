@@ -117,6 +117,18 @@ public:
     /// The tabs carry the layer's number before its name
     bool m_IsLayerTabNumberShown = false;
 
+    /// The tabs of the copper layers have a box in the layer's color
+    bool m_IsElectricalTabBoxShown = true;
+
+    /// The tabs of the mechanical layers (LAYER_TAB_GROUP) have a box in the layer's color
+    bool m_IsMechanicalTabBoxShown = true;
+
+    /// The tabs of the other layers have a box in the layer's color
+    bool m_IsOtherTabBoxShown = true;
+
+    /// The active layer's tab has its name in bold
+    bool m_IsCurrentTabNameBold = true;
+
     /// The heads-up display over the canvas: -1 is the default (on), 0 is off and 1 is on
     int m_HeadsUpMode = -1;
 

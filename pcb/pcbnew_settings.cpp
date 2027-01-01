@@ -60,6 +60,10 @@ void PCB_VIEWERS_SETTINGS_BASE::addLayerTabLabelParams()
 {
     m_params.emplace_back( new PARAM<int>( "aui.layer_tab_name_length", &m_LayerTabNameLength, 2, 0, 2 ) );
     m_params.emplace_back( new PARAM<bool>( "aui.layer_tab_numbers", &m_IsLayerTabNumberShown, false ) );
+    m_params.emplace_back( new PARAM<bool>( "aui.layer_tab_electrical_boxes", &m_IsElectricalTabBoxShown, true ) );
+    m_params.emplace_back( new PARAM<bool>( "aui.layer_tab_mechanical_boxes", &m_IsMechanicalTabBoxShown, true ) );
+    m_params.emplace_back( new PARAM<bool>( "aui.layer_tab_other_boxes", &m_IsOtherTabBoxShown, true ) );
+    m_params.emplace_back( new PARAM<bool>( "aui.layer_tab_bold_current", &m_IsCurrentTabNameBold, true ) );
 }
 
 

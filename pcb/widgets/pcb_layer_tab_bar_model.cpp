@@ -127,6 +127,20 @@ LSET LayerTabSetLayers( LAYER_TAB_SET aSet, const LSET& aEnabled )
 }
 
 
+LAYER_TAB_GROUP LayerTabGroup( PCB_LAYER_ID aLayer )
+{
+    const LSET all = LSET::AllLayersMask();
+
+    if( LayerTabSetLayers( LAYER_TAB_SET::COPPER, all ).test( aLayer ) )
+        return LAYER_TAB_GROUP::ELECTRICAL;
+
+    const LSET mechanical =
+            LayerTabSetLayers( LAYER_TAB_SET::MECHANICAL, all ) | LayerTabSetLayers( LAYER_TAB_SET::USER, all );
+
+    return mechanical.test( aLayer ) ? LAYER_TAB_GROUP::MECHANICAL : LAYER_TAB_GROUP::OTHER;
+}
+
+
 LSET ApplyLayerTabCommand( LAYER_TAB_COMMAND aCommand, PCB_LAYER_ID aLayer, const LSET& aVisible, const LSET& aEnabled,
                            LAYER_TAB_SET aSet )
 {

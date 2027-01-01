@@ -34,8 +34,9 @@ class wxMenu;
  * The layer tab bar docked under the canvas of the PCB and footprint editors (Altium-style note, #pcb-views).
  *
  * A swatch in the active layer's color opens the layer presets. After it come one tab per visible layer in stack order,
- * each a color chip and the layer's name; the active tab is bold, drawn on a lighter background and underlined, so it
- * stands out by luminance and weight and not by hue alone. A click makes a layer active, and a right click offers
+ * each a color box and the layer's name; the active tab is drawn on a lighter background and underlined, and its name
+ * is bold, so it stands out by luminance and shape and not by hue. The Layer Tabs options leave the boxes off a group
+ * of layers, and the bold off the name. A click makes a layer active, and a right click offers
  * hiding the layer, showing all layers, showing only the copper layers and the presets. The bar scrolls when its tabs
  * do not fit.
  *
@@ -60,6 +61,7 @@ private:
     {
         PCB_LAYER_ID layer;
         wxString     name;
+        bool         hasColorBox;
         wxRect       rect;
     };
 
@@ -76,6 +78,11 @@ private:
     };
 
     LAYOUT computeLayout() const;
+
+    /// Whether the Layer Tabs options give this layer's tab its color box
+    bool hasColorBox( PCB_LAYER_ID aLayer ) const;
+
+    bool isCurrentNameBold() const;
 
     int  maxScrollOffset( const LAYOUT& aLayout ) const;
     void scrollBy( int aPixels );
