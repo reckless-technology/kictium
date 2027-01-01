@@ -66,11 +66,13 @@ constexpr double CLEARANCE_MM = 0.2;
 /**
  * Three nets, each from pad to pad.  The middle segment of net A's track, along y = 18, is dragged down.  Net B's
  * straight track along y = 19 is in its way, and below that the top of net C's track, an arc, reaches y = 20.
- * With @a aIsArcLocked net C is the arc alone, locked, with both ends loose, so that net B has a way round it.
+ * With @a aIsArcLocked net C is the arc alone, locked, with both ends loose, so that net B has a way round it.  Its
+ * top stays at y = 20; @a aHalfSpan is how far to each side its ends are.
  */
 struct SHOVE_INTO_ARC_FIXTURE
 {
-    explicit SHOVE_INTO_ARC_FIXTURE( bool aIsArcLocked = false, PNS::PNS_MODE aMode = PNS::RM_Shove ) :
+    explicit SHOVE_INTO_ARC_FIXTURE( bool aIsArcLocked = false, PNS::PNS_MODE aMode = PNS::RM_Shove,
+                                     double aHalfSpan = 2 ) :
             m_settings( nullptr, "" )
     {
         m_board.SetCopperLayerCount( 2 );
@@ -117,7 +119,8 @@ struct SHOVE_INTO_ARC_FIXTURE
 
         if( aIsArcLocked )
         {
-            addLockedArc( at( 18, 21 ), at( 20, 20 ), at( 22, 21 ) );
+            addLockedArc( at( 20 - aHalfSpan, 20 + aHalfSpan / 2 ), at( 20, 20 ),
+                          at( 20 + aHalfSpan, 20 + aHalfSpan / 2 ) );
         }
         else
         {
@@ -358,6 +361,24 @@ BOOST_AUTO_TEST_CASE( APushedTrackGoesRoundALockedArc )
             BOOST_REQUIRE_EQUAL( fixture.violations(), 0 );
 
             BOOST_CHECK( fixture.dragTo( y ) );
+            BOOST_CHECK_EQUAL( fixture.violations(), 0 );
+            BOOST_CHECK( fixture.areLockedArcsInPlace() );
+        }
+    }
+}
+
+
+/// The pushed track runs through the centers of the arc's two ends, where a push has no direction
+BOOST_AUTO_TEST_CASE( APushedTrackGoesRoundALockedArcItRunsThrough )
+{
+    for( double halfSpan : { 0.4, 0.8 } )
+    {
+        BOOST_TEST_CONTEXT( "arc ends " << 2 * halfSpan << " mm apart" )
+        {
+            SHOVE_INTO_ARC_FIXTURE fixture( true, PNS::RM_Shove, halfSpan );
+            BOOST_REQUIRE_EQUAL( fixture.violations(), 0 );
+
+            BOOST_CHECK( fixture.dragTo( 20 + halfSpan / 2 ) );
             BOOST_CHECK_EQUAL( fixture.violations(), 0 );
             BOOST_CHECK( fixture.areLockedArcsInPlace() );
         }
