@@ -245,6 +245,53 @@ std::string delphiExponent( double aValue )
 }
 
 
+std::string unicodeProperty( const std::string& aKey, const wxString& aValue, bool& aHasUnicode )
+{
+    bool isLossless = true;
+
+    if( isLatin1( aValue ) )
+        return "|" + aKey + "=" + ALTIUM_WRITING::toLatin1( aValue, isLossless );
+
+    // Altium shows the codes only when there are as many of them as the plain value has characters, once it has
+    // trimmed that; the plain value's letters do not matter then. So neither is cut, and both are trimmed alike
+    size_t first = 0;
+    size_t last = aValue.length();
+
+    while( first < last && aValue[first].GetValue() <= ' ' )
+        first++;
+
+    while( last > first && aValue[last - 1].GetValue() <= ' ' )
+        last--;
+
+    std::string plain;
+    std::string codes;
+
+    const auto add = [&]( uint32_t aUnit )
+    {
+        plain.push_back( aUnit < 0x100 ? static_cast<char>( aUnit ) : '?' );
+        codes += ( codes.empty() ? "" : "," ) + std::to_string( aUnit );
+    };
+
+    for( size_t i = first; i < last; i++ )
+    {
+        const uint32_t value = aValue[i].GetValue();
+
+        if( value > 0xFFFF )
+        {
+            add( 0xD800 + ( ( value - 0x10000 ) >> 10 ) );
+            add( 0xDC00 + ( ( value - 0x10000 ) & 0x3FF ) );
+        }
+        else
+        {
+            add( value );
+        }
+    }
+
+    aHasUnicode = true;
+    return "|" + aKey + "=" + plain + "|UNICODE__" + aKey + "=" + codes;
+}
+
+
 std::string textProperty( const std::string& aKey, const wxString& aValue )
 {
     wxString clean = aValue;
