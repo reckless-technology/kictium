@@ -30,12 +30,15 @@ class SCH_SHEET;
 class SCH_SHEET_LIST;
 
 /**
- * What a design of several sheets needs in Altium, whose project is written with the hierarchical net scope: labels and
- * ports stay on their sheet, only sheet entries cross, and power objects are joined by name unless a port is on their
- * net. A global label across sheets is written as a port and joined by an entry of its name on each sheet symbol up to
- * the sheet they share, each with a short wire or bus and a net label of the name; beside a power object of the name a
- * net label and a power object are enough. A port on its own wire makes local what is local in KiCad: a local power
- * object, and a name with a variable that reads differently from sheet to sheet.
+ * What is drawn for the Altium files alone, so that Altium joins what KiCad joins.
+ *
+ * A net label goes on each side of a jumper inside a part. The rest is for a design of several sheets, whose project is
+ * written with the hierarchical net scope: labels and ports stay on their sheet, only sheet entries cross, and power
+ * objects are joined by name unless a port is on their own wire. A global label across sheets is written as a port and
+ * joined by an entry of its name on each sheet symbol up to the sheet they share, each with a short wire or bus and a
+ * net label of the name; beside a power object of the name a net label and a power object are enough. A port on its own
+ * wire makes local what is local in KiCad: a local power object, and a name with a variable that reads differently from
+ * sheet to sheet.
  *
  * Where a sheet symbol has no room for an entry, or a name is on several top-level sheets, every sheet of the name has
  * a net label and a power object instead, which joins by name. The report names every net that is left cut.
@@ -67,6 +70,9 @@ public:
 
 private:
     void add( const SCH_SCREEN& aScreen, std::unique_ptr<SCH_ITEM> aItem );
+
+    /// Net labels on the wires of the pins a part joins inside itself, which Altium does not
+    void joinJumpers( const SCH_SHEET_LIST& aHierarchy );
 
     /// Adds to the report each net of KiCad's that what is drawn leaves cut in Altium
     void reportCutNets( const SCH_SHEET_LIST& aHierarchy );
