@@ -31,6 +31,8 @@ Each case runs one scenario (--scenario), in an editor of its own:
 - `pair`: a differential pair keeps what was placed, and one undo takes all of it away.
 - `tool`: starting another tool keeps what was placed.
 - `untouched`: Esc before any click, or after every placed segment was taken back, leaves the board unmodified.
+
+Every scenario also checks that the router ran with the time limit the harness sets, as its trace says (#1151).
 """
 
 import os
@@ -63,6 +65,7 @@ LAYER = re.compile( r'\(layer "([^"]+)"\)' )
 # A saved board names a segment's net; the demo's own older form, not yet saved, numbers it in a table of names
 NET = re.compile( r'\(net (?:"([^"]*)"|(\d+))\)' )
 NET_TABLE = re.compile( r'\(net (\d+) "([^"]*)"\)' )
+LIMIT = re.compile( r'move time limit (\d+) ms' )
 
 # How far a snapped point may be from the pixel it was clicked at
 TOLERANCE_MM = 0.7
@@ -333,6 +336,15 @@ def untouched( session ):
                    'the board is modified, though nothing was left placed' )
 
 
+def check_time_limit( session ):
+    """Every step the router took had the harness's lifted limit (write_settings), not the editor's 1 s (#1151)."""
+    with open( session.editor_log, 'r', errors = 'replace' ) as handle:
+        limits = set( LIMIT.findall( handle.read() ) )
+
+    session.check( limits == { str( harness.ROUTER_TIME_LIMIT_MS ) },
+                   'the router ran with the time limits %s, in ms' % sorted( limits ) )
+
+
 SCENARIOS = [ 'shove', 'walkaround', 'highlight', 'loop_shove', 'loop_walkaround', 'loop_highlight', 'via_placed',
               'via_on_cursor', 'pair', 'tool', 'untouched' ]
 
@@ -341,6 +353,9 @@ def case( session, arguments ):
     scenario = arguments.scenario
     mode = scenario.split( '_' )[-1]
     mode = mode if mode in MODES else 'shove'
+    # The router says in its trace which time limit each of its steps has (#1151)
+    session.env['KICAD_ENABLE_WXTRACE'] = '1'
+    session.env['WXTRACE'] = 'KICAD_PNS_LIMITS'
     session.start_editor( 'pcb', project_file = 'route_keys_two.kicad_pcb',
                           extra_editor = { 'tools': { 'pns': { 'mode': MODES[mode] } } } )
 
@@ -359,6 +374,8 @@ def case( session, arguments ):
         tool( session )
     else:
         untouched( session )
+
+    check_time_limit( session )
 
 
 if __name__ == '__main__':
