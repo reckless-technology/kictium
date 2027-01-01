@@ -19,6 +19,8 @@
 #ifndef ALTIUM_PCBDOC_WRITER_H_
 #define ALTIUM_PCBDOC_WRITER_H_
 
+#include <ctime>
+#include <optional>
 #include <cstdint>
 #include <map>
 #include <vector>
@@ -58,6 +60,9 @@ class ALTIUM_PCBDOC_WRITER
 public:
     ALTIUM_PCBDOC_WRITER() = default;
 
+    /// The date the file says it was written, in place of the moment of writing it
+    void SetDate( time_t aDate ) { m_date = aDate; }
+
     /**
      * The document as the bytes of its compound file.
      *
@@ -72,6 +77,7 @@ public:
     const std::map<wxString, int>& GetLosses() const { return m_losses; }
 
 private:
+    std::optional<time_t>           m_date;
     mutable std::map<wxString, int> m_losses;
 };
 

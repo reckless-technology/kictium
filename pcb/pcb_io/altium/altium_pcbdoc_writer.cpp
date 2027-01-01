@@ -756,7 +756,7 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
                         "|UNIONINDEX=0|FILENAME=|KIND=Protel_Advanced_PCB|VERSION=5.01";
 
     {
-        time_t    now = time( nullptr );
+        time_t    now = m_date.value_or( time( nullptr ) );
         struct tm parts;
         char      date[32];
         char      clock[32];
