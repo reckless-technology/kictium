@@ -1564,6 +1564,15 @@ ALTIUM_SHEET_HARNESSES AltiumSheetHarnesses( const SCH_SCREEN& aScreen, const SC
         if( namesOnIt.size() < 2 || !carried.count( busPiece ) )
             continue;
 
+        // two ranges of one length join by position in Altium as in KiCad
+        std::set<size_t> lengths;
+
+        for( const wxString& name : namesOnIt )
+            lengths.insert( membersOf( name ).size() );
+
+        if( lengths.size() == 1 && !lengths.count( 0 ) )
+            continue;
+
         wxString list;
 
         for( const wxString& name : namesOnIt )
