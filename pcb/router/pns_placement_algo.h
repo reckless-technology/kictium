@@ -116,6 +116,9 @@ public:
      */
     virtual const VECTOR2I& CurrentEnd() const = 0;
 
+    /// Whether what the last Move() laid gets to @a aTarget: what a fix there would connect (#1084)
+    virtual bool HasReached( const VECTOR2I& aTarget ) { return CurrentEnd() == aTarget; }
+
     /**
      * Returns the net(s) of currently routed track(s).
      */
