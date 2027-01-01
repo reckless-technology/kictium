@@ -7455,12 +7455,27 @@ void ALTIUM_PCB::HelperSetTextboxAlignmentAndPos( const ATEXT6& aElem, PCB_TEXTB
     aTextbox->SetMarginRight( margin );
     aTextbox->SetMarginTop( margin );
 
-    aTextbox->SetEnd( VECTOR2I( aElem.textbox_rect_width, aElem.textbox_rect_height ) );
 #endif
 
-    RotatePoint( kposition, aElem.position, EDA_ANGLE( aElem.rotation, DEGREES_T ) );
+    const EDA_ANGLE rotation( aElem.rotation, DEGREES_T );
+    const VECTOR2I  size( aElem.textbox_rect_width, aElem.textbox_rect_height );
 
-    aTextbox->SetPosition( kposition );
+    RotatePoint( kposition, aElem.position, rotation );
+
+    // Setting the angle swings the box by the change from the angle it has, which in a turned footprint is the
+    // footprint's; set it while the box has no extent
+    aTextbox->SetStart( kposition );
+    aTextbox->SetEnd( kposition );
+    aTextbox->SetTextAngle( rotation );
+
+    // The box is turned about its top left corner, and is kept as its unturned self about the same center
+    VECTOR2I toCentre = size / 2;
+    RotatePoint( toCentre, rotation );
+
+    const VECTOR2I start = kposition + toCentre - size / 2;
+
+    aTextbox->SetStart( start );
+    aTextbox->SetEnd( start + size );
 
     ALTIUM_TEXT_POSITION justification =
             aElem.isJustificationValid ? aElem.textbox_rect_justification : ALTIUM_TEXT_POSITION::LEFT_BOTTOM;
@@ -7497,8 +7512,6 @@ void ALTIUM_PCB::HelperSetTextboxAlignmentAndPos( const ATEXT6& aElem, PCB_TEXTB
         aTextbox->SetVertJustify( GR_TEXT_V_ALIGN_TOP );
         break;
     }
-
-    aTextbox->SetTextAngle( EDA_ANGLE( aElem.rotation, DEGREES_T ) );
 }
 
 
