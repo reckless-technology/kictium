@@ -34,6 +34,7 @@
 #include <io/altium/altium_project_file.h>
 
 class ALTIUM_HARNESS_TYPES;
+class SCH_ITEM;
 class SCH_SCREEN;
 class SCH_SHEET;
 class SCH_SHEET_PATH;
@@ -104,12 +105,14 @@ public:
      *                net labels, which Altium makes global by name, and not as ports.
      * @param aOmissions collects what the sheet holds that is not written.
      * @param aHarnessTypes collects the harness types of the sheet's group buses, for the project's .Harness file.
+     * @param aAdded is what is drawn for these files alone, which the screen does not hold.
      * @throw IO_ERROR for a sheet that cannot be written.
      */
     std::vector<uint8_t> Serialize( const SCH_SCREEN& aScreen, const SCH_SHEET_PATH& aPath, const SCHEMATIC& aSchematic,
                                     const std::map<const SCH_SCREEN*, wxString>& aSheetFiles, bool aIsFlat,
                                     OMISSIONS* aOmissions = nullptr, ALTIUM_HARNESS_TYPES* aHarnessTypes = nullptr,
-                                    const ALTIUM_UNIQUE_IDS* aIds = nullptr ) const;
+                                    const ALTIUM_UNIQUE_IDS*      aIds = nullptr,
+                                    const std::vector<SCH_ITEM*>& aAdded = {} ) const;
 
     /**
      * Write \a aRootSheet and every sheet below it, each once: the root at \a aRootFile, the others beside it, and

@@ -326,6 +326,27 @@ class TestAltiumExportLinks:
             assert ( again / written.name ).read_bytes() == written.read_bytes(), written.name
 
 
+    def test_sheet_entries_drawn_for_altium_give_the_same_bytes_again( self, kitest: KiTestFixture ):
+        """Global labels across sheets get entries and ports of the export's own, which are no more random than the rest"""
+        project = Path( kitest.get_data_file_path( "sch/altium_global_links/global_links.kicad_sch" ) )
+        output = kitest.get_output_path( "cli/altium_export_links_twice/" )
+
+        def export( directory ):
+            _, stderr, return_code = utils.run_and_capture(
+                    [ utils.kicad_cli(), "sch", "export", "altium", "-o", str( directory ), str( project ) ] )
+            assert return_code == 0, stderr
+
+        export( output / "first" )
+        export( output / "again" )
+        written = sorted( ( output / "first" ).iterdir() )
+
+        # an entry the design has not: its sheet symbols have none
+        assert b"|RECORD=16|" in ( output / "first" / "global_links.SchDoc" ).read_bytes()
+
+        for file in written:
+            assert ( output / "again" / file.name ).read_bytes() == file.read_bytes(), file.name
+
+
 class TestAltiumExportFailures:
     """A library that cannot be written is reported and fails the export, as it does for a single document"""
 

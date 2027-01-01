@@ -4581,6 +4581,266 @@ BOOST_AUTO_TEST_CASE( FieldsNamedAsAltiumsOwnParametersKeepTheirNames )
 }
 
 
+/**
+ * The sheet entries, ports and power objects each sheet of a design is written with, and what the export says it did
+ * not keep. The design's screens are to be as they were: nothing appended, their stamps and revisions unmoved.
+ */
+struct LINKED_EXPORT
+{
+    explicit LINKED_EXPORT( SCHEMATIC& aSchematic )
+    {
+        auto stateOf = [&]()
+        {
+            std::vector<uint64_t> state;
+
+            for( const SCH_SHEET_PATH& path : aSchematic.Hierarchy() )
+            {
+                const SCH_SCREEN* screen = path.LastScreen();
+                uint64_t          items = 0;
+
+                for( const SCH_ITEM* item : screen->Items() )
+                {
+                    items++;
+
+                    if( item->Type() == SCH_SHEET_T )
+                        items += static_cast<const SCH_SHEET*>( item )->GetPins().size();
+                }
+
+                state.insert( state.end(), { items, screen->GetContentStamp(), screen->ConnectivityRevision(),
+                                             screen->GetLibSymbols().size() } );
+            }
+
+            return state;
+        };
+
+        const std::vector<uint64_t> before = stateOf();
+
+        wxString directory = wxFileName::CreateTempFileName( wxS( "kictium_schdoc_links" ) );
+        wxRemoveFile( directory );
+        wxFileName::Mkdir( directory, wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL );
+
+        const std::vector<wxString> written = ALTIUM_SCHDOC_WRITER().WriteHierarchy(
+                directory + wxS( "/top.SchDoc" ), aSchematic.GetTopLevelSheets()[0], aSchematic, &m_omissions );
+
+        BOOST_CHECK( stateOf() == before );
+
+        for( const wxString& file : written )
+        {
+            if( wxFileName( file ).GetExt() == wxS( "SchDoc" ) )
+                m_records[wxFileName( file ).GetName()] = recordsOf( file );
+        }
+
+        wxFileName::Rmdir( directory, wxPATH_RMDIR_RECURSIVE );
+    }
+
+    /// How many entries ("16"), ports ("18") or power objects ("17") of a name a sheet has
+    size_t Count( const wxString& aSheet, const wxString& aKind, const wxString& aName ) const
+    {
+        size_t count = 0;
+        auto   found = m_records.find( aSheet );
+
+        if( found == m_records.end() )
+            return 0;
+
+        for( const SCHDOC_RECORD& record : found->second )
+        {
+            if( valueOf( record, wxS( "RECORD" ) ) == aKind
+                && valueOf( record, aKind == wxS( "17" ) ? wxS( "TEXT" ) : wxS( "NAME" ) ) == aName )
+            {
+                count++;
+            }
+        }
+
+        return count;
+    }
+
+    bool Reports( const wxString& aText ) const
+    {
+        return std::any_of( m_omissions.begin(), m_omissions.end(),
+                            [&]( const auto& aEntry )
+                            {
+                                return wxString::FromUTF8( aEntry.first.c_str() ).Contains( aText );
+                            } );
+    }
+
+    std::map<wxString, std::vector<SCHDOC_RECORD>> m_records;
+    ALTIUM_SCHDOC_WRITER::OMISSIONS                m_omissions;
+};
+
+
+namespace
+{
+constexpr int LINKS_G = 25400; // the test design's step of 100 mil
+
+
+SCH_SHEET_PATH linksPath( SCHEMATIC& aSchematic, const wxString& aSheetName )
+{
+    for( const SCH_SHEET_PATH& path : aSchematic.Hierarchy() )
+    {
+        if( path.Last()->GetName() == aSheetName )
+            return path;
+    }
+
+    return aSchematic.Hierarchy()[0];
+}
+
+
+void addWire( SCH_SCREEN* aScreen, const VECTOR2I& aStart, const VECTOR2I& aEnd )
+{
+    SCH_LINE* wire = new SCH_LINE( aStart, LAYER_WIRE );
+    wire->SetEndPoint( aEnd );
+    aScreen->Append( wire );
+}
+} // namespace
+
+
+/**
+ * A stub is not drawn where its far end would lie on a wire or a pin: Altium joins an end to what it lies on.
+ */
+BOOST_AUTO_TEST_CASE( AnEntrysWireEndsOnNothing )
+{
+    for( bool isPin : { false, true } )
+    {
+        SETTINGS_MANAGER           settings;
+        std::unique_ptr<SCHEMATIC> schematic;
+        KI_TEST::LoadSchematic( settings, wxS( "altium_global_links/global_links" ), schematic );
+
+        SCH_SHEET_PATH root = schematic->Hierarchy()[0];
+        SCH_SCREEN*    screen = root.LastScreen();
+        SCH_SYMBOL*    resistor = nullptr;
+
+        for( SCH_ITEM* item : screen->Items().OfType( SCH_SYMBOL_T ) )
+        {
+            SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( item );
+
+            if( symbol->GetRef( &root ) == wxS( "R1" ) )
+                resistor = symbol;
+        }
+
+        BOOST_REQUIRE( resistor );
+
+        std::vector<SCH_SHEET*> sheets;
+
+        for( SCH_ITEM* item : screen->Items().OfType( SCH_SHEET_T ) )
+            sheets.push_back( static_cast<SCH_SHEET*>( item ) );
+
+        // the far ends of the first two stubs on the left of each sheet symbol, three steps of 100 mil long
+        for( SCH_SHEET* sheet : sheets )
+        {
+            const VECTOR2I end = sheet->GetPosition() + VECTOR2I( -3 * LINKS_G, LINKS_G );
+
+            if( isPin )
+            {
+                for( int row : { 0, 1 } )
+                {
+                    SCH_SYMBOL*    copy = new SCH_SYMBOL( *resistor );
+                    const VECTOR2I pin = copy->GetPins( &root )[0]->GetPosition();
+
+                    copy->SetPosition( copy->GetPosition() + end + VECTOR2I( 0, row * LINKS_G ) - pin );
+                    screen->Append( copy );
+                }
+            }
+            else
+            {
+                addWire( screen, end - VECTOR2I( 0, LINKS_G ), end + VECTOR2I( 0, 6 * LINKS_G ) );
+            }
+        }
+
+        LINKED_EXPORT written( *schematic );
+        int           entries = 0;
+
+        for( const SCHDOC_RECORD& record : written.m_records["top"] )
+        {
+            if( valueOf( record, wxS( "RECORD" ) ) != wxS( "16" ) )
+                continue;
+
+            entries++;
+
+            // on the right side, or on the left below what is in the way
+            const bool isRight = valueOf( record, wxS( "SIDE" ) ) == wxS( "1" );
+            const int  down = wxAtoi( valueOf( record, wxS( "DISTANCEFROMTOP" ) ) );
+            BOOST_CHECK_MESSAGE( isRight || down > 2, "an entry on the left, " << down << " down" );
+        }
+
+        BOOST_CHECK_EQUAL( entries, 4 );
+    }
+}
+
+
+/**
+ * A stub's net label joins in Altium a local label of its name, so a sheet that has one on another net gets none.
+ */
+BOOST_AUTO_TEST_CASE( ALocalLabelOfTheNameKeepsItsNet )
+{
+    SETTINGS_MANAGER           settings;
+    std::unique_ptr<SCHEMATIC> schematic;
+    KI_TEST::LoadSchematic( settings, wxS( "altium_global_links/global_links" ), schematic );
+
+    SCH_SCREEN*    mid = linksPath( *schematic, wxS( "first" ) ).LastScreen();
+    const VECTOR2I at( 20 * LINKS_G, 60 * LINKS_G );
+
+    addWire( mid, at, at + VECTOR2I( 10 * LINKS_G, 0 ) );
+    mid->Append( new SCH_LABEL( at, wxS( "SIG" ) ) );
+
+    LINKED_EXPORT written( *schematic );
+
+    BOOST_CHECK( written.Reports( wxS( "label of that name on another net" ) ) );
+    BOOST_CHECK_EQUAL( written.Count( wxS( "mid" ), wxS( "16" ), wxS( "SIG" ) ), 0u );
+    BOOST_CHECK_EQUAL( written.Count( wxS( "top" ), wxS( "16" ), wxS( "SIG" ) ), 0u );
+    BOOST_CHECK_EQUAL( written.Count( wxS( "mid" ), wxS( "18" ), wxS( "SIG" ) ), 0u );
+
+    // the other name is joined all the same
+    BOOST_CHECK_EQUAL( written.Count( wxS( "top" ), wxS( "16" ), wxS( "+5V" ) ), 2u );
+}
+
+
+/**
+ * An entry the sheet symbol has already is a loss only where it is not on the net of the name.
+ */
+BOOST_AUTO_TEST_CASE( AnEntryThatIsThereAndWiredIsNoLoss )
+{
+    for( bool isWired : { true, false } )
+    {
+        SETTINGS_MANAGER           settings;
+        std::unique_ptr<SCHEMATIC> schematic;
+        KI_TEST::LoadSchematic( settings, wxS( "altium_global_links/global_links" ), schematic );
+
+        SCH_SHEET_PATH leafPath = linksPath( *schematic, wxS( "leaf" ) );
+        SCH_SHEET*     leaf = leafPath.Last();
+        SCH_SCREEN*    mid = linksPath( *schematic, wxS( "first" ) ).LastScreen();
+        const VECTOR2I pinAt = leaf->GetPosition() + VECTOR2I( 0, 3 * LINKS_G );
+        const VECTOR2I far = pinAt - VECTOR2I( 6 * LINKS_G, 0 );
+
+        SCH_SHEET_PIN* pin = new SCH_SHEET_PIN( leaf, pinAt, wxS( "SIG" ) );
+        pin->SetSide( SHEET_SIDE::LEFT );
+        pin->SetPosition( pinAt );
+        leaf->AddPin( pin );
+
+        if( isWired )
+        {
+            addWire( mid, far, pinAt );
+            mid->Append( new SCH_GLOBALLABEL( far, wxS( "SIG" ) ) );
+        }
+
+        // the port below, on the net of the global label there
+        for( SCH_ITEM* item : leafPath.LastScreen()->Items().OfType( SCH_GLOBAL_LABEL_T ) )
+        {
+            const SCH_LABEL_BASE* label = static_cast<const SCH_LABEL_BASE*>( item );
+
+            if( label->GetText() == wxS( "SIG" ) )
+            {
+                leafPath.LastScreen()->Append( new SCH_HIERLABEL( label->GetPosition(), wxS( "SIG" ) ) );
+                break;
+            }
+        }
+
+        LINKED_EXPORT written( *schematic );
+
+        BOOST_CHECK_EQUAL( written.Reports( wxS( "entry of that name on another net" ) ), !isWired );
+    }
+}
+
+
 BOOST_AUTO_TEST_CASE( PortsKeepClearOfWhatTheyWouldMeet )
 {
     constexpr int MIL_100 = 25400;

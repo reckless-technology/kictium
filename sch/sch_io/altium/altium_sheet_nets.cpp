@@ -47,7 +47,67 @@
 static const int GRID_STEP = schIUScale.MilsToIU( 50 );
 
 
-ALTIUM_SHEET_PIECES::ALTIUM_SHEET_PIECES( const SCH_SCREEN& aScreen, bool aIsBus )
+std::vector<SCH_ITEM*> ALTIUM_DRAWING::Items() const
+{
+    std::vector<SCH_ITEM*> items;
+
+    for( SCH_ITEM* item : m_screen.Items() )
+        items.push_back( item );
+
+    items.insert( items.end(), m_added.begin(), m_added.end() );
+    return items;
+}
+
+
+std::vector<SCH_ITEM*> ALTIUM_DRAWING::OfType( KICAD_T aType ) const
+{
+    std::vector<SCH_ITEM*> items;
+
+    for( SCH_ITEM* item : m_screen.Items().OfType( aType ) )
+        items.push_back( item );
+
+    for( SCH_ITEM* item : m_added )
+    {
+        if( item->Type() == aType )
+            items.push_back( item );
+    }
+
+    return items;
+}
+
+
+std::vector<SCH_ITEM*> ALTIUM_DRAWING::Overlapping( const BOX2I& aBox ) const
+{
+    std::vector<SCH_ITEM*> items;
+
+    for( SCH_ITEM* item : m_screen.Items().Overlapping( aBox ) )
+        items.push_back( item );
+
+    for( SCH_ITEM* item : m_added )
+    {
+        if( aBox.Intersects( item->GetBoundingBox() ) )
+            items.push_back( item );
+    }
+
+    return items;
+}
+
+
+std::vector<SCH_SHEET_PIN*> ALTIUM_DRAWING::PinsOf( const SCH_SHEET& aSheet ) const
+{
+    std::vector<SCH_SHEET_PIN*> pins = aSheet.GetPins();
+
+    for( SCH_ITEM* item : m_added )
+    {
+        if( item->Type() == SCH_SHEET_PIN_T && item->GetParent() == &aSheet )
+            pins.push_back( static_cast<SCH_SHEET_PIN*>( item ) );
+    }
+
+    return pins;
+}
+
+
+ALTIUM_SHEET_PIECES::ALTIUM_SHEET_PIECES( const ALTIUM_DRAWING& aScreen, bool aIsBus )
 {
     std::vector<VECTOR2I> junctions;
 
@@ -70,6 +130,8 @@ ALTIUM_SHEET_PIECES::ALTIUM_SHEET_PIECES( const SCH_SCREEN& aScreen, bool aIsBus
         case SCH_LABEL_T:
         case SCH_GLOBAL_LABEL_T:
         case SCH_HIER_LABEL_T: m_names.push_back( item ); break;
+
+        case SCH_SHEET_PIN_T: m_names.push_back( item ); break;
 
         case SCH_SHEET_T:
             for( const SCH_SHEET_PIN* pin : static_cast<const SCH_SHEET*>( item )->GetPins() )
@@ -148,7 +210,7 @@ ALTIUM_SHEET_PIECES::ALTIUM_SHEET_PIECES( const SCH_SCREEN& aScreen, bool aIsBus
 
     if( !aIsBus )
     {
-        for( const SCH_ITEM* item : aScreen.Items().OfType( SCH_SYMBOL_T ) )
+        for( const SCH_ITEM* item : aScreen.OfType( SCH_SYMBOL_T ) )
         {
             for( const SCH_PIN* pin : static_cast<const SCH_SYMBOL*>( item )->GetPins( nullptr ) )
                 addPoint( pin->GetPosition() );
@@ -238,7 +300,7 @@ static wxString textOf( const SCH_ITEM* aName )
  * A point of a piece for a net label: one at the grid along its lines, clear of other pieces and, where there is
  * room, of everything drawn. With no line it is the port's own connection point.
  */
-static ALTIUM_JOIN_LABEL placeLabel( const SCH_SCREEN& aScreen, const ALTIUM_SHEET_PIECES& aPieces,
+static ALTIUM_JOIN_LABEL placeLabel( const ALTIUM_DRAWING& aScreen, const ALTIUM_SHEET_PIECES& aPieces,
                                      const SCH_ITEM* aPort )
 {
     ALTIUM_JOIN_LABEL label{ textOf( aPort ), aPort->GetPosition(), false, aPort, std::nullopt };
@@ -273,7 +335,7 @@ static ALTIUM_JOIN_LABEL placeLabel( const SCH_SCREEN& aScreen, const ALTIUM_SHE
 
             int covered = 0;
 
-            for( const SCH_ITEM* other : aScreen.Items().Overlapping( box ) )
+            for( const SCH_ITEM* other : aScreen.Overlapping( box ) )
             {
                 if( other->Type() != SCH_LINE_T && other->Type() != SCH_JUNCTION_T
                     && other->GetBoundingBox().Intersects( box ) )
@@ -358,7 +420,7 @@ static VECTOR2I awayFrom( const SCH_ITEM* aName )
  * to it. None where there is no room. A line which only crosses it is no harm: Altium joins a wire to a bus only through
  * a bus entry, and two buses only where an end or a junction is on the crossing.
  */
-static std::optional<ALTIUM_JOIN_LABEL> placeBus( const SCH_SCREEN& aScreen, const SCH_ITEM* aName,
+static std::optional<ALTIUM_JOIN_LABEL> placeBus( const ALTIUM_DRAWING& aScreen, const SCH_ITEM* aName,
                                                   const std::vector<ALTIUM_JOIN_LABEL>& aLabels )
 {
     const VECTOR2I start = aName->GetPosition();
@@ -427,7 +489,7 @@ static std::optional<ALTIUM_JOIN_LABEL> placeBus( const SCH_SCREEN& aScreen, con
  * position, which a second name would spoil. A port or entry on no bus, members of which the sheet uses, gets a short
  * bus to label: KiCad joins those members by name, and Altium does not.
  */
-static void labelBusesByTheirWires( const SCH_SCREEN& aScreen, const ALTIUM_SHEET_PIECES& aBuses,
+static void labelBusesByTheirWires( const ALTIUM_DRAWING& aScreen, const ALTIUM_SHEET_PIECES& aBuses,
                                     const std::vector<const SCH_ITEM*>& aPortLabels,
                                     std::vector<ALTIUM_JOIN_LABEL>& aLabels, std::vector<wxString>* aUntied )
 {
@@ -543,7 +605,7 @@ static void labelBusesByTheirWires( const SCH_SCREEN& aScreen, const ALTIUM_SHEE
 }
 
 
-std::vector<ALTIUM_JOIN_LABEL> AltiumJoinLabels( const SCH_SCREEN&                   aScreen,
+std::vector<ALTIUM_JOIN_LABEL> AltiumJoinLabels( const ALTIUM_DRAWING&               aScreen,
                                                  const std::vector<const SCH_ITEM*>& aPortLabels,
                                                  const std::set<const SCH_ITEM*>&    aMemberNamers,
                                                  std::vector<wxString>*              aUntied )
@@ -737,10 +799,10 @@ class CONNECTOR_ROOM
     static constexpr int BESIDE_TOP = 500; ///< mils: the margin of the columns beside the page, top and bottom
 
 public:
-    CONNECTOR_ROOM( const SCH_SCREEN& aScreen )
+    CONNECTOR_ROOM( const ALTIUM_DRAWING& aScreen )
     {
-        m_page = VECTOR2I( aScreen.GetPageSettings().GetWidthIU( schIUScale.IU_PER_MILS ),
-                           aScreen.GetPageSettings().GetHeightIU( schIUScale.IU_PER_MILS ) );
+        m_page = VECTOR2I( aScreen.Screen().GetPageSettings().GetWidthIU( schIUScale.IU_PER_MILS ),
+                           aScreen.Screen().GetPageSettings().GetHeightIU( schIUScale.IU_PER_MILS ) );
 
         for( const SCH_ITEM* item : aScreen.Items() )
         {
@@ -854,7 +916,7 @@ private:
 class HARNESS_ROUTER
 {
 public:
-    HARNESS_ROUTER( const SCH_SCREEN& aScreen, const ALTIUM_SHEET_PIECES& aPieces )
+    HARNESS_ROUTER( const ALTIUM_DRAWING& aScreen, const ALTIUM_SHEET_PIECES& aPieces )
     {
         for( const SCH_ITEM* item : aScreen.Items() )
         {
@@ -1129,7 +1191,7 @@ static VECTOR2I farEndOf( const SCH_ITEM* aPort, int aWidth )
  * name takes, and narrower only where no such width has a clear far end. Among those, one whose drawing covers nothing
  * is taken for looks. The importer takes the far end from the same width.
  */
-static void setPortWidths( ALTIUM_SHEET_HARNESSES& aHarnesses, const SCH_SCREEN& aScreen,
+static void setPortWidths( ALTIUM_SHEET_HARNESSES& aHarnesses, const ALTIUM_DRAWING& aScreen,
                            std::vector<const SCH_ITEM*> aPortLabels, const ALTIUM_SHEET_PIECES& aWires,
                            const ALTIUM_SHEET_PIECES& aBuses )
 {
@@ -1281,7 +1343,7 @@ static void setPortWidths( ALTIUM_SHEET_HARNESSES& aHarnesses, const SCH_SCREEN&
 }
 
 
-ALTIUM_SHEET_HARNESSES AltiumSheetHarnesses( const SCH_SCREEN& aScreen, const SCHEMATIC& aSchematic,
+ALTIUM_SHEET_HARNESSES AltiumSheetHarnesses( const ALTIUM_DRAWING& aScreen, const SCHEMATIC& aSchematic,
                                              const std::vector<const SCH_ITEM*>& aPortLabels,
                                              ALTIUM_HARNESS_TYPES&               aTypes )
 {
@@ -1374,10 +1436,10 @@ ALTIUM_SHEET_HARNESSES AltiumSheetHarnesses( const SCH_SCREEN& aScreen, const SC
         }
     };
 
-    for( const SCH_ITEM* item : aScreen.Items().OfType( SCH_LABEL_T ) )
+    for( const SCH_ITEM* item : aScreen.OfType( SCH_LABEL_T ) )
         useLabel( static_cast<const SCH_LABEL*>( item )->GetText() );
 
-    for( const SCH_ITEM* item : aScreen.Items().OfType( SCH_GLOBAL_LABEL_T ) )
+    for( const SCH_ITEM* item : aScreen.OfType( SCH_GLOBAL_LABEL_T ) )
         useLabel( static_cast<const SCH_GLOBALLABEL*>( item )->GetText() );
 
     // A wire may take its name from a port or sheet entry on it rather than from a net label. Altium joins neither to a
@@ -1397,7 +1459,7 @@ ALTIUM_SHEET_HARNESSES AltiumSheetHarnesses( const SCH_SCREEN& aScreen, const SC
 
         bool isOnEntry = false;
 
-        for( const SCH_ITEM* item : aScreen.Items().OfType( SCH_BUS_WIRE_ENTRY_T ) )
+        for( const SCH_ITEM* item : aScreen.OfType( SCH_BUS_WIRE_ENTRY_T ) )
         {
             for( const VECTOR2I& point : static_cast<const SCH_BUS_WIRE_ENTRY*>( item )->GetConnectionPoints() )
             {
@@ -1518,7 +1580,7 @@ ALTIUM_SHEET_HARNESSES AltiumSheetHarnesses( const SCH_SCREEN& aScreen, const SC
             {
                 harnesses.m_lines.insert( line );
 
-                for( const SCH_ITEM* item : aScreen.Items().OfType( SCH_BUS_WIRE_ENTRY_T ) )
+                for( const SCH_ITEM* item : aScreen.OfType( SCH_BUS_WIRE_ENTRY_T ) )
                 {
                     const SCH_BUS_WIRE_ENTRY* entry = static_cast<const SCH_BUS_WIRE_ENTRY*>( item );
 
