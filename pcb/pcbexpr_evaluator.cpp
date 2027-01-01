@@ -927,14 +927,16 @@ double PCBEXPR_UNIT_RESOLVER::Convert( const wxString& aString, int unitId ) con
 {
     double v = wxAtof( aString );
 
+    // Rounded to whole internal units, which is what the board holds, so that a length written with a unit equals the
+    // value it names: 4.1mm converts to a hair under 4100000 nm
     switch( unitId )
     {
-    case 0: return EDA_UNIT_UTILS::UI::DoubleValueFromString( pcbIUScale, EDA_UNITS::MILS, aString );
-    case 1: return EDA_UNIT_UTILS::UI::DoubleValueFromString( pcbIUScale, EDA_UNITS::MM, aString );
-    case 2: return EDA_UNIT_UTILS::UI::DoubleValueFromString( pcbIUScale, EDA_UNITS::INCH, aString );
+    case 0: return static_cast<double>( EDA_UNIT_UTILS::UI::ValueFromString( pcbIUScale, EDA_UNITS::MILS, aString ) );
+    case 1: return static_cast<double>( EDA_UNIT_UTILS::UI::ValueFromString( pcbIUScale, EDA_UNITS::MM, aString ) );
+    case 2: return static_cast<double>( EDA_UNIT_UTILS::UI::ValueFromString( pcbIUScale, EDA_UNITS::INCH, aString ) );
     case 3: return v;
-    case 4: return EDA_UNIT_UTILS::UI::DoubleValueFromString( pcbIUScale, EDA_UNITS::FS, aString );
-    case 5: return EDA_UNIT_UTILS::UI::DoubleValueFromString( pcbIUScale, EDA_UNITS::PS, aString );
+    case 4: return static_cast<double>( EDA_UNIT_UTILS::UI::ValueFromString( pcbIUScale, EDA_UNITS::FS, aString ) );
+    case 5: return static_cast<double>( EDA_UNIT_UTILS::UI::ValueFromString( pcbIUScale, EDA_UNITS::PS, aString ) );
     default: return v;
     }
 };
