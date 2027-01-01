@@ -325,6 +325,9 @@ public:
     /// Return the LIB_ID of the part being edited.
     LIB_ID GetLoadedFPID() const;
 
+    /// The footprint aId as open in the canvas or edited in another tab, or nullptr to read it from the library
+    FOOTPRINT* GetOpenFootprint( const LIB_ID& aId ) const;
+
     /// Return the LIB_ID of the part selected in the footprint tree, or the loaded part if
     /// there is no selection in the tree.
     LIB_ID GetTargetFPID() const;
