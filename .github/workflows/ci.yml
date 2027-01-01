@@ -65,12 +65,13 @@ permissions:
   contents: read
 
 jobs:
-  # Documentation or whitespace alone needs no build (#563): .github/scripts/classify-changes.py says which, and linux,
-  # windows and macos skip when it says build=false. A skipped job counts as passed for a required check. checks still
-  # runs every time; a workflow_dispatch, or a run with no base to compare against, builds everything.
+  # Documentation or whitespace alone needs no build (#563): .github/scripts/classify-changes.py says which, and the
+  # Linux jobs skip when it says build=false. A skipped job counts as passed for a required check. checks still
+  # runs every time; a workflow_dispatch, or a run with no base to compare against, builds everything. So windows, macos
+  # and packages, which no pull request runs, do not ask: they would wait for a free Linux machine to be told yes.
   changes:
     name: changes
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    if: github.event_name == 'pull_request' && !github.event.pull_request.draft || inputs.linux
     runs-on: [self-hosted, Linux, X64]
     timeout-minutes: 10
     outputs:
@@ -284,8 +285,7 @@ jobs:
   # The stock libraries are fetched once per pinned commit into the runner's home and kept there.
   packages:
     name: packages
-    needs: changes
-    if: (github.event_name == 'schedule' || inputs.packages) && needs.changes.outputs.build == 'true'
+    if: github.event_name == 'schedule' || inputs.packages
     runs-on: [self-hosted, Linux, X64]
     timeout-minutes: 240
     steps:
@@ -345,9 +345,8 @@ jobs:
   # directory, which the machine's antivirus leaves unscanned: KEPT below.
   windows:
     name: windows
-    needs: changes
     # Nightly, or by hand when asked for (#1061)
-    if: (github.event_name == 'schedule' || inputs.windows) && needs.changes.outputs.build == 'true'
+    if: github.event_name == 'schedule' || inputs.windows
     # One at a time across every branch: the runners on one machine share C:\vcpkg and C:\ci-tools, which the job
     # checks out and installs into. A second waits; a third replaces the second, which is rare with one a night.
     concurrency:
@@ -566,9 +565,8 @@ jobs:
   # guards an external volume with a privacy permission, and a process without it waits on a dialog rather than failing.
   macos:
     name: macos
-    needs: changes
     # By hand; the nightly run is Windows alone (#1061)
-    if: github.event_name == 'workflow_dispatch' && needs.changes.outputs.build == 'true'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: [self-hosted, macOS, ARM64]
     timeout-minutes: 360
     env:
