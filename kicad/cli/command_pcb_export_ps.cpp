@@ -151,6 +151,8 @@ int CLI::PCB_EXPORT_PS_COMMAND::doPerform( KIWAY& aKiway )
     psJob->m_drawingSheet = m_argDrawingSheet;
     psJob->SetVarOverrides( m_argDefineVars );
 
+    psJob->SetNamedVariants( m_argVariantNames );
+
     if( !m_argVariantNames.empty() )
         psJob->m_variant = m_argVariantNames.front();
 

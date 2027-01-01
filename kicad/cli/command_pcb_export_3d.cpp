@@ -239,6 +239,8 @@ int CLI::PCB_EXPORT_3D_COMMAND::doPerform( KIWAY& aKiway )
     params.m_IncludeDNP = !m_argParser.get<bool>( ARG_NO_DNP );
     params.m_Overwrite = m_argParser.get<bool>( ARG_FORCE );
 
+    step->SetNamedVariants( m_argVariantNames );
+
     if( !m_argVariantNames.empty() )
         step->m_variant = m_argVariantNames.front();
 

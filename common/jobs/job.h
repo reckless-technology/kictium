@@ -25,6 +25,7 @@
 #include <json_common.h>
 #include <kicommon.h>
 #include <map>
+#include <vector>
 #include <settings/json_settings.h>
 #include <lseq.h>
 #include <lset.h>
@@ -196,6 +197,14 @@ public:
 
     void SetVarOverrides( const std::map<wxString, wxString>& aVarOverrides ) { m_varOverrides = aVarOverrides; }
 
+    /**
+     * Every variant the command line named, for a job which takes only one of them: a name the design does not have
+     * is an error even where the job would not use it.  Not saved with a job set.
+     */
+    const std::vector<wxString>& GetNamedVariants() const { return m_namedVariants; }
+
+    void SetNamedVariants( const std::vector<wxString>& aNames ) { m_namedVariants = aNames; }
+
     void SetTitleBlock( const TITLE_BLOCK& aTitleBlock ) { m_titleBlock = aTitleBlock; }
 
     virtual void FromJson( const nlohmann::json& j );
@@ -263,6 +272,7 @@ public:
 protected:
     std::string                  m_type;
     std::map<wxString, wxString> m_varOverrides;
+    std::vector<wxString>        m_namedVariants;
     TITLE_BLOCK                  m_titleBlock;
 
     wxString m_tempOutputDirectory;

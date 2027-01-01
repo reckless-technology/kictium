@@ -118,6 +118,15 @@ public:
 private:
     SCHEMATIC* getSchematic( const wxString& aPath, bool aRequireRoot = true );
 
+    /**
+     * False, with a message, when a job names a variant the schematic does not have.  Every job which takes a
+     * variant asks this before it writes anything.
+     *
+     * @param aNames are the names in the job's own settings.  Each comes back spelled as the schematic spells it,
+     *               the base design as an empty string.
+     */
+    bool resolveJobVariants( const SCHEMATIC& aSchematic, const JOB& aJob, std::vector<wxString>& aNames );
+
     int doSymExportSvg( JOB_SYM_EXPORT_SVG* aSvgJob, SCH_RENDER_SETTINGS* aRenderSettings, LIB_SYMBOL* symbol );
 
     DS_PROXY_VIEW_ITEM* getDrawingSheetProxyView( SCHEMATIC* aSch );

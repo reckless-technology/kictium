@@ -118,6 +118,8 @@ int CLI::PCB_EXPORT_POS_COMMAND::doPerform( KIWAY& aKiway )
     aPosJob->m_excludeBOM = m_argParser.get<bool>( ARG_EXCLUDE_BOM );
     aPosJob->m_gerberBoardEdge = m_argParser.get<bool>( ARG_GERBER_BOARD_EDGE );
 
+    aPosJob->SetNamedVariants( m_argVariantNames );
+
     if( !m_argVariantNames.empty() )
         aPosJob->m_variant = m_argVariantNames.front();
 
