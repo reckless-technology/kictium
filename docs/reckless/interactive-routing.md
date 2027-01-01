@@ -968,30 +968,36 @@ regression suite and the PNS unit tests pass; four new tests show a stage starti
 the optimizer leaves the line as it was, the walk around stops without walking, the shove fails and leaves the world
 as it was, and a step started inside another keeps the outer step's deadline.
 
-**R20. `Tab` on a selected track selects its connection, then its pads, as Altium's does.** *Done when:* the key is
+**R20. `Tab` on a selected track selects its route, then its pads and pours, as Altium's does.** *Done when:* the key is
 in the profile with a key test and a selection test.
 
-*Built (#521, then #1095).* `Tab` idle is Select Next, `pcb.InteractiveSelection.SelectNext`
+*Built (#521, then #1095 and #1101).* `Tab` idle is Select Next, `pcb.InteractiveSelection.SelectNext`
 (`altium-style.md#in-command-keys` says how it sits beside each command's own `Tab`), as Altium's key table names it:
 Select Next, "Selects next topology connected" (`PLPCB:NextTopologySelection`). Checked in Altium Designer 21.7.2 on
 Windows, 2026-12-24, with one segment of a routed connection selected: the first press selected the whole connection's
 tracks from one end to the other, the second added the pads at its ends, and the third returned to the one segment, so
 the presses cycle. No press selected the whole net, though the net had four nodes. Kictium's Select Next does the same:
-- **The cycle.** From the selection the cycle began with, the first press selects its whole routed connection, the
-  second adds the pads at the connection's ends, and the third returns to where the cycle began. A stage that changes
-  nothing is passed over, and a selection changed between presses begins a new cycle from it.
-- **At a T junction: it does not stop there, as Kictium does not.** Checked in Altium Designer 21.7.2 on Windows,
-  2026-12-25, with a stub routed off the middle of a segment and one segment beside the junction selected: the first
-  press selected the tracks on all three sides of the junction, tracks only; the second added the pads. Kictium's
-  first press goes through junctions and vias to the pads, as Select/Expand Connection's pad stage does
-  (`PCB_SELECTION_TOOL::tabConnectionStop`, `STOP_AT_PAD`), so the junction needs no change.
-- **Through pads in a row, Altium's first press goes on.** Checked twice on 2026-12-25 on a route that runs from pad
-  to pad through five through-hole pads in a row and on to a two-pin connector, with one segment in the middle
-  selected: the first press selected every track of the route, through all five pads, from its far end (a thinner
-  track leading into a copper pour) to the connector, tracks only; the second added the pads and the pour the route
-  leads into; the third dropped the pour, leaving the tracks and pads; the fourth returned to the one segment. Both
-  runs were the same. Kictium's first press stops at the first pad (`STOP_AT_PAD`), and its cycle has no pour stage;
-  that difference is its own issue, not changed here.
+- **The cycle.** From the selection the cycle began with: the first press selects every track of its route, the second
+  adds the route's pads and the pours its tracks and vias touch, the third drops those pours, and the fourth returns to
+  where the cycle began. A stage that changes nothing is passed over, so with no pour the third press already returns,
+  and a selection changed between presses begins a new cycle from it.
+- **Where the route goes and ends.** The first press goes through every pad, junction and via where a track continues
+  (`PCB_SELECTION_TOOL::STOP_AT_ROUTE_END`), so it ends at the pads where none does, at loose ends and at a pour, and
+  a loop is taken once. A via is part of the route like a track: it is selected with the tracks and the route goes on
+  from it on its other layers (the issue and what was seen of Altium say nothing of vias; this is our choice). A track
+  that ends inside a pad, off the pad's position, continues the pad's route. A pad or via that the selection filter
+  leaves out is not selected and does not end the route.
+- **Which pours.** One whose fill is connected to a track or via of the route, as Altium's second press added what
+  the tracks lead into. A pour that only a pad of the route sits in is not taken: a through-hole ground pin would bring
+  in every plane it passes, and a delete after the second press would take the planes with it. Another pour of the
+  same net that the route does not touch is not taken, nor is a teardrop. That is our choice: the board checked had no
+  second pour on the net.
+- **What was seen.** Checked in Altium Designer 21.7.2 on Windows. With a stub off the middle of a segment
+  (2026-12-25), the first press selected the tracks on all three sides of the junction, tracks only, and the second
+  added the pads. On a route that runs from pad to pad through five through-hole pads in a row and on to a two-pin
+  connector, its far end a thinner track leading into a copper pour (2026-12-25, twice, and again on 2026-12-26), the
+  first press selected every track through all five pads, the second added the pads and the pour, the third dropped
+  the pour, and the fourth returned to the one segment.
 - **The whole net** is not a stage of `Tab`, as in Altium: it is Select All Tracks in Net (`S` `N`), and the last stage
   of Select/Expand Connection (stock `U`).
 

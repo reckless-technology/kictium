@@ -323,7 +323,14 @@ public:
         STOP_AT_PAD,
 
         /** Select the entire net. */
-        STOP_NEVER
+        STOP_NEVER,
+
+        /**
+         * Select Next's route: through every pad, junction and via where a track continues, and so to the pads and
+         * pours where none does. As STOP_NEVER, except that a track which ends anywhere inside a pad goes on from the
+         * pad, and a pad or via which the selection filter leaves out does not end the route.
+         */
+        STOP_AT_ROUTE_END
     };
 
     /**
@@ -336,12 +343,13 @@ public:
                                    STOP_CONDITION                            aStopCondition );
 
     /**
-     * Select Next, Tab idle in the Altium-style keys (R20, #521, #1095): one press a stage, in a cycle, as Altium's
-     * Select Next does. From the copper selected when the cycle began, the first press selects its whole routed
-     * connection (tabConnectionStop() says how far), the second adds the pads at the connection's ends, and the third
-     * returns to the selection the cycle began with. A stage that changes nothing is passed over. A selection changed
-     * between presses begins a new cycle from it. Nothing is picked at the cursor, and with no copper selected nothing
-     * happens. The whole net is Select/Expand Connection's last stage, not this.
+     * Select Next, Tab idle in the Altium-style keys (R20, #521, #1095, #1101): one press a stage, in a cycle, as
+     * Altium's Select Next does. From the copper selected when the cycle began, the first press selects every track and
+     * via of its route (STOP_AT_ROUTE_END), the second adds the route's pads and the pours its tracks and vias touch,
+     * the third drops those pours, and the fourth returns to the selection the cycle began with. A stage that changes
+     * nothing is passed over. A selection changed between presses begins a new cycle from it. Nothing is picked at the
+     * cursor, and with no copper selected nothing happens. The whole net is Select/Expand Connection's last stage, not
+     * this.
      *
      * @return true if the selection changed.
      */
@@ -614,16 +622,11 @@ private:
     /// Select Next: SelectNextConnected()
     int selectNext( const TOOL_EVENT& aEvent );
 
-    /**
-     * How far Select Next's first press takes a selected track: through junctions and vias to the pads, the whole
-     * routed connection, as Select/Expand Connection's pad stage does. In Altium a press from a segment of a route
-     * with no junction took the route from pad to pad; what it does at a T junction has not been seen (#1095), and if
-     * it stops there, this is the one place to change, to STOP_AT_JUNCTION.
-     */
-    static STOP_CONDITION tabConnectionStop() { return STOP_AT_PAD; }
-
-    /// Select Next's stages, one a press: the connection, its end pads, and back to where the cycle began
+    /// Select Next's stages, one a press: the route, its pads and pours, the pours dropped, and back to the start
     bool selectNextStage( int aStage );
+
+    /// Adds to a selection of a route's tracks and vias its pads and the pours those tracks and vias touch
+    void selectRoutePadsAndPours();
 
     /// The selected items' ids, which tell Select Next whether the selection changed since its last press
     std::set<KIID> selectedIds() const;
