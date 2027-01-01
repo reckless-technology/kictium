@@ -20,6 +20,7 @@
 #define ALTIUM_DESIGN_LINKS_H_
 
 #include <map>
+#include <set>
 #include <optional>
 #include <string>
 #include <vector>
@@ -45,6 +46,13 @@ KIID AltiumIdToKiid( const wxString& aId );
 std::optional<std::string> AltiumIdOfKiid( const KIID& aKiid );
 
 /**
+ * True for the id of a sheet symbol on the sheet which the export puts above the top-level sheets of a design that has
+ * several, as Altium compiles one top sheet only. The import knows that sheet by these ids, and takes it away again.
+ */
+bool IsAltiumTopSheetId( const wxString& aId );
+
+
+/**
  * The footprint path for a board's SOURCEUNIQUEID. One made of Altium ids becomes the ids' KIIDs level by level, as
  * the schematic import gives them to its sheets and symbols. Another stays one id below the sheet path.
  */
@@ -63,11 +71,18 @@ public:
      */
     explicit ALTIUM_UNIQUE_IDS( const std::vector<KIID>& aObjects );
 
+    /// Give each of the top-level sheets of a design that has several the id of its symbol on the sheet above them
+    void AddTopSheets( const std::vector<KIID>& aSheets );
+
+    /// True for a top-level sheet which has a symbol above it, whose id is then part of the paths below it
+    bool IsTopSheet( const KIID& aSheet ) const { return m_tops.count( aSheet ) > 0; }
+
     /// The id of an object, one of those given or not
     std::string IdOf( const KIID& aObject ) const;
 
 private:
     std::map<KIID, std::string> m_ids;
+    std::set<KIID>              m_tops;
 };
 
 

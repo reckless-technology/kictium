@@ -130,6 +130,12 @@ ALTIUM_EXPORT_REPORT ExportSchematicToAltium( SCHEMATIC& aSchematic, const wxStr
     // project file is the first sheet's, and lists them all below.
     std::set<wxString> usedRootNames = { rootFile.GetName().Lower() };
 
+    // each top-level sheet with its document
+    std::map<const SCH_SHEET*, wxString> topDocuments;
+
+    if( !written.empty() )
+        topDocuments[root] = wxFileName( written.front() ).GetFullName();
+
     for( SCH_SHEET* topLevel : aSchematic.GetTopLevelSheets() )
     {
         if( topLevel == root || !topLevel->GetScreen() )
@@ -151,8 +157,13 @@ ALTIUM_EXPORT_REPORT ExportSchematicToAltium( SCHEMATIC& aSchematic, const wxStr
         wxFileName otherProject( otherRoot );
         otherProject.SetExt( wxS( "PrjPcb" ) );
 
-        for( const wxString& file : ALTIUM_SCHDOC_WRITER( options ).WriteHierarchy(
-                     otherRoot.GetFullPath(), topLevel, aSchematic, &omissions, &harnessTypes, &annotations ) )
+        const std::vector<wxString> others = ALTIUM_SCHDOC_WRITER( options ).WriteHierarchy(
+                otherRoot.GetFullPath(), topLevel, aSchematic, &omissions, &harnessTypes, &annotations );
+
+        if( !others.empty() )
+            topDocuments[topLevel] = wxFileName( others.front() ).GetFullName();
+
+        for( const wxString& file : others )
         {
             // Nor its harness and annotation files, which are written for the whole project below
             if( wxFileName( file ).GetExt().CmpNoCase( wxS( "Harness" ) ) == 0
@@ -174,6 +185,43 @@ ALTIUM_EXPORT_REPORT ExportSchematicToAltium( SCHEMATIC& aSchematic, const wxStr
             if( std::find( written.begin(), written.end(), file ) == written.end() )
                 written.push_back( file );
         }
+    }
+
+    // Altium compiles one top sheet: several are placed below a sheet of their own
+    std::vector<std::pair<SCH_SHEET*, wxString>> tops;
+
+    for( SCH_SHEET* topLevel : aSchematic.GetTopLevelSheets() )
+    {
+        if( auto found = topDocuments.find( topLevel ); found != topDocuments.end() )
+            tops.emplace_back( topLevel, found->second );
+    }
+
+    if( tops.size() > 1 )
+    {
+        std::set<wxString> taken;
+
+        for( const std::vector<wxString>* files : { &written, &keptDocuments } )
+        {
+            for( const wxString& file : *files )
+                taken.insert( wxFileName( file ).GetFullName().Lower() );
+        }
+
+        const wxString stem = aProjectName + wxS( "_top" );
+        wxString       name = stem + wxS( ".SchDoc" );
+
+        for( int suffix = 1; taken.count( name.Lower() ); suffix++ )
+            name = wxString::Format( wxS( "%s_%d.SchDoc" ), stem, suffix );
+
+        const wxFileName aboveFile( aDirectory, name );
+        ALTIUM_SCHDOC_WRITER( options ).WriteTopSheet( aboveFile.GetFullPath(), tops, aSchematic );
+        written.push_back( aboveFile.GetFullPath() );
+
+        report.AddLosses( std::map<wxString, int>{ { wxString::Format( wxS( "several top-level sheets (a sheet was "
+                                                                            "added above them, %s: Altium compiles "
+                                                                            "one top sheet only)" ),
+                                                                       name ),
+                                                     1 } },
+                          wxS( "SchDoc" ) );
     }
 
     if( !harnessTypes.IsEmpty() )

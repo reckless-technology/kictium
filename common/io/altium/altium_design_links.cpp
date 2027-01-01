@@ -34,6 +34,9 @@ constexpr int ID_LENGTH = 8;
 /// The start of a KIID made from an Altium id: the id's letters are the number the rest of it counts
 const wxString ID_KIID_PREFIX = wxS( "a171c1d0-0000-4000-8000-" );
 
+/// The start of the id of a sheet symbol on the sheet above the top-level sheets
+const wxString TOP_SHEET_ID_PREFIX = wxS( "KITOP" );
+
 } // namespace
 
 
@@ -45,6 +48,12 @@ bool IsAltiumId( const wxString& aId )
                            {
                                return aLetter >= 'A' && aLetter <= 'Z';
                            } );
+}
+
+
+bool IsAltiumTopSheetId( const wxString& aId )
+{
+    return IsAltiumId( aId ) && aId.StartsWith( TOP_SHEET_ID_PREFIX );
 }
 
 
@@ -92,6 +101,10 @@ KIID_PATH AltiumFootprintPath( const wxString& aSourceUniqueId, const wxString& 
 
     if( !levels.empty() && std::all_of( levels.begin(), levels.end(), IsAltiumId ) )
     {
+        // the sheet above the top-level sheets is not one of the design's, and our import takes it away
+        if( levels.size() > 1 && IsAltiumTopSheetId( levels[0] ) )
+            levels.RemoveAt( 0 );
+
         for( const wxString& level : levels )
             path.push_back( AltiumIdToKiid( level ) );
     }
@@ -133,6 +146,33 @@ ALTIUM_UNIQUE_IDS::ALTIUM_UNIQUE_IDS( const std::vector<KIID>& aObjects )
 
         taken.insert( id );
         m_ids.emplace( KIID( object ), id );
+    }
+}
+
+
+void ALTIUM_UNIQUE_IDS::AddTopSheets( const std::vector<KIID>& aSheets )
+{
+    std::set<std::string> taken;
+
+    for( const auto& [object, id] : m_ids )
+        taken.insert( id );
+
+    for( const KIID& sheet : aSheets )
+    {
+        const std::string prefix( TOP_SHEET_ID_PREFIX.utf8_str() );
+        const std::string seed( sheet.AsString().utf8_str() );
+        std::string       id;
+
+        // made from the sheet's own KIID, so that another top-level sheet leaves it as it is
+        for( int attempt = 0; id.empty() || taken.count( id ); attempt++ )
+        {
+            const std::string made = ALTIUM_PROJECT_FILE::UniqueId( seed + std::to_string( attempt ) );
+            id = prefix + made.substr( 0, ID_LENGTH - prefix.length() );
+        }
+
+        taken.insert( id );
+        m_ids[sheet] = id;
+        m_tops.insert( sheet );
     }
 }
 

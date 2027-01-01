@@ -31,10 +31,14 @@
 ALTIUM_UNIQUE_IDS AltiumSchematicIds( const SCHEMATIC& aSchematic )
 {
     std::vector<KIID> objects;
+    std::vector<KIID> tops;
 
     for( const SCH_SHEET_PATH& path : aSchematic.Hierarchy() )
     {
-        // the top sheet has no sheet symbol
+        // a top sheet has no sheet symbol of the design's
+        if( path.size() == 1 && path.LastScreen() )
+            tops.push_back( path.Last()->m_Uuid );
+
         if( path.size() > 1 )
             objects.push_back( path.Last()->m_Uuid );
 
@@ -45,7 +49,13 @@ ALTIUM_UNIQUE_IDS AltiumSchematicIds( const SCHEMATIC& aSchematic )
         }
     }
 
-    return ALTIUM_UNIQUE_IDS( objects );
+    ALTIUM_UNIQUE_IDS ids( objects );
+
+    // several are written below one sheet, which the export adds
+    if( tops.size() > 1 )
+        ids.AddTopSheets( tops );
+
+    return ids;
 }
 
 
@@ -53,7 +63,9 @@ wxString AltiumPathOf( const SCH_SHEET_PATH& aSheet, const KIID& aSymbol, const 
 {
     wxString path;
 
-    for( size_t level = 1; level < aSheet.size(); level++ )
+    const size_t first = !aSheet.empty() && aIds.IsTopSheet( aSheet.at( 0 )->m_Uuid ) ? 0 : 1;
+
+    for( size_t level = first; level < aSheet.size(); level++ )
         path << '\\' << aIds.IdOf( aSheet.at( level )->m_Uuid );
 
     path << '\\' << aIds.IdOf( aSymbol );

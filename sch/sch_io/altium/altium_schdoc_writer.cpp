@@ -1973,6 +1973,74 @@ void ALTIUM_SCHDOC_WRITER::WriteHarnessFile( const wxString& aPath, const ALTIUM
 }
 
 
+void ALTIUM_SCHDOC_WRITER::WriteTopSheet( const wxString&                                     aPath,
+                                          const std::vector<std::pair<SCH_SHEET*, wxString>>& aTops,
+                                          SCHEMATIC&                                          aSchematic ) const
+{
+    // a sheet of its own, which is no part of the design; the sheet owns its screen, the screen its symbols
+    SCH_SHEET   above( &aSchematic );
+    SCH_SCREEN* screen = new SCH_SCREEN( &aSchematic );
+    above.SetScreen( screen );
+    screen->SetFileName( aPath );
+
+    constexpr int COLUMNS = 5;
+
+    if( aTops.size() > 4 * COLUMNS )
+    {
+        PAGE_INFO page( PAGE_SIZE_TYPE::A0 );
+        screen->SetPageSettings( page );
+    }
+
+    const auto mils = []( int aMils )
+    {
+        return schIUScale.MilsToIU( aMils );
+    };
+
+    std::map<const SCH_SCREEN*, wxString> files;
+    std::set<wxString>                    names;
+
+    for( size_t index = 0; index < aTops.size(); index++ )
+    {
+        const auto& [top, document] = aTops[index];
+        const int column = static_cast<int>( index ) % COLUMNS;
+        const int row = static_cast<int>( index ) / COLUMNS;
+
+        SCH_SHEET* symbol = new SCH_SHEET( &above, VECTOR2I( mils( 1000 + 2000 * column ), mils( 1000 + 1500 * row ) ),
+                                           VECTOR2I( mils( 1500 ), mils( 800 ) ) );
+        const_cast<KIID&>( symbol->m_Uuid ) = top->m_Uuid;
+        symbol->SetScreen( top->GetScreen() );
+
+        const wxString stem = top->GetName().IsEmpty() ? wxFileName( document ).GetName() : top->GetName();
+        wxString       name = stem;
+
+        for( int suffix = 1; !names.insert( name.Lower() ).second; suffix++ )
+            name = wxString::Format( wxS( "%s_%d" ), stem, suffix );
+
+        symbol->SetName( name );
+        symbol->SetFileName( document );
+        symbol->AutoplaceFields( nullptr, AUTOPLACE_AUTO );
+        screen->Append( symbol );
+        files[top->GetScreen()] = document;
+    }
+
+    SCH_SHEET_PATH path;
+    path.push_back( &above );
+
+    const ALTIUM_UNIQUE_IDS    ids = AltiumSchematicIds( aSchematic );
+    const std::vector<uint8_t> bytes = Serialize( *screen, path, aSchematic, files, true, nullptr, nullptr, &ids );
+
+    FILE* output = wxFopen( aPath, wxS( "wb" ) );
+
+    if( !output )
+        THROW_IO_ERROR( wxString::Format( wxS( "Cannot write %s" ), aPath ) );
+
+    size_t count = fwrite( bytes.data(), 1, bytes.size(), output );
+
+    if( fclose( output ) != 0 || count != bytes.size() )
+        THROW_IO_ERROR( wxString::Format( wxS( "Cannot write %s" ), aPath ) );
+}
+
+
 void ALTIUM_SCHDOC_WRITER::WriteAnnotationFile( const wxString&                             aPath,
                                                 const std::vector<ALTIUM_ANNOTATION_ENTRY>& aEntries )
 {
