@@ -450,6 +450,7 @@ FOOTPRINT* BOARD_NETLIST_UPDATER::replaceFootprint( NETLIST& aNetlist [[maybe_un
                         EscapeHTML( aNewComponent->GetFPID().Format().wx_str() ) );
             m_reporter->Report( msg, RPT_SEVERITY_ACTION );
             ++m_newFootprintsCount;
+            m_dryRunReplacements[aFootprint] = { aNewComponent->GetFPID(), newFootprint->GetAttributes() };
             delete newFootprint;
             return nullptr;
         }
@@ -471,8 +472,7 @@ FOOTPRINT* BOARD_NETLIST_UPDATER::replaceFootprint( NETLIST& aNetlist [[maybe_un
             // Expand the footprint pad layers
             newFootprint->FixUpPadsForBoard( m_board );
 
-            m_board->ExchangeFootprint( aFootprint, newFootprint, m_commit,
-                                        m_frame->GetPcbNewSettings()->m_FlipDirection, true );
+            m_board->ExchangeFootprint( aFootprint, newFootprint, m_commit, m_settings->m_FlipDirection, true );
 
             msg.Printf( _( "Changed %s footprint from '%s' to '%s'." ), aFootprint->GetReference(),
                         EscapeHTML( aFootprint->GetFPID().Format().wx_str() ),
@@ -481,6 +481,71 @@ FOOTPRINT* BOARD_NETLIST_UPDATER::replaceFootprint( NETLIST& aNetlist [[maybe_un
             ++m_newFootprintsCount;
             return newFootprint;
         }
+    }
+}
+
+
+bool BOARD_NETLIST_UPDATER::mayClearAttribute( const wxString& aReference, const LIB_ID& aFpid, int aAttribute,
+                                               const wxString& aAttributeName )
+{
+    auto entry = m_libraryAttributes.find( aFpid );
+
+    if( entry == m_libraryAttributes.end() )
+    {
+        std::optional<int> attributes;
+
+        if( !aFpid.GetLibItemName().empty() )
+        {
+            std::unique_ptr<FOOTPRINT> libraryFootprint( LoadFootprintFromProject( m_board, aFpid ) );
+
+            if( libraryFootprint )
+                attributes = libraryFootprint->GetAttributes();
+        }
+
+        entry = m_libraryAttributes.emplace( aFpid, attributes ).first;
+    }
+
+    if( !entry->second )
+    {
+        KEPT_ATTRIBUTES& kept = m_keptForUnloadable[aFpid];
+        kept.m_references.insert( aReference );
+        kept.m_attributeNames.insert( aAttributeName );
+        return false;
+    }
+
+    return ( *entry->second & aAttribute ) == 0;
+}
+
+
+void BOARD_NETLIST_UPDATER::reportUnloadableFootprints()
+{
+    // Enough to find the parts by, without a library gone missing filling the report
+    const size_t shownCount = 5;
+
+    for( const auto& [fpid, kept] : m_keptForUnloadable )
+    {
+        std::vector<wxString> references( kept.m_references.begin(), kept.m_references.end() );
+
+        StrNumSort( references, CMP_T::IGNORE_CASE );
+
+        wxString parts;
+
+        for( size_t i = 0; i < std::min( references.size(), shownCount ); ++i )
+            parts << ( i ? wxS( ", " ) : wxS( "" ) ) << references[i];
+
+        if( references.size() > shownCount )
+            parts << wxString::Format( _( " and %zu more" ), references.size() - shownCount );
+
+        wxString attributes;
+
+        for( const wxString& name : kept.m_attributeNames )
+            attributes << ( attributes.empty() ? wxS( "'" ) : wxS( ", '" ) ) << name << wxS( "'" );
+
+        wxString msg;
+        msg.Printf( _( "Kept %s on %s: footprint '%s' could not be loaded to see what its library sets." ), attributes,
+                    parts, EscapeHTML( fpid.Format().wx_str() ) );
+        m_reporter->Report( msg, RPT_SEVERITY_WARNING );
+        ++m_warningCount;
     }
 }
 
@@ -823,12 +888,37 @@ bool BOARD_NETLIST_UPDATER::updateFootprintParameters( FOOTPRINT* aFootprint, CO
         m_reporter->Report( msg, RPT_SEVERITY_ACTION );
     }
 
+    // What the footprint carries, or will once a replacement that a dry run only describes has been made
+    const auto   replacement = m_dryRunReplacements.find( aFootprint );
+    const bool   isReplacedInDryRun = replacement != m_dryRunReplacements.end();
+    const int    carried = isReplacedInDryRun ? replacement->second.second : aFootprint->GetAttributes();
+    const LIB_ID libraryId = isReplacedInDryRun ? replacement->second.first : aFootprint->GetFPID();
+
+    // Whether to change an attribute to what the netlist says.  A variant that states the value is not silent
+    auto isChangeWanted = [&]( bool aNetlistValue, bool aIsStatedByVariant, int aAttribute, const wxString& aName )
+    {
+        if( aNetlistValue != ( ( carried & aAttribute ) != 0 )
+            && ( aNetlistValue || aIsStatedByVariant
+                 || mayClearAttribute( aFootprint->GetReference(), libraryId, aAttribute, aName ) ) )
+        {
+            return true;
+        }
+
+        // The user may untick the replacement in the change order, and the footprint that then stays needs its
+        // row: a change the order does not list is not made
+        return m_changeOrder && isReplacedInDryRun && aNetlistValue
+               && ( aFootprint->GetAttributes() & aAttribute ) == 0;
+    };
+
     bool netlistExcludeFromBOM = aNetlistComponent->GetProperties().count( wxT( "exclude_from_bom" ) ) > 0;
 
     if( firstAssociatedVariant != nullptr && firstAssociatedVariant->m_hasExcludedFromBOM )
         netlistExcludeFromBOM = firstAssociatedVariant->m_excludedFromBOM;
 
-    if( m_updateFields && netlistExcludeFromBOM != ( ( aFootprint->GetAttributes() & FP_EXCLUDE_FROM_BOM ) > 0 )
+    if( m_updateFields
+        && isChangeWanted( netlistExcludeFromBOM,
+                           firstAssociatedVariant && firstAssociatedVariant->m_hasExcludedFromBOM, FP_EXCLUDE_FROM_BOM,
+                           _( "exclude from BOM" ) )
         && proposeChange( ECO_KIND::CHANGE_ATTRIBUTE, ECO_ACTION::MODIFY,
                           aNetlistComponent->GetReference() + wxS( " (Exclude from BOM)" ), true,
                           { { wxS( "Designator" ), aNetlistComponent->GetReference() },
@@ -910,7 +1000,9 @@ bool BOARD_NETLIST_UPDATER::updateFootprintParameters( FOOTPRINT* aFootprint, CO
     if( firstAssociatedVariant != nullptr && firstAssociatedVariant->m_hasDnp )
         netlistDNP = firstAssociatedVariant->m_dnp;
 
-    if( m_updateFields && netlistDNP != ( ( aFootprint->GetAttributes() & FP_DNP ) > 0 )
+    if( m_updateFields
+        && isChangeWanted( netlistDNP, firstAssociatedVariant && firstAssociatedVariant->m_hasDnp, FP_DNP,
+                           _( "Do not place" ) )
         && proposeChange( ECO_KIND::CHANGE_ATTRIBUTE, ECO_ACTION::MODIFY,
                           aNetlistComponent->GetReference() + wxS( " (Do not place)" ), true,
                           { { wxS( "Designator" ), aNetlistComponent->GetReference() },
@@ -952,7 +1044,9 @@ bool BOARD_NETLIST_UPDATER::updateFootprintParameters( FOOTPRINT* aFootprint, CO
         netlistExcludeFromPosFiles = firstAssociatedVariant->m_excludedFromPosFiles;
 
     if( m_updateFields
-        && netlistExcludeFromPosFiles != ( ( aFootprint->GetAttributes() & FP_EXCLUDE_FROM_POS_FILES ) > 0 )
+        && isChangeWanted( netlistExcludeFromPosFiles,
+                           firstAssociatedVariant && firstAssociatedVariant->m_hasExcludedFromPosFiles,
+                           FP_EXCLUDE_FROM_POS_FILES, _( "exclude from position files" ) )
         && proposeChange( ECO_KIND::CHANGE_ATTRIBUTE, ECO_ACTION::MODIFY,
                           aNetlistComponent->GetReference() + wxS( " (Exclude from position files)" ), true,
                           { { wxS( "Designator" ), aNetlistComponent->GetReference() },
@@ -2326,6 +2420,9 @@ bool BOARD_NETLIST_UPDATER::UpdateNetlist( NETLIST& aNetlist )
     m_errorCount = 0;
     m_warningCount = 0;
     m_newFootprintsCount = 0;
+    m_libraryAttributes.clear();
+    m_dryRunReplacements.clear();
+    m_keptForUnloadable.clear();
 
     std::map<COMPONENT*, FOOTPRINT*> footprintMap;
 
@@ -2904,6 +3001,8 @@ bool BOARD_NETLIST_UPDATER::UpdateNetlist( NETLIST& aNetlist )
 
         m_addedNets.clear();
     }
+
+    reportUnloadableFootprints();
 
     // Update the ratsnest
     m_reporter->ReportTail( wxT( "" ), RPT_SEVERITY_ACTION );
