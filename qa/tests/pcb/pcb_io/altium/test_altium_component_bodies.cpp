@@ -28,15 +28,22 @@
 
 #include <pcb/pcb_io/altium/altium_parser_pcb.h>
 #include <pcb/pcb_io/altium/altium_pcb_compound_file.h>
+#include <pcb/pcb_io/altium/altium_pcbdoc_writer.h>
+#include <pcb/pcb_io/altium/altium_pcblib_writer.h>
 #include <pcb/pcb_io/altium/pcb_io_altium_designer.h>
 
 #include <board.h>
+#include <embedded_files.h>
 #include <footprint.h>
 #include <pcb_3d_body.h>
 
 #include <compoundfilereader.h>
 
+#include <wx/ffile.h>
+#include <wx/filename.h>
+
 #include <algorithm>
+#include <cmath>
 #include <cstdlib>
 #include <map>
 #include <vector>
@@ -86,10 +93,123 @@ bool isNear( long long aValue, long long aExpected, long long aTolerance = 10 )
     return std::llabs( aValue - aExpected ) <= aTolerance;
 }
 
+/// A footprint turned by \a aDegrees with an embedded STEP model
+std::unique_ptr<FOOTPRINT> turnedModelFootprint( BOARD* aBoard, double aDegrees, bool aBottom )
+{
+    std::unique_ptr<FOOTPRINT> footprint = std::make_unique<FOOTPRINT>( aBoard );
+    footprint->SetFPID( LIB_ID( wxS( "Library" ), wxS( "PART" ) ) );
+    footprint->SetReference( wxS( "U1" ) );
+    footprint->SetPosition( VECTOR2I( 20000000, 20000000 ) );
+
+    const std::string content = "ISO-10303-21;\nHEADER;\nENDSEC;\nEND-ISO-10303-21;\n";
+
+    auto embedded = std::make_shared<EMBEDDED_FILES::EMBEDDED_FILE>();
+    embedded->name = wxS( "body.step" );
+    embedded->type = EMBEDDED_FILES::EMBEDDED_FILE::FILE_TYPE::MODEL;
+    embedded->decompressedData.assign( content.begin(), content.end() );
+    embedded->is_valid = true;
+    EMBEDDED_FILES::CompressAndEncode( *embedded );
+    footprint->GetEmbeddedFiles()->AddFile( embedded );
+
+    FP_3DMODEL model;
+    model.m_Filename = wxS( "kicad-embed://body.step" );
+    footprint->Add3DModel( &model );
+
+    if( aBottom )
+        footprint->Flip( footprint->GetPosition(), FLIP_DIRECTION::LEFT_RIGHT );
+
+    footprint->SetOrientationDegrees( aDegrees );
+    return footprint;
+}
+
+
+/// A copy of \a aBytes whose one body lies at \a aDegrees in the board's plane (MODEL.2D.ROTATION, five characters)
+std::vector<uint8_t> turnedInThePlane( std::vector<uint8_t> aBytes, const std::string& aDegrees )
+{
+    const std::string from = "|MODEL.2D.ROTATION=0.000";
+    const std::string to = "|MODEL.2D.ROTATION=" + aDegrees;
+    BOOST_REQUIRE_EQUAL( from.size(), to.size() );
+
+    auto at = std::search( aBytes.begin(), aBytes.end(), from.begin(), from.end() );
+    BOOST_REQUIRE( at != aBytes.end() );
+    std::copy( to.begin(), to.end(), at );
+    return aBytes;
+}
+
+
+wxString fileOf( const std::vector<uint8_t>& aBytes, const wxString& aName )
+{
+    const wxString path = wxFileName( wxFileName::GetTempDir(), aName ).GetFullPath();
+    wxFFile        file( path, wxS( "wb" ) );
+
+    BOOST_REQUIRE( file.IsOpened() );
+    BOOST_REQUIRE_EQUAL( file.Write( aBytes.data(), aBytes.size() ), aBytes.size() );
+    return path;
+}
+
+
+/// The turn about Z of the one model of the footprint read from \a aBytes, -180 to 180
+double modelTurn( const std::vector<uint8_t>& aBytes, bool aIsLibrary )
+{
+    PCB_IO_ALTIUM_DESIGNER     plugin;
+    std::unique_ptr<BOARD>     board;
+    std::unique_ptr<FOOTPRINT> loaded;
+    const FOOTPRINT*           footprint = nullptr;
+
+    if( aIsLibrary )
+    {
+        loaded = plugin.FootprintLoad( fileOf( aBytes, wxS( "kictium_turn.PcbLib" ) ), wxS( "PART" ) );
+        footprint = loaded.get();
+    }
+    else
+    {
+        board = plugin.LoadBoard( fileOf( aBytes, wxS( "kictium_turn.PcbDoc" ) ), nullptr );
+        BOOST_REQUIRE_EQUAL( board->Footprints().size(), 1u );
+        footprint = board->Footprints().front();
+    }
+
+    BOOST_REQUIRE( footprint );
+    BOOST_REQUIRE_EQUAL( footprint->Models().size(), 1u );
+    return std::remainder( footprint->Models().front().m_Rotation.z, 360.0 );
+}
+
 } // namespace
 
 
 BOOST_AUTO_TEST_SUITE( AltiumComponentBodies )
+
+
+// Altium turns a body's model in the board's plane by MODEL.2D.ROTATION, anticlockwise seen from the top, after the
+// model's own turns. The outlines Altium stores with its bodies show it. A model's Z turn in KiCad's terms goes the
+// other way, so the plane's turn is taken from it on the top side; on the bottom side the flip mirrors it back
+BOOST_AUTO_TEST_CASE( AModelTurnedInThePlaneTurnsTheWayItsSideDoes )
+{
+    for( const bool bottom : { false, true } )
+    {
+        for( const double orientation : { 0.0, 90.0 } )
+        {
+            BOOST_TEST_CONTEXT( ( bottom ? "bottom" : "top" ) << ", footprint at " << orientation )
+            {
+                BOARD board;
+                board.Add( turnedModelFootprint( &board, orientation, bottom ).release() );
+
+                const std::vector<uint8_t> bytes = ALTIUM_PCBDOC_WRITER().Serialize( board );
+                const double               plain = modelTurn( bytes, false );
+                const double               turned = modelTurn( turnedInThePlane( bytes, "90.00" ), false );
+
+                BOOST_CHECK_SMALL( std::remainder( turned - plain - ( bottom ? 90.0 : -90.0 ), 360.0 ), 1e-6 );
+            }
+        }
+    }
+
+    // A library's footprint is on the top side
+    std::unique_ptr<FOOTPRINT> footprint = turnedModelFootprint( nullptr, 0.0, false );
+
+    const std::vector<uint8_t> bytes = ALTIUM_PCBLIB_WRITER().Serialize( { footprint.get() } );
+    const double               turned = modelTurn( turnedInThePlane( bytes, "90.00" ), true );
+
+    BOOST_CHECK_SMALL( std::remainder( turned - modelTurn( bytes, true ) + 90.0, 360.0 ), 1e-6 );
+}
 
 
 BOOST_AUTO_TEST_CASE( EveryHiFiveBodyIsAnExtrudedRectangleOfItsOwnComponent )
