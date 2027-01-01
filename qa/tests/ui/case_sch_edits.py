@@ -17,8 +17,9 @@
 """
 Editing in the schematic and symbol editors must leave alone what was not edited (#1193): the symbol fields table opened
 on the schematic's copy of a symbol still saves the library's, a datasheet embedded from the table reaches the library
-only on Apply, a justification set for all texts stays through a rotate and leaves the user on the same sheet, and
-turning or mirroring several pins keeps them on grid.  All run on the sch_edits project.
+only on Apply, a justification set for all texts stays through a rotate and leaves the user on the same sheet,
+turning or mirroring several pins keeps them on grid, and Save All writes the schematic's copy back (#1142).  All run on
+the sch_edits project.
 """
 
 import difflib
@@ -44,6 +45,10 @@ DATASHEET_BUTTON = ( 815, 311 )
 TABLE_OK = ( 1541, 833 )
 TABLE_CANCEL = ( 1449, 834 )
 DISCARD_CHANGES = ( 617, 541 )
+
+# The symbol editor's tab strip: the rows just above its canvas, from the canvas's left edge
+TAB_STRIP_HEIGHT = 32
+TAB_STRIP_WIDTH = 240
 
 
 def read( path ):
@@ -270,6 +275,53 @@ def pins_on_grid( keys, reverse_keys ):
     return scenario
 
 
+def copy_pins( session ):
+    """Where the pins of the sheet's own copy of symbol G are in the saved schematic."""
+    text = read( session.project_path )
+    start = text.index( '(symbol "T:G"' )
+
+    # To the parenthesis which closes it: where the other symbols' copies are in the file is not fixed
+    depth = 0
+
+    for end in range( start, len( text ) ):
+        depth += { '(': 1, ')': -1 }.get( text[end], 0 )
+
+        if depth == 0:
+            break
+
+    block = text[start:end]
+    found = re.findall( r'\(pin passive line\s*\(at ([-\d.]+) ([-\d.]+) [-\d.]+\)', block )
+    return sorted( ( float( x ), float( y ) ) for x, y in found )
+
+
+def save_all_from_schematic_copy( session ):
+    """Save All writes a symbol opened from the schematic back to it, and the symbol's tab loses its unsaved mark."""
+    schematic = session.window_id
+    before = copy_pins( session )
+    open_symbol_editor( session, SYMBOL_R2, 'ctrl+e' )
+    canvas_x, canvas_y, _, _ = session.canvas_rectangle()
+    tab_strip = ( canvas_x, canvas_y - TAB_STRIP_HEIGHT, TAB_STRIP_WIDTH, TAB_STRIP_HEIGHT )
+
+    session.key( 'ctrl+a' )
+    session.wait_idle()
+    session.key( 'F8' )
+    session.wait_idle()
+    marked = session.capture( 'tab_unsaved', tab_strip )
+    session.key( 'F11' )
+    session.wait_idle()
+    saved = session.capture( 'tab_saved', tab_strip )
+
+    session.window_id = schematic
+    session.raise_window( schematic )
+    session.focus( schematic )
+    session.wait_idle()
+    save( session )
+    after = copy_pins( session )
+    session.check( len( after ) == 2 and after != before,
+                   'Save All did not write the symbol to the schematic: %s' % after )
+    session.check( session.pictures_differ( marked, saved ), 'the tab kept its unsaved mark' )
+
+
 SCENARIOS = {
     'table_from_schematic_copy': table_from_schematic_copy,
     'table_embed_discarded': table_embed_discarded,
@@ -278,6 +330,7 @@ SCENARIOS = {
     'symbol_turn': pins_on_grid( 'F8', 'F9' ),
     'symbol_turn_clockwise': pins_on_grid( 'F9', 'F8' ),
     'symbol_mirror': pins_on_grid( 'F10', 'F10' ),
+    'save_all_from_schematic_copy': save_all_from_schematic_copy,
 }
 
 
@@ -292,7 +345,7 @@ def case( session, arguments ):
     with open( keys, 'w' ) as handle:
         handle.write( 'sch.InteractiveEdit.editTextAndGraphics\tF6\nsch.SymbolLibraryControl.showLibraryFieldsTable\tF7\n'
                       'sch.InteractiveEdit.rotateCCW\tF8\nsch.InteractiveEdit.rotateCW\tF9\n'
-                      'sch.InteractiveEdit.mirrorH\tF10\n' )
+                      'sch.InteractiveEdit.mirrorH\tF10\ncommon.Control.saveAll\tF11\n' )
 
     session.start_editor( 'sch', is_infobar_shown = False, project_file = 'sch_edits.kicad_sch' )
     SCENARIOS[arguments.scenario]( session )
