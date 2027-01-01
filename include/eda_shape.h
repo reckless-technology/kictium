@@ -353,10 +353,20 @@ public:
     virtual void SetRight( int val ) { SetEndX( val ); }
     virtual void SetBottom( int val ) { SetEndY( val ); }
 
-    virtual void    SetBezierC1( const VECTOR2I& aPt ) { m_bezierC1 = aPt; }
+    virtual void SetBezierC1( const VECTOR2I& aPt )
+    {
+        m_bezierC1 = aPt;
+        m_hatchingDirty = true;
+    }
+
     const VECTOR2I& GetBezierC1() const { return m_bezierC1; }
 
-    virtual void    SetBezierC2( const VECTOR2I& aPt ) { m_bezierC2 = aPt; }
+    virtual void SetBezierC2( const VECTOR2I& aPt )
+    {
+        m_bezierC2 = aPt;
+        m_hatchingDirty = true;
+    }
+
     const VECTOR2I& GetBezierC2() const { return m_bezierC2; }
 
     virtual void SetEllipseCenter( const VECTOR2I& aPt )

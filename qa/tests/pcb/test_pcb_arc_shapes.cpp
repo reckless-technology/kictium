@@ -205,4 +205,48 @@ BOOST_AUTO_TEST_CASE( MirroredArcsKeepTheirEndings )
 }
 
 
+BOOST_AUTO_TEST_CASE( HatchedArcsAndCurvesAreDrawnAndPlotted )
+{
+    BOARD board;
+
+    for( SHAPE_T type : { SHAPE_T::ARC, SHAPE_T::BEZIER, SHAPE_T::ELLIPSE_ARC } )
+    {
+        BOOST_TEST_CONTEXT( "shape " << static_cast<int>( type ) )
+        {
+            std::unique_ptr<PCB_SHAPE> shape = makeShape( board, type, F_Cu );
+
+            const size_t plain = plot( board, *shape ).size();
+
+            shape->SetFillMode( FILL_T::HATCH );
+
+            BOOST_CHECK( !canvas( *shape ).m_lines.empty() );
+            BOOST_CHECK_GT( plot( board, *shape ).size(), plain );
+
+            // The copper of the fill, in a Gerber file
+            KI_TEST::SCOPED_TEMP_DIR dir( wxS( "qa_hatched_gerber" ) );
+            const wxString           path = wxString::FromUTF8( ( dir.Path() / "hatch.gbr" ).string() );
+
+            GERBER_PLOTTER  gerber;
+            PCB_PLOT_PARAMS params;
+            params.SetFormat( PLOT_FORMAT::GERBER );
+
+            gerber.SetViewport( { 0, 0 }, pcbIUScale.IU_PER_MILS / 10, 1.0, false );
+            BOOST_REQUIRE( gerber.OpenFile( path ) );
+            BOOST_REQUIRE( gerber.StartPlot( wxS( "1" ) ) );
+
+            BRDITEMS_PLOTTER itemPlotter( &gerber, &board, params );
+            itemPlotter.SetLayerSet( shape->GetLayerSet() );
+            itemPlotter.PlotShape( shape.get() );
+            gerber.EndPlot();
+
+            wxString text;
+            wxFFile  file( path, wxS( "rb" ) );
+
+            BOOST_REQUIRE( file.ReadAll( &text ) );
+            BOOST_CHECK( text.Contains( wxS( "G36*" ) ) );
+        }
+    }
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
