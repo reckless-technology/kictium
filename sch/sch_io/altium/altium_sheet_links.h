@@ -81,6 +81,8 @@ private:
      * A sheet entry with a range on a bus which is written as a signal harness gets a bus of its own, which Altium
      * asks for: "Bus Sheet Entry placed on a harness" leaves it unconnected. Each member's wire has the label of its
      * net and that of the member of the added bus.
+     * Altium names a net after a member of a labeled bus rather than after a wire's label, and after the one of two
+     * that sorts first: the nets' own names get labeled buses, and the added bus a name that sorts after them.
      */
     void giveRangedEntriesBuses( const SCH_SHEET_LIST& aHierarchy );
 

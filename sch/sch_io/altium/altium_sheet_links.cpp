@@ -37,6 +37,7 @@
 #include <sch_symbol.h>
 #include <string_utils.h>
 #include <trigo.h>
+#include <wx/regex.h>
 
 #include <algorithm>
 #include <core/kicad_algo.h>
@@ -537,6 +538,73 @@ void ALTIUM_SHEET_LINKS::joinJumpers( const SCH_SHEET_LIST& aHierarchy )
 }
 
 
+/// A letter or digit of ASCII, whose order is the same however a program compares names
+static bool isPlain( wxUniChar aCharacter )
+{
+    return aCharacter.IsAscii() && wxIsalnum( aCharacter );
+}
+
+
+/// True where every name that begins with \a aStem sorts after \a aName whatever the case, by a letter or digit
+static bool sortsAfter( const wxString& aStem, const wxString& aName )
+{
+    const wxString stem = aStem.Lower();
+    const wxString name = aName.Lower();
+
+    for( size_t i = 0; i < stem.length() && i < name.length(); i++ )
+    {
+        if( stem[i] != name[i] )
+            return isPlain( name[i] ) && stem[i] > name[i];
+    }
+
+    return name.length() < stem.length();
+}
+
+
+/**
+ * The vector buses of which the nets' names are members, as "NAME[first..last]": names which end in a number, those of
+ * one stem whose numbers run on. A net which is none's member is added to \a aRest.
+ */
+static std::vector<wxString> busesOfNames( const std::vector<wxString>& aNets, std::vector<wxString>& aRest )
+{
+    static const wxRegEx numbered( wxS( "^([A-Za-z0-9_.+-]*[A-Za-z_.+-])(0|[1-9][0-9]{0,8})$" ) );
+
+    std::map<wxString, std::map<long, wxString>> stems;
+
+    for( const wxString& net : aNets )
+    {
+        long number = 0;
+
+        if( numbered.Matches( net ) && numbered.GetMatch( net, 2 ).ToLong( &number ) )
+            stems[numbered.GetMatch( net, 1 )][number] = net;
+        else
+            aRest.push_back( net );
+    }
+
+    std::vector<wxString> buses;
+
+    for( const auto& [stem, numbers] : stems )
+    {
+        for( auto first = numbers.begin(); first != numbers.end(); )
+        {
+            auto last = first;
+
+            while( std::next( last ) != numbers.end() && std::next( last )->first == last->first + 1 )
+                ++last;
+
+            if( first == last )
+                aRest.push_back( first->second );
+            else
+                buses.push_back( wxString::Format( wxS( "%s[%ld..%ld]" ), stem, first->first, last->first ) );
+
+            first = std::next( last );
+        }
+    }
+
+    return buses;
+}
+
+
 void ALTIUM_SHEET_LINKS::giveRangedEntriesBuses( const SCH_SHEET_LIST& aHierarchy )
 {
     const SCHEMATIC& schematic = *aHierarchy[0].LastScreen()->Schematic();
@@ -609,6 +677,8 @@ void ALTIUM_SHEET_LINKS::giveRangedEntriesBuses( const SCH_SHEET_LIST& aHierarch
         // the lines as shortened so far, by the line of the screen
         std::map<const SCH_LINE*, std::pair<VECTOR2I, VECTOR2I>> shortened;
 
+        std::set<wxString> ownBuses; // drawn on this sheet, of the nets' own names
+
         for( const SCH_SHEET_PIN* entry : entries )
         {
             const VECTOR2I at = entry->GetPosition();
@@ -663,35 +733,56 @@ void ALTIUM_SHEET_LINKS::giveRangedEntriesBuses( const SCH_SHEET_LIST& aHierarch
 
             mine = at + way * ( stub + step );
 
-            // a name no text of the sheet begins with: the sheet's and the entry's
             std::vector<wxString> members;
             NET_SETTINGS::ParseBusVector( UnescapeString( entry->GetText() ), nullptr, &members );
 
-            const wxString plain = UnescapeString( entry->GetText() ).BeforeFirst( '[' );
-            wxString       stem;
+            const size_t                count = std::min( members.size(), nets->size() );
+            const std::vector<wxString> carried( nets->begin(), nets->begin() + count );
 
-            for( wxUniChar character :
-                 UnescapeString( static_cast<const SCH_SHEET*>( entry->GetParent() )->GetName() ) + wxS( "_" ) + plain )
+            // Altium names a net after a member of a labeled bus rather than after a label of a wire, and of two such
+            // members after the one that sorts first. So the nets' own names become members of buses of their own, and
+            // the added bus has a name which sorts after them
+            std::vector<wxString>       unnamed;
+            const std::vector<wxString> ownOfThese = busesOfNames( carried, unnamed );
+
+            wxString stem = wxS( "Z" );
+
+            for( wxUniChar character : UnescapeString( static_cast<const SCH_SHEET*>( entry->GetParent() )->GetName() )
+                                               + UnescapeString( entry->GetText() ).BeforeFirst( '[' ) )
             {
-                stem += wxIsalnum( character ) ? character : wxUniChar( '_' );
+                if( isPlain( character ) )
+                    stem += character;
             }
 
+            const auto isAfterAll = [&]()
+            {
+                return std::all_of( carried.begin(), carried.end(),
+                                    [&]( const wxString& aNet )
+                                    {
+                                        return sortsAfter( stem, aNet );
+                                    } );
+            };
+
+            for( int padding = 0; padding < 3 && !isAfterAll(); padding++ )
+                stem.Prepend( wxS( "Z" ) );
+
+            // a bus name's stem ends in no digit, and no text of the sheet begins with it
             if( wxIsdigit( stem.Last() ) )
-                stem += '_';
+                stem += 'X';
 
-            wxString base = stem;
-
-            for( int number = 2; std::any_of( names.begin(), names.end(),
-                                              [&]( const wxString& aName )
-                                              {
-                                                  return aName.StartsWith( base );
-                                              } );
-                 number++ )
+            while( std::any_of( names.begin(), names.end(),
+                                [&]( const wxString& aName )
+                                {
+                                    return aName.Lower().StartsWith( stem.Lower() );
+                                } ) )
             {
-                base.Printf( wxS( "%s_%d_" ), stem, number );
+                stem += 'X';
             }
 
-            const wxString busName = wxString::Format( wxS( "%s[0..%zu]" ), base, members.size() - 1 );
+            if( !isAfterAll() )
+                unnamed = carried;
+
+            const wxString busName = wxString::Format( wxS( "%s[0..%zu]" ), stem, members.size() - 1 );
             names.insert( busName );
 
             auto bus = std::make_unique<SCH_LINE>( at, LAYER_BUS );
@@ -704,46 +795,72 @@ void ALTIUM_SHEET_LINKS::giveRangedEntriesBuses( const SCH_SHEET_LIST& aHierarch
             busLabel->SetParent( screen );
             add( *screen, std::move( busLabel ) );
 
-            // a wire for each member, where there is room, with the labels of both names
-            const size_t count = std::min( members.size(), nets->size() );
-            size_t       longest = busName.length();
+            std::vector<wxString> drawn;
 
-            for( const wxString& net : *nets )
+            for( const wxString& name : ownOfThese )
+            {
+                if( ownBuses.insert( name ).second )
+                    drawn.push_back( name );
+            }
+
+            // a wire for each member, with the labels of both names, and below them the buses of the own names
+            size_t longest = busName.length();
+
+            for( const wxString& net : carried )
                 longest = std::max( longest, net.length() );
 
+            for( const wxString& name : drawn )
+                longest = std::max( longest, name.length() );
+
             const int      share = ( static_cast<int>( longest ) * schIUScale.MilsToIU( 60 ) / step + 2 ) * step;
-            const VECTOR2I size( 2 * share, static_cast<int>( count ) * step );
+            const VECTOR2I size( 2 * share, static_cast<int>( count + 2 * drawn.size() ) * step );
             const VECTOR2I place =
                     AltiumFreeArea( ALTIUM_DRAWING( *screen, AddedTo( *screen ), LeftOutOf( *screen ) ), size, at );
 
-            wxString list;
+            const auto drawLine = [&]( const VECTOR2I& aStart, int aLayer )
+            {
+                auto added = std::make_unique<SCH_LINE>( aStart, aLayer );
+                added->SetEndPoint( aStart + VECTOR2I( 2 * share, 0 ) );
+                added->SetParent( screen );
+                add( *screen, std::move( added ) );
+            };
+
+            const auto drawLabel = [&]( const VECTOR2I& aAt, const wxString& aText )
+            {
+                auto added = std::make_unique<SCH_LABEL>( aAt, EscapeString( aText, CTX_NETNAME ) );
+                added->SetSpinStyle( SPIN_STYLE::RIGHT );
+                added->SetParent( screen );
+                add( *screen, std::move( added ) );
+            };
 
             for( size_t member = 0; member < count; member++ )
             {
                 const VECTOR2I start = place + VECTOR2I( 0, static_cast<int>( member ) * step );
 
-                auto wire = std::make_unique<SCH_LINE>( start, LAYER_WIRE );
-                wire->SetEndPoint( start + VECTOR2I( 2 * share, 0 ) );
-                wire->SetParent( screen );
-                add( *screen, std::move( wire ) );
-
-                const wxString labels[] = { ( *nets )[member], wxString::Format( wxS( "%s%zu" ), base, member ) };
-
-                for( int name = 0; name < 2; name++ )
-                {
-                    auto label = std::make_unique<SCH_LABEL>( start + VECTOR2I( name * share, 0 ),
-                                                              EscapeString( labels[name], CTX_NETNAME ) );
-                    label->SetSpinStyle( SPIN_STYLE::RIGHT );
-                    label->SetParent( screen );
-                    add( *screen, std::move( label ) );
-                }
-
-                list << ( list.IsEmpty() ? wxS( "" ) : wxS( ", " ) ) << ( *nets )[member];
+                drawLine( start, LAYER_WIRE );
+                drawLabel( start, carried[member] );
+                drawLabel( start + VECTOR2I( share, 0 ), wxString::Format( wxS( "%s%zu" ), stem, member ) );
             }
 
-            m_notKept.push_back( wxString::Format( wxS( "net names %s (Altium names these nets after the bus %s, "
-                                                        "drawn for the sheet entry %s)" ),
-                                                   list, busName, UnescapeString( entry->GetText() ) ) );
+            for( size_t i = 0; i < drawn.size(); i++ )
+            {
+                const VECTOR2I start = place + VECTOR2I( 0, static_cast<int>( count + 2 * i + 1 ) * step );
+
+                drawLine( start, LAYER_BUS );
+                drawLabel( start, drawn[i] );
+            }
+
+            if( !unnamed.empty() )
+            {
+                wxString list;
+
+                for( const wxString& net : unnamed )
+                    list << ( list.IsEmpty() ? wxS( "" ) : wxS( ", " ) ) << net;
+
+                m_notKept.push_back( wxString::Format( wxS( "net names %s (Altium may name these nets after the bus "
+                                                            "%s, drawn for the sheet entry %s)" ),
+                                                       list, busName, UnescapeString( entry->GetText() ) ) );
+            }
         }
 
         for( const auto& [line, ends] : shortened )

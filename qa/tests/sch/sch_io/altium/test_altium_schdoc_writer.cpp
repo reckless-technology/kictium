@@ -5773,26 +5773,99 @@ BOOST_AUTO_TEST_CASE( BusLabelsKeepOffTheCornersOfTheirBuses )
 }
 
 
-/// Altium leaves a sheet entry with a range on a harness line unconnected: the entry gets a bus of its own
-BOOST_AUTO_TEST_CASE( ASheetEntryWithARangeOnAGroupBusGetsABusOfItsOwn )
+/// The export of the design of issue23840, whose sheet entry LED_B takes its range from a group bus, with texts of
+/// its labels and sheet entries written otherwise
+static std::unique_ptr<LINKED_EXPORT> exportedRangedEntry( const std::map<wxString, wxString>& aTexts )
 {
     const wxString path =
             wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() ) + wxS( "issue23840/BusAndVectors.kicad_sch" );
     std::unique_ptr<SCHEMATIC> schematic( EESCHEMA_HELPERS::LoadSchematic( path, true, false ) );
     BOOST_REQUIRE( schematic );
 
-    const LINKED_EXPORT written( *schematic );
-
-    // the texts of the net labels, by how often each is there
-    std::map<wxString, int> labels;
-
-    for( const auto& [document, records] : written.m_records )
+    const auto rewrite = [&]( SCH_ITEM* aItem )
     {
-        for( const SCHDOC_RECORD& label : recordsOfKind( records, 25 ) )
-            labels[valueOf( label, wxS( "TEXT" ) )]++;
+        EDA_TEXT* text = dynamic_cast<EDA_TEXT*>( aItem );
+
+        if( auto found = aTexts.find( text->GetText() ); found != aTexts.end() )
+            text->SetText( found->second );
+    };
+
+    std::set<SCH_SCREEN*> done;
+
+    for( const SCH_SHEET_PATH& sheet : schematic->Hierarchy() )
+    {
+        SCH_SCREEN* screen = sheet.LastScreen();
+
+        if( !done.insert( screen ).second )
+            continue;
+
+        for( SCH_ITEM* item : screen->Items() )
+        {
+            if( item->Type() == SCH_LABEL_T || item->Type() == SCH_GLOBAL_LABEL_T || item->Type() == SCH_HIER_LABEL_T )
+                rewrite( item );
+
+            if( item->Type() == SCH_SHEET_T )
+            {
+                for( SCH_SHEET_PIN* pin : static_cast<SCH_SHEET*>( item )->GetPins() )
+                    rewrite( pin );
+            }
+        }
     }
 
-    BOOST_CHECK_EQUAL( labels[wxS( "LED_B_LEDs[0..7]" )], 1 );
+    return std::make_unique<LINKED_EXPORT>( *schematic );
+}
+
+
+/// How many records of a kind, on any document, have a text
+static int textsOfKind( const LINKED_EXPORT& aWritten, int aKind, const wxString& aKey, const wxString& aText )
+{
+    int count = 0;
+
+    for( const auto& [document, records] : aWritten.m_records )
+    {
+        for( const SCHDOC_RECORD& record : recordsOfKind( records, aKind ) )
+        {
+            if( valueOf( record, aKey ) == aText )
+                count++;
+        }
+    }
+
+    return count;
+}
+
+
+/// True where one wire of a document has the net labels of both names: they are written at one height
+static bool areOnOneWire( const LINKED_EXPORT& aWritten, const wxString& aFirst, const wxString& aSecond )
+{
+    for( const auto& [document, records] : aWritten.m_records )
+    {
+        const std::vector<SCHDOC_RECORD> labels = recordsOfKind( records, 25 );
+
+        for( const SCHDOC_RECORD& first : labels )
+        {
+            for( const SCHDOC_RECORD& second : labels )
+            {
+                if( valueOf( first, wxS( "TEXT" ) ) == aFirst && valueOf( second, wxS( "TEXT" ) ) == aSecond
+                    && valueOf( first, wxS( "LOCATION.Y" ) ) == valueOf( second, wxS( "LOCATION.Y" ) ) )
+                {
+                    return true;
+                }
+            }
+        }
+    }
+
+    return false;
+}
+
+
+/// Altium leaves a sheet entry with a range on a harness line unconnected: the entry gets a bus of its own, with a
+/// name that sorts after the nets' own, which get buses too
+BOOST_AUTO_TEST_CASE( ASheetEntryWithARangeOnAGroupBusGetsABusOfItsOwn )
+{
+    const auto written = exportedRangedEntry( {} );
+
+    BOOST_CHECK_EQUAL( textsOfKind( *written, 25, wxS( "TEXT" ), wxS( "ZLEDBLEDs[0..7]" ) ), 1 );
+    BOOST_CHECK_EQUAL( textsOfKind( *written, 25, wxS( "TEXT" ), wxS( "CON_B_[1..8]" ) ), 1 );
 
     // each member's wire has both names, in the order the group lists its members
     const wxString nets[] = { wxS( "CON_B_7" ), wxS( "CON_B_8" ), wxS( "CON_B_1" ), wxS( "CON_B_2" ),
@@ -5800,33 +5873,46 @@ BOOST_AUTO_TEST_CASE( ASheetEntryWithARangeOnAGroupBusGetsABusOfItsOwn )
 
     for( int member = 0; member < 8; member++ )
     {
-        const wxString added = wxString::Format( wxS( "LED_B_LEDs%d" ), member );
-        int            wires = 0;
-
-        for( const auto& [document, records] : written.m_records )
-        {
-            const std::vector<SCHDOC_RECORD> netLabels = recordsOfKind( records, 25 );
-
-            for( const SCHDOC_RECORD& ours : netLabels )
-            {
-                if( valueOf( ours, wxS( "TEXT" ) ) != added )
-                    continue;
-
-                wires += std::count_if( netLabels.begin(), netLabels.end(),
-                                        [&]( const SCHDOC_RECORD& aOther )
-                                        {
-                                            return valueOf( aOther, wxS( "TEXT" ) ) == nets[member]
-                                                   && valueOf( aOther, wxS( "LOCATION.Y" ) )
-                                                              == valueOf( ours, wxS( "LOCATION.Y" ) );
-                                        } );
-            }
-        }
-
-        BOOST_CHECK_MESSAGE( wires >= 1, added + wxS( " beside " ) + nets[member] );
+        const wxString added = wxString::Format( wxS( "ZLEDBLEDs%d" ), member );
+        BOOST_CHECK_MESSAGE( areOnOneWire( *written, added, nets[member] ), added + wxS( " beside " ) + nets[member] );
     }
 
-    BOOST_CHECK( !written.Reports( wxS( "does not join" ) ) );
-    BOOST_CHECK( written.Reports( wxS( "Altium names these nets after the bus LED_B_LEDs[0..7]" ) ) );
+    BOOST_CHECK( !written->Reports( wxS( "does not join" ) ) );
+    BOOST_CHECK( !written->Reports( wxS( "net names" ) ) );
+}
+
+
+/// Altium matches the members of an entry and a bus first to first, so a range that counts down must not be written
+BOOST_AUTO_TEST_CASE( ARangedSheetEntryThatCountsDownIsWrittenRising )
+{
+    const auto written = exportedRangedEntry( { { wxS( "LEDs[0..7]" ), wxS( "LEDs[7..0]" ) } } );
+
+    // the two sheet entries, and the port and bus label of their sheet
+    BOOST_CHECK_EQUAL( textsOfKind( *written, 16, wxS( "NAME" ), wxS( "LEDs[0..7]" ) ), 2 );
+    BOOST_CHECK_EQUAL( textsOfKind( *written, 18, wxS( "NAME" ), wxS( "LEDs[0..7]" ) ), 1 );
+    BOOST_CHECK_EQUAL( textsOfKind( *written, 25, wxS( "TEXT" ), wxS( "LEDs[0..7]" ) ), 1 );
+
+    // KiCad gives the first member of the group to LEDs0, however the range is written
+    BOOST_CHECK( areOnOneWire( *written, wxS( "ZLEDBLEDs0" ), wxS( "CON_B_7" ) ) );
+    BOOST_CHECK( !written->Reports( wxS( "does not join" ) ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( TheAddedBusSortsAfterTheNetNamesAndTheReportSaysWhichItCannotKeep )
+{
+    const auto written = exportedRangedEntry( { { wxS( "{CON_B_7 CON_B_8 CON_B_[1..3] CON_B_[4..6]}" ),
+                                                  wxS( "{ZN_1 ZN_2 CON_B_[1..3] CON_B_4 ALPHA BETA}" ) },
+                                                { wxS( "CON_B_7" ), wxS( "ZN_1" ) },
+                                                { wxS( "CON_B_8" ), wxS( "ZN_2" ) },
+                                                { wxS( "CON_B_5" ), wxS( "ALPHA" ) },
+                                                { wxS( "CON_B_6" ), wxS( "BETA" ) } } );
+
+    BOOST_CHECK_EQUAL( textsOfKind( *written, 25, wxS( "TEXT" ), wxS( "ZZLEDBLEDs[0..7]" ) ), 1 );
+    BOOST_CHECK_EQUAL( textsOfKind( *written, 25, wxS( "TEXT" ), wxS( "ZN_[1..2]" ) ), 1 );
+    BOOST_CHECK_EQUAL( textsOfKind( *written, 25, wxS( "TEXT" ), wxS( "CON_B_[1..4]" ) ), 1 );
+
+    // names that end in no number can be no bus's members
+    BOOST_CHECK( written->Reports( wxS( "net names ALPHA, BETA (Altium may name these nets after the bus" ) ) );
 }
 
 
