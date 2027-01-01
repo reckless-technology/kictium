@@ -22,6 +22,9 @@
  * Tests for SETTINGS_MANAGER lifecycle behavior.
  */
 
+#include <qa_utils/env_var_utils.h>
+#include <pgm_base.h>
+#include <env_vars.h>
 #include <qa_utils/wx_utils/unit_test_utils.h>
 
 #include <settings/color_settings.h>
@@ -381,6 +384,43 @@ BOOST_AUTO_TEST_CASE( ProjectOwnsItsLockBeforeTheChangeIsAnnounced )
 
     BOOST_CHECK( project->GetProjectLock() != nullptr );
     BOOST_CHECK( wxFileName::FileExists( LOCKFILE::LockPathFor( projectPath ) ) );
+}
+
+
+// The third-party path is a value the user types, so it may name another variable, which is resolved before the
+// colors folder under it is read
+BOOST_AUTO_TEST_CASE( ThirdPartyColorsFoundThroughNestedEnvVar )
+{
+    fs::path colorsDir = m_tempDir / "3rdparty" / "colors";
+    fs::create_directories( colorsDir );
+
+    {
+        COLOR_SETTINGS seed( wxString( ( colorsDir / "qa_nested_theme" ).string() ), true );
+        seed.SetName( wxS( "QA Nested Theme" ) );
+        seed.SaveToFile( wxEmptyString, true );
+    }
+
+    SETTINGS_MANAGER& manager = Pgm().GetSettingsManager();
+    bool              found = false;
+
+    {
+        KI_TEST::SCOPED_PROCESS_ENV_VAR root( wxS( "KICAD_QA_3RD_PARTY_ROOT" ), wxString( m_tempDir.string() ) );
+        KI_TEST::SCOPED_PGM_ENV_VAR     thirdParty( ENV_VAR::GetVersionedEnvVarName( wxS( "3RD_PARTY" ) ),
+                                                    wxS( "${KICAD_QA_3RD_PARTY_ROOT}/3rdparty" ) );
+
+        manager.ReloadColorSettings();
+
+        for( COLOR_SETTINGS* settings : manager.GetColorSettingsList() )
+        {
+            if( settings->GetName() == wxS( "QA Nested Theme" ) )
+                found = true;
+        }
+    }
+
+    // Leave the shared manager holding the themes the other tests expect
+    manager.ReloadColorSettings();
+
+    BOOST_CHECK_MESSAGE( found, "no theme was loaded from the resolved third-party path" );
 }
 
 
