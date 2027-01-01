@@ -739,13 +739,17 @@ SHOVE::SHOVE_STATUS SHOVE::onCollidingArc( LINE& aCurrent, ARC* aObstacleArc )
         int rank = aCurrent.Rank();
         shovedLine.SetRank( rank - 1 );
 
+        unwindLineStack( &obstacleLine );
+
         replaceLine( obstacleLine, shovedLine, true, false );
 
         if( !pushLineStack( shovedLine ) )
             return SH_INCOMPLETE;
+
+        return SH_OK;
     }
 
-    return SH_OK;
+    return SH_INCOMPLETE;
 }
 
 
@@ -1705,7 +1709,9 @@ SHOVE::SHOVE_STATUS SHOVE::shoveIteration( int aIter )
              wxString::Format( wxT( "current sc=%d net=%s evia=%d" ), currentLine.SegmentCount(),
                                iface->GetNetName( currentLine.Net() ), currentLine.EndsWithVia() ? 1 : 0 ) );
 
-    for( ITEM::PnsKind search_order : { ITEM::SOLID_T, ITEM::VIA_T, ITEM::SEGMENT_T, ITEM::HOLE_T } )
+    // A track is segments and arcs, and the nearer of the two is pushed first
+    for( int search_order : { static_cast<int>( ITEM::SOLID_T ), static_cast<int>( ITEM::VIA_T ),
+                              ITEM::SEGMENT_T | ITEM::ARC_T, static_cast<int>( ITEM::HOLE_T ) } )
     {
         COLLISION_SEARCH_OPTIONS opts;
         opts.m_kindMask = search_order;
@@ -1807,19 +1813,19 @@ SHOVE::SHOVE_STATUS SHOVE::shoveIteration( int aIter )
         }
 
         case ITEM::SEGMENT_T:
+        case ITEM::ARC_T:
         {
-            PNS_DBG( Dbg(), BeginGroup, wxString::Format( wxT( "iter %d: reverse-collide-segment" ), aIter ), 0 );
+            PNS_DBG( Dbg(), BeginGroup, wxString::Format( wxT( "iter %d: reverse-collide-track" ), aIter ), 0 );
 
             PNS_DBG( Dbg(), AddItem, ni, YELLOW, 100000, wxT( "head" ) );
 
-            LINE revLine = assembleLine( static_cast<SEGMENT*>( ni ) );
+            LINE revLine = assembleLine( static_cast<LINKED_ITEM*>( ni ) );
 
             popLineStack();
             unwindLineStack( &revLine );
             patchTadpoleVia( ni, currentLine );
 
-            if( currentLine.EndsWithVia()
-                && currentLine.Via().Collide( (SEGMENT*) ni, m_currentNode, currentLine.Layer() ) )
+            if( currentLine.EndsWithVia() && currentLine.Via().Collide( ni, m_currentNode, currentLine.Layer() ) )
             {
                 VIA_HANDLE vh;
                 vh.layers = currentLine.Via().Layers();
@@ -1843,23 +1849,6 @@ SHOVE::SHOVE_STATUS SHOVE::shoveIteration( int aIter )
 
 
             PNS_DBGN( Dbg(), EndGroup );
-
-            break;
-        }
-
-        case ITEM::ARC_T:
-        {
-            //TODO(snh): Handle Arc shove separate from track
-            PNS_DBG( Dbg(), BeginGroup, wxString::Format( wxT( "iter %d: reverse-collide-arc " ), aIter ), 0 );
-            LINE revLine = assembleLine( static_cast<ARC*>( ni ) );
-
-            popLineStack();
-            st = onCollidingLine( revLine, currentLine, revLine.Rank() - 1 );
-
-            PNS_DBGN( Dbg(), EndGroup );
-
-            if( !pushLineStack( revLine ) )
-                return SH_INCOMPLETE;
 
             break;
         }
