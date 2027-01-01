@@ -1,0 +1,268 @@
+(kicad_sch (version 20250114) (generator "eeschema") (generator_version "9.0") (uuid "dd2429b2-364d-55e4-a73d-f925101f7600") (paper "A4")
+(lib_symbols (symbol "complex_hierarchy:R"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "R"
+				(at 2.032 0 90)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "R"
+				(at 0 0 90)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at -1.778 0 90)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+				)
+			)
+			(property "Description" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_fp_filters" "R_* Resistor_*"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "R_0_1"
+				(rectangle
+					(start -1.016 -2.54)
+					(end 1.016 2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "R_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name "~"
+						(effects
+							(font
+								(size 1.524 1.524)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.524 1.524)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name "~"
+						(effects
+							(font
+								(size 1.524 1.524)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.524 1.524)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		) (symbol "power:+5V"
+			(power global)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "#PWR"
+				(at 0 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "+5V"
+				(at 0 3.556 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Power symbol creates a global label with name \"+5V\""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "global power"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "+5V_0_1"
+				(polyline
+					(pts
+						(xy -0.762 1.27) (xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 2.54) (xy 0.762 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 0) (xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "+5V_1_1"
+				(pin power_in line
+					(at 0 0 90)
+					(length 0)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		))
+(wire (pts (xy 50.80 50.80) (xy 76.20 50.80)) (uuid "35ce99d9-33aa-5641-8c8d-9f615c015ecf"))
+(symbol (lib_id "complex_hierarchy:R") (at 80.01 50.80 90) (unit 1) (uuid "e2db95ab-3193-5b47-99d4-bd1da16ec603")
+(property "Reference" "R101" (at 80.01 48.80 0) (effects (font (size 1.27 1.27))))
+(property "Value" "1k" (at 80.01 52.80 0) (effects (font (size 1.27 1.27))))
+(instances (project "global_links" (path "/a23a8b28-3cfd-5eb5-8566-655c42699e81/1cf33dd4-90d6-5f38-b51d-b982ec3402c0/30ac123b-9a42-592d-9f13-bd271fee735f" (reference "R101") (unit 1))(path "/a23a8b28-3cfd-5eb5-8566-655c42699e81/024ed50d-a987-5c21-8560-1a5c81c2185b/30ac123b-9a42-592d-9f13-bd271fee735f" (reference "R201") (unit 1)))))
+(global_label "SIG" (shape bidirectional) (at 50.80 50.80 180) (effects (font (size 1.27 1.27))) (uuid "fc1decba-8991-5c61-8278-7827a29d1751"))
+(wire (pts (xy 50.80 76.20) (xy 76.20 76.20)) (uuid "f575ff88-e7c8-50c1-a102-7d4a591052f4"))
+(symbol (lib_id "complex_hierarchy:R") (at 80.01 76.20 90) (unit 1) (uuid "71967130-9279-584d-86a4-2b95e1e49110")
+(property "Reference" "R102" (at 80.01 74.20 0) (effects (font (size 1.27 1.27))))
+(property "Value" "1k" (at 80.01 78.20 0) (effects (font (size 1.27 1.27))))
+(instances (project "global_links" (path "/a23a8b28-3cfd-5eb5-8566-655c42699e81/1cf33dd4-90d6-5f38-b51d-b982ec3402c0/30ac123b-9a42-592d-9f13-bd271fee735f" (reference "R102") (unit 1))(path "/a23a8b28-3cfd-5eb5-8566-655c42699e81/024ed50d-a987-5c21-8560-1a5c81c2185b/30ac123b-9a42-592d-9f13-bd271fee735f" (reference "R202") (unit 1)))))
+(hierarchical_label "LOCAL" (shape bidirectional) (at 50.80 76.20 180) (effects (font (size 1.27 1.27))) (uuid "13ce4ab5-85f2-57dc-9820-6fbe71388ef6"))
+(symbol (lib_id "power:+5V") (at 55.88 76.20 0) (unit 1) (uuid "7b829a5d-555f-524e-a490-5158b40f7faf")
+(property "Reference" "#PWR02" (at 0 0 0) (effects (font (size 1.27 1.27)))) (property "Value" "+5V" (at 55.88 73.66 0) (effects (font (size 1.27 1.27))))
+(instances (project "global_links" (path "/a23a8b28-3cfd-5eb5-8566-655c42699e81/1cf33dd4-90d6-5f38-b51d-b982ec3402c0/30ac123b-9a42-592d-9f13-bd271fee735f" (reference "#PWR02") (unit 1))(path "/a23a8b28-3cfd-5eb5-8566-655c42699e81/024ed50d-a987-5c21-8560-1a5c81c2185b/30ac123b-9a42-592d-9f13-bd271fee735f" (reference "#PWR03") (unit 1)))))
+)

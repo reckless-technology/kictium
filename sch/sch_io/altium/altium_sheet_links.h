@@ -28,9 +28,10 @@ class SCH_SHEET;
 class SCH_SHEET_LIST;
 
 /**
- * The sheet entries and ports a hierarchical design needs in Altium, where a power net crosses sheets without them: a
- * port on the net of a power object makes the object local to its sheet. Such a net is joined by an entry of its name
- * on each sheet symbol up to the top sheet, each with a short wire and a net label of the name.
+ * The sheet entries and ports a hierarchical design needs in Altium, where a global label or a power net crosses
+ * sheets without them. A global label is written as a port, which Altium joins to nothing but a sheet entry of its
+ * name; and a port on the net of a power object makes the object local to its sheet. Both are joined by an entry of
+ * the name on each sheet symbol up to the sheet they share, each with a short wire or bus and a net label of the name.
  *
  * The drawing items are added to the screens for the length of the object's life, so that they are written as the
  * drawing is, and removed with it.

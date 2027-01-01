@@ -248,7 +248,8 @@ ALTIUM_SHEET_LINKS::ALTIUM_SHEET_LINKS( const SCH_SHEET_LIST& aHierarchy )
 
     for( const auto& [text, name] : names )
     {
-        const std::set<size_t>& linked = name.m_local;
+        std::set<size_t> linked = name.m_labels;
+        linked.insert( name.m_local.begin(), name.m_local.end() );
 
         std::set<size_t> all = name.m_labels;
         all.insert( name.m_power.begin(), name.m_power.end() );
