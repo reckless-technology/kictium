@@ -162,7 +162,7 @@ std::vector<uint8_t> ALTIUM_PCBLIB_WRITER::Serialize( const std::vector<const FO
         file.AddStream( "Library/Header", BYTES().U32( 1 ).Data() );
 
         {
-            time_t    now = time( nullptr );
+            time_t    now = m_date.value_or( time( nullptr ) );
             struct tm parts;
             char      date[32];
             char      clock[32];

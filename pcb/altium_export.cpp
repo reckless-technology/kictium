@@ -27,6 +27,7 @@
 
 #include <ki_exception.h>
 
+#include <wx/datetime.h>
 #include <wx/filename.h>
 
 #include <exception>
@@ -43,6 +44,10 @@ ALTIUM_EXPORT_REPORT ExportBoardToAltium( BOARD& aBoard, const wxString& aDirect
     wxFileName projectFile( aDirectory, aProjectName, wxS( "PrjPcb" ) );
 
     ALTIUM_PCBDOC_WRITER boardWriter;
+    // Two exports of one design are the same byte for byte, so the files are dated by the board they are of
+    const wxFileName saved( aBoard.GetFileName() );
+    const time_t     date = saved.FileExists() ? saved.GetModificationTime().GetTicks() : 0;
+    boardWriter.SetDate( date );
     boardWriter.Write( boardFile.GetFullPath(), aBoard );
     report.AddFile( boardFile.GetFullPath() );
     report.AddLosses( boardWriter.GetLosses(), wxS( "PcbDoc" ) );
@@ -60,6 +65,7 @@ ALTIUM_EXPORT_REPORT ExportBoardToAltium( BOARD& aBoard, const wxString& aDirect
         try
         {
             ALTIUM_PCBLIB_WRITER libraryWriter;
+            libraryWriter.SetDate( date );
             libraryWriter.Write( libraryFile.GetFullPath(), footprints );
             report.AddFile( libraryFile.GetFullPath() );
             report.AddLosses( libraryWriter.GetLosses(), wxS( "PcbLib" ) );

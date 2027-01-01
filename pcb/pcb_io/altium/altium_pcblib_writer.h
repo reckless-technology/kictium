@@ -19,6 +19,8 @@
 #ifndef ALTIUM_PCBLIB_WRITER_H_
 #define ALTIUM_PCBLIB_WRITER_H_
 
+#include <ctime>
+#include <optional>
 #include <cstdint>
 #include <map>
 #include <vector>
@@ -43,6 +45,9 @@ class ALTIUM_PCBLIB_WRITER
 {
 public:
     ALTIUM_PCBLIB_WRITER() = default;
+
+    /// The date the file says it was written, in place of the moment of writing it
+    void SetDate( time_t aDate ) { m_date = aDate; }
 
     /**
      * Whether \a aFootprint is a free pad: the footprint the reader makes to hold a pad that belongs to no component,
@@ -78,6 +83,7 @@ public:
     const std::map<wxString, int>& GetLosses() const { return m_losses; }
 
 private:
+    std::optional<time_t>           m_date;
     mutable std::map<wxString, int> m_losses;
 };
 
