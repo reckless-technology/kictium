@@ -2230,6 +2230,20 @@ void ROUTER_TOOL::performRouting( VECTOR2D aStartPosition )
             if( m_router->FixRoute( m_endSnapPoint, m_endItem, false, forceCommit ) )
                 break;
 
+            // A click which nothing was fixed by says why, until the route moves on, and changes nothing else (#1352)
+            if( const wxString refusal = m_router->FixRefusal(); !refusal.IsEmpty() )
+            {
+                const FINISH_REFUSAL_SAYING saying = SayFinishRefusal( refusal, frame()->IsHeadsUpShown() );
+
+                m_routeNotice = saying.routeNotice;
+
+                if( !saying.infoBar.IsEmpty() )
+                    frame()->ShowInfoBarError( saying.infoBar, true );
+
+                updateHeadsUpRoute();
+                continue;
+            }
+
             // A pair is committed at each click: the commits that follow join the first, so that the whole route is one
             // undo step, as a single track's is (#1137)
             if( isPairPartlyCommitted() )
@@ -2304,7 +2318,13 @@ void ROUTER_TOOL::performRouting( VECTOR2D aStartPosition )
             bool forceFinish = true;
             bool forceCommit = false;
 
-            m_router->FixRoute( m_endSnapPoint, m_endItem, forceFinish, forceCommit );
+            // The route ends here, so what the routing line would have said goes to the info bar
+            if( !m_router->FixRoute( m_endSnapPoint, m_endItem, forceFinish, forceCommit ) )
+            {
+                if( const wxString refusal = m_router->FixRefusal(); !refusal.IsEmpty() )
+                    frame()->ShowInfoBarError( refusal, true );
+            }
+
             break;
         }
         else if( evt->IsCancelInteractive() || evt->IsAction( &PCB_ACTIONS::cancelCurrentItem ) || evt->IsActivate()

@@ -703,6 +703,12 @@ bool ROUTER::Finish()
 }
 
 
+wxString ROUTER::FixRefusal() const
+{
+    return m_state == ROUTE_TRACK && m_placer ? m_placer->FixRefusal() : wxString();
+}
+
+
 wxString ROUTER::FinishRefusal( FINISH_REFUSAL aWhy )
 {
     // Each fits one row of the routing line (HEADS_UP_ROUTE_ROW_CHARACTERS), which is where it is said
@@ -756,6 +762,9 @@ bool ROUTER::finishByWayRound( const VECTOR2I& aTarget, ITEM* aTargetItem )
 
     m_finishWaysLaid = 0;
 
+    // What the placer said of a way which did not get there, which tells more than that none did (#1352)
+    wxString refusal;
+
     // Lay the route to the target in one way; its length if it got there
     auto layTo = [&]( const WAY& aWay ) -> std::optional<long long>
     {
@@ -780,7 +789,12 @@ bool ROUTER::finishByWayRound( const VECTOR2I& aTarget, ITEM* aTargetItem )
         } while( placer->CurrentEnd() != moveResultPoint && triesLeft );
 
         if( !placer->HasReached( aTarget ) )
+        {
+            if( const wxString said = placer->FixRefusal(); !said.IsEmpty() )
+                refusal = said;
+
             return std::nullopt;
+        }
 
         long long length = 0;
 
@@ -860,9 +874,11 @@ bool ROUTER::finishByWayRound( const VECTOR2I& aTarget, ITEM* aTargetItem )
         placer->ForgetUnfixedPart();
         Move( wasAt, nullptr );
 
-        SetFailureReason( FinishRefusal( hasReached    ? FINISH_REFUSAL::NOT_FIXED
-                                         : isOutOfTime ? FINISH_REFUSAL::OUT_OF_TIME
-                                                       : FINISH_REFUSAL::NO_WAY ) );
+        const wxString why = FinishRefusal( hasReached    ? FINISH_REFUSAL::NOT_FIXED
+                                            : isOutOfTime ? FINISH_REFUSAL::OUT_OF_TIME
+                                                          : FINISH_REFUSAL::NO_WAY );
+
+        SetFailureReason( !hasReached && !refusal.IsEmpty() ? refusal : why );
     }
 
     settings.SetMode( mode );

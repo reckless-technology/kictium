@@ -396,25 +396,29 @@ bool DIFF_PAIR_PLACER::route( const VECTOR2I& aP )
 
     // What each mode's own search leaves out, the pair's other net and the pair's two lines against each other, is not
     // left out of the verdict on what it laid, which every fix asks (#1352)
-    if( m_fitOk && !Settings().AllowDRCViolations() && pairCollides() )
+    if( m_fitOk && !Settings().AllowDRCViolations() )
     {
-        m_fitOk = false;
-        routed = false;
+        m_clash = pairCollides();
+
+        if( m_clash != CLASH::NONE )
+        {
+            m_fitOk = false;
+            routed = false;
+        }
     }
 
     return routed;
 }
 
 
-bool DIFF_PAIR_PLACER::pairCollides()
+DIFF_PAIR_PLACER::CLASH DIFF_PAIR_PLACER::pairCollides()
 {
     const LINE& lineP = m_currentTrace.PLine();
     const LINE& lineN = m_currentTrace.NLine();
 
     // Every item counts but those of a line's own net, each at the clearance the rules give the two, which between the
     // nets of a pair may be less than the net's
-    if( m_currentNode->CheckColliding( &lineP ) || m_currentNode->CheckColliding( &lineN ) )
-        return true;
+    const bool isAgainstWorld = m_currentNode->CheckColliding( &lineP ) || m_currentNode->CheckColliding( &lineN );
 
     // Neither line is in the node, so one is put into a branch of it for the other to be checked against, its via too
     std::unique_ptr<NODE> branch( m_currentNode->Branch() );
@@ -426,7 +430,45 @@ bool DIFF_PAIR_PLACER::pairCollides()
     if( copyP.EndsWithVia() )
         branch->Add( Clone( copyP.Via() ) );
 
-    return branch->CheckColliding( &lineN ).has_value();
+    const bool isBetweenLines = branch->CheckColliding( &lineN ).has_value();
+
+    // A gap which the rules do not allow, as a custom one may be, makes every pair collide with itself, and the person
+    // has to be told it is the gap.  The net class's and a tuning profile's narrower gaps lower the clearance with it.
+    if( isBetweenLines && lineP.SegmentCount() && lineN.SegmentCount() )
+    {
+        const SEGMENT segmentP( lineP, lineP.CLine().CSegment( 0 ) );
+        const SEGMENT segmentN( lineN, lineN.CLine().CSegment( 0 ) );
+
+        if( m_sizes.DiffPairGap() < Router()->GetInterface()->GetRuleResolver()->Clearance( &segmentP, &segmentN ) )
+            return CLASH::GAP;
+    }
+
+    return isAgainstWorld || isBetweenLines ? CLASH::COPPER : CLASH::NONE;
+}
+
+
+wxString DIFF_PAIR_PLACER::GapRefusal()
+{
+    return _( "The gap of this pair is below its clearance." );
+}
+
+
+wxString DIFF_PAIR_PLACER::CollisionRefusal()
+{
+    return _( "The pair collides here, so it was not fixed." );
+}
+
+
+wxString DIFF_PAIR_PLACER::FixRefusal() const
+{
+    switch( m_clash )
+    {
+    case CLASH::GAP: return GapRefusal();
+    case CLASH::COPPER: return CollisionRefusal();
+    case CLASH::NONE: break;
+    }
+
+    return wxEmptyString;
 }
 
 
@@ -1163,6 +1205,7 @@ bool DIFF_PAIR_PLACER::Move( const VECTOR2I& aP, ITEM* aEndItem )
 {
     m_currentEndItem = aEndItem;
     m_fitOk = false;
+    m_clash = CLASH::NONE;
 
     delete m_lastNode;
     m_lastNode = nullptr;
@@ -1395,6 +1438,7 @@ void DIFF_PAIR_PLACER::ForgetUnfixedPart()
     m_currentTraceOk = false;
     m_snapOnTarget = false;
     m_fitOk = false;
+    m_clash = CLASH::NONE;
 }
 
 

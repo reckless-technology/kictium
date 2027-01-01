@@ -271,6 +271,9 @@ public:
     /// The text said for each refusal, short enough for one row of the routing line
     static wxString FinishRefusal( FINISH_REFUSAL aWhy );
 
+    /// Why a click on the route as laid is refused, where the placer can say; empty otherwise
+    wxString FixRefusal() const;
+
     /// A test's say on each fix a Finish() is about to make: false refuses it.  Nothing else sets one.
     void SetFinishFixFilter( std::function<bool()> aFilter ) { m_finishFixFilter = std::move( aFilter ); }
 

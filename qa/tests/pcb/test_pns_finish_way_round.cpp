@@ -206,7 +206,7 @@ struct FINISH_FIXTURE
     }
 
     /// Start the pair at its pads in the conflict mode, and lay it a little way towards the targets
-    void startPair( const PAD* aStart, PNS::CONFLICT_MODE aMode )
+    void startPair( const PAD* aStart, PNS::CONFLICT_MODE aMode, int aGap = mm( 0.3 ) )
     {
         m_board.BuildConnectivity();
         m_iface.SetBoard( &m_board );
@@ -224,7 +224,7 @@ struct FINISH_FIXTURE
         PNS::ITEM*          start = m_router.GetWorld()->FindItemByParent( aStart );
         PNS::SIZES_SETTINGS sizes( m_router.Sizes() );
         sizes.SetDiffPairWidth( mm( 0.2 ) );
-        sizes.SetDiffPairGap( mm( 0.3 ) );
+        sizes.SetDiffPairGap( aGap );
         sizes.SetTrackWidth( mm( 0.2 ) );
         m_router.UpdateSizes( sizes );
         BOOST_REQUIRE_MESSAGE(
@@ -811,6 +811,59 @@ BOOST_AUTO_TEST_CASE( APairsViaIsNotFixedOnItsOtherNet )
 }
 
 
+/// A click refused for a collision says so, both kinds of click, and says nothing once the route has moved on
+BOOST_AUTO_TEST_CASE( ARefusedClickSaysWhy )
+{
+    const std::vector<PAD*> starts = addPairPads();
+
+    addTrack( *this, starts[1]->GetNet(), VECTOR2I( mm( 20 ), mm( 38 ) ), VECTOR2I( mm( 20 ), mm( 40.25 ) ), F_Cu,
+              false );
+
+    // Only Highlight collisions allows violations, and so has nothing to say
+    for( PNS::CONFLICT_MODE mode : { PNS::CONFLICT_MODE::WALK_AROUND, PNS::CONFLICT_MODE::STOP } )
+    {
+        BOOST_TEST_CONTEXT( "mode " << static_cast<int>( mode ) )
+        {
+            startPair( starts[0], mode );
+
+            click( *this, m_pairTargets[0]->GetPosition(), m_pairTargets[0] );
+            BOOST_CHECK( m_router.FixRefusal() == PNS::DIFF_PAIR_PLACER::CollisionRefusal() );
+
+            // Short of the track in the way
+            m_router.Move( VECTOR2I( mm( 12 ), mm( 40.25 ) ), nullptr );
+            BOOST_CHECK( m_router.FixRefusal().IsEmpty() );
+
+            BOOST_CHECK( !finish() );
+            BOOST_CHECK( m_router.FailureReason() == PNS::DIFF_PAIR_PLACER::CollisionRefusal() );
+        }
+    }
+}
+
+
+/// A gap below what the rules ask between the pair's nets, as a custom one may be, is named as the reason
+BOOST_AUTO_TEST_CASE( AGapBelowTheClearanceIsSaid )
+{
+    const std::vector<PAD*> starts = addPairPads();
+
+    for( PNS::CONFLICT_MODE mode :
+         { PNS::CONFLICT_MODE::WALK_AROUND, PNS::CONFLICT_MODE::SHOVE, PNS::CONFLICT_MODE::STOP } )
+    {
+        BOOST_TEST_CONTEXT( "mode " << static_cast<int>( mode ) )
+        {
+            startPair( starts[0], mode, mm( 0.1 ) );
+            m_iface.m_commits = 0;
+
+            click( *this, m_pairTargets[0]->GetPosition(), m_pairTargets[0] );
+            BOOST_CHECK_EQUAL( m_iface.m_commits, 0 );
+            BOOST_CHECK( m_router.FixRefusal() == PNS::DIFF_PAIR_PLACER::GapRefusal() );
+
+            BOOST_CHECK( !finish() );
+            BOOST_CHECK( m_router.FailureReason() == PNS::DIFF_PAIR_PLACER::GapRefusal() );
+        }
+    }
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
 
 
@@ -828,6 +881,13 @@ BOOST_AUTO_TEST_CASE( EveryRefusalFitsARow )
 
         BOOST_TEST_INFO( reason );
         BOOST_CHECK( !reason.IsEmpty() );
+        BOOST_CHECK_LE( static_cast<int>( reason.length() ), HEADS_UP_ROUTE_ROW_CHARACTERS );
+        BOOST_CHECK_EQUAL( WrapAtParts( reason, HEADS_UP_ROUTE_ROW_CHARACTERS ).size(), 1u );
+    }
+
+    for( const wxString& reason : { PNS::DIFF_PAIR_PLACER::GapRefusal(), PNS::DIFF_PAIR_PLACER::CollisionRefusal() } )
+    {
+        BOOST_TEST_INFO( reason );
         BOOST_CHECK_LE( static_cast<int>( reason.length() ), HEADS_UP_ROUTE_ROW_CHARACTERS );
         BOOST_CHECK_EQUAL( WrapAtParts( reason, HEADS_UP_ROUTE_ROW_CHARACTERS ).size(), 1u );
     }
