@@ -4665,6 +4665,103 @@ struct LINKED_EXPORT
         return count;
     }
 
+    /// How many ports of a name are on the drawn wire of a power object of that name, which Altium then makes local
+    size_t PortsOnObjectWires( const wxString& aSheet, const wxString& aName, wxString aText = wxString() ) const
+    {
+        if( aText.IsEmpty() )
+            aText = aName;
+
+        using POINT = std::pair<long long, long long>;
+
+        const auto coordinate = []( const SCHDOC_RECORD& aRecord, const wxString& aKey )
+        {
+            long long whole = 0;
+            long long part = 0;
+            valueOf( aRecord, aKey ).ToLongLong( &whole );
+            valueOf( aRecord, aKey + wxS( "_FRAC" ) ).ToLongLong( &part );
+            return whole * 100000 + part;
+        };
+
+        const auto location = [&]( const SCHDOC_RECORD& aRecord )
+        {
+            return POINT( coordinate( aRecord, wxS( "LOCATION.X" ) ), coordinate( aRecord, wxS( "LOCATION.Y" ) ) );
+        };
+
+        std::set<POINT>                      reached;
+        std::vector<std::pair<POINT, POINT>> segments;
+        std::vector<const SCHDOC_RECORD*>    ports;
+
+        for( const SCHDOC_RECORD& record : m_records.at( aSheet ) )
+        {
+            const wxString kind = valueOf( record, wxS( "RECORD" ) );
+
+            if( kind == wxS( "17" ) && valueOf( record, wxS( "TEXT" ) ) == aText )
+                reached.insert( location( record ) );
+
+            if( kind == wxS( "18" ) && valueOf( record, wxS( "NAME" ) ) == aName )
+                ports.push_back( &record );
+
+            if( kind == wxS( "27" ) )
+            {
+                long count = 0;
+                valueOf( record, wxS( "LOCATIONCOUNT" ) ).ToLong( &count );
+
+                for( int ii = 1; ii < count; ii++ )
+                {
+                    const auto at = [&]( int aCorner )
+                    {
+                        return POINT( coordinate( record, wxString::Format( wxS( "X%d" ), aCorner ) ),
+                                      coordinate( record, wxString::Format( wxS( "Y%d" ), aCorner ) ) );
+                    };
+
+                    segments.emplace_back( at( ii ), at( ii + 1 ) );
+                }
+            }
+        }
+
+        const auto isOn = []( const POINT& aPoint, const std::pair<POINT, POINT>& aSegment )
+        {
+            const auto& [first, second] = aSegment;
+
+            return ( second.first - first.first ) * ( aPoint.second - first.second )
+                           == ( second.second - first.second ) * ( aPoint.first - first.first )
+                   && aPoint >= std::min( first, second ) && aPoint <= std::max( first, second );
+        };
+
+        for( size_t before = 0; before != reached.size(); )
+        {
+            before = reached.size();
+
+            for( const auto& segment : segments )
+            {
+                if( std::any_of( reached.begin(), reached.end(),
+                                 [&]( const POINT& aPoint )
+                                 {
+                                     return isOn( aPoint, segment );
+                                 } ) )
+                {
+                    reached.insert( segment.first );
+                    reached.insert( segment.second );
+                }
+            }
+        }
+
+        // a port connects at either end
+        return std::count_if( ports.begin(), ports.end(),
+                              [&]( const SCHDOC_RECORD* aPort )
+                              {
+                                  const POINT     from = location( *aPort );
+                                  const long long width = coordinate( *aPort, wxS( "WIDTH" ) );
+                                  long            style = 0;
+                                  valueOf( *aPort, wxS( "STYLE" ) ).ToLong( &style );
+
+                                  const POINT to = style >= 4 ? POINT( from.first, from.second + width )
+                                                              : POINT( from.first + width, from.second );
+
+                                  return reached.count( from ) || reached.count( to );
+                              } );
+    }
+
     bool Reports( const wxString& aText ) const
     {
         return std::any_of( m_omissions.begin(), m_omissions.end(),
@@ -4877,6 +4974,73 @@ BOOST_AUTO_TEST_CASE( AnEntryThatIsThereAndWiredIsNoLoss )
  * The project's scope is hierarchical: what KiCad joins across sheets without an entry is given one, and what it keeps
  * apart stays apart. The design has no sheet pin; its third sheet is used twice.
  */
+BOOST_AUTO_TEST_CASE( OnlyAPortOnItsOwnWireMakesAPowerObjectLocal )
+{
+    SETTINGS_MANAGER           settings;
+    std::unique_ptr<SCHEMATIC> schematic;
+    KI_TEST::LoadSchematic( settings, wxS( "altium_net_scope/net_scope" ), schematic );
+
+    SCH_SCREEN* b = linksPath( *schematic, wxS( "two" ) ).LastScreen();
+
+    SCH_SCREEN* a = linksPath( *schematic, wxS( "one" ) ).LastScreen();
+
+    const auto powerOf = []( SCH_SCREEN* aScreen, const wxString& aName ) -> SCH_SYMBOL*
+    {
+        for( SCH_ITEM* item : aScreen->Items().OfType( SCH_SYMBOL_T ) )
+        {
+            SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( item );
+
+            if( symbol->IsPower() && symbol->GetField( FIELD_T::VALUE )->GetText() == aName )
+                return symbol;
+        }
+
+        return nullptr;
+    };
+
+    const auto addCopy = [&]( SCH_SCREEN* aFrom, const wxString& aName, const VECTOR2I& aAt )
+    {
+        SCH_SYMBOL* symbol = powerOf( aFrom, aName );
+        BOOST_REQUIRE( symbol );
+
+        SCH_SYMBOL* copy = static_cast<SCH_SYMBOL*>( symbol->Duplicate( false ) );
+        copy->SetPosition( aAt );
+        b->Append( copy );
+    };
+
+    // a second object of the sheet's local power on a wire of its own
+    const VECTOR2I local( 200 * LINKS_G, 60 * LINKS_G );
+    addCopy( b, wxS( "+48V" ), local );
+    addWire( b, local, local + VECTOR2I( 5 * LINKS_G, 0 ) );
+
+    // a power object of the design joined by a label alone to the wire of a global label of another name
+    const VECTOR2I object( 200 * LINKS_G, 70 * LINKS_G );
+    const VECTOR2I other( 200 * LINKS_G, 74 * LINKS_G );
+    addCopy( a, wxS( "+5V" ), object );
+    addWire( b, object, object + VECTOR2I( 5 * LINKS_G, 0 ) );
+    addWire( b, other, other + VECTOR2I( 5 * LINKS_G, 0 ) );
+
+    for( const VECTOR2I& at : { object, other } )
+    {
+        SCH_LABEL* label = new SCH_LABEL( at + VECTOR2I( LINKS_G, 0 ), wxS( "JOINS" ) );
+        label->SetParent( b );
+        b->Append( label );
+    }
+
+    SCH_GLOBALLABEL* global = new SCH_GLOBALLABEL( other + VECTOR2I( 5 * LINKS_G, 0 ), wxS( "BOTH" ) );
+    global->SetParent( b );
+    b->Append( global );
+
+    LINKED_EXPORT written( *schematic );
+
+    BOOST_CHECK_EQUAL( written.Count( wxS( "b" ), wxS( "17" ), wxS( "+48V" ) ), 2u );
+    BOOST_CHECK_EQUAL( written.Count( wxS( "b" ), wxS( "18" ), wxS( "+48V" ) ), 1u );
+    BOOST_CHECK_EQUAL( written.PortsOnObjectWires( wxS( "b" ), wxS( "+48V" ) ), 1u );
+
+    // it stays joined by its name: no port of its net is on its wire
+    BOOST_CHECK_EQUAL( written.Count( wxS( "top" ), wxS( "16" ), wxS( "+5V" ) ), 0u );
+}
+
+
 BOOST_AUTO_TEST_CASE( AHierarchicalScopeKeepsTheNetsOfADesignWithoutEntries )
 {
     SETTINGS_MANAGER           settings;
@@ -4908,13 +5072,16 @@ BOOST_AUTO_TEST_CASE( AHierarchicalScopeKeepsTheNetsOfADesignWithoutEntries )
     BOOST_CHECK_EQUAL( written.Count( wxS( "b" ), wxS( "18" ), wxS( "CARRY" ) ), 1u );
     BOOST_CHECK_GE( written.Count( wxS( "top" ), wxS( "16" ), wxS( "+12V" ) ), 1u );
 
-    // a port makes each sheet's local power object local
+    // a port on a local power object's own wire makes it local: one that only a label joins to it would not
     BOOST_CHECK_EQUAL( written.Count( wxS( "a" ), wxS( "18" ), wxS( "+48V" ) ), 1u );
     BOOST_CHECK_EQUAL( written.Count( wxS( "b" ), wxS( "18" ), wxS( "+48V" ) ), 1u );
+    BOOST_CHECK_EQUAL( written.PortsOnObjectWires( wxS( "a" ), wxS( "+48V" ) ), 1u );
+    BOOST_CHECK_EQUAL( written.PortsOnObjectWires( wxS( "b" ), wxS( "+48V" ) ), 1u );
     BOOST_CHECK_EQUAL( written.Count( wxS( "top" ), wxS( "16" ), wxS( "+48V" ) ), 0u );
 
     // a name that reads differently on each copy: the power object is made local, and neither name gets an entry
     BOOST_CHECK_EQUAL( written.Count( wxS( "c" ), wxS( "18" ), wxS( "V${#}" ) ), 1u );
+    BOOST_CHECK_EQUAL( written.PortsOnObjectWires( wxS( "c" ), wxS( "V${#}" ), wxS( "='V'+SHEETNUMBER" ) ), 1u );
     BOOST_CHECK_EQUAL( written.Count( wxS( "c" ), wxS( "25" ), wxS( "='OUT'+SHEETNUMBER" ) ), 1u );
     BOOST_CHECK( written.Reports( wxS( "power net V${#} (a name with a variable" ) ) );
 
