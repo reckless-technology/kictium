@@ -754,7 +754,22 @@ int SCH_SHAPE::compare( const SCH_ITEM& aOther, int aCompareFlags ) const
     if( retv )
         return retv;
 
-    retv = EDA_SHAPE::Compare( &static_cast<const SCH_SHAPE&>( aOther ) );
+    const SCH_SHAPE& other = static_cast<const SCH_SHAPE&>( aOther );
+
+    if( GetShape() == SHAPE_T::POLY && other.GetShape() == SHAPE_T::POLY )
+    {
+        // Our files are read with a closed polygon folded into a closed outline, while legacy libraries and some
+        // importers keep the first point repeated at the end: both are the same polygon
+        SCH_SHAPE folded( *this );
+        SCH_SHAPE otherFolded( other );
+        folded.NormalizeClosedPolygon();
+        otherFolded.NormalizeClosedPolygon();
+        retv = folded.EDA_SHAPE::Compare( &otherFolded );
+    }
+    else
+    {
+        retv = EDA_SHAPE::Compare( &other );
+    }
 
     if( retv )
         return retv;
