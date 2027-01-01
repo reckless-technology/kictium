@@ -176,6 +176,31 @@ ALTIUM_EXPORT_REPORT ExportSchematicToAltium( SCHEMATIC& aSchematic, const wxStr
         }
     }
 
+    // a component that names no footprint is none of the board's to Altium, whatever its id
+    std::set<wxString> withoutFootprint;
+
+    for( const SCH_SHEET_PATH& path : aSchematic.Hierarchy() )
+    {
+        for( const SCH_ITEM* item : path.LastScreen()->Items().OfType( SCH_SYMBOL_T ) )
+        {
+            const SCH_SYMBOL& symbol = static_cast<const SCH_SYMBOL&>( *item );
+            const wxString    reference = symbol.GetRef( &path, false );
+
+            if( !reference.StartsWith( wxS( "#" ) ) && !symbol.GetExcludedFromBoard()
+                && symbol.GetField( FIELD_T::FOOTPRINT )->GetText().IsEmpty() )
+            {
+                withoutFootprint.insert( reference );
+            }
+        }
+    }
+
+    if( !withoutFootprint.empty() )
+    {
+        const wxString what = wxS( "parts that name no footprint (Altium lists them as extra on the board)" );
+        report.AddLosses( std::map<wxString, int>{ { what, static_cast<int>( withoutFootprint.size() ) } },
+                          wxS( "SchDoc" ) );
+    }
+
     if( !harnessTypes.IsEmpty() )
     {
         wxFileName harnessFile( rootFile );
