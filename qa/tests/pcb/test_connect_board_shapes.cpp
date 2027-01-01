@@ -128,4 +128,56 @@ BOOST_AUTO_TEST_CASE( WeldCapBoundary )
 }
 
 
+// The result depends on the shapes and their order in the list, not on where each lies in memory (#1346).  The three
+// are a corner of the board in qa/data's USB meter EasyEDA file: its bottom edge, its corner arc and a sliver between.
+BOOST_AUTO_TEST_CASE( ResultDoesNotDependOnAddresses )
+{
+    // Where in the storage each of edge, corner and sliver is put
+    const int placings[][3] = { { 0, 1, 2 }, { 0, 2, 1 }, { 1, 0, 2 }, { 1, 2, 0 }, { 2, 0, 1 }, { 2, 1, 0 } };
+
+    std::vector<std::vector<VECTOR2I>> results;
+
+    for( const int* placing : placings )
+    {
+        std::vector<PCB_SHAPE> storage( 3, PCB_SHAPE( nullptr, SHAPE_T::SEGMENT ) );
+
+        PCB_SHAPE& edge = storage[placing[0]];
+        edge.SetStart( VECTOR2I( 132504800, 115909300 ) );
+        edge.SetEnd( VECTOR2I( 169703900, 115909300 ) );
+
+        PCB_SHAPE& corner = storage[placing[1]];
+        corner.SetShape( SHAPE_T::ARC );
+        corner.SetArcGeometry( VECTOR2I( 173180000, 112358800 ), VECTOR2I( 172138472, 114873272 ),
+                               VECTOR2I( 169624000, 115914800 ) );
+
+        PCB_SHAPE& sliver = storage[placing[2]];
+        sliver.SetShape( SHAPE_T::ARC );
+        sliver.SetArcGeometry( VECTOR2I( 169703900, 115909300 ), VECTOR2I( 169709635, 115910448 ),
+                               VECTOR2I( 169714500, 115913700 ) );
+
+        std::vector<PCB_SHAPE*> shapes{ &edge, &corner, &sliver };
+        ConnectBoardShapes( shapes, 1500000 );
+
+        std::vector<VECTOR2I> ends;
+
+        for( const PCB_SHAPE* shape : shapes )
+        {
+            ends.push_back( shape->GetStart() );
+            ends.push_back( shape->GetEnd() );
+        }
+
+        results.push_back( ends );
+    }
+
+    for( const std::vector<VECTOR2I>& result : results )
+    {
+        for( size_t i = 0; i < result.size(); i++ )
+            BOOST_CHECK_EQUAL( result[i], results.front()[i] );
+
+        // The edge and the sliver meet in the file, and stay joined
+        BOOST_CHECK_EQUAL( result[1], result[4] );
+    }
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()

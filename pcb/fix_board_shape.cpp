@@ -389,8 +389,8 @@ void ConnectBoardShapes( std::vector<PCB_SHAPE*>& aShapeList, int aChainingEpsil
         return success;
     };
 
-    PCB_SHAPE* graphic = nullptr;
-
+    // Membership alone: walks start in the list's order, which does not change from one run to the next as the shapes'
+    // addresses do
     std::set<PCB_SHAPE*> startCandidates;
     for( PCB_SHAPE* shape : aShapeList )
     {
@@ -402,9 +402,10 @@ void ConnectBoardShapes( std::vector<PCB_SHAPE*>& aShapeList, int aChainingEpsil
         }
     }
 
-    while( startCandidates.size() )
+    for( PCB_SHAPE* graphic : aShapeList )
     {
-        graphic = *startCandidates.begin();
+        if( !startCandidates.contains( graphic ) )
+            continue;
 
         auto walkFrom = [&]( PCB_SHAPE* curr_graphic, VECTOR2I startPt )
         {
