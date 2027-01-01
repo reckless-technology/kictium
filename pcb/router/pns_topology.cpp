@@ -1217,6 +1217,42 @@ bool TOPOLOGY::AssembleDiffPair( ITEM* aStart, DIFF_PAIR& aPair )
     return true;
 }
 
+std::vector<ITEM*> TOPOLOGY::lockedNeighbors( const ITEM* aItem ) const
+{
+    auto isLockedArc = []( const ITEM* aCandidate )
+    {
+        return aCandidate->OfKind( ITEM::ARC_T ) && aCandidate->IsLocked();
+    };
+
+    auto isVirtualVia = []( const ITEM* aCandidate )
+    {
+        return aCandidate->OfKind( ITEM::VIA_T ) && aCandidate->IsVirtual();
+    };
+
+    std::vector<ITEM*> found;
+
+    if( !isVirtualVia( aItem ) && !isLockedArc( aItem ) )
+        return found;
+
+    for( int anchor = 0; anchor < aItem->AnchorCount(); anchor++ )
+    {
+        const JOINT* joint = m_world->FindJoint( aItem->Anchor( anchor ), aItem );
+
+        if( !joint )
+            continue;
+
+        for( ITEM* item : joint->LinkList() )
+        {
+            // A locked arc brings the virtual vias at its ends with it; a virtual via brings only locked arcs
+            if( item != aItem && ( isLockedArc( item ) || ( isLockedArc( aItem ) && isVirtualVia( item ) ) ) )
+                found.push_back( item );
+        }
+    }
+
+    return found;
+}
+
+
 const TOPOLOGY::CLUSTER TOPOLOGY::AssembleCluster( ITEM* aStart, int aLayer, double aAreaExpansionLimit,
                                                    NET_HANDLE aExcludedNet, int aOverrideClearance )
 {
@@ -1254,6 +1290,17 @@ const TOPOLOGY::CLUSTER TOPOLOGY::AssembleCluster( ITEM* aStart, int aLayer, dou
         }
 
         processed.insert( top );
+
+        // A locked arc cannot be pushed, so a line goes round it and the virtual vias at its ends at once.  They are of
+        // one net, which keeps no clearance to itself, so the search below would not find them from one another.
+        for( ITEM* item : lockedNeighbors( top ) )
+        {
+            if( item->Layers().Overlaps( aLayer ) && processed.insert( item ).second )
+            {
+                cluster.m_items.push_back( item );
+                pending.push_back( item );
+            }
+        }
 
         m_world->QueryColliding( top, obstacles, opts ); // only query touching objects
 

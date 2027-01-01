@@ -67,12 +67,13 @@ constexpr double CLEARANCE_MM = 0.2;
  * Three nets, each from pad to pad.  The middle segment of net A's track, along y = 18, is dragged down.  Net B's
  * straight track along y = 19 is in its way, and below that the top of net C's track, an arc, reaches y = 20.
  * With @a aIsArcLocked net C is the arc alone, locked, with both ends loose, so that net B has a way round it.  Its
- * top stays at y = 20; @a aHalfSpan is how far to each side its ends are.
+ * top stays at y = 20; @a aHalfSpan is how far to each side its ends are.  With
+ * @a aIsSBend too, two small locked arcs from (20.2, 20) to (19.8, 20.4) stand in its place.
  */
 struct SHOVE_INTO_ARC_FIXTURE
 {
     explicit SHOVE_INTO_ARC_FIXTURE( bool aIsArcLocked = false, PNS::PNS_MODE aMode = PNS::RM_Shove,
-                                     double aHalfSpan = 2 ) :
+                                     bool aIsSBend = false, double aHalfSpan = 2 ) :
             m_settings( nullptr, "" )
     {
         m_board.SetCopperLayerCount( 2 );
@@ -117,7 +118,12 @@ struct SHOVE_INTO_ARC_FIXTURE
 
         m_middle = addTrack( at( 8, 19 ), at( 32, 19 ), m_nets[1] );
 
-        if( aIsArcLocked )
+        if( aIsArcLocked && aIsSBend )
+        {
+            addLockedArc( at( 20.2, 20 ), at( 20.1414, 20.1414 ), at( 20, 20.2 ) );
+            addLockedArc( at( 20, 20.2 ), at( 19.8586, 20.2586 ), at( 19.8, 20.4 ) );
+        }
+        else if( aIsArcLocked )
         {
             addLockedArc( at( 20 - aHalfSpan, 20 + aHalfSpan / 2 ), at( 20, 20 ),
                           at( 20 + aHalfSpan, 20 + aHalfSpan / 2 ) );
@@ -375,7 +381,7 @@ BOOST_AUTO_TEST_CASE( APushedTrackGoesRoundALockedArcItRunsThrough )
     {
         BOOST_TEST_CONTEXT( "arc ends " << 2 * halfSpan << " mm apart" )
         {
-            SHOVE_INTO_ARC_FIXTURE fixture( true, PNS::RM_Shove, halfSpan );
+            SHOVE_INTO_ARC_FIXTURE fixture( true, PNS::RM_Shove, false, halfSpan );
             BOOST_REQUIRE_EQUAL( fixture.violations(), 0 );
 
             BOOST_CHECK( fixture.dragTo( 20 + halfSpan / 2 ) );
@@ -396,6 +402,24 @@ BOOST_AUTO_TEST_CASE( ADraggedTrackWalksRoundALockedArc )
             BOOST_REQUIRE_EQUAL( fixture.violations(), 0 );
 
             BOOST_CHECK( fixture.dragTo( fixture.m_middle, 19, y ) );
+            BOOST_CHECK_EQUAL( fixture.violations(), 0 );
+            BOOST_CHECK( fixture.areLockedArcsInPlace() );
+        }
+    }
+}
+
+
+/// Each arc has a virtual via at each end: the walk must take all of them for one obstacle
+BOOST_AUTO_TEST_CASE( APushedTrackGoesRoundTwoLockedArcs )
+{
+    for( double y : { 19.8, 20.2 } )
+    {
+        BOOST_TEST_CONTEXT( "dragged to y = " << y )
+        {
+            SHOVE_INTO_ARC_FIXTURE fixture( true, PNS::RM_Shove, true );
+            BOOST_REQUIRE_EQUAL( fixture.violations(), 0 );
+
+            BOOST_CHECK( fixture.dragTo( y ) );
             BOOST_CHECK_EQUAL( fixture.violations(), 0 );
             BOOST_CHECK( fixture.areLockedArcsInPlace() );
         }
