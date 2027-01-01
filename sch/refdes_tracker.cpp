@@ -33,6 +33,22 @@ REFDES_TRACKER::REFDES_TRACKER( bool aThreadSafe ) :
 {
 }
 
+std::shared_ptr<REFDES_TRACKER> REFDES_TRACKER::Clone() const
+{
+    std::unique_lock<std::mutex> lock;
+
+    if( m_threadSafe )
+        lock = std::unique_lock<std::mutex>( m_mutex );
+
+    std::shared_ptr<REFDES_TRACKER> copy = std::make_shared<REFDES_TRACKER>( m_threadSafe );
+
+    copy->m_reuseRefDes = m_reuseRefDes;
+    copy->m_allRefDes = m_allRefDes;
+    copy->m_prefixData = m_prefixData;
+    return copy;
+}
+
+
 bool REFDES_TRACKER::Insert( const std::string& aRefDes )
 {
     std::unique_lock<std::mutex> lock;

@@ -19,6 +19,7 @@
 
 #pragma once
 
+#include <memory>
 #include <unordered_map>
 #include <unordered_set>
 #include <string>
@@ -48,6 +49,9 @@ public:
      * @param aThreadSafe if true, enables mutex locking for thread-safe operation
      */
     explicit REFDES_TRACKER( bool aThreadSafe = false );
+
+    /// A tracker of its own with the same numbers, for a trial which must not use any up
+    std::shared_ptr<REFDES_TRACKER> Clone() const;
 
     /**
      * Insert a reference designator into the tracker.

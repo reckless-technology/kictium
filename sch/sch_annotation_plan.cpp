@@ -22,11 +22,13 @@
 #include <algorithm>
 #include <map>
 
+#include <refdes_tracker.h>
 #include <refdes_utils.h>
 #include <sch_screen.h>
 #include <sch_sheet_path.h>
 #include <sch_symbol.h>
 #include <schematic.h>
+#include <schematic_settings.h>
 #include <string_utils.h>
 
 #include <wx/filename.h>
@@ -320,10 +322,19 @@ std::vector<SCH_ANNOTATION_CHANGE> PlanAnnotation( SCHEMATIC& aSchematic, const 
     references.SetPackageCompletion( aOptions.m_packageCompletion );
     references.SetSheetStartIndexes( aOptions.m_sheetStartIndexes );
 
+    // A proposal uses up no number: annotation works on a copy of the project's tracker, and what is accepted is
+    // recorded when it is applied (#1364)
+    std::shared_ptr<REFDES_TRACKER> tracker = aSchematic.Settings().m_refDesTracker;
+
+    if( tracker )
+        aSchematic.Settings().m_refDesTracker = tracker->Clone();
+
     // The scope only decides whether the symbols outside the list count as taken, which they do when some are left out
     AnnotateReferences( references, std::move( lockedUnits ), aSchematic,
                         leftAlone.empty() ? ANNOTATE_ALL : ANNOTATE_CURRENT_SHEET, aOptions.m_order,
                         aOptions.m_numbering, std::max( 0, aOptions.m_startIndex - 1 ), false );
+
+    aSchematic.Settings().m_refDesTracker = tracker;
 
     // What annotation left on each symbol is the proposal
     std::vector<SCH_ANNOTATION_CHANGE> proposals;
@@ -547,6 +558,9 @@ int ApplyAnnotationChanges( SCHEMATIC& aSchematic, const std::vector<SCH_ANNOTAT
         else
         {
             symbol->SetRef( &path, change.m_proposedBaseReference );
+
+            if( const std::shared_ptr<REFDES_TRACKER>& tracker = aSchematic.Settings().m_refDesTracker )
+                tracker->Insert( change.m_proposedBaseReference.ToStdString() );
 
             if( change.m_proposedUnit > 0 )
             {
