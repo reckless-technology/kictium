@@ -444,6 +444,32 @@ void PAD::Serialize( google::protobuf::Any& aContainer ) const
 }
 
 
+void PAD::takeOneMarginForBothSides()
+{
+    const LSET& layers = m_padStack.LayerSet();
+
+    // The side the copper is on, or for a pad without copper the side its openings are on; the front for a through pad
+    const bool isBackPad =
+            !layers[F_Cu]
+            && ( layers[B_Cu] || ( !layers[F_Mask] && !layers[F_Paste] && ( layers[B_Mask] || layers[B_Paste] ) ) );
+
+    PADSTACK::MASK_LAYER_PROPS& preferred = isBackPad ? m_padStack.BackOuterLayers() : m_padStack.FrontOuterLayers();
+    PADSTACK::MASK_LAYER_PROPS& other = isBackPad ? m_padStack.FrontOuterLayers() : m_padStack.BackOuterLayers();
+
+    auto takeOne = [&]( auto PADSTACK::MASK_LAYER_PROPS::* aMargin )
+    {
+        const auto margin = preferred.*aMargin ? preferred.*aMargin : other.*aMargin;
+
+        preferred.*aMargin = margin;
+        other.*aMargin = margin;
+    };
+
+    takeOne( &PADSTACK::MASK_LAYER_PROPS::solder_mask_margin );
+    takeOne( &PADSTACK::MASK_LAYER_PROPS::solder_paste_margin );
+    takeOne( &PADSTACK::MASK_LAYER_PROPS::solder_paste_margin_ratio );
+}
+
+
 bool PAD::Deserialize( const google::protobuf::Any& aContainer )
 {
     kiapi::board::types::Pad pad;
@@ -468,6 +494,7 @@ bool PAD::Deserialize( const google::protobuf::Any& aContainer )
         wxFAIL_MSG( wxT( "Failed to pack PADSTACK" ) );
 
     m_padStack.Deserialize( padStackWrapper );
+    takeOneMarginForBothSides();
     SetOrientation( m_padStack.GetOrientation() );
 
     SetLayer( m_padStack.StartLayer() );

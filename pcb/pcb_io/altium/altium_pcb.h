@@ -272,6 +272,9 @@ private:
     void ParseVias6Data( const ALTIUM_PCB_COMPOUND_FILE& aAltiumPcbFile, const CFB::COMPOUND_FILE_ENTRY* aEntry );
     void ConvertVias6ToBoardItem( const AVIA6& aElem );
     PAD* ConvertVias6ToFootprintItem( FOOTPRINT* aFootprint, const AVIA6& aElem );
+    /// Say once how many pads had a solder mask expansion of their own for each side
+    void HelperReportTwoSidedMaskPads();
+
     void ParseTracks6Data( const ALTIUM_PCB_COMPOUND_FILE& aAltiumPcbFile, const CFB::COMPOUND_FILE_ENTRY* aEntry );
     void ConvertTracks6ToBoardItem( const ATRACK6& aElem, const int aPrimitiveIndex );
     void ConvertTracks6ToFootprintItem( FOOTPRINT* aFootprint, const ATRACK6& aElem, const int aPrimitiveIndex,
@@ -504,9 +507,12 @@ private:
     std::vector<PCB_DIM_RADIAL*> m_radialDimensions;
 
     // The outline waits for every board cutout, since a cutout can run over the board edge
-    SHAPE_LINE_CHAIN                     m_boardOutline;
-    std::vector<SHAPE_LINE_CHAIN>        m_boardCutouts;
-    int                                  m_outlineJogCount = 0;
+    SHAPE_LINE_CHAIN              m_boardOutline;
+    std::vector<SHAPE_LINE_CHAIN> m_boardCutouts;
+    int                           m_outlineJogCount = 0;
+
+    /// Pads made from vias whose two sides had different solder mask expansions
+    int                                  m_twoSidedMaskPadCount = 0;
     int                                  m_outlineJogLargest = 0;
     std::map<uint32_t, wxString>         m_unicodeStrings;
     std::vector<int>                     m_altiumToKicadNetcodes;

@@ -1147,6 +1147,7 @@ void ALTIUM_PCB::Parse( const ALTIUM_PCB_COMPOUND_FILE&              altiumPcbFi
     bds.SetGridOrigin( bds.GetGridOrigin() + movementVector );
 
     HelperConvertDesignRules();
+    HelperReportTwoSidedMaskPads();
 
     m_board->m_LegacyDesignSettingsLoaded = true;
     m_board->SetModified();
@@ -1702,6 +1703,8 @@ std::unique_ptr<FOOTPRINT> ALTIUM_PCB::ParseFootprint( ALTIUM_PCB_COMPOUND_FILE&
 
     if( parser.GetRemainingBytes() != 0 )
         THROW_IO_ERRORF( wxT( "%s stream is not fully parsed" ), FormatPath( streamName ) );
+
+    HelperReportTwoSidedMaskPads();
 
     return footprint;
 }
@@ -5354,8 +5357,13 @@ PAD* ALTIUM_PCB::ConvertVias6ToFootprintItem( FOOTPRINT* aFootprint, const AVIA6
 
     if( aElem.soldermask_expansion_manual )
     {
-        pad->Padstack().FrontOuterLayers().solder_mask_margin = aElem.soldermask_expansion_front;
-        pad->Padstack().BackOuterLayers().solder_mask_margin = aElem.soldermask_expansion_back;
+        // A pad has one margin for both sides, and this one is a through pad, so the front's is taken.  Where the
+        // front is tented and the back is not, the front's opens nothing and the back's is the one that counts
+        if( aElem.soldermask_expansion_front != aElem.soldermask_expansion_back )
+            m_twoSidedMaskPadCount++;
+
+        pad->SetLocalSolderMaskMargin( tentTop && !tentBottom ? aElem.soldermask_expansion_back
+                                                              : aElem.soldermask_expansion_front );
     }
 
     PAD* added = pad.release();
@@ -6080,6 +6088,21 @@ void ALTIUM_PCB::HelperParsePad6NonCopper( const APAD6& aElem, PCB_LAYER_ID aLay
 
         break;
     }
+}
+
+
+void ALTIUM_PCB::HelperReportTwoSidedMaskPads()
+{
+    if( m_twoSidedMaskPadCount > 0 && m_reporter )
+    {
+        m_reporter->Report( wxString::Format( _( "Pads with a different solder mask expansion on each side: %d.  A "
+                                                 "pad has one value for both: the front's was taken, or the back's "
+                                                 "where only the back opens in the mask." ),
+                                              m_twoSidedMaskPadCount ),
+                            RPT_SEVERITY_WARNING );
+    }
+
+    m_twoSidedMaskPadCount = 0;
 }
 
 
