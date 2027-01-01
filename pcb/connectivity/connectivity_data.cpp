@@ -24,10 +24,12 @@
 #endif
 
 #include <algorithm>
+#include <exception>
 #include <future>
 #include <initializer_list>
 
 #include <connectivity/connectivity_data.h>
+#include <connectivity/connectivity_task_wait.h>
 #include <connectivity/connectivity_algo.h>
 #include <properties/property.h>
 #include <connectivity/from_to_cache.h>
@@ -45,6 +47,8 @@
 #include <trigo.h>
 #include <drc/drc_rtree.h>
 #include <properties/property_mgr.h>
+#include <wx/intl.h>
+#include <wx/log.h>
 
 CONNECTIVITY_DATA::CONNECTIVITY_DATA() :
         m_skipRatsnestUpdate( false )
@@ -117,7 +121,18 @@ bool CONNECTIVITY_DATA::Build( BOARD* aBoard, PROGRESS_REPORTER* aReporter )
     m_nets.clear();
 
     m_connAlgo.reset( new CN_CONNECTIVITY_ALGO( this ) );
-    m_connAlgo->Build( aBoard, aReporter );
+
+    // The algorithm throws once it has added all that it could, so finish with that before passing the failure on
+    std::exception_ptr failure;
+
+    try
+    {
+        m_connAlgo->Build( aBoard, aReporter );
+    }
+    catch( ... )
+    {
+        failure = std::current_exception();
+    }
 
     m_netSettings = aBoard->GetDesignSettings().m_NetSettings;
 
@@ -136,6 +151,9 @@ bool CONNECTIVITY_DATA::Build( BOARD* aBoard, PROGRESS_REPORTER* aReporter )
         aReporter->SetCurrentProgress( 1.0 );
         aReporter->KeepRefreshing( false );
     }
+
+    if( failure )
+        std::rethrow_exception( failure );
 
     return true;
 }
@@ -198,14 +216,14 @@ void CONNECTIVITY_DATA::updateRatsnest()
                                    {
                                        dirty_nets[ii]->UpdateNet();
                                    } );
-    results.wait();
+    WaitForConnectivityTasks( results );
 
     auto results2 = tp.submit_loop( 0, dirty_nets.size(),
                                     [&]( const int ii )
                                     {
                                         dirty_nets[ii]->OptimizeRNEdges();
                                     } );
-    results2.wait();
+    WaitForConnectivityTasks( results2 );
 
 #ifdef PROFILE
     rnUpdate.Show();
@@ -372,7 +390,21 @@ void CONNECTIVITY_DATA::ComputeLocalRatsnest( const std::vector<BOARD_ITEM*>& aI
                                    {
                                        update_lambda( ii );
                                    } );
-    results.wait();
+
+    try
+    {
+        WaitForConnectivityTasks( results );
+    }
+    catch( const std::exception& e )
+    {
+        // This runs at every move of a drag, so it says so once and shows no lines rather than some of them
+        if( !m_isLocalRatsnestFailureReported )
+            wxLogError( _( "The ratsnest of the moving items could not be worked out: %s" ), e.what() );
+
+        m_isLocalRatsnestFailureReported = true;
+        m_dynamicRatsnest.clear();
+        return;
+    }
 
     // This gets the ratsnest for internal connections in the moving set
     const std::vector<CN_EDGE>& edges = GetRatsnestForItems( aItems );
@@ -398,6 +430,8 @@ void CONNECTIVITY_DATA::ComputeLocalRatsnest( const std::vector<BOARD_ITEM*>& aI
 
 void CONNECTIVITY_DATA::ClearLocalRatsnest()
 {
+    m_isLocalRatsnestFailureReported = false;
+
     m_connAlgo->ForEachAnchor(
             []( CN_ANCHOR& anchor )
             {

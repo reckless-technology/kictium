@@ -48,12 +48,37 @@
 #include <pcb_board_outline.h>
 #include <pcb_drill_map.h>
 #include <pcb_base_frame.h>
+#include <wx/log.h>
 #include <pcbnew_settings.h>
 
 #include <functional>
 #include <unordered_set>
 #include <project/project_file.h>
 using namespace std::placeholders;
+
+
+/**
+ * Recalculate the ratsnest, and say so where a task of it threw.  The edit is made by then, so the commit goes on to
+ * record it: what was not searched stays marked and is searched at the next recalculation.
+ */
+static void recalculateRatsnest( CONNECTIVITY_DATA& aConnectivity, BOARD_COMMIT* aCommit, TOOLS_HOLDER* aToolHolder )
+{
+    try
+    {
+        aConnectivity.RecalculateRatsnest( aCommit );
+    }
+    catch( const std::exception& e )
+    {
+        wxString message = wxString::Format( _( "The connections could not be worked out, so nets and the ratsnest "
+                                                "may be incomplete: %s" ),
+                                             e.what() );
+
+        if( PCB_BASE_FRAME* frame = dynamic_cast<PCB_BASE_FRAME*>( aToolHolder ) )
+            frame->ShowInfoBarError( message );
+        else
+            wxLogError( wxS( "%s" ), message );
+    }
+}
 
 
 // A no-geometry board item (net metadata or a geometric constraint) is never pushed into the
@@ -828,7 +853,7 @@ void BOARD_COMMIT::Push( const wxString& aMessage, int aCommitFlags )
         }
         else
         {
-            connectivity->RecalculateRatsnest( this );
+            recalculateRatsnest( *connectivity, this, m_toolMgr->GetToolHolder() );
             board->UpdateRatsnestExclusions();
             connectivity->ClearLocalRatsnest();
 
@@ -877,7 +902,7 @@ void BOARD_COMMIT::Push( const wxString& aMessage, int aCommitFlags )
             teardropMgr.UpdateTeardrops( *this, &staleTeardropPadsAndVias, &staleTeardropTracks );
 
             // UpdateTeardrops() can modify the ratsnest data. So rebuild this ratsnest data
-            connectivity->RecalculateRatsnest( this );
+            recalculateRatsnest( *connectivity, this, m_toolMgr->GetToolHolder() );
         }
 
         // Log undo items for any connectivity or teardrop changes
@@ -1219,7 +1244,7 @@ void BOARD_COMMIT::RevertToCheckpoint( int aCheckpoint )
 
     if( m_isBoardEditor )
     {
-        connectivity->RecalculateRatsnest();
+        recalculateRatsnest( *connectivity, nullptr, m_toolMgr->GetToolHolder() );
         board->UpdateRatsnestExclusions();
         board->OnRatsnestChanged();
     }

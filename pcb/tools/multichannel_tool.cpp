@@ -4116,7 +4116,21 @@ bool MULTICHANNEL_TOOL::resolveConnectionTopology( RULE_AREA* aRefArea, RULE_ARE
     std::vector<TMATCH::TOPOLOGY_MISMATCH_REASON> mismatchReasons;
 
     PROF_TIMER timerIso;
-    bool status = cgRef->FindIsomorphism( cgTarget.get(), aMatches.m_matchingComponents, mismatchReasons, aParams );
+    bool       status = false;
+
+    try
+    {
+        status = cgRef->FindIsomorphism( cgTarget.get(), aMatches.m_matchingComponents, mismatchReasons, aParams );
+    }
+    catch( const std::exception& e )
+    {
+        aMatches.m_isOk = false;
+        aMatches.m_errorMsg = wxString::Format( _( "The channels could not be compared: %s" ), e.what() );
+        aMatches.m_matchingComponents.clear();
+        aMatches.m_mismatchReasons.clear();
+        return false;
+    }
+
     timerIso.Stop();
 
     wxLogTrace( traceMultichannelTool, wxT( "FindIsomorphism: %s, result=%d" ), timerIso.to_string(), status ? 1 : 0 );
