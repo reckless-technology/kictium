@@ -101,6 +101,8 @@ bool NETLIST_EXPORTER_SPICE::DoWriteNetlist( const wxString& aSimCommand, unsign
 
     bool result = ReadSchematicAndLibraries( aSimOptions, aReporter );
 
+    checkSimCommand( aSimCommand, aReporter );
+
     WriteHead( aFormatter, aSimOptions );
 
     writeIncludes( aFormatter, aSimOptions );
@@ -405,15 +407,37 @@ void NETLIST_EXPORTER_SPICE::nameNodes( REPORTER& aReporter )
     }
 
     const std::vector<wxString> nets( m_nets.begin(), m_nets.end() );
-    std::set<wxString>          ambiguous;
+
+    m_ambiguousSpellings.clear();
 
     for( const wxString& directive : m_directives )
-        SIM_SIGNAL::EncodeDirectiveReferences( directive, nets, &ambiguous );
+        SIM_SIGNAL::EncodeDirectiveReferences( directive, nets, &m_ambiguousSpellings );
 
-    for( const wxString& spelling : ambiguous )
+    for( const wxString& spelling : m_ambiguousSpellings )
     {
         wxString message = _( "A directive names the net '%s'.  Several nets have that name apart from case, and none "
                               "as written." );
+        message.Replace( wxS( "%s" ), spelling );
+        aReporter.Report( message, RPT_SEVERITY_WARNING );
+    }
+}
+
+
+void NETLIST_EXPORTER_SPICE::checkSimCommand( const wxString& aSimCommand, REPORTER& aReporter ) const
+{
+    const std::vector<wxString> nets( m_nets.begin(), m_nets.end() );
+    std::set<wxString>          ambiguous;
+
+    SIM_SIGNAL::EncodeDirectiveReferences( aSimCommand, nets, &ambiguous );
+
+    for( const wxString& spelling : ambiguous )
+    {
+        // A directive's has been reported
+        if( m_ambiguousSpellings.contains( spelling ) )
+            continue;
+
+        wxString message = _( "The simulation command names the net '%s'.  Several nets have that name apart from "
+                              "case, and none as written." );
         message.Replace( wxS( "%s" ), spelling );
         aReporter.Report( message, RPT_SEVERITY_WARNING );
     }

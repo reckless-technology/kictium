@@ -1191,6 +1191,23 @@ BOOST_AUTO_TEST_CASE( SimulationCommandNamesNets )
 }
 
 
+// The command in the simulator's tab is warned about as a directive is (#1335).  The nets are "/Ab" and "/aB".
+BOOST_AUTO_TEST_CASE( AmbiguousSpellingInCommand )
+{
+    LOCALE_IO dummy;
+
+    LoadSchematic( SchematicQAPath( wxS( "case_names" ) ) );
+
+    SPICE_CIRCUIT_MODEL model( m_schematic.get(), nullptr );
+    WX_STRING_REPORTER  reporter;
+    STRING_FORMATTER    formatter;
+
+    BOOST_REQUIRE( model.GetNetlist( wxS( ".tf v(/AB) V1" ), 0, &formatter, reporter ) );
+
+    BOOST_CHECK_MESSAGE( reporter.GetMessages().Contains( wxS( "'/AB'" ) ), reporter.GetMessages() );
+}
+
+
 BOOST_AUTO_TEST_CASE( LibraryModelBeyondAscii )
 {
     LOCALE_IO         dummy;

@@ -152,7 +152,10 @@ protected:
     void nameNodes( REPORTER& aReporter );
 
     /// Number apart the nets which ConvertToSpiceMarkup() has given one name, as it does "a b" and "a_b"
-    void         separateNets();
+    void separateNets();
+
+    /// Warn of a net which the command of the simulator's tab may not mean, as of one a directive names
+    void         checkSimCommand( const wxString& aSimCommand, REPORTER& aReporter ) const;
     virtual void WriteDirectives( const wxString& aSimCommand, unsigned aSimOptions, OUTPUTFORMATTER& candidate ) const;
 
     virtual wxString GenerateItemPinNetName( const wxString& aNetName, int& aNcCounter ) const;
@@ -227,7 +230,8 @@ private:
     std::vector<wxString>        m_directives;  ///< Spice directives found in the schematic sheet
     std::set<wxString>           m_rawIncludes; ///< include directives found in symbols
     std::set<wxString>           m_nets;
-    std::map<wxString, wxString> m_netNames; ///< see GetNetNames()
+    std::map<wxString, wxString> m_netNames;           ///< see GetNetNames()
+    std::set<wxString>           m_ambiguousSpellings; ///< of the directives
 
     /// Items representing schematic symbols in Spice world.
     std::list<SPICE_ITEM> m_items;
