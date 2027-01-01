@@ -138,8 +138,11 @@ private:
      * asks this before it writes anything.
      *
      * @param aNames are the names in the job's own settings.
+     * @param aIsEachWritten is set where every variant named is written.  Any other job is refused when it names
+     *                       several.
      */
-    bool checkJobVariants( const BOARD& aBoard, const JOB& aJob, std::vector<wxString> aNames );
+    bool checkJobVariants( const BOARD& aBoard, const JOB& aJob, std::vector<wxString> aNames,
+                           bool aIsEachWritten = false );
 
     std::unique_ptr<BOARD>        m_cliBoard;
     std::unique_ptr<TOOL_MANAGER> m_toolManager;

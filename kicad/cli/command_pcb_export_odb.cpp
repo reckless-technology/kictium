@@ -62,7 +62,7 @@ CLI::PCB_EXPORT_ODB_COMMAND::PCB_EXPORT_ODB_COMMAND() :
             .help( std::string( "ODB++ product model name" ) )
             .metavar( "NAME" );
 
-    addVariantsArg( false );
+    addVariantsArg( VARIANT_OUTPUT::PACKAGED );
 }
 
 

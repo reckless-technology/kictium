@@ -661,7 +661,8 @@ static std::vector<wxString> schematicVariantNames( const BOARD& aBoard )
 }
 
 
-bool PCBNEW_JOBS_HANDLER::checkJobVariants( const BOARD& aBoard, const JOB& aJob, std::vector<wxString> aNames )
+bool PCBNEW_JOBS_HANDLER::checkJobVariants( const BOARD& aBoard, const JOB& aJob, std::vector<wxString> aNames,
+                                            bool aIsEachWritten )
 {
     aNames.insert( aNames.end(), aJob.GetNamedVariants().begin(), aJob.GetNamedVariants().end() );
 
@@ -676,6 +677,12 @@ bool PCBNEW_JOBS_HANDLER::checkJobVariants( const BOARD& aBoard, const JOB& aJob
             message << wxS( " " ) << _( "The schematic has it: update the board from the schematic." );
 
         m_reporter->Report( message + wxS( "\n" ), RPT_SEVERITY_ERROR );
+        return false;
+    }
+
+    if( !aIsEachWritten && HasSeveralVariants( aNames ) )
+    {
+        m_reporter->Report( SeveralVariantsMessage() + wxS( "\n" ), RPT_SEVERITY_ERROR );
         return false;
     }
 
@@ -853,7 +860,10 @@ int PCBNEW_JOBS_HANDLER::JobExportBom( JOB* aJob )
     if( !board )
         return CLI::EXIT_CODES::ERR_INVALID_INPUT_FILE;
 
-    if( !checkJobVariants( *board, *aBomJob, aBomJob->m_variantNames ) )
+    // A parts list is written for each variant only where the output name tells their files apart
+    const bool isEachWritten = aBomJob->GetConfiguredOutputPath().Contains( wxS( "${VARIANT}" ) );
+
+    if( !checkJobVariants( *board, *aBomJob, aBomJob->m_variantNames, isEachWritten ) )
         return CLI::EXIT_CODES::ERR_ARGS;
 
     aJob->SetTitleBlock( board->GetTitleBlock() );
@@ -1347,7 +1357,10 @@ int PCBNEW_JOBS_HANDLER::JobExportRender( JOB* aJob )
     if( !brd )
         return CLI::EXIT_CODES::ERR_INVALID_INPUT_FILE;
 
-    if( !checkJobVariants( *brd, *aRenderJob, { aRenderJob->m_variant } ) )
+    // The command line runs a render for each variant it was given, whose files ${VARIANT} must tell apart
+    const bool isEachWritten = aRenderJob->GetConfiguredOutputPath().Contains( wxS( "${VARIANT}" ) );
+
+    if( !checkJobVariants( *brd, *aRenderJob, { aRenderJob->m_variant }, isEachWritten ) )
         return CLI::EXIT_CODES::ERR_ARGS;
 
     SCOPED_BOARD_VARIANT variantScope( *brd );
@@ -1375,6 +1388,7 @@ int PCBNEW_JOBS_HANDLER::JobExportRender( JOB* aJob )
     }
 
     wxString outPath = resolveJobOutputPath( aJob, brd );
+    outPath = ExpandVariantOutputPath( outPath, GetVariantFileToken( aRenderJob->m_variant ) );
 
     if( !PATHS::EnsurePathExists( outPath, true ) )
     {
@@ -3737,7 +3751,7 @@ int PCBNEW_JOBS_HANDLER::JobExportOdb( JOB* aJob )
     if( !brd )
         return CLI::EXIT_CODES::ERR_INVALID_INPUT_FILE;
 
-    if( !checkJobVariants( *brd, *job, job->m_variantNames ) )
+    if( !checkJobVariants( *brd, *job, job->m_variantNames, true ) )
         return CLI::EXIT_CODES::ERR_ARGS;
 
     if( job->GetConfiguredOutputPath().IsEmpty() )

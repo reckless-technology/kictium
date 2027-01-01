@@ -2222,6 +2222,29 @@ wxString UnknownVariantMessage( const wxString& aName, std::vector<wxString> aDe
 }
 
 
+bool HasSeveralVariants( const std::vector<wxString>& aNames )
+{
+    auto baseAsEmpty = []( const wxString& aName )
+    {
+        return aName.CmpNoCase( GetDefaultVariantName() ) == 0 ? wxString() : aName;
+    };
+
+    for( const wxString& name : aNames )
+    {
+        if( baseAsEmpty( name ).CmpNoCase( baseAsEmpty( aNames.front() ) ) != 0 )
+            return true;
+    }
+
+    return false;
+}
+
+
+wxString SeveralVariantsMessage()
+{
+    return _( "This export writes one variant a run: give one variant, and run it again for each of the others." );
+}
+
+
 int SortVariantNames( const wxString& aLhs, const wxString& aRhs )
 {
     if( ( aLhs == defaultVariantName ) && ( aRhs != defaultVariantName ) )

@@ -36,7 +36,7 @@ CLI::COMMAND::COMMAND( const std::string& aName ) :
         m_hasDrawingSheetArg( false ),
         m_hasDefineArg( false ),
         m_hasVariantArg( false ),
-        m_variantsRequireOutputToken( true )
+        m_variantOutput( VARIANT_OUTPUT::ONE )
 
 {
     m_argParser.add_argument( ARG_HELP_SHORT, ARG_HELP ).help( UTF8STDSTR( ARG_HELP_DESC ) ).flag().nargs( 0 );
@@ -103,7 +103,8 @@ int CLI::COMMAND::Perform( KIWAY& aKiway )
         for( const std::string& name : variantNames )
             m_argVariantNames.push_back( From_UTF8( name ) );
 
-        if( m_variantsRequireOutputToken && m_argVariantNames.size() > 1 && m_hasOutputArg && !m_argOutput.IsEmpty() )
+        if( m_variantOutput == VARIANT_OUTPUT::FILE_EACH && m_argVariantNames.size() > 1 && m_hasOutputArg
+            && !m_argOutput.IsEmpty() )
         {
             if( !m_argOutput.Contains( wxS( "${VARIANT}" ) ) )
             {
@@ -217,17 +218,24 @@ void CLI::COMMAND::addDefineArg()
 }
 
 
-void CLI::COMMAND::addVariantsArg( bool aRequireOutputToken )
+void CLI::COMMAND::addVariantsArg( VARIANT_OUTPUT aOutput )
 {
     m_hasVariantArg = true;
-    m_variantsRequireOutputToken = aRequireOutputToken;
+    m_variantOutput = aOutput;
+
+    wxString help = _( "The variant name(s) to output, can be used multiple times to specify multiple variants.\n"
+                       "When specifying multiple variants, use ${VARIANT} in the output path to generate separate "
+                       "files for each variant.\n"
+                       "When no --variant argument is provided, the default variant is output." );
+
+    if( aOutput == VARIANT_OUTPUT::ONE )
+    {
+        help = _( "The variant to output.  One variant is written a run.\n"
+                  "When no --variant argument is provided, the default variant is output." );
+    }
 
     m_argParser.add_argument( ARG_VARIANT )
             .default_value( std::vector<std::string>() )
             .append()
-            .help( UTF8STDSTR( _( "The variant name(s) to output, can be used multiple times to specify "
-                                  "multiple variants.\n"
-                                  "When specifying multiple variants, use ${VARIANT} in the output path to "
-                                  "generate separate files for each variant.\n"
-                                  "When no --variant argument is provided, the default variant is output." ) ) );
+            .help( UTF8STDSTR( help ) );
 }

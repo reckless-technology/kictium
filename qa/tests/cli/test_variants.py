@@ -225,3 +225,110 @@ def test_jobset_jobs_refuse_unknown_variant(tmp_path):
     assert text.count(f"has no variant named '{UNKNOWN}'") == len(jobs), text
     written = [path for path in (work / "output").rglob("*") if path.is_file()]
     assert not written, written
+
+
+SEVERAL = "This export writes one variant a run"
+
+# The commands which write a file for each variant, or put them all in one package
+WRITE_EVERY_VARIANT = {"bom", "render", "odb"}
+
+
+def _assert_refused_several(result):
+    text, exitcode, written = result
+    assert exitcode > 0, text
+    assert SEVERAL in text, text
+    assert not written, written
+
+
+def _token_name(output):
+    stem, dot, suffix = output.partition(".")
+    return stem.rstrip("/") + "-${VARIANT}" + dot + suffix + ("/" if output.endswith("/") else "")
+
+
+@pytest.mark.parametrize("name", [name for name in BOARD_JOBS if name not in WRITE_EVERY_VARIANT | {"downgrade"}])
+def test_board_job_refuses_several_variants(tmp_path, name):
+    command, output = BOARD_JOBS[name]
+
+    for output_name in (output, _token_name(output)):
+        _assert_refused_several(_run(tmp_path, BOTH, command, output_name, ".kicad_pcb", ["Variant1", "Variant2"]))
+
+
+@pytest.mark.parametrize("name", [name for name in SCHEMATIC_JOBS if name not in ("bom", "downgrade")])
+def test_schematic_job_refuses_several_variants(tmp_path, name):
+    command, output = SCHEMATIC_JOBS[name]
+
+    for output_name in (output, _token_name(output)):
+        _assert_refused_several(_run(tmp_path, SCHEMATIC_ONLY, command, output_name, ".kicad_sch",
+                                     ["Variant 1", "Variant2"]))
+
+
+def test_one_variant_named_twice(tmp_path):
+    command, output = SCHEMATIC_JOBS["netlist"]
+    text, exitcode, written = _run(tmp_path, SCHEMATIC_ONLY, command, output, ".kicad_sch",
+                                   ["Variant 1", "VARIANT 1"])
+    assert exitcode == 0 and written, text
+
+
+@pytest.mark.parametrize("design, jobs, extension, variants", [
+    (BOTH, BOARD_JOBS, ".kicad_pcb", ["Variant1", "Variant2"]),
+    (SCHEMATIC_ONLY, SCHEMATIC_JOBS, ".kicad_sch", ["Variant 1", "Variant2"]),
+])
+def test_parts_list_for_each_variant(tmp_path, design, jobs, extension, variants):
+    command, output = jobs["bom"]
+    text, exitcode, written = _run(tmp_path, design, command, _token_name(output), extension, variants)
+    assert exitcode == 0 and len(written) == 2, text
+
+
+@pytest.mark.parametrize("design, command, extension, variants", [
+    (BOTH, ["pcb", "export", "bom"], ".kicad_pcb", ["Variant1", "Variant2"]),
+    (SCHEMATIC_ONLY, ["sch", "export", "bom"], ".kicad_sch", ["Variant 1", "Variant2"]),
+])
+def test_parts_list_without_an_output_name_refuses_several_variants(tmp_path, design, command, extension, variants):
+    source, project, _ = design
+    work = tmp_path / "project"
+    shutil.copytree(source, work)
+    before = set(work.rglob("*"))
+
+    arguments = [utils.kicad_cli(), *command]
+
+    for variant in variants:
+        arguments += ["--variant", variant]
+
+    stdout, stderr, exitcode = utils.run_and_capture(arguments + [str(work / (project + extension))], cwd=work)
+    assert exitcode > 0 and SEVERAL in stdout + stderr, stdout + stderr
+    assert not {path for path in set(work.rglob("*")) - before if path.suffix == ".csv"}
+
+
+def test_render_writes_each_variant(tmp_path):
+    command, output = BOARD_JOBS["render"]
+    text, exitcode, written = _run(tmp_path, BOTH, command, _token_name(output), ".kicad_pcb",
+                                   ["Variant1", "Variant2"])
+    assert exitcode == 0 and len(written) == 2, text
+
+
+def test_jobset_jobs_refuse_several_variants(tmp_path):
+    source, project, _ = BOTH
+    work = tmp_path / "project"
+    shutil.copytree(source, work)
+
+    names = {"variant_names": ["Variant1", "Variant2"]}
+    jobs = ["pcb_export_ipc2581", "pcb_export_bom", "sch_export_netlist", "sch_export_bom", "sch_export_plot_pdf",
+            "sch_export_plot_svg", "sch_export_plot_dxf", "sch_export_plot_ps", "sch_export_plot_png"]
+    jobset = {
+        "meta": {"version": 1},
+        "jobs": [{"id": f"00000000-0000-0000-0000-{number:012d}", "type": job, "description": job, "settings": names}
+                 for number, job in enumerate(jobs, 1)],
+        "outputs": [{"id": "00000000-0000-0000-0001-000000000000", "type": "folder",
+                     "settings": {"output_path": "output/"}}],
+    }
+    jobset_file = work / "several.kicad_jobset"
+    jobset_file.write_text(json.dumps(jobset), encoding="utf-8")
+
+    stdout, stderr, exitcode = utils.run_and_capture(
+        [utils.kicad_cli(), "jobset", "run", "--file", str(jobset_file), str(work / (project + ".kicad_pro"))],
+        cwd=work)
+    text = stdout + stderr
+    assert exitcode > 0, text
+    assert text.count(SEVERAL) == len(jobs), text
+    written = [path for path in (work / "output").rglob("*") if path.is_file()]
+    assert not written, written

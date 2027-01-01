@@ -217,7 +217,7 @@ CLI::PCB_RENDER_COMMAND::PCB_RENDER_COMMAND() :
 {
     addCommonArgs( true, true, IO_TYPE::FILE, IO_TYPE::FILE );
     addDefineArg();
-    addVariantsArg();
+    addVariantsArg( VARIANT_OUTPUT::FILE_EACH );
 
     m_argParser.add_description( UTF8STDSTR( _( "Renders the PCB in 3D view to PNG or JPEG image" ) ) );
 
