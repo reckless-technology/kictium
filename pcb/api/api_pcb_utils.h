@@ -43,6 +43,11 @@ std::unique_ptr<BOARD_ITEM> CreateItemForType( KICAD_T aType, BOARD_ITEM_CONTAIN
 
 std::unique_ptr<BOARD_ITEM> CreateGeneratorForType( const wxString& aGeneratorType, BOARD_ITEM_CONTAINER* aContainer );
 
+/**
+ * @return the type of dimension a Dimension message describes, or PCB_DIMENSION_T if it sets no style.
+ */
+KICAD_T DimensionTypeFromProto( const kiapi::board::types::Dimension& aDimension );
+
 namespace kiapi::board
 {
 
