@@ -1122,10 +1122,7 @@ HANDLER_RESULT<ItemRequestStatus> API_HANDLER_SCH::handleCreateUpdateItemsIntern
         }
     }
 
-    SCH_COMMIT* commit = static_cast<SCH_COMMIT*>( getCurrentCommit( aClientName ) );
-    int         commitCheckpoint = commit->Checkpoint();
-    bool        connectivityChanged = false; // an in-place symbol update invalidated the net graph
-    EDA_ITEM*   container = targetScreen;
+    EDA_ITEM* container = targetScreen;
 
     if( containerResult->has_value() )
     {
@@ -1140,6 +1137,20 @@ HANDLER_RESULT<ItemRequestStatus> API_HANDLER_SCH::handleCreateUpdateItemsIntern
 
         container = containerItem;
     }
+
+    SCH_COMMIT* commit = static_cast<SCH_COMMIT*>( getCurrentCommit( aClientName ) );
+    int         commitCheckpoint = commit->Checkpoint();
+    bool        connectivityChanged = false; // an in-place symbol update invalidated the net graph
+
+    // A request which fails part of the way takes back what it did, and must not leave the client with a commit it
+    // never began
+    auto abandonRequest = [&]()
+    {
+        commit->RevertToCheckpoint( commitCheckpoint );
+
+        if( !m_activeClients.contains( aClientName ) )
+            pushCurrentCommit( aClientName, wxEmptyString );
+    };
 
     for( const google::protobuf::Any& anyItem : aItems )
     {
@@ -1193,6 +1204,7 @@ HANDLER_RESULT<ItemRequestStatus> API_HANDLER_SCH::handleCreateUpdateItemsIntern
                 }
                 else
                 {
+                    abandonRequest();
                     return tl::unexpected( result.error() );
                 }
             }
@@ -1208,7 +1220,7 @@ HANDLER_RESULT<ItemRequestStatus> API_HANDLER_SCH::handleCreateUpdateItemsIntern
 
         if( !unpacked )
         {
-            commit->RevertToCheckpoint( commitCheckpoint );
+            abandonRequest();
 
             e.set_status( ApiStatusCode::AS_BAD_REQUEST );
             e.set_error_message( fmt::format( "could not unpack {} from request", item->GetClass().ToStdString() ) );
@@ -1384,7 +1396,7 @@ HANDLER_RESULT<ItemRequestStatus> API_HANDLER_SCH::handleCreateUpdateItemsIntern
 
         if( aCreate && !item )
         {
-            commit->RevertToCheckpoint( commitCheckpoint );
+            abandonRequest();
 
             e.set_status( ApiStatusCode::AS_BAD_REQUEST );
             e.set_error_message( "could not add the requested item to its parent container" );
