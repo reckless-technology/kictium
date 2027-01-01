@@ -152,6 +152,21 @@ PANEL_FP_PROPERTIES_3D_MODEL::PANEL_FP_PROPERTIES_3D_MODEL( PCB_BASE_EDIT_FRAME*
     updateConfiguredPathChoices();
     KIPLATFORM::UI::EllipsizeChoiceBox( m_configuredPathChoice );
 
+    // Next to "Enable", and only for a footprint with several bodies
+    wxWindow* extrusionBox = m_enableExtrusionCheckbox->GetParent();
+    wxSizer*  enableRow = m_enableExtrusionCheckbox->GetContainingSizer();
+
+    m_bodyLabel = new wxStaticText( extrusionBox, wxID_ANY, _( "Body:" ) );
+    m_bodyChoice = new wxChoice( extrusionBox, wxID_ANY );
+    enableRow->Insert( 1, m_bodyLabel, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, 20 );
+    enableRow->Insert( 2, m_bodyChoice, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, 5 );
+    m_bodyLabel->Hide();
+    m_bodyChoice->Hide();
+    m_bodyChoice->Bind( wxEVT_CHOICE, &PANEL_FP_PROPERTIES_3D_MODEL::onBodySelected, this );
+
+    // It chooses what the other controls show, so it is not an edit to be undone
+    m_parentDialog->ExcludeFromControlUndoRedo( m_bodyChoice );
+
     m_modelsGrid->Bind( wxEVT_GRID_CELL_CHANGING, &PANEL_FP_PROPERTIES_3D_MODEL::on3DModelCellChanging, this );
     Bind( wxEVT_SHOW, &PANEL_FP_PROPERTIES_3D_MODEL::onShowEvent, this );
     Bind( wxEVT_SIZE, &PANEL_FP_PROPERTIES_3D_MODEL::onSize, this );
@@ -205,46 +220,9 @@ bool PANEL_FP_PROPERTIES_3D_MODEL::TransferDataToWindow()
     bool hasExtrusion = m_footprint->HasBody();
     m_enableExtrusionCheckbox->SetValue( hasExtrusion );
 
-    const EXTRUDED_3D_BODY* body = m_footprint->GetBody() ? m_footprint->GetBody()->GetExtruded() : nullptr;
-    m_showExtrusionCheckbox->SetValue( body ? body->m_show : true );
-    m_componentHeightCtrl->SetValue(
-            wxString::Format( wxT( "%.4f" ), body ? pcbIUScale.IUTomm( body->m_height ) : 0.0 ) );
-    m_standoffHeightCtrl->SetValue(
-            wxString::Format( wxT( "%.4f" ), body ? pcbIUScale.IUTomm( body->m_standoff ) : 0.0 ) );
-
-    m_extrusionLayers = { UNDEFINED_LAYER, F_CrtYd, F_Fab, F_SilkS, UNSELECTED_LAYER };
-
-    m_extrusionLayerChoice->Clear();
-    m_extrusionLayerChoice->Append( _( "Auto" ) );
-    m_extrusionLayerChoice->Append( _( "Courtyard layer" ) );
-    m_extrusionLayerChoice->Append( _( "Fabrication layer" ) );
-    m_extrusionLayerChoice->Append( _( "Silkscreen layer" ) );
-    m_extrusionLayerChoice->Append( _( "Pin bounding box" ) );
-
-    PCB_LAYER_ID layer = body ? body->m_layer : UNDEFINED_LAYER;
-    int          selection = 0; // Auto
-
-    for( size_t i = 0; i < m_extrusionLayers.size(); i++ )
-    {
-        if( m_extrusionLayers[i] == layer )
-        {
-            selection = static_cast<int>( i );
-            break;
-        }
-    }
-
-    m_extrusionLayerChoice->SetSelection( selection );
-
-    KIGFX::COLOR4D color = body ? body->m_color : KIGFX::COLOR4D::UNSPECIFIED;
-    m_userSetExtrusionColor = ( color != KIGFX::COLOR4D::UNSPECIFIED );
-
-    if( color == KIGFX::COLOR4D::UNSPECIFIED )
-        color = EXTRUDED_3D_BODY::GetDefaultColor( body ? body->m_material : EXTRUSION_MATERIAL::PLASTIC );
-
-    m_extrusionColorSwatch->SetSwatchColor( color, false );
-
-    m_extrusionMaterialChoice->SetSelection(
-            static_cast<int>( body ? body->m_material : EXTRUSION_MATERIAL::PLASTIC ) );
+    m_selectedBody = 0;
+    buildBodySelector();
+    loadBodyControls( m_footprint->HasBody() ? &m_stagedBodies[0] : nullptr );
 
     updateExtrusionControls();
     updateExtrusionPreview();
@@ -257,6 +235,146 @@ bool PANEL_FP_PROPERTIES_3D_MODEL::TransferDataToWindow()
         GetSizer()->Fit( this );
 
     return true;
+}
+
+
+void PANEL_FP_PROPERTIES_3D_MODEL::buildBodySelector()
+{
+    const auto& bodies = m_footprint->Bodies();
+
+    FOOTPRINT* dummyFp = m_previewPane->GetDummyFootprint();
+
+    m_stagedBodies.clear();
+    m_bodyOutlines.clear();
+    m_previewOutlines.clear();
+    m_bodyChoice->Clear();
+
+    for( size_t i = 0; i < bodies.size(); i++ )
+    {
+        m_stagedBodies.push_back( *bodies[i]->GetExtruded() );
+        m_bodyOutlines.push_back( bodies[i]->GetExtruded()->m_outline );
+        m_previewOutlines.push_back( dummyFp && i < dummyFp->Bodies().size()
+                                             ? dummyFp->Bodies()[i]->GetExtruded()->m_outline
+                                             : SHAPE_POLY_SET() );
+        m_bodyChoice->Append( wxString::Format( wxT( "%zu" ), i + 1 ) );
+    }
+
+    if( !bodies.empty() )
+        m_bodyChoice->SetSelection( static_cast<int>( m_selectedBody ) );
+
+    m_bodyLabel->Show( bodies.size() > 1 );
+    m_bodyChoice->Show( bodies.size() > 1 );
+}
+
+
+void PANEL_FP_PROPERTIES_3D_MODEL::loadBodyControls( const EXTRUDED_3D_BODY* aBody )
+{
+    m_showExtrusionCheckbox->SetValue( aBody ? aBody->m_show : true );
+    m_componentHeightCtrl->ChangeValue(
+            wxString::Format( wxT( "%.4f" ), aBody ? pcbIUScale.IUTomm( aBody->m_height ) : 0.0 ) );
+    m_standoffHeightCtrl->ChangeValue(
+            wxString::Format( wxT( "%.4f" ), aBody ? pcbIUScale.IUTomm( aBody->m_standoff ) : 0.0 ) );
+
+    m_extrusionLayers = { UNDEFINED_LAYER, F_CrtYd, F_Fab, F_SilkS, UNSELECTED_LAYER };
+
+    m_extrusionLayerChoice->Clear();
+    m_extrusionLayerChoice->Append( _( "Auto" ) );
+    m_extrusionLayerChoice->Append( _( "Courtyard layer" ) );
+    m_extrusionLayerChoice->Append( _( "Fabrication layer" ) );
+    m_extrusionLayerChoice->Append( _( "Silkscreen layer" ) );
+    m_extrusionLayerChoice->Append( _( "Pin bounding box" ) );
+
+    // A body with an outline of its own extrudes that whatever its layer; choosing a layer here gives the outline up
+    m_hasOwnOutlineEntry = m_selectedBody < m_bodyOutlines.size() && m_bodyOutlines[m_selectedBody].OutlineCount() > 0;
+
+    PCB_LAYER_ID layer = aBody ? aBody->m_layer : UNDEFINED_LAYER;
+    int          selection = 0; // Auto
+
+    for( size_t i = 0; i < m_extrusionLayers.size(); i++ )
+    {
+        if( m_extrusionLayers[i] == layer )
+        {
+            selection = static_cast<int>( i );
+            break;
+        }
+    }
+
+    if( m_hasOwnOutlineEntry )
+    {
+        m_extrusionLayers.insert( m_extrusionLayers.begin(), layer );
+        m_extrusionLayerChoice->Insert( _( "Own outline" ), 0 );
+        selection = aBody && aBody->HasOwnOutline() ? 0 : selection + 1;
+    }
+
+    m_extrusionLayerChoice->SetSelection( selection );
+
+    KIGFX::COLOR4D color = aBody ? aBody->m_color : KIGFX::COLOR4D::UNSPECIFIED;
+    m_userSetExtrusionColor = ( color != KIGFX::COLOR4D::UNSPECIFIED );
+
+    if( color == KIGFX::COLOR4D::UNSPECIFIED )
+        color = EXTRUDED_3D_BODY::GetDefaultColor( aBody ? aBody->m_material : EXTRUSION_MATERIAL::PLASTIC );
+
+    m_extrusionColorSwatch->SetSwatchColor( color, false );
+
+    m_extrusionMaterialChoice->SetSelection(
+            static_cast<int>( aBody ? aBody->m_material : EXTRUSION_MATERIAL::PLASTIC ) );
+}
+
+
+EXTRUDED_3D_BODY& PANEL_FP_PROPERTIES_3D_MODEL::stagedBody()
+{
+    if( m_selectedBody >= m_stagedBodies.size() )
+        m_stagedBodies.resize( m_selectedBody + 1 );
+
+    return m_stagedBodies[m_selectedBody];
+}
+
+
+PCB_3D_BODY& PANEL_FP_PROPERTIES_3D_MODEL::selectedDummyBody( FOOTPRINT& aDummyFootprint ) const
+{
+    if( m_selectedBody < aDummyFootprint.Bodies().size() )
+        return *aDummyFootprint.Bodies()[m_selectedBody];
+
+    return aDummyFootprint.EnsureBody();
+}
+
+
+void PANEL_FP_PROPERTIES_3D_MODEL::onBodySelected( wxCommandEvent& event )
+{
+    FOOTPRINT* dummyFp = m_previewPane->GetDummyFootprint();
+    const int  selection = m_bodyChoice->GetSelection();
+
+    if( !dummyFp || selection < 0 || static_cast<size_t>( selection ) >= m_stagedBodies.size() )
+        return;
+
+    // Keep what the controls hold for the body being left
+    updateExtrusionPreview();
+
+    m_selectedBody = static_cast<size_t>( selection );
+    loadBodyControls( &m_stagedBodies[m_selectedBody] );
+    updateExtrusionControls();
+
+    // The earlier undo steps of these controls belong to the other body
+    for( wxWindow* control :
+         { static_cast<wxWindow*>( m_showExtrusionCheckbox ), static_cast<wxWindow*>( m_componentHeightCtrl ),
+           static_cast<wxWindow*>( m_standoffHeightCtrl ), static_cast<wxWindow*>( m_extrusionLayerChoice ),
+           static_cast<wxWindow*>( m_extrusionMaterialChoice ) } )
+    {
+        m_parentDialog->ResetControlHistory( control );
+    }
+
+    // So do those of the preview's scale, rotation and offset fields
+    std::function<void( wxWindow* )> resetPreview = [&]( wxWindow* aWindow )
+    {
+        m_parentDialog->ResetControlHistory( aWindow );
+
+        for( wxWindow* child : aWindow->GetChildren() )
+            resetPreview( child );
+    };
+
+    resetPreview( m_previewPane );
+    updateExtrusionPreview();
+    event.Skip();
 }
 
 
@@ -295,6 +413,26 @@ bool PANEL_FP_PROPERTIES_3D_MODEL::Validate()
                           wxOK | wxICON_WARNING, this );
             return false;
         }
+
+        // The bodies not on show: refuse a height the user has since made impossible
+        updateExtrusionPreview();
+
+        for( size_t i = 0; i < m_stagedBodies.size() && i < m_footprint->Bodies().size(); i++ )
+        {
+            const EXTRUDED_3D_BODY& staged = m_stagedBodies[i];
+            const EXTRUDED_3D_BODY& original = *m_footprint->Bodies()[i]->GetExtruded();
+
+            if( i != m_selectedBody
+                && ( staged.m_height != original.m_height || staged.m_standoff != original.m_standoff )
+                && ( staged.m_height <= 0 || std::max( staged.m_standoff, 0 ) >= staged.m_height ) )
+            {
+                wxMessageBox( wxString::Format( _( "Body %zu needs a height greater than zero and greater than its "
+                                                   "standoff height." ),
+                                                i + 1 ),
+                              _( "Extruded 3D Body" ), wxOK | wxICON_WARNING, this );
+                return false;
+            }
+        }
     }
 
     return true;
@@ -305,31 +443,28 @@ bool PANEL_FP_PROPERTIES_3D_MODEL::TransferDataFromWindow()
 {
     if( m_enableExtrusionCheckbox->GetValue() )
     {
-        double compHeight;
-        double standoff;
-
-        (void) readExtrusionHeights( _( "Extruded 3D Body" ), compHeight, standoff );
-
-        int sel = m_extrusionLayerChoice->GetSelection();
-
-        EXTRUDED_3D_BODY& body = *m_footprint->EnsureBody().MutableExtruded();
-        body.m_height = pcbIUScale.mmToIU( compHeight );
-        body.m_standoff = pcbIUScale.mmToIU( standoff );
-        body.m_layer = m_extrusionLayers[sel];
-        body.m_color = m_userSetExtrusionColor ? m_extrusionColorSwatch->GetSwatchColor() : KIGFX::COLOR4D::UNSPECIFIED;
-        body.m_material = static_cast<EXTRUSION_MATERIAL>( m_extrusionMaterialChoice->GetSelection() );
+        // Take in what the controls hold for the selected body
+        updateExtrusionPreview();
 
         FOOTPRINT* dummyFp = m_previewPane->GetDummyFootprint();
 
-        if( dummyFp && dummyFp->HasBody() )
-        {
-            const EXTRUDED_3D_BODY* dummyBody = dummyFp->GetBody()->GetExtruded();
-            body.m_scale = dummyBody->m_scale;
-            body.m_rotation = dummyBody->m_rotation;
-            body.m_offset = dummyBody->m_offset;
-        }
+        m_footprint->EnsureBody();
 
-        body.m_show = m_showExtrusionCheckbox->GetValue();
+        for( size_t i = 0; i < m_footprint->Bodies().size() && i < m_stagedBodies.size(); i++ )
+        {
+            EXTRUDED_3D_BODY& body = *m_footprint->Bodies()[i]->MutableExtruded();
+
+            body = m_stagedBodies[i];
+
+            if( dummyFp && i < dummyFp->Bodies().size() )
+            {
+                const EXTRUDED_3D_BODY& preview = *dummyFp->Bodies()[i]->GetExtruded();
+
+                body.m_scale = preview.m_scale;
+                body.m_rotation = preview.m_rotation;
+                body.m_offset = preview.m_offset;
+            }
+        }
     }
     else
     {
@@ -1058,7 +1193,7 @@ void PANEL_FP_PROPERTIES_3D_MODEL::updateExtrusionControls()
         FOOTPRINT* dummyFp = m_previewPane->GetDummyFootprint();
 
         if( dummyFp )
-            m_previewPane->SetExtrusionTransformMode( &dummyFp->EnsureBody() );
+            m_previewPane->SetExtrusionTransformMode( &selectedDummyBody( *dummyFp ) );
     }
     else
     {
@@ -1104,15 +1239,32 @@ void PANEL_FP_PROPERTIES_3D_MODEL::updateExtrusionPreview()
     m_componentHeightCtrl->GetValue().ToDouble( &compHeight );
     m_standoffHeightCtrl->GetValue().ToDouble( &standoff );
 
-    int sel = m_extrusionLayerChoice->GetSelection();
+    int        sel = m_extrusionLayerChoice->GetSelection();
+    const bool isOwnOutline = m_hasOwnOutlineEntry && sel == 0;
 
-    EXTRUDED_3D_BODY& body = *dummyFp->EnsureBody().MutableExtruded();
-    body.m_height = pcbIUScale.mmToIU( compHeight );
-    body.m_standoff = pcbIUScale.mmToIU( standoff );
-    body.m_layer = m_extrusionLayers[sel];
-    body.m_color = m_userSetExtrusionColor ? m_extrusionColorSwatch->GetSwatchColor() : KIGFX::COLOR4D::UNSPECIFIED;
-    body.m_material = static_cast<EXTRUSION_MATERIAL>( m_extrusionMaterialChoice->GetSelection() );
-    body.m_show = m_enableExtrusionCheckbox->GetValue() && m_showExtrusionCheckbox->GetValue();
+    EXTRUDED_3D_BODY& staged = stagedBody();
+    staged.m_height = pcbIUScale.mmToIU( compHeight );
+    staged.m_standoff = pcbIUScale.mmToIU( standoff );
+    staged.m_layer = m_extrusionLayers[sel];
+    staged.m_color = m_userSetExtrusionColor ? m_extrusionColorSwatch->GetSwatchColor() : KIGFX::COLOR4D::UNSPECIFIED;
+    staged.m_material = static_cast<EXTRUSION_MATERIAL>( m_extrusionMaterialChoice->GetSelection() );
+    staged.m_show = m_showExtrusionCheckbox->GetValue();
+
+    EXTRUDED_3D_BODY& body = *selectedDummyBody( *dummyFp ).MutableExtruded();
+    body.m_height = staged.m_height;
+    body.m_standoff = staged.m_standoff;
+    body.m_layer = staged.m_layer;
+    body.m_color = staged.m_color;
+    body.m_material = staged.m_material;
+    body.m_show = m_enableExtrusionCheckbox->GetValue() && staged.m_show;
+
+    if( m_selectedBody < m_bodyOutlines.size() )
+    {
+        const bool isGivenUp = m_hasOwnOutlineEntry && !isOwnOutline;
+
+        staged.m_outline = isGivenUp ? SHAPE_POLY_SET() : m_bodyOutlines[m_selectedBody];
+        body.m_outline = isGivenUp ? SHAPE_POLY_SET() : m_previewOutlines[m_selectedBody];
+    }
 
     m_previewPane->UpdateDummyFootprint( true );
 }
@@ -1147,11 +1299,14 @@ void PANEL_FP_PROPERTIES_3D_MODEL::OnExportExtrudedModel( wxCommandEvent& event 
         return;
     }
 
-    int layerSel = m_extrusionLayerChoice->GetSelection();
+    // The selected body as edited, placed by the footprint itself and not by the preview's
+    updateExtrusionPreview();
+
+    PCB_3D_BODY edited( m_footprint );
+    *edited.MutableExtruded() = stagedBody();
 
     SHAPE_POLY_SET outline;
-    bool           gotOutline =
-            GetExtrusionOutline( m_footprint, outline, m_extrusionLayers[layerSel] ) && outline.OutlineCount() > 0;
+    bool           gotOutline = GetBodyOutline( m_footprint, &edited, outline ) && outline.OutlineCount() > 0;
 
     if( !gotOutline )
     {
@@ -1178,7 +1333,8 @@ void PANEL_FP_PROPERTIES_3D_MODEL::OnExportExtrudedModel( wxCommandEvent& event 
     VECTOR2D origin( m_footprint->GetPosition().x, m_footprint->GetPosition().y );
 
     FOOTPRINT*              dummyFp = m_previewPane->GetDummyFootprint();
-    const EXTRUDED_3D_BODY* body = dummyFp && dummyFp->HasBody() ? dummyFp->GetBody()->GetExtruded() : nullptr;
+    const EXTRUDED_3D_BODY* body =
+            dummyFp && dummyFp->HasBody() ? selectedDummyBody( *dummyFp ).GetExtruded() : nullptr;
 
     double bodyStandoff = standoff;
 

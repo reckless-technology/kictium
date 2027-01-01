@@ -22,6 +22,7 @@
 
 #include <footprint.h>
 #include <panel_fp_properties_3d_model_base.h>
+#include <pcb_3d_body.h>
 #include <vector>
 
 #include "widgets/wx_grid.h"
@@ -77,6 +78,19 @@ private:
     void onExtrusionColorChanged( wxCommandEvent& event );
     void onExtrusionMaterialChanged( wxCommandEvent& event );
 
+    /// Show the "Body" selector for a footprint with several bodies, each named by its place in the list
+    void buildBodySelector();
+    void onBodySelected( wxCommandEvent& event );
+
+    /// Fill the extrusion controls from a body, or with the defaults for none
+    void loadBodyControls( const EXTRUDED_3D_BODY* aBody );
+
+    /// The selected body as the controls last left it, made if the footprint has none
+    EXTRUDED_3D_BODY& stagedBody();
+
+    /// The preview footprint's copy of the selected body, made if there is none
+    PCB_3D_BODY& selectedDummyBody( FOOTPRINT& aDummyFootprint ) const;
+
     void updateExtrusionControls();
     void updateExtrusionPreview();
     bool readExtrusionHeights( const wxString& aTitle, double& aHeight, double& aStandoff );
@@ -122,4 +136,17 @@ private:
     bool                      m_inSelect;
     bool                      m_userSetExtrusionColor;
     std::vector<PCB_LAYER_ID> m_extrusionLayers;
+
+    wxStaticText* m_bodyLabel;
+    wxChoice*     m_bodyChoice;
+    size_t        m_selectedBody = 0;
+    bool          m_hasOwnOutlineEntry = false;
+
+    /// Every body as edited, in the footprint's own frame; the preview footprint, which is turned to the front, holds
+    /// their scale, rotation and offset
+    std::vector<EXTRUDED_3D_BODY> m_stagedBodies;
+
+    /// Each body's own outline as the dialog opened: the footprint's, and the preview footprint's
+    std::vector<SHAPE_POLY_SET> m_bodyOutlines;
+    std::vector<SHAPE_POLY_SET> m_previewOutlines;
 };
