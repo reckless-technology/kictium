@@ -35,6 +35,7 @@
 #include <richio.h>
 #include <widgets/report_severity.h>
 
+#include <wx/crt.h>
 #include <wx/ffile.h>
 #include <wx/filename.h>
 

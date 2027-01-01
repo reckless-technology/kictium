@@ -41,6 +41,7 @@
 #include <connectivity/conn_bus.h>
 #include <string_utils.h>
 #include <trigo.h>
+#include <wx/crt.h>
 #include <wx/regex.h>
 
 

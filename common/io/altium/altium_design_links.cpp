@@ -21,6 +21,7 @@
 #include <io/altium/altium_project_file.h>
 #include <io/altium/altium_project_variants.h>
 
+#include <wx/crt.h>
 #include <wx/tokenzr.h>
 
 #include <algorithm>
