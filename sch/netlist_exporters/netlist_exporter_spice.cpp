@@ -21,6 +21,8 @@
 
 #include <sim/kibis/kibis.h>
 #include <netlist_exporter_spice.h>
+#include <sim/sim_signal_utils.h>
+#include <sim/spice_name_codec.h>
 #include <sim/spice_circuit_model.h>
 #include <sim/sim_library_spice.h>
 #include <common.h>
@@ -708,7 +710,7 @@ void NETLIST_EXPORTER_SPICE::readPinNetNames( SCH_SYMBOL& aSymbol [[maybe_unused
     {
         wxString netName = GenerateItemPinNetName( pinInfo.netName, aNcCounter );
 
-        aItem.pinNetNames.push_back( netName.utf8_string() );
+        aItem.pinNetNames.push_back( SPICE_NAME_CODEC::EncodeNetName( netName.utf8_string() ) );
         m_nets.insert( netName );
     }
 }
@@ -892,6 +894,8 @@ void NETLIST_EXPORTER_SPICE::WriteDirectives( const wxString& aSimCommand [[mayb
         return candidate == dir || candidate.StartsWith( dir + wxS( " " ) );
     };
 
+    const std::vector<wxString> nets( m_nets.begin(), m_nets.end() );
+
     for( const wxString& directive : m_directives )
     {
         bool simCommand = false;
@@ -908,7 +912,7 @@ void NETLIST_EXPORTER_SPICE::WriteDirectives( const wxString& aSimCommand [[mayb
         }
 
         if( !simCommand || ( aSimOptions & OPTION_SIM_COMMAND ) )
-            aFormatter.Print( 0, "%s\n", UTF8( directive ).c_str() );
+            aFormatter.Print( 0, "%s\n", UTF8( SIM_SIGNAL::EncodeNetReferences( directive, nets ) ).c_str() );
     }
 }
 

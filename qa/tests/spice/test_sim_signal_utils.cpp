@@ -155,4 +155,27 @@ BOOST_AUTO_TEST_CASE( DerivedVectorsAreExactNames )
 }
 
 
+BOOST_AUTO_TEST_CASE( ReferencesToNetsWithPunctuation )
+{
+    const std::vector<wxString> nets = { wxS( "/a;b" ), wxS( "=" ), wxS( "/q\"" ), wxS( "/out" ) };
+
+    auto encode = [&]( const wxString& aText )
+    {
+        return EncodeNetReferences( aText, nets );
+    };
+
+    BOOST_CHECK_EQUAL( encode( wxS( "V(/a;b)" ) ), wxS( "V(/a__u3b_b)" ) );
+    BOOST_CHECK_EQUAL( encode( wxS( "/A;B" ) ), wxS( "/a__u3b_b" ) );
+    BOOST_CHECK_EQUAL( encode( wxS( ".noise v(/a;b, =) V1 dec 10 1 1k" ) ),
+                       wxS( ".noise v(/a__u3b_b, __u3d_) V1 dec 10 1 1k" ) );
+    BOOST_CHECK_EQUAL( encode( wxS( ".nodeset v(/a;b)=1 v(/q\")=2" ) ),
+                       wxS( ".nodeset v(/a__u3b_b)=1 v(/q__u22_)=2" ) );
+    BOOST_CHECK_EQUAL( encode( wxS( ".pz /a;b 0 /out 0 vol pz" ) ), wxS( ".pz /a__u3b_b 0 /out 0 vol pz" ) );
+
+    // Text which refers to no such net is as it was
+    for( const char* text :
+         { ".ic v(/out)=1", "R1 a b {res} ; v(/a)", "meas tran x WHEN v(/out)=0.5", ".include \"a=b\"" } )
+        BOOST_CHECK_EQUAL( encode( text ), wxString( text ) );
+}
+
 BOOST_AUTO_TEST_SUITE_END()

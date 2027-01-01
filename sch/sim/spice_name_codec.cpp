@@ -70,6 +70,76 @@ bool takesFileName( const std::string& aWord )
 }
 
 
+/// The characters of a net name which ngspice reads as its own
+bool isPunctuation( uint32_t aCode )
+{
+    return aCode == '{' || aCode == ';' || aCode == '=' || aCode == '\'' || aCode == '"';
+}
+
+
+/// Whether a sequence which Decode() reads starts at @p aPos, and if so its character and one past its end
+bool readSequence( const std::string& aText, size_t aPos, uint32_t& aCode, size_t& aEnd )
+{
+    if( aText.size() - aPos < PREFIX.size()
+        || !std::equal(
+                PREFIX.begin(), PREFIX.end(), aText.begin() + aPos,
+                []( char aExpected, char aActual )
+                {
+                    return aExpected == tolower( (unsigned char) aActual );
+                } ) )
+    {
+        return false;
+    }
+
+    size_t   end = aPos + PREFIX.size();
+    uint32_t code = 0;
+
+    while( end < aText.size() && isxdigit( (unsigned char) aText[end] ) && code <= 0x10FFFF )
+    {
+        const int digit = tolower( (unsigned char) aText[end++] );
+        code = code * 16 + ( digit <= '9' ? digit - '0' : digit - 'a' + 10 );
+    }
+
+    // Only what the encoders write: a name holding "__u41_" of its own keeps it
+    const bool isWritten = ( code >= 128 && code <= 0x10FFFF ) || isPunctuation( code ) || code == '/' || code == '_';
+
+    if( !isWritten || end >= aText.size() || aText[end] != '_' )
+        return false;
+
+    aCode = code;
+    aEnd = end + 1;
+    return true;
+}
+
+
+/**
+ * Whether the underscore at @p aPos of a name must itself be written as a sequence: it starts "__u" and hexadecimal
+ * digits which end there as a sequence would, or would once what follows them is written.  ")" and "," end a net's name
+ * within the name of a vector.
+ */
+bool needsEscape( const std::string& aName, size_t aPos )
+{
+    if( aName.size() - aPos < PREFIX.size() || aName[aPos + 1] != '_'
+        || tolower( (unsigned char) aName[aPos + 2] ) != 'u' )
+        return false;
+
+    size_t end = aPos + PREFIX.size();
+
+    while( end < aName.size() && isxdigit( (unsigned char) aName[end] ) )
+        ++end;
+
+    if( end == aPos + PREFIX.size() )
+        return false;
+
+    if( end == aName.size() )
+        return true;
+
+    const unsigned char next = aName[end];
+
+    return next == '_' || next == ')' || next == ',' || next >= 128 || isPunctuation( next );
+}
+
+
 /**
  * Encode each character above 127, except in quoted values of parameters, as file="..." is, when @p aKeepQuotedValues.
  */
@@ -262,35 +332,55 @@ std::string SPICE_NAME_CODEC::Decode( const std::string& aText )
 {
     std::string result;
     size_t      done = 0;
-    size_t      pos = aText.find( PREFIX );
 
-    while( pos != std::string::npos )
+    // ngspice lower-cases names, so either case of the prefix is read
+    for( size_t pos = aText.find( '_' ); pos != std::string::npos; pos = aText.find( '_', pos ) )
     {
-        size_t   end = pos + PREFIX.size();
         uint32_t code = 0;
+        size_t   end = 0;
 
-        while( end < aText.size() && isxdigit( (unsigned char) aText[end] ) && code <= 0x10FFFF )
-        {
-            const int digit = tolower( (unsigned char) aText[end++] );
-            code = code * 16 + ( digit <= '9' ? digit - '0' : digit - 'a' + 10 );
-        }
-
-        // Only what Encode() writes: a name holding "__u41_" of its own keeps it
-        if( code >= 128 && code <= 0x10FFFF && end < aText.size() && aText[end] == '_' )
+        if( readSequence( aText, pos, code, end ) )
         {
             result.append( aText, done, pos - done );
             result += wxString( wxUniChar( code ) ).utf8_string();
-            done = end + 1;
-            pos = aText.find( PREFIX, done );
+            done = end;
+            pos = end;
         }
         else
         {
-            pos = aText.find( PREFIX, pos + 1 );
+            ++pos;
         }
     }
 
     result.append( aText, done );
     return result;
+}
+
+
+std::string SPICE_NAME_CODEC::EncodeNetName( const std::string& aName )
+{
+    std::string result;
+
+    for( size_t ii = 0; ii < aName.size(); ++ii )
+    {
+        const unsigned char ch = aName[ii];
+
+        // "//" starts a comment
+        const bool isSecondSlash = ch == '/' && ii > 0 && aName[ii - 1] == '/';
+
+        if( isPunctuation( ch ) || isSecondSlash || ( ch == '_' && needsEscape( aName, ii ) ) )
+            result += wxString::Format( wxS( "__u%x_" ), ch ).utf8_string();
+        else
+            result += aName[ii];
+    }
+
+    return result;
+}
+
+
+std::string SPICE_NAME_CODEC::EncodeVectorName( const std::string& aName )
+{
+    return Encode( EncodeNetName( aName ) );
 }
 
 
