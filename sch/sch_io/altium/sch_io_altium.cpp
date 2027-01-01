@@ -2448,6 +2448,37 @@ static void replaceHierLabels( SCH_SCREEN* aScreen, bool aAreGlobal )
 }
 
 
+// Make a power symbol's net keep to its sheet
+static void makePowerLocal( SCH_SYMBOL& aSymbol )
+{
+    LIB_SYMBOL* libSymbol = aSymbol.GetLibSymbolRef().get();
+
+    libSymbol->SetLocalPower();
+    libSymbol->SetDescription( wxString::Format( _( "Power symbol creates a local label with name '%s'" ),
+                                                 aSymbol.GetField( FIELD_T::VALUE )->GetText() ) );
+}
+
+
+// A part's hidden power input joins the global net of its name, whatever the net scope
+static bool hasHiddenPowerPin( const SCH_SYMBOL& aSymbol )
+{
+    const std::vector<SCH_PIN*> pins = aSymbol.GetLibSymbolRef()->GetGraphicalPins();
+
+    return std::any_of( pins.begin(), pins.end(),
+                        []( const SCH_PIN* aPin )
+                        {
+                            return aPin->IsGlobalPower();
+                        } );
+}
+
+
+static wxString hiddenPowerPinWarning()
+{
+    return _( "The project's net scope is Strict Hierarchical, but the hidden power pins of parts still join their "
+              "nets across all sheets." );
+}
+
+
 void SCH_IO_ALTIUM::ApplyNetScope( const wxString& aProjectFile, const std::vector<SCH_SHEET*>& aTopLevelSheets )
 {
     // Altium's Net Identifier Scope, which the project keeps as HierarchyMode
@@ -2471,6 +2502,25 @@ void SCH_IO_ALTIUM::ApplyNetScope( const wxString& aProjectFile, const std::vect
 
     if( scope == AUTOMATIC )
         scope = m_hasSheetEntries ? HIERARCHICAL : m_hasPorts ? FLAT : GLOBAL;
+
+    // Strict Hierarchical keeps every power object on its sheet
+    if( scope == STRICT_HIERARCHICAL )
+    {
+        SCH_SCREENS screens( m_rootSheet );
+
+        for( SCH_SCREEN* screen = screens.GetFirst(); screen; screen = screens.GetNext() )
+        {
+            for( SCH_ITEM* item : screen->Items().OfType( SCH_SYMBOL_T ) )
+            {
+                SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( item );
+
+                if( symbol->IsPower() )
+                    makePowerLocal( *symbol );
+                else if( hasHiddenPowerPin( *symbol ) )
+                    m_errorMessages.emplace( hiddenPowerPinWarning(), RPT_SEVERITY_WARNING );
+            }
+        }
+    }
 
     // A top-level sheet has no parent, so its hierarchical labels cannot stay
     for( SCH_SHEET* sheet : aTopLevelSheets )
