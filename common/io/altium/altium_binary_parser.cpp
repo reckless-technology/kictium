@@ -82,9 +82,9 @@ ALTIUM_COMPOUND_FILE::ALTIUM_COMPOUND_FILE( const wxString& aFilePath )
     {
         m_reader = std::make_unique<CFB::CompoundFileReader>( m_buffer.data(), m_buffer.size() );
     }
-    catch( CFB::CFBException& exception )
+    catch( const std::exception& exception ) // a broken directory also throws std::invalid_argument
     {
-        THROW_IO_ERROR( exception.what() );
+        THROW_IO_ERRORF( _( "This is not a valid Altium file, or it is damaged. %s" ), exception.what() );
     }
 }
 
@@ -104,19 +104,32 @@ void ALTIUM_COMPOUND_FILE::InitFromBuffer( const void* aBuffer, size_t aLen )
     {
         m_reader = std::make_unique<CFB::CompoundFileReader>( m_buffer.data(), m_buffer.size() );
     }
-    catch( CFB::CFBException& exception )
+    catch( const std::exception& exception ) // a broken directory also throws std::invalid_argument
     {
-        THROW_IO_ERROR( exception.what() );
+        THROW_IO_ERRORF( _( "This is not a valid Altium file, or it is damaged. %s" ), exception.what() );
     }
+}
+
+
+size_t ALTIUM_COMPOUND_FILE::GetValidatedStreamSize( const CFB::COMPOUND_FILE_ENTRY* aEntry ) const
+{
+    const uint64_t size = m_reader->GetStreamSize( aEntry );
+
+    if( size > m_reader->GetBufferLen() )
+        throw CFB::FileCorrupted();
+
+    return static_cast<size_t>( size );
 }
 
 
 bool ALTIUM_COMPOUND_FILE::DecodeIntLibStream( const CFB::COMPOUND_FILE_ENTRY& cfe, ALTIUM_COMPOUND_FILE* aOutput )
 {
     wxCHECK( aOutput, false );
-    wxCHECK( cfe.size >= 1, false );
 
-    size_t         streamSize = cfe.size;
+    const size_t streamSize = GetValidatedStreamSize( &cfe );
+
+    wxCHECK( streamSize >= 1, false );
+
     wxMemoryBuffer buffer( streamSize );
     buffer.SetDataLen( streamSize );
 
@@ -312,7 +325,7 @@ const CFB::COMPOUND_FILE_ENTRY* ALTIUM_COMPOUND_FILE::FindStream( const std::vec
 ALTIUM_BINARY_PARSER::ALTIUM_BINARY_PARSER( const ALTIUM_COMPOUND_FILE& aFile, const CFB::COMPOUND_FILE_ENTRY* aEntry )
 {
     m_subrecord_end = nullptr;
-    m_size = static_cast<size_t>( aEntry->size );
+    m_size = aFile.GetValidatedStreamSize( aEntry );
     m_error = false;
     m_content.reset( new char[m_size] );
     m_pos = m_content.get();

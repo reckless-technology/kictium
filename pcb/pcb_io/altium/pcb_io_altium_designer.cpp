@@ -132,7 +132,7 @@ wxString LoadAltiumBoard( const wxString& aFileName, BOARD* aBoard,
 {
     aZonesToFill.clear();
 
-    // The compound-file constructor already translates CFB errors to IO_ERROR.
+    // The compound-file constructor already translates its errors to IO_ERROR.
     ALTIUM_PCB_COMPOUND_FILE altiumPcbFile( aFileName );
 
     std::set<wxString> specialStrings;
@@ -149,9 +149,13 @@ wxString LoadAltiumBoard( const wxString& aFileName, BOARD* aBoard,
         designRules = pcb.GetDesignRules( wxFileName( aFileName ).GetFullName() );
         componentClasses = pcb.GetDesignRuleComponentClasses();
     }
-    catch( CFB::CFBException& exception )
+    catch( const IO_ERROR& )
     {
-        THROW_IO_ERROR( exception.what() );
+        throw;
+    }
+    catch( const std::exception& exception )
+    {
+        THROW_IO_ERRORF( _( "This is not a valid Altium file, or it is damaged. %s" ), exception.what() );
     }
 
     if( aProperties && aProperties->count( "project_file" ) )
@@ -343,9 +347,13 @@ void PCB_IO_ALTIUM_DESIGNER::loadAltiumLibrary( const wxString& aLibraryPath )
 
         libFiles.m_Timestamp = timestamp;
     }
-    catch( CFB::CFBException& exception )
+    catch( const IO_ERROR& )
     {
-        THROW_IO_ERROR( exception.what() );
+        throw;
+    }
+    catch( const std::exception& exception )
+    {
+        THROW_IO_ERRORF( _( "This is not a valid Altium file, or it is damaged. %s" ), exception.what() );
     }
 }
 
@@ -419,9 +427,13 @@ void PCB_IO_ALTIUM_DESIGNER::FootprintEnumerate( wxArrayString& aFootprintNames,
                 THROW_IO_ERRORF( wxT( "%s stream is not fully parsed" ), FormatPath( streamName ) );
         }
     }
-    catch( CFB::CFBException& exception )
+    catch( const IO_ERROR& )
     {
-        THROW_IO_ERROR( exception.what() );
+        throw;
+    }
+    catch( const std::exception& exception )
+    {
+        THROW_IO_ERRORF( _( "This is not a valid Altium file, or it is damaged. %s" ), exception.what() );
     }
 }
 
@@ -452,9 +464,13 @@ std::unique_ptr<FOOTPRINT> PCB_IO_ALTIUM_DESIGNER::FootprintLoad( const wxString
             return pcb.ParseFootprint( *altiumLibFile, aFootprintName );
         }
     }
-    catch( CFB::CFBException& exception )
+    catch( const IO_ERROR& )
     {
-        THROW_IO_ERROR( exception.what() );
+        throw;
+    }
+    catch( const std::exception& exception )
+    {
+        THROW_IO_ERRORF( _( "This is not a valid Altium file, or it is damaged. %s" ), exception.what() );
     }
 
     THROW_IO_ERRORF( _( "Footprint '%s' not found in '%s'." ), aFootprintName, aLibraryPath );
