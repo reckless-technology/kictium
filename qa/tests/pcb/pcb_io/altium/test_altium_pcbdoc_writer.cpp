@@ -6575,4 +6575,64 @@ BOOST_AUTO_TEST_CASE( PolygonOfNoNetKeepsItsDeadCopper )
 }
 
 
+/// A component says its designator or comment is shown only where that text is written: told it is, and finding none,
+/// Altium makes one of its own, "Designator" or "Comment", on the overlay (#1259)
+BOOST_AUTO_TEST_CASE( ComponentShowsOnlyTheTextsWritten )
+{
+    BOARD board;
+    board.SetCopperLayerCount( 2 );
+
+    struct CASE
+    {
+        const wxChar* reference;
+        const wxChar* value;
+        PCB_LAYER_ID  valueLayer;
+        bool          isValueVisible;
+        const char*   nameOn;
+        const char*   commentOn;
+    };
+
+    // The last value is on a User layer past Altium's mechanical ones, which has no counterpart
+    const CASE cases[] = { { wxS( "U1" ), wxS( "10k" ), F_Fab, true, "TRUE", "TRUE" },
+                           { wxS( "U2" ), wxS( "" ), F_Fab, true, "TRUE", "FALSE" },
+                           { wxS( "" ), wxS( "10k" ), F_Fab, true, "FALSE", "TRUE" },
+                           { wxS( "U4" ), wxS( "10k" ), F_Fab, false, "TRUE", "FALSE" },
+                           { wxS( "U5" ), wxS( "10k" ), User_20, true, "TRUE", "FALSE" } };
+
+    for( const CASE& c : cases )
+    {
+        FOOTPRINT* footprint = new FOOTPRINT( &board );
+        footprint->SetFPID( LIB_ID( wxS( "test" ), wxS( "part" ) ) );
+        footprint->SetReference( c.reference );
+        footprint->SetValue( c.value );
+        footprint->Reference().SetLayer( F_SilkS );
+        footprint->Value().SetLayer( c.valueLayer );
+        footprint->Value().SetVisible( c.isValueVisible );
+        board.Add( footprint, ADD_MODE::APPEND );
+    }
+
+    ALTIUM_PCBDOC_WRITER       writer;
+    const std::vector<uint8_t> bytes = writer.Serialize( board );
+    ALTIUM_PCB_COMPOUND_FILE   file( bytes.data(), bytes.size() );
+    const std::vector<uint8_t> data = streamBytes( file, "Components6", "Data" );
+
+    size_t index = 0;
+
+    for( size_t at = 0; at + 4 <= data.size() && index < std::size( cases ); index++ )
+    {
+        const uint32_t                           length = u32At( data, at ) & 0x00FFFFFF;
+        const std::map<std::string, std::string> record = propertiesAt( data, at + 4, length );
+        at += 4 + length;
+
+        BOOST_TEST_CONTEXT( "component " << index )
+        {
+            BOOST_CHECK_EQUAL( record.at( "NAMEON" ), cases[index].nameOn );
+            BOOST_CHECK_EQUAL( record.at( "COMMENTON" ), cases[index].commentOn );
+        }
+    }
+
+    BOOST_CHECK_EQUAL( index, std::size( cases ) );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()

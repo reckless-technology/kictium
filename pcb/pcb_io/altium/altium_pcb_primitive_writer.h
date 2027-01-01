@@ -147,6 +147,10 @@ public:
     void writeRuleArea( const ZONE& aZone );
     void writeRegion( const SHAPE_POLY_SET& aPolygons, int aLayer, const PAD* aAnchorPad = nullptr,
                       int aKeepoutRestrictions = -1, bool aIsBoardCutout = false, int aRegionKind = 0 );
+    /// Whether a footprint's reference or value is written as a text record. A board keeps a hidden one, which its
+    /// component says is hidden
+    bool isFieldWritten( const PCB_FIELD& aField ) const;
+
     void loss( ALTIUM_PCB_LOSS aKind, int aCount = 1 ) { m_losses[AltiumPcbLossText( aKind )] += aCount; }
 
 private:
