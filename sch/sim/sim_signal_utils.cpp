@@ -41,6 +41,114 @@ bool isGround( const wxString& aNet )
     return aNet.IsSameAs( wxS( "GND" ), false ) || aNet == wxS( "0" );
 }
 
+/// The nets which ngspice knows by another name, found as the user spells them
+class NET_SPELLINGS
+{
+public:
+    explicit NET_SPELLINGS( const std::vector<wxString>& aNetnames )
+    {
+        std::set<std::string> names;
+
+        for( const wxString& netname : aNetnames )
+            names.insert( netname.utf8_string() );
+
+        const std::map<std::string, std::string> spiceNames = SPICE_NAME_CODEC::NetNames( names );
+
+        for( const auto& [name, spiceName] : spiceNames )
+            ++m_spellings[SPICE_NAME_CODEC::FoldCase( name )];
+
+        for( const auto& [name, spiceName] : spiceNames )
+        {
+            const std::string folded = SPICE_NAME_CODEC::FoldCase( name );
+
+            if( spiceName == name && m_spellings[folded] == 1 )
+                continue;
+
+            m_exact.emplace( wxString::FromUTF8( name ), wxString::FromUTF8( spiceName ) );
+
+            // The name which is written as it would be alone takes every other spelling
+            if( spiceName == SPICE_NAME_CODEC::EncodeNetName( name ) )
+                m_other[wxString::FromUTF8( folded )] = wxString::FromUTF8( spiceName );
+        }
+    }
+
+    bool IsEmpty() const { return m_exact.empty(); }
+
+    /// The name to give ngspice for @p aName, or nullptr to leave it
+    const wxString* Find( const wxString& aName, std::set<wxString>* aAmbiguous ) const
+    {
+        if( auto it = m_exact.find( aName ); it != m_exact.end() )
+            return &it->second;
+
+        const std::string folded = SPICE_NAME_CODEC::FoldCase( aName.utf8_string() );
+        auto              it = m_other.find( wxString::FromUTF8( folded ) );
+
+        if( it == m_other.end() )
+            return nullptr;
+
+        if( aAmbiguous && m_spellings.at( folded ) > 1 )
+            aAmbiguous->insert( aName );
+
+        return &it->second;
+    }
+
+private:
+    std::map<std::string, int>   m_spellings; ///< how many names are one to ngspice
+    std::map<wxString, wxString> m_exact;     ///< by the exact spelling
+    std::map<wxString, wxString> m_other;     ///< by any other: ngspice ignores case
+};
+
+
+/// How many of the words which follow an element's name are its nodes
+size_t nodeCount( const std::vector<wxString>& aWords )
+{
+    const size_t count = aWords.size() - 1;
+
+    switch( (char) wxToupper( aWords[0][0] ) )
+    {
+    case 'R':
+    case 'C':
+    case 'L':
+    case 'V':
+    case 'I':
+    case 'D':
+    case 'B':
+    case 'F':
+    case 'H':
+    case 'W': return std::min<size_t>( count, 2 );
+
+    case 'J':
+    case 'Z':
+    case 'U': return std::min<size_t>( count, 3 );
+
+    // A fourth node, the substrate, stands only before the model
+    case 'Q': return std::min<size_t>( count, count > 4 ? 4 : 3 );
+
+    case 'M':
+    case 'E':
+    case 'G':
+    case 'S':
+    case 'T':
+    case 'O': return std::min<size_t>( count, 4 );
+
+    // All but the subcircuit's name, which the parameters follow
+    case 'X':
+    {
+        size_t nodes = 0;
+
+        while( nodes < count && !aWords[nodes + 1].Contains( wxS( "=" ) )
+               && !aWords[nodes + 1].IsSameAs( wxS( "params:" ), false ) )
+        {
+            ++nodes;
+        }
+
+        return nodes ? nodes - 1 : 0;
+    }
+
+    default: return 0;
+    }
+}
+
 } // namespace
 
 
@@ -262,53 +370,9 @@ wxString ExpandDeviceVoltages( const wxString& aExpression, const std::map<wxStr
 wxString EncodeNetReferences( const wxString& aText, const std::vector<wxString>& aNetnames,
                               std::set<wxString>* aAmbiguous )
 {
-    std::set<std::string> names;
+    const NET_SPELLINGS nets( aNetnames );
 
-    for( const wxString& netname : aNetnames )
-        names.insert( netname.utf8_string() );
-
-    const std::map<std::string, std::string> spiceNames = SPICE_NAME_CODEC::NetNames( names );
-    std::map<std::string, int>               spellings; // how many names are one to ngspice
-
-    for( const auto& [name, spiceName] : spiceNames )
-        ++spellings[SPICE_NAME_CODEC::FoldCase( name )];
-
-    // By the exact spelling, and by any other: ngspice ignores case
-    std::map<wxString, wxString> exact;
-    std::map<wxString, wxString> encoded;
-
-    for( const auto& [name, spiceName] : spiceNames )
-    {
-        const std::string folded = SPICE_NAME_CODEC::FoldCase( name );
-
-        if( spiceName == name && spellings[folded] == 1 )
-            continue;
-
-        exact.emplace( wxString::FromUTF8( name ), wxString::FromUTF8( spiceName ) );
-
-        // The name which is written as it would be alone takes every other spelling
-        if( spiceName == SPICE_NAME_CODEC::EncodeNetName( name ) )
-            encoded[wxString::FromUTF8( folded )] = wxString::FromUTF8( spiceName );
-    }
-
-    auto find = [&]( const wxString& aName ) -> const wxString*
-    {
-        if( auto it = exact.find( aName ); it != exact.end() )
-            return &it->second;
-
-        const std::string folded = SPICE_NAME_CODEC::FoldCase( aName.utf8_string() );
-        auto              it = encoded.find( wxString::FromUTF8( folded ) );
-
-        if( it == encoded.end() )
-            return nullptr;
-
-        if( aAmbiguous && spellings[folded] > 1 )
-            aAmbiguous->insert( aName );
-
-        return &it->second;
-    };
-
-    if( encoded.empty() )
+    if( nets.IsEmpty() )
         return aText;
 
     const wxString first = aText.BeforeFirst( ' ' ).Lower();
@@ -336,13 +400,13 @@ wxString EncodeNetReferences( const wxString& aText, const std::vector<wxString>
 
         if( isArgument && !name.IsEmpty() )
         {
-            const wxString* spiceName = find( name );
+            const wxString* spiceName = nets.Find( name, aAmbiguous );
 
             // A quoted name keeps its quotes
             if( !spiceName && name.length() > 2 && name.StartsWith( wxS( "\"" ) ) && name.EndsWith( wxS( "\"" ) ) )
             {
                 name = name.Mid( 1, name.length() - 2 );
-                spiceName = find( name );
+                spiceName = nets.Find( name, aAmbiguous );
             }
 
             if( spiceName )
@@ -361,6 +425,84 @@ wxString EncodeNetReferences( const wxString& aText, const std::vector<wxString>
     }
 
     return result;
+}
+
+
+wxString EncodeDirectiveReferences( const wxString& aText, const std::vector<wxString>& aNetnames,
+                                    std::set<wxString>* aAmbiguous )
+{
+    const NET_SPELLINGS nets( aNetnames );
+
+    if( nets.IsEmpty() )
+        return aText;
+
+    wxString result;
+    int      depth = 0; // within ".subckt" or ".control", whose words are not the circuit's nets
+
+    for( size_t start = 0; start <= aText.length(); )
+    {
+        size_t end = aText.find( '\n', start );
+
+        if( end == wxString::npos )
+            end = aText.length();
+
+        wxString                               line = aText.Mid( start, end - start );
+        std::vector<wxString>                  words;
+        std::vector<std::pair<size_t, size_t>> places;
+
+        for( size_t ii = 0; ii < line.length(); )
+        {
+            if( wxIsspace( line[ii] ) )
+            {
+                ++ii;
+                continue;
+            }
+
+            size_t stop = ii;
+
+            while( stop < line.length() && !wxIsspace( line[stop] ) )
+                ++stop;
+
+            const wxString word = line.Mid( ii, stop - ii );
+
+            // The rest of the line is a comment
+            if( word.StartsWith( wxS( "$" ) ) || word.StartsWith( wxS( ";" ) ) )
+                break;
+
+            words.push_back( word );
+            places.emplace_back( ii, stop - ii );
+            ii = stop;
+        }
+
+        const wxString first = words.empty() ? wxString() : words[0].Lower();
+
+        if( first == wxS( ".subckt" ) || first == wxS( ".control" ) )
+        {
+            ++depth;
+        }
+        else if( first == wxS( ".ends" ) || first == wxS( ".endc" ) )
+        {
+            --depth;
+        }
+        else if( depth == 0 && !first.IsEmpty() && wxIsalpha( first[0] ) && !first.Contains( wxS( "(" ) ) )
+        {
+            // From the last, so that the places of those before stay as they are
+            for( size_t ii = nodeCount( words ); ii > 0; --ii )
+            {
+                if( const wxString* spiceName = nets.Find( words[ii], aAmbiguous ) )
+                    line.replace( places[ii].first, places[ii].second, *spiceName );
+            }
+        }
+
+        result << line;
+
+        if( end < aText.length() )
+            result << '\n';
+
+        start = end + 1;
+    }
+
+    return EncodeNetReferences( result, aNetnames, aAmbiguous );
 }
 
 

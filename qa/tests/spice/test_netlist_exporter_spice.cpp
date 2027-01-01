@@ -971,6 +971,20 @@ BOOST_AUTO_TEST_CASE( RootLabelBeginningWithSlash )
 }
 
 
+// Elements of the user's own, in a directive, which are wired to nets by their names (#1325)
+BOOST_AUTO_TEST_CASE( ElementLinesNameNets )
+{
+    LOCALE_IO dummy;
+
+    TestNetlist( "element_lines" );
+
+    // 1k and 1k to ground stand beside the first divider's 1k, and 2k beside the second's 2k
+    TestOpPoint( 2.0, "V(/a;b)" );
+    TestOpPoint( 1.0, "V(extra)" );
+    TestOpPoint( 2.5, "V(/c=d)" );
+}
+
+
 BOOST_AUTO_TEST_CASE( LibraryModelBeyondAscii )
 {
     LOCALE_IO         dummy;
