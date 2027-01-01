@@ -1319,6 +1319,25 @@ SHOVE::SHOVE_STATUS SHOVE::onCollidingVia( ITEM* aCurrent, VIA* aObstacleVia, OB
     else
         mtv = VECTOR2I( 0, 0 );
 
+    // A line through the via's very center gives no direction to push it in, and no push leaves the collision as it
+    // was until the shove runs out of iterations.  A via that a locked item holds is not to be pushed anyway, so the
+    // line goes round it.
+    if( lineCollision && mtv == VECTOR2I( 0, 0 ) )
+    {
+        const JOINT* jt = m_currentNode->FindJoint( aObstacleVia->Pos(), aObstacleVia );
+
+        auto isHeld = []( const ITEM* aItem )
+        {
+            return aItem->OfKind( ITEM::SEGMENT_T | ITEM::ARC_T | ITEM::VIA_T ) && aItem->IsLocked();
+        };
+
+        if( aObstacleVia->IsLocked() || ( jt && std::ranges::any_of( jt->LinkList(), isHeld ) ) )
+        {
+            PNS_DBGN( Dbg(), EndGroup );
+            return SH_TRY_WALK;
+        }
+    }
+
     SHOVE::SHOVE_STATUS st = pushOrShoveVia( aObstacleVia, -mtv, aNextRank );
     PNS_DBG( Dbg(), Message, wxString::Format( "push-or-shove-via st %d", st ) );
 
