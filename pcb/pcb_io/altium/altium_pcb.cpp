@@ -3060,6 +3060,14 @@ bool ALTIUM_PCB::HelperCreateExtrudedBody( FOOTPRINT* aFootprint, const ACOMPONE
 }
 
 
+/// MODEL.2D.ROTATION, the turn of a body in the board's plane, as a part of a model's turn about Z. A model's turn goes
+/// the other way (the 3D view turns by minus it), and on a footprint of the bottom side the flip turns it back
+static double bodyTurnAsModelTurn( const ACOMPONENTBODY6& aElem, const FOOTPRINT& aFootprint )
+{
+    return aFootprint.IsFlipped() ? aElem.rotation : -aElem.rotation;
+}
+
+
 void ALTIUM_PCB::ConvertComponentBody6ToFootprintItem( const ALTIUM_PCB_COMPOUND_FILE& aAltiumPcbFile,
                                                        FOOTPRINT* aFootprint, const ACOMPONENTBODY6& aElem )
 {
@@ -3138,8 +3146,8 @@ void ALTIUM_PCB::ConvertComponentBody6ToFootprintItem( const ALTIUM_PCB_COMPOUND
 
     modelSettings.m_Rotation.x = normalizeAngleDegrees( -modelRotation.x, -180, 180 );
     modelSettings.m_Rotation.y = normalizeAngleDegrees( -modelRotation.y, -180, 180 );
-    modelSettings.m_Rotation.z =
-            normalizeAngleDegrees( -modelRotation.z + aElem.rotation + orientation.AsDegrees(), -180, 180 );
+    modelSettings.m_Rotation.z = normalizeAngleDegrees(
+            -modelRotation.z + bodyTurnAsModelTurn( aElem, *aFootprint ) + orientation.AsDegrees(), -180, 180 );
     modelSettings.m_Opacity = aElem.body_opacity_3d;
 
     aFootprint->Models().push_back( modelSettings );
@@ -3262,8 +3270,8 @@ void ALTIUM_PCB::ParseComponentsBodies6Data( const ALTIUM_PCB_COMPOUND_FILE& aAl
 
         modelSettings.m_Rotation.x = normalizeAngleDegrees( -elem.modelRotation.x, -180, 180 );
         modelSettings.m_Rotation.y = normalizeAngleDegrees( -elem.modelRotation.y, -180, 180 );
-        modelSettings.m_Rotation.z =
-                normalizeAngleDegrees( -elem.modelRotation.z + elem.rotation + orientation.AsDegrees(), -180, 180 );
+        modelSettings.m_Rotation.z = normalizeAngleDegrees(
+                -elem.modelRotation.z + bodyTurnAsModelTurn( elem, *footprint ) + orientation.AsDegrees(), -180, 180 );
 
         modelSettings.m_Opacity = elem.body_opacity_3d;
 
