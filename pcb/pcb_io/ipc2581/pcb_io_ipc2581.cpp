@@ -324,13 +324,17 @@ wxXmlNode* PCB_IO_IPC2581::insertNode( wxXmlNode* aParent, const wxString& aName
 void PCB_IO_IPC2581::appendNode( wxXmlNode* aParent, wxXmlNode* aNode )
 {
     // AddChild iterates through the entire list of children, so we want to avoid
-    // that if possible.  When we share a parent and our next sibling is null,
-    // then we are the last child and can just append to the end of the list.
+    // that if possible.  The node appended last is aParent's last child, or lies inside it:
+    // a layer gets a Set for each of thousands of pads and graphics, each filled before the next.
+    wxXmlNode* last = m_lastAppendedNode;
 
-    if( m_lastAppendedNode && m_lastAppendedNode->GetParent() == aParent && m_lastAppendedNode->GetNext() == nullptr )
+    while( last && last->GetParent() != aParent )
+        last = last->GetParent();
+
+    if( last && last->GetNext() == nullptr )
     {
         aNode->SetParent( aParent );
-        m_lastAppendedNode->SetNext( aNode );
+        last->SetNext( aNode );
     }
     else
     {
@@ -1115,8 +1119,7 @@ void PCB_IO_IPC2581::addText( wxXmlNode* aContentNode, EDA_TEXT* aText, const KI
 
     if( text_node->GetChildren() == nullptr )
     {
-        aContentNode->RemoveChild( text_node );
-        delete text_node;
+        deleteNode( text_node );
     }
 }
 
@@ -3597,10 +3600,8 @@ wxXmlNode* PCB_IO_IPC2581::addPackage( wxXmlNode* aContentNode, FOOTPRINT* aFp )
 
         if( group_node->GetChildren() == nullptr )
         {
-            marking_node->RemoveChild( group_node );
-            layer_node->RemoveChild( marking_node );
-            delete group_node;
-            delete marking_node;
+            deleteNode( group_node );
+            deleteNode( marking_node );
         }
     }
 
