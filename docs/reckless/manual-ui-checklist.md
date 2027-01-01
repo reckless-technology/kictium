@@ -184,6 +184,9 @@ Use only the keyboard and the mouse button, no menus and no toolbar.
      switcher opens; releasing `Ctrl` applies the selection. `Ctrl`+`Tab` steps the document tabs instead.
 6.8. The layer tab bar under the canvas lists one tab per visible layer in stack order; click one → that layer
      becomes active, with its tab bold and underlined (distinct from the others by brightness, not by color alone).
+6.8a. Right-click a tab → Layer Tabs options → the color boxes of the electrical, mechanical and other layers and
+     Draw Current Layer Name Bold are all checked. Uncheck them → the tabs lose their boxes and close up, and the active
+     tab is still told by its lighter background and underline.
 
 ## 7. In-place editing (schematic editor)
 

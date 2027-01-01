@@ -80,6 +80,17 @@ wxString LayerTabSetLabel( LAYER_TAB_SET aSet );
 /// The layers of the board that belong to a set
 LSET LayerTabSetLayers( LAYER_TAB_SET aSet, const LSET& aEnabled );
 
+/// The three groups the Layer Tabs options turn the color boxes of on and off, as Altium Designer names them
+enum class LAYER_TAB_GROUP
+{
+    ELECTRICAL, ///< the copper set
+    MECHANICAL, ///< the fabrication, courtyard and adhesive set and the user set
+    OTHER       ///< the silkscreen, solder mask, solder paste, and board outline and margin sets
+};
+
+/// The group a layer belongs to, made of the sets above
+LAYER_TAB_GROUP LayerTabGroup( PCB_LAYER_ID aLayer );
+
 /// The right-click commands that change which layers are visible. Choosing a preset is not one of them.
 enum class LAYER_TAB_COMMAND
 {

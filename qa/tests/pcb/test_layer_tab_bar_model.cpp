@@ -338,6 +338,51 @@ BOOST_AUTO_TEST_CASE( LayerNumbersCountTheEnabledLayersInTabOrder )
 }
 
 
+BOOST_AUTO_TEST_CASE( EveryLayerIsElectricalMechanicalOrOther )
+{
+    for( PCB_LAYER_ID layer : { F_Cu, In1_Cu, B_Cu } )
+        BOOST_CHECK( LayerTabGroup( layer ) == LAYER_TAB_GROUP::ELECTRICAL );
+
+    for( PCB_LAYER_ID layer : { F_Fab, B_Fab, F_CrtYd, B_CrtYd, F_Adhes, B_Adhes, Dwgs_User, Cmts_User, Eco1_User,
+                                Eco2_User, User_1, User_9 } )
+    {
+        BOOST_CHECK( LayerTabGroup( layer ) == LAYER_TAB_GROUP::MECHANICAL );
+    }
+
+    for( PCB_LAYER_ID layer : { F_SilkS, B_SilkS, F_Mask, B_Mask, F_Paste, B_Paste, Edge_Cuts, Margin } )
+        BOOST_CHECK( LayerTabGroup( layer ) == LAYER_TAB_GROUP::OTHER );
+}
+
+
+BOOST_AUTO_TEST_CASE( TheLayerTabOptionsAreOnByDefaultAndStored )
+{
+    PCBNEW_SETTINGS settings;
+
+    const std::vector<std::pair<std::string, bool PCBNEW_SETTINGS::*>> options = {
+        { "aui.layer_tab_electrical_boxes", &PCBNEW_SETTINGS::m_IsElectricalTabBoxShown },
+        { "aui.layer_tab_mechanical_boxes", &PCBNEW_SETTINGS::m_IsMechanicalTabBoxShown },
+        { "aui.layer_tab_other_boxes", &PCBNEW_SETTINGS::m_IsOtherTabBoxShown },
+        { "aui.layer_tab_bold_current", &PCBNEW_SETTINGS::m_IsCurrentTabNameBold }
+    };
+
+    for( const auto& [key, member] : options )
+    {
+        BOOST_TEST_CONTEXT( key )
+        {
+            BOOST_CHECK( settings.*member );
+
+            settings.*member = false;
+            settings.Store();
+            BOOST_CHECK( !settings.Get<bool>( key ).value_or( true ) );
+
+            settings.*member = true;
+            settings.Load();
+            BOOST_CHECK( !( settings.*member ) );
+        }
+    }
+}
+
+
 BOOST_AUTO_TEST_CASE( NameLengthsGiveLongMediumAndShortLabels )
 {
     const wxString userName = wxS( "inner_one" );

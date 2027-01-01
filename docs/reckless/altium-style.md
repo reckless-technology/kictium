@@ -256,9 +256,12 @@ The view keys are actions of `PCB_CONTROL` (`pcb/tools/pcb_control.cpp`), in the
   Editor > Display Options (`display.layer_drawing_order`); `display.stack_draw_order` 0 keeps KiCad's order.
 - **The layer tab bar** under the canvas (`PCB_LAYER_TAB_BAR`, its model `pcb_layer_tab_bar_model.cpp`): a swatch for
   the layer presets, then a tab per visible layer (`LayerTabOrder()`), the active one bold, following the Appearance
-  panel. A tab's right-click menu is Altium's (`PCB_LAYER_TAB_BAR::showContextMenu`): Hide and Highlight the layer, Hide
-  and Show Layers by set, Layer Stack Manager, Configure Drill Symbols, Layer Drawing Order, name lengths
-  (`aui.layer_tab_name_length`), layer numbers and Flipped. View > Panels shows or hides it.
+  panel. Layer Tabs options turn off the color boxes of the electrical (copper), mechanical (fabrication, courtyard,
+  adhesive and user) or other layers' tabs and the bold name (`LayerTabGroup()`, `aui.layer_tab_*`); the active tab
+  keeps its lighter background and underline. A tab's right-click menu is Altium's
+  (`PCB_LAYER_TAB_BAR::showContextMenu`): Hide and Highlight the layer, Hide and Show Layers by set, Layer Stack
+  Manager, Configure Drill Symbols, Layer Drawing Order, name lengths (`aui.layer_tab_name_length`), layer numbers and
+  Flipped. View > Panels shows or hides it.
 - **The heads-up display** (`pcb/widgets/pcb_heads_up_model.cpp`; a view item on `LAYER_GP_OVERLAY` in screen pixels):
   cursor, delta from the local origin, active layer, grid and snap, and the net and reference under the cursor,
   repainted only when a value changes. It adds the router's lines while routing (`HeadsUpRouteFromRouter`), the drag

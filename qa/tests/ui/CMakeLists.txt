@@ -236,6 +236,9 @@ kicad_add_ui_test( ui_multi_layer_stock       case_multi_layer.py --theme stock 
 kicad_add_ui_test( ui_stack_draw_order         case_stack_draw_order.py )
 kicad_add_ui_test( ui_layer_tab_menu           case_layer_tab_menu.py )
 kicad_add_ui_test( ui_layer_tab_names          case_layer_tab_names.py )
+foreach( scenario electrical mechanical other bold all_off )
+    kicad_add_ui_test( ui_layer_tab_options_${scenario} case_layer_tab_options.py --scenario ${scenario} )
+endforeach()
 kicad_add_ui_test( ui_layer_highlight          case_layer_highlight.py )
 kicad_add_ui_test( ui_layer_drawing_order      case_layer_drawing_order.py )
 # the case opens Preferences four times and redraws the board in six states

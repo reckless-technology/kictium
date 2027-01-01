@@ -53,6 +53,23 @@ def choose( session, entry ):
     session.wait_idle()
 
 
+# The entries of the Layer Tabs options submenu, reached by this many presses of Down from its first one
+TAB_OPTIONS = [ 'show_tab_bar', 'electrical_boxes', 'mechanical_boxes', 'other_boxes', 'bold_current' ]
+
+
+def choose_tab_option( session, option ):
+    """With the menu open, choose an entry of its Layer Tabs options submenu with the keyboard."""
+    walk_to( session, 'layer_tab_options' )
+    session.key( 'Right' )
+    presses = TAB_OPTIONS.index( option )
+
+    if presses:
+        session.key( *( [ 'Down' ] * presses ) )
+
+    session.key( 'Return' )
+    session.wait_idle()
+
+
 def walk_to( session, entry ):
     """Select an entry: Home picks the first one of the menu, then Down once for each entry before it."""
     session.key( 'Home' )
