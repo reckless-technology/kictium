@@ -60,7 +60,10 @@ void TRANSLINE_CALCULATION_BASE::SetAnalysisResult( const TRANSLINE_PARAMETERS a
 void TRANSLINE_CALCULATION_BASE::SetSynthesisResult( const TRANSLINE_PARAMETERS aParam, const double aValue,
                                                      const TRANSLINE_STATUS aStatus )
 {
-    m_synthesisStatus[aParam] = { aValue, aStatus };
+    const bool isSize = aParam == TCP::PHYS_WIDTH || aParam == TCP::PHYS_S || aParam == TCP::PHYS_DIAM_IN
+                        || aParam == TCP::PHYS_DIAM_OUT;
+
+    m_synthesisStatus[aParam] = { aValue, isSize && aValue < m_smallestSize ? TRANSLINE_STATUS::TS_ERROR : aStatus };
 }
 
 

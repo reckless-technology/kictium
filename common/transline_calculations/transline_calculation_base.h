@@ -337,13 +337,19 @@ protected:
     static constexpr double m_maxError{ 0.000001 };
 
     /**
+     * The smallest width, gap or diameter, in meters, which synthesis gives as a result.  A formula can reach its
+     * target with next to no width, down to a fraction of an atom, which nothing can be made to (#1249).
+     */
+    static constexpr double m_smallestSize{ 1.0e-6 };
+
+    /**
      * Whether an optimisation which stopped short of m_maxError still gives a usable width or gap, aValue in meters.
      * The solver can stall a milliohm from its target, while for a target it cannot reach it stops anywhere: also at
      * a value of next to nothing, where the impedance levels off and can come close to the target.
      */
     static bool isUsableStall( double aValue, double aReached, double aTarget )
     {
-        return aValue >= 1.0e-6 && std::abs( aReached - aTarget ) <= 0.001 * std::abs( aTarget );
+        return aValue >= m_smallestSize && std::abs( aReached - aTarget ) <= 0.001 * std::abs( aTarget );
     }
 
     /// Which geometry parameter is the unknown during synthesis (set by the UI)
