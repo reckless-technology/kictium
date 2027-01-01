@@ -1453,6 +1453,8 @@ BOOST_AUTO_TEST_CASE( ProjectTextListsTheDocuments )
     BOOST_CHECK( text.find( "[Document1]\r\nDocumentPath=a.SchDoc" ) != std::string::npos );
     BOOST_CHECK( text.find( "[Document2]\r\nDocumentPath=b.SchDoc" ) != std::string::npos );
     BOOST_CHECK( text.find( "[Design]" ) == 0 );
+    // the hierarchical scope, whatever the sheets hold
+    BOOST_CHECK( text.find( "\r\nHierarchyMode=2\r\n" ) != std::string::npos );
 }
 
 
@@ -2661,6 +2663,11 @@ BOOST_AUTO_TEST_CASE( ProjectsInTheTestData )
             roundTripDirectory( *this, wxString::FromUTF8( KI_TEST::GetTestDataRootDir() ), "test data" );
 
     BOOST_CHECK_GE( result.m_files, 3 );
+
+    // Two of the projects have a global label GND on a top sheet with no power object of its own: each of their four
+    // sheets of that kind gets a power object on a short wire with a net label, which comes back as a label
+    BOOST_CHECK_EQUAL( result.m_differences["label.local.extra"], 8 );
+    result.m_differences.erase( "label.local.extra" );
 
     for( const auto& [kind, count] : result.m_differences )
     {
@@ -4636,7 +4643,7 @@ struct LINKED_EXPORT
         wxFileName::Rmdir( directory, wxPATH_RMDIR_RECURSIVE );
     }
 
-    /// How many entries ("16"), ports ("18") or power objects ("17") of a name a sheet has
+    /// How many entries ("16"), ports ("18"), power objects ("17") or net labels ("25") of a name a sheet has
     size_t Count( const wxString& aSheet, const wxString& aKind, const wxString& aName ) const
     {
         size_t count = 0;
@@ -4648,7 +4655,8 @@ struct LINKED_EXPORT
         for( const SCHDOC_RECORD& record : found->second )
         {
             if( valueOf( record, wxS( "RECORD" ) ) == aKind
-                && valueOf( record, aKind == wxS( "17" ) ? wxS( "TEXT" ) : wxS( "NAME" ) ) == aName )
+                && valueOf( record, aKind == wxS( "17" ) || aKind == wxS( "25" ) ? wxS( "TEXT" ) : wxS( "NAME" ) )
+                           == aName )
             {
                 count++;
             }
@@ -4862,6 +4870,47 @@ BOOST_AUTO_TEST_CASE( AnEntryThatIsThereAndWiredIsNoLoss )
 
         BOOST_CHECK_EQUAL( written.Reports( wxS( "entry of that name on another net" ) ), !isWired );
     }
+}
+
+
+/**
+ * The project's scope is hierarchical: what KiCad joins across sheets without an entry is given one, and what it keeps
+ * apart stays apart. The design has no sheet pin; its third sheet is used twice.
+ */
+BOOST_AUTO_TEST_CASE( AHierarchicalScopeKeepsTheNetsOfADesignWithoutEntries )
+{
+    SETTINGS_MANAGER           settings;
+    std::unique_ptr<SCHEMATIC> schematic;
+    KI_TEST::LoadSchematic( settings, wxS( "altium_net_scope/net_scope" ), schematic );
+
+    LINKED_EXPORT written( *schematic );
+
+    // a global name on two sheets: an entry on each sheet symbol, and a port on each sheet
+    BOOST_CHECK_EQUAL( written.Count( wxS( "top" ), wxS( "16" ), wxS( "BOTH" ) ), 2u );
+    BOOST_CHECK_EQUAL( written.Count( wxS( "a" ), wxS( "18" ), wxS( "BOTH" ) ), 1u );
+    BOOST_CHECK_EQUAL( written.Count( wxS( "b" ), wxS( "18" ), wxS( "BOTH" ) ), 1u );
+
+    // on one sheet it stays a net label, which no port can be reported for
+    BOOST_CHECK_EQUAL( written.Count( wxS( "a" ), wxS( "18" ), wxS( "ONE" ) ), 0u );
+    BOOST_CHECK_EQUAL( written.Count( wxS( "a" ), wxS( "25" ), wxS( "ONE" ) ), 1u );
+
+    // a global label beside a power object of its name on another sheet gets a power object, and no port
+    BOOST_CHECK_EQUAL( written.Count( wxS( "b" ), wxS( "17" ), wxS( "+5V" ) ), 1u );
+    BOOST_CHECK_EQUAL( written.Count( wxS( "b" ), wxS( "18" ), wxS( "+5V" ) ), 0u );
+    BOOST_CHECK_EQUAL( written.Count( wxS( "top" ), wxS( "16" ), wxS( "+5V" ) ), 0u );
+
+    // a port makes each sheet's local power object local
+    BOOST_CHECK_EQUAL( written.Count( wxS( "a" ), wxS( "18" ), wxS( "+48V" ) ), 1u );
+    BOOST_CHECK_EQUAL( written.Count( wxS( "b" ), wxS( "18" ), wxS( "+48V" ) ), 1u );
+    BOOST_CHECK_EQUAL( written.Count( wxS( "top" ), wxS( "16" ), wxS( "+48V" ) ), 0u );
+
+    // a name that reads differently on each copy: the power object is made local, and neither name gets an entry
+    BOOST_CHECK_EQUAL( written.Count( wxS( "c" ), wxS( "18" ), wxS( "V${#}" ) ), 1u );
+    BOOST_CHECK_EQUAL( written.Count( wxS( "c" ), wxS( "25" ), wxS( "='OUT'+SHEETNUMBER" ) ), 1u );
+    BOOST_CHECK( written.Reports( wxS( "power net V${#} (a name with a variable" ) ) );
+    BOOST_CHECK( written.Reports( wxS( "global net OUT${#} (a name with a variable" ) ) );
+
+    BOOST_CHECK( written.Reports( wxS( "pins 1 and 2 of U1 (at one point" ) ) );
 }
 
 

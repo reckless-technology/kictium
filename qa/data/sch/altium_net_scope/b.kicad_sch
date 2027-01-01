@@ -1,0 +1,136 @@
+(kicad_sch (version 20250114) (generator "eeschema") (generator_version "9.0") (uuid "b81d3617-26f0-51da-baa4-0bcdde3401d1") (paper "A4")
+(lib_symbols (symbol "complex_hierarchy:R"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "R"
+				(at 2.032 0 90)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "R"
+				(at 0 0 90)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at -1.778 0 90)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+				)
+			)
+			(property "Description" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_fp_filters" "R_* Resistor_*"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "R_0_1"
+				(rectangle
+					(start -1.016 -2.54)
+					(end 1.016 2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "R_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name "~"
+						(effects
+							(font
+								(size 1.524 1.524)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.524 1.524)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name "~"
+						(effects
+							(font
+								(size 1.524 1.524)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.524 1.524)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		) (symbol "x:P" (power global) (pin_names (offset 0)) (property "Reference" "#PWR" (at 0 0 0) (effects (font (size 1.27 1.27)))) (property "Value" "+5V" (at 0 2 0) (effects (font (size 1.27 1.27)))) (symbol "P_1_1" (pin power_in line (at 0 0 90) (length 0) (name "P" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27))))))) (symbol "x:L" (power local) (pin_names (offset 0)) (property "Reference" "#PWR" (at 0 0 0) (effects (font (size 1.27 1.27)))) (property "Value" "+48V" (at 0 2 0) (effects (font (size 1.27 1.27)))) (symbol "L_1_1" (pin power_in line (at 0 0 90) (length 0) (name "L" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27))))))) (symbol "x:NC" (property "Reference" "U" (at 0 2 0) (effects (font (size 1.27 1.27)))) (property "Value" "NC" (at 0 -2 0) (effects (font (size 1.27 1.27)))) (symbol "NC_1_1" (pin no_connect line (at -2.54 0 0) (length 2.54) (name "N1" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27))))) (pin no_connect line (at -2.54 0 0) (length 2.54) (name "N2" (effects (font (size 1.27 1.27)))) (number "2" (effects (font (size 1.27 1.27))))))))
+(wire (pts (xy 50.80 25.40) (xy 76.20 25.40)) (uuid "b26fe810-0baa-54cb-bcd1-ea3d2319bb1f"))
+(global_label "BOTH" (shape bidirectional) (at 50.80 25.40 180) (effects (font (size 1.27 1.27))) (uuid "e0b529b5-2393-5126-b598-844bf410d849"))
+(symbol (lib_id "complex_hierarchy:R") (at 80.01 25.40 90) (unit 1) (uuid "b7b8935a-f7ec-5a17-bb8a-b5e43dc949ab")
+(property "Reference" "R11" (at 80.01 22.40 0) (effects (font (size 1.27 1.27))))
+(property "Value" "1k" (at 80.01 28.40 0) (effects (font (size 1.27 1.27))))
+(instances (project "net_scope" (path "/3afa4958-621e-5428-b4d6-be5a0062f08a/db1f11e5-9b89-5707-a44f-be39b89c059d" (reference "R11") (unit 1)))))
+(wire (pts (xy 50.80 76.20) (xy 76.20 76.20)) (uuid "4ff694f4-48c5-54ea-9a41-32782a0e1bf9"))
+(global_label "+5V" (shape bidirectional) (at 50.80 76.20 180) (effects (font (size 1.27 1.27))) (uuid "2a908131-3ff7-5695-83de-2a0bb77038eb"))
+(symbol (lib_id "complex_hierarchy:R") (at 80.01 76.20 90) (unit 1) (uuid "46b043f2-e491-5553-b7f7-425fb4e49ab1")
+(property "Reference" "R12" (at 80.01 73.20 0) (effects (font (size 1.27 1.27))))
+(property "Value" "1k" (at 80.01 79.20 0) (effects (font (size 1.27 1.27))))
+(instances (project "net_scope" (path "/3afa4958-621e-5428-b4d6-be5a0062f08a/db1f11e5-9b89-5707-a44f-be39b89c059d" (reference "R12") (unit 1)))))
+(wire (pts (xy 50.80 101.60) (xy 76.20 101.60)) (uuid "d4fd8826-eec3-50f4-a499-e7e38037ad09"))
+(symbol (lib_id "x:L") (at 50.80 101.60 0) (unit 1) (uuid "c7306903-32cc-57eb-88dd-737551126376")
+(property "Reference" "#PWR14" (at 50.80 98.60 0) (effects (font (size 1.27 1.27))))
+(property "Value" "+48V" (at 50.80 104.60 0) (effects (font (size 1.27 1.27))))
+(instances (project "net_scope" (path "/3afa4958-621e-5428-b4d6-be5a0062f08a/db1f11e5-9b89-5707-a44f-be39b89c059d" (reference "#PWR14") (unit 1)))))
+(symbol (lib_id "complex_hierarchy:R") (at 80.01 101.60 90) (unit 1) (uuid "fb885d37-5bd1-5133-af31-6d795a121dfe")
+(property "Reference" "R14" (at 80.01 98.60 0) (effects (font (size 1.27 1.27))))
+(property "Value" "1k" (at 80.01 104.60 0) (effects (font (size 1.27 1.27))))
+(instances (project "net_scope" (path "/3afa4958-621e-5428-b4d6-be5a0062f08a/db1f11e5-9b89-5707-a44f-be39b89c059d" (reference "R14") (unit 1)))))
+)

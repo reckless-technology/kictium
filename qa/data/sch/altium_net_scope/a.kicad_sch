@@ -1,0 +1,145 @@
+(kicad_sch (version 20250114) (generator "eeschema") (generator_version "9.0") (uuid "4ceb4161-bc84-54bb-a88f-fed3d9104c7f") (paper "A4")
+(lib_symbols (symbol "complex_hierarchy:R"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "R"
+				(at 2.032 0 90)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "R"
+				(at 0 0 90)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at -1.778 0 90)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+				)
+			)
+			(property "Description" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_fp_filters" "R_* Resistor_*"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "R_0_1"
+				(rectangle
+					(start -1.016 -2.54)
+					(end 1.016 2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "R_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name "~"
+						(effects
+							(font
+								(size 1.524 1.524)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.524 1.524)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name "~"
+						(effects
+							(font
+								(size 1.524 1.524)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.524 1.524)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		) (symbol "x:P" (power global) (pin_names (offset 0)) (property "Reference" "#PWR" (at 0 0 0) (effects (font (size 1.27 1.27)))) (property "Value" "+5V" (at 0 2 0) (effects (font (size 1.27 1.27)))) (symbol "P_1_1" (pin power_in line (at 0 0 90) (length 0) (name "P" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27))))))) (symbol "x:L" (power local) (pin_names (offset 0)) (property "Reference" "#PWR" (at 0 0 0) (effects (font (size 1.27 1.27)))) (property "Value" "+48V" (at 0 2 0) (effects (font (size 1.27 1.27)))) (symbol "L_1_1" (pin power_in line (at 0 0 90) (length 0) (name "L" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27))))))) (symbol "x:NC" (property "Reference" "U" (at 0 2 0) (effects (font (size 1.27 1.27)))) (property "Value" "NC" (at 0 -2 0) (effects (font (size 1.27 1.27)))) (symbol "NC_1_1" (pin no_connect line (at -2.54 0 0) (length 2.54) (name "N1" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27))))) (pin no_connect line (at -2.54 0 0) (length 2.54) (name "N2" (effects (font (size 1.27 1.27)))) (number "2" (effects (font (size 1.27 1.27))))))))
+(wire (pts (xy 50.80 25.40) (xy 76.20 25.40)) (uuid "44bf254e-c39d-5dbd-9d0c-4f770e269f59"))
+(global_label "BOTH" (shape bidirectional) (at 50.80 25.40 180) (effects (font (size 1.27 1.27))) (uuid "50848af7-4ae7-5b91-ba3b-1388d360ce46"))
+(symbol (lib_id "complex_hierarchy:R") (at 80.01 25.40 90) (unit 1) (uuid "2ffdab4e-7e00-525c-a7a4-bc86daabd4c4")
+(property "Reference" "R1" (at 80.01 22.40 0) (effects (font (size 1.27 1.27))))
+(property "Value" "1k" (at 80.01 28.40 0) (effects (font (size 1.27 1.27))))
+(instances (project "net_scope" (path "/3afa4958-621e-5428-b4d6-be5a0062f08a/dcd5724d-c495-5ede-8292-cf734d0a8065" (reference "R1") (unit 1)))))
+(wire (pts (xy 50.80 50.80) (xy 76.20 50.80)) (uuid "7cb0470b-708b-5896-afbb-8f82eee32390"))
+(global_label "ONE" (shape bidirectional) (at 50.80 50.80 180) (effects (font (size 1.27 1.27))) (uuid "8e188784-d2e6-575e-878a-2888f7030f43"))
+(symbol (lib_id "complex_hierarchy:R") (at 80.01 50.80 90) (unit 1) (uuid "3df9364d-8bae-59cc-9e1d-2caaa5908783")
+(property "Reference" "R2" (at 80.01 47.80 0) (effects (font (size 1.27 1.27))))
+(property "Value" "1k" (at 80.01 53.80 0) (effects (font (size 1.27 1.27))))
+(instances (project "net_scope" (path "/3afa4958-621e-5428-b4d6-be5a0062f08a/dcd5724d-c495-5ede-8292-cf734d0a8065" (reference "R2") (unit 1)))))
+(wire (pts (xy 50.80 76.20) (xy 76.20 76.20)) (uuid "fc78d874-7dff-5277-8f47-5183ac970003"))
+(symbol (lib_id "x:P") (at 50.80 76.20 0) (unit 1) (uuid "99da2da3-87bd-5ee4-8cb7-3fc93843f891")
+(property "Reference" "#PWR3" (at 50.80 73.20 0) (effects (font (size 1.27 1.27))))
+(property "Value" "+5V" (at 50.80 79.20 0) (effects (font (size 1.27 1.27))))
+(instances (project "net_scope" (path "/3afa4958-621e-5428-b4d6-be5a0062f08a/dcd5724d-c495-5ede-8292-cf734d0a8065" (reference "#PWR3") (unit 1)))))
+(symbol (lib_id "complex_hierarchy:R") (at 80.01 76.20 90) (unit 1) (uuid "d28dad26-6b62-5810-a75b-ad703a73d2ee")
+(property "Reference" "R3" (at 80.01 73.20 0) (effects (font (size 1.27 1.27))))
+(property "Value" "1k" (at 80.01 79.20 0) (effects (font (size 1.27 1.27))))
+(instances (project "net_scope" (path "/3afa4958-621e-5428-b4d6-be5a0062f08a/dcd5724d-c495-5ede-8292-cf734d0a8065" (reference "R3") (unit 1)))))
+(wire (pts (xy 50.80 101.60) (xy 76.20 101.60)) (uuid "1c8ba81b-ab00-5d28-a057-7c992f12c291"))
+(symbol (lib_id "x:L") (at 50.80 101.60 0) (unit 1) (uuid "92bff56d-90c4-56bf-b549-64093d2294ec")
+(property "Reference" "#PWR4" (at 50.80 98.60 0) (effects (font (size 1.27 1.27))))
+(property "Value" "+48V" (at 50.80 104.60 0) (effects (font (size 1.27 1.27))))
+(instances (project "net_scope" (path "/3afa4958-621e-5428-b4d6-be5a0062f08a/dcd5724d-c495-5ede-8292-cf734d0a8065" (reference "#PWR4") (unit 1)))))
+(symbol (lib_id "complex_hierarchy:R") (at 80.01 101.60 90) (unit 1) (uuid "24650e2a-42c7-5d8e-bc56-b0c94231ff3a")
+(property "Reference" "R4" (at 80.01 98.60 0) (effects (font (size 1.27 1.27))))
+(property "Value" "1k" (at 80.01 104.60 0) (effects (font (size 1.27 1.27))))
+(instances (project "net_scope" (path "/3afa4958-621e-5428-b4d6-be5a0062f08a/dcd5724d-c495-5ede-8292-cf734d0a8065" (reference "R4") (unit 1)))))
+)
