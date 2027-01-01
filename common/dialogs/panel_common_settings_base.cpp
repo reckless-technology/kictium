@@ -460,7 +460,7 @@ PANEL_COMMON_SETTINGS_BASE::PANEL_COMMON_SETTINGS_BASE( wxWindow* parent, wxWind
 	bProjectBackupSizer = new wxBoxSizer( wxVERTICAL );
 
 	wxGridBagSizer* gbSizer3;
-	gbSizer3 = new wxGridBagSizer( 2, 0 );
+	gbSizer3 = new wxGridBagSizer( 2, 2 );
 	gbSizer3->SetFlexibleDirection( wxBOTH );
 	gbSizer3->SetNonFlexibleGrowMode( wxFLEX_GROWMODE_SPECIFIED );
 
