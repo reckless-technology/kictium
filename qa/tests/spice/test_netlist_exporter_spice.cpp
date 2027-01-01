@@ -1087,7 +1087,17 @@ BOOST_AUTO_TEST_CASE( SubcircuitPortsMeetTheirNets )
           { { "my_in", 5.0 / 2 }, { "out_A", 5.0 * 2 / 3 }, { "out_a", 5.0 * 3 / 4 }, { "x;y", 5.0 * 4 / 5 } } },
         { "space_ports",
           { { "a_b_2", 5.0 / 2 }, { "a_b", 5.0 * 2 / 3 }, { "c_d", 5.0 * 3 / 4 }, { "c_d_2", 5.0 * 4 / 5 } } },
-        { "root_port", { { "in", 5.0 / 2 }, { "in_2", 5.0 * 2 / 3 } } }
+        { "root_port", { { "in", 5.0 / 2 }, { "in_2", 5.0 * 2 / 3 } } },
+        // The root sheet's ports "IN" and "A B" keep their names against "in" and "a_b" of "amp".  Its label "OUT",
+        // which is no port, does not meet the port "out".  Its ports "Q" and "q" are both ports of the subcircuit.
+        { "root_case",
+          { { "IN", 5.0 / 2 },
+            { "in_2", 5.0 * 2 / 3 },
+            { "A_B", 5.0 * 3 / 4 },
+            { "a_b_2", 5.0 * 4 / 5 },
+            { "out", 5.0 * 8 / 9 },
+            { "Q", 5.0 * 6 / 7 },
+            { "q", 5.0 * 7 / 8 } } }
     };
 
     for( const auto& [project, expected] : projects )
@@ -1117,6 +1127,13 @@ BOOST_AUTO_TEST_CASE( SubcircuitPortsMeetTheirNets )
         }
 
         BOOST_REQUIRE_EQUAL( ports.size(), expected.size() );
+
+        // Written as it is, which a symbol's pin assignment matches
+        if( project == "root_case" )
+        {
+            for( const char* name : { "IN", "A_B" } )
+                BOOST_CHECK_MESSAGE( std::ranges::count( ports, name ) == 1, name << "\n" << formatter.GetString() );
+        }
 
         std::string netlist = ".title ports\n" + formatter.GetString() + "\nX1";
 
