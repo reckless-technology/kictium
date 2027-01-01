@@ -88,7 +88,7 @@ if( UNIX )
     setup_qa_env( qa_diff_merge_mergetool_e2e )
 
     # Workflow E2E: requires kicad GUI binary + display server.  Skips
-    # cleanly when either is missing so CI without xvfb still passes.
+    # cleanly when either is missing so CI without Xvfb still passes.
     add_test(
         NAME qa_diff_merge_mergetool_workflow_e2e
         COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/mergetool_workflow_e2e.sh

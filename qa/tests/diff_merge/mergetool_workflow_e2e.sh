@@ -11,7 +11,7 @@
 # Because kicad-cli mergetool re-execs into the kicad GUI binary (the
 # resolution UI lives in sch/pcb kifaces), this test needs a
 # display server. On macOS it uses the desktop session. On other systems
-# it uses DISPLAY or xvfb-run and skips if neither is available.
+# it uses DISPLAY or an Xvfb server of its own and skips if neither is available.
 #
 # Usage: mergetool_workflow_e2e.sh /path/to/kicad-cli /path/to/qa/data [/path/to/kicad]
 #
@@ -30,7 +30,20 @@ fi
 # Isolate the CLI's user folders as qa/tests/cli/conftest.py does. On macOS, startup opens ~/Documents, which blocks
 # forever in a non-GUI context with no privacy consent, so every CLI call gets temporary folders instead.
 isolated_home=$( mktemp -d )
-trap 'rm -rf "$isolated_home"' EXIT
+server_pid=
+tmpdir=
+
+clean_up()
+{
+    if [ -n "$server_pid" ]; then
+        kill "$server_pid" 2>/dev/null
+        wait "$server_pid" 2>/dev/null
+    fi
+
+    rm -rf "$isolated_home" ${tmpdir:+"$tmpdir"}
+}
+
+trap clean_up EXIT
 for folder in cache documents data state xdg-config runtime; do
     mkdir "$isolated_home/$folder"
 done
@@ -41,21 +54,12 @@ export XDG_CACHE_HOME="$isolated_home/cache"
 export XDG_DATA_HOME="$isolated_home/data"
 export XDG_STATE_HOME="$isolated_home/state"
 export XDG_CONFIG_HOME="$isolated_home/xdg-config"
-# A runtime folder and no session bus, and none autolaunched: under xvfb-run GTK would start a dbus-daemon that outlives
-# the test and can activate the document portal, which with no runtime folder mounts a FUSE file system in the cache
-# folder above that the cleanup cannot remove (#596)
+# A runtime folder and no session bus, and none autolaunched: on a virtual display GTK would start a dbus-daemon that
+# outlives the test and can activate the document portal, which with no runtime folder mounts a FUSE file system in the
+# cache folder above that the cleanup cannot remove (#596)
 export XDG_RUNTIME_DIR="$isolated_home/runtime"
 export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/no-bus"
 export KICAD_QA_SCRATCH_HOME="$isolated_home"
-
-run_mergetool()
-{
-    if [ "${#RUNNER[@]}" -gt 0 ]; then
-        "${RUNNER[@]}" "$@"
-    else
-        "$@"
-    fi
-}
 
 # Skip if the kicad GUI binary isn't next to kicad-cli.  The CLI mergetool
 # entry point re-execs into it; without that this workflow can't complete.
@@ -66,16 +70,30 @@ if [ ! -x "$kicad_bin" ]; then
     exit 0
 fi
 
-# Use the desktop session or a virtual display when one is available.
-RUNNER=()
+# Use the desktop session, or else a virtual display of this script's own.  Not xvfb-run: when it fails to clean up its
+# temporary folder it ends with its own status in place of the merge's, and leaves its server running (#1266).
+if [ "$(uname -s)" != "Darwin" ] && [ -z "${DISPLAY:-}" ]; then
+    if ! command -v Xvfb >/dev/null 2>&1; then
+        echo "SKIP: no DISPLAY and Xvfb not available; cannot exercise GUI re-exec" >&2
+        exit 0
+    fi
 
-if [ "$(uname -s)" = "Darwin" ] || [ -n "${DISPLAY:-}" ]; then
-    RUNNER=()   # use the existing display
-elif command -v xvfb-run >/dev/null 2>&1; then
-    RUNNER=(xvfb-run -a "--server-args=-screen 0 1024x768x24")
-else
-    echo "SKIP: no DISPLAY and xvfb-run not available; cannot exercise GUI re-exec" >&2
-    exit 0
+    # The server picks a free display number and writes it once it is ready for clients
+    display_file="$isolated_home/display"
+    Xvfb -displayfd 3 -screen 0 1024x768x24 -nolisten tcp 3>"$display_file" >"$isolated_home/xvfb.log" 2>&1 &
+    server_pid=$!
+
+    while [ "$( wc -l < "$display_file" 2>/dev/null || echo 0 )" -eq 0 ]; do
+        if ! kill -0 "$server_pid" 2>/dev/null; then
+            echo "FAIL: Xvfb did not start" >&2
+            cat "$isolated_home/xvfb.log" >&2
+            exit 1
+        fi
+
+        sleep 0.1
+    done
+
+    export DISPLAY=":$( cat "$display_file" )"
 fi
 
 # Skip if the QA data dir isn't reachable (test is sometimes invoked
@@ -95,7 +113,6 @@ if [ ! -f "$FIXTURE_BOARD" ]; then
 fi
 
 tmpdir=$( mktemp -d )
-trap 'rm -rf "$tmpdir" "$isolated_home"' EXIT
 
 export KICAD_CONFIG_HOME="$tmpdir/config"
 
@@ -129,7 +146,7 @@ EOF
 export KICAD_MERGETOOL_AUTO="$AUTO_RES"
 
 set +e
-run_mergetool "$KICAD_CLI" mergetool "$ANCESTOR" "$OURS" "$THEIRS" --output "$MERGED" 2>&1
+"$KICAD_CLI" mergetool "$ANCESTOR" "$OURS" "$THEIRS" --output "$MERGED" 2>&1
 exit_code=$?
 set -e
 
@@ -185,7 +202,7 @@ check_cancelled_merge()
 
     for output in "$existing" "$missing"; do
         set +e
-        messages=$( KICAD_MERGETOOL_AUTO="$CANCEL_RES" run_mergetool "$KICAD_CLI" mergetool \
+        messages=$( KICAD_MERGETOOL_AUTO="$CANCEL_RES" "$KICAD_CLI" mergetool \
                     "$ancestor" "$ours" "$theirs" --output "$output" 2>&1 )
         result=$?
         set -e
@@ -257,7 +274,7 @@ cp "$FIXTURE_FOOTPRINT" "$FP_OURS"
 cp "$FIXTURE_FOOTPRINT" "$FP_THEIRS"
 
 set +e
-run_mergetool "$KICAD_CLI" mergetool "$FP_ANCESTOR" "$FP_OURS" "$FP_THEIRS" --output "$FP_MERGED" 2>&1
+"$KICAD_CLI" mergetool "$FP_ANCESTOR" "$FP_OURS" "$FP_THEIRS" --output "$FP_MERGED" 2>&1
 exit_code=$?
 set -e
 
