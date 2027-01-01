@@ -1347,6 +1347,9 @@ private:
             if( auto hidden = writer.Losses().find( HIDDEN_PIN_LOSS ); hidden != writer.Losses().end() )
                 omit( "pin.hidden", hidden->second );
 
+            if( auto renamed = writer.Losses().find( RENAMED_FIELD_LOSS ); renamed != writer.Losses().end() )
+                omit( "field.renamed", renamed->second );
+
             addHiddenPowerPorts( symbol );
         }
     }

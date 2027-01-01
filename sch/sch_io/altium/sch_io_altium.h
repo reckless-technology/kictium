@@ -73,6 +73,28 @@ struct HARNESS
 };
 
 
+/// A part's field named as one of Altium's own parameters is exported under this prefix and its name
+inline const wxString ALTIUM_RENAMED_FIELD_PREFIX = wxS( "KiCad_" );
+
+/// Whether Altium keeps a parameter of this name, in any case, for the part's value or reference
+inline bool IsAltiumReservedParameter( const wxString& aName )
+{
+    return aName.CmpNoCase( wxS( "Comment" ) ) == 0 || aName.CmpNoCase( wxS( "Designator" ) ) == 0;
+}
+
+
+/// The name of the field a parameter was exported from where it had to be renamed, else an empty string
+inline wxString AltiumRenamedField( const wxString& aParameterName )
+{
+    wxString name;
+
+    if( aParameterName.StartsWith( ALTIUM_RENAMED_FIELD_PREFIX, &name ) && IsAltiumReservedParameter( name ) )
+        return name;
+
+    return wxString();
+}
+
+
 class SCH_IO_ALTIUM : public SCH_IO
 {
 public:

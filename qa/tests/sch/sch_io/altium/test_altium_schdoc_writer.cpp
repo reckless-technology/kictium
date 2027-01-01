@@ -4363,6 +4363,96 @@ BOOST_AUTO_TEST_CASE( AShortBusKeepsClearOfTheOthersAndOfPorts )
 }
 
 
+/**
+ * Altium keeps the parameter Comment for what it shows as the part's value, and Designator for its reference: a field
+ * of either name is written under another, which the import turns back.
+ */
+BOOST_AUTO_TEST_CASE( FieldsNamedAsAltiumsOwnParametersKeepTheirNames )
+{
+    wxString reference;
+
+    // give the first part of the design's top sheet fields of those names
+    auto addUserFields = [&]( SCHEMATIC& aSchematic )
+    {
+        SCH_SHEET* root = aSchematic.GetTopLevelSheets()[0];
+
+        SCH_SHEET_PATH path;
+        path.push_back( root );
+
+        SCH_SYMBOL* symbol = nullptr;
+
+        for( SCH_ITEM* item : root->GetScreen()->Items().OfType( SCH_SYMBOL_T ) )
+        {
+            SCH_SYMBOL* candidate = static_cast<SCH_SYMBOL*>( item );
+
+            if( !candidate->GetRef( &path ).StartsWith( wxS( "#" ) )
+                && ( !symbol || candidate->GetRef( &path ) < symbol->GetRef( &path ) ) )
+            {
+                symbol = candidate;
+            }
+        }
+
+        BOOST_REQUIRE( symbol );
+        reference = symbol->GetRef( &path );
+        symbol->GetField( FIELD_T::VALUE )->SetText( wxS( "0R" ) );
+
+        for( const auto& [name, text] : { std::pair( "Comment", "JUMPER" ), std::pair( "designator", "R1A" ) } )
+        {
+            SCH_FIELD field( symbol, FIELD_T::USER, wxString::FromUTF8( name ) );
+            field.SetText( wxString::FromUTF8( text ) );
+            symbol->AddField( field );
+        }
+    };
+
+    WRITTEN_DESIGN design( {}, wxEmptyString, addUserFields );
+
+    std::map<wxString, wxString> parameters;
+    bool                         isPart = false;
+
+    for( const SCHDOC_RECORD& record : design.Records( wxS( "synthetic.SchDoc" ) ) )
+    {
+        const wxString kind = valueOf( record, wxS( "RECORD" ) );
+
+        if( kind == wxS( "1" ) )
+            isPart = false;
+        else if( kind == wxS( "34" ) )
+            isPart = valueOf( record, wxS( "TEXT" ) ) == reference;
+        else if( kind == wxS( "41" ) && isPart )
+            BOOST_CHECK(
+                    parameters.emplace( valueOf( record, wxS( "NAME" ) ), valueOf( record, wxS( "TEXT" ) ) ).second );
+    }
+
+    BOOST_CHECK_EQUAL( parameters["Comment"], wxS( "0R" ) );
+    BOOST_CHECK_EQUAL( parameters["KiCad_Comment"], wxS( "JUMPER" ) );
+    BOOST_CHECK_EQUAL( parameters["KiCad_designator"], wxS( "R1A" ) );
+    BOOST_CHECK_EQUAL( design.m_omissions["field.renamed"], 2 );
+
+    SETTINGS_MANAGER           settings;
+    std::unique_ptr<SCHEMATIC> back = load( design.m_directory + wxS( "/synthetic.SchDoc" ), settings, false );
+    bool                       isFound = false;
+
+    for( const SCH_SHEET_PATH& path : back->Hierarchy() )
+    {
+        for( SCH_ITEM* item : path.LastScreen()->Items().OfType( SCH_SYMBOL_T ) )
+        {
+            SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( item );
+
+            if( symbol->GetRef( &path ) != reference )
+                continue;
+
+            isFound = true;
+            BOOST_CHECK_EQUAL( symbol->GetField( FIELD_T::VALUE )->GetText(), wxS( "0R" ) );
+            BOOST_REQUIRE( symbol->GetField( wxS( "Comment" ) ) );
+            BOOST_REQUIRE( symbol->GetField( wxS( "designator" ) ) );
+            BOOST_CHECK_EQUAL( symbol->GetField( wxS( "Comment" ) )->GetText(), wxS( "JUMPER" ) );
+            BOOST_CHECK_EQUAL( symbol->GetField( wxS( "designator" ) )->GetText(), wxS( "R1A" ) );
+        }
+    }
+
+    BOOST_CHECK( isFound );
+}
+
+
 BOOST_AUTO_TEST_CASE( PortsKeepClearOfWhatTheyWouldMeet )
 {
     constexpr int MIL_100 = 25400;
