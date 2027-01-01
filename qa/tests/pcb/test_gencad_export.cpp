@@ -122,3 +122,75 @@ BOOST_AUTO_TEST_CASE( ExportGencadKeepsPadsOnOppositeSidesApart )
     BOOST_CHECK_EQUAL( padstackLayers[pinPadstack["\"1\""]], "TOP " );
     BOOST_CHECK_EQUAL( padstackLayers[pinPadstack["\"2\""]], "BOTTOM " );
 }
+
+
+// Footprints of one library name, alike but for which pad has which number, are two shapes (#1225)
+BOOST_AUTO_TEST_CASE( ExportGencadKeepsRenumberedFootprintsApart )
+{
+    BOARD board;
+
+    // Pads of 1 mm at the origin and 2 mm to its right, numbered as given
+    auto addFootprint = [&]( const wxString& aReference, const wxString& aNear, const wxString& aFar, int aY )
+    {
+        FOOTPRINT* footprint = new FOOTPRINT( &board );
+        footprint->SetFPID( LIB_ID( wxS( "library" ), wxS( "two_pads" ) ) );
+        footprint->SetReference( aReference );
+        footprint->SetPosition( VECTOR2I( 0, pcbIUScale.mmToIU( aY ) ) );
+
+        auto addPad = [&]( const wxString& aNumber, int aX, int aSize )
+        {
+            PAD* pad = new PAD( footprint );
+            pad->SetNumber( aNumber );
+            pad->SetAttribute( PAD_ATTRIB::SMD );
+            pad->SetLayerSet( LSET( { F_Cu, F_Mask } ) );
+            pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::CIRCLE );
+            pad->SetSize( PADSTACK::ALL_LAYERS, VECTOR2I( pcbIUScale.mmToIU( aSize ), pcbIUScale.mmToIU( aSize ) ) );
+            pad->SetPosition( footprint->GetPosition() + VECTOR2I( pcbIUScale.mmToIU( aX ), 0 ) );
+            footprint->Add( pad );
+        };
+
+        addPad( aNear, 0, 1 );
+        addPad( aFar, 4, 2 );
+        board.Add( footprint );
+    };
+
+    addFootprint( wxS( "U1" ), wxS( "1" ), wxS( "2" ), 0 );
+    addFootprint( wxS( "U2" ), wxS( "2" ), wxS( "1" ), 10 );
+
+    KI_TEST::SCOPED_TEMP_DIR    directory( wxS( "gencad_renumbered" ) );
+    const std::filesystem::path path = directory.Path() / "renumbered.cad";
+
+    GENCAD_EXPORTER exporter( &board );
+    BOOST_REQUIRE( exporter.WriteFile( KI_TEST::ToWxPath( path ) ) );
+
+    std::ifstream in( path );
+    std::string   line;
+    std::string   shape;
+    std::string   component;
+
+    // Which pin names each shape has at the origin, and which shape each component takes
+    std::map<std::string, std::string> nearPin;
+    std::map<std::string, std::string> componentShape;
+
+    while( std::getline( in, line ) )
+    {
+        std::istringstream words( line );
+        std::string        first;
+        std::string        second;
+        std::string        third;
+        std::string        x;
+        words >> first >> second >> third >> x;
+
+        if( first == "SHAPE" && component.empty() )
+            shape = second;
+        else if( first == "PIN" && std::stod( x ) == 0.0 )
+            nearPin[shape] = second;
+        else if( first == "COMPONENT" )
+            component = second;
+        else if( first == "SHAPE" )
+            componentShape[component] = second;
+    }
+
+    BOOST_CHECK_EQUAL( nearPin[componentShape["\"U1\""]], "\"1\"" );
+    BOOST_CHECK_EQUAL( nearPin[componentShape["\"U2\""]], "\"2\"" );
+}

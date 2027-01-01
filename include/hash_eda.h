@@ -49,7 +49,10 @@ enum HASH_FLAGS
     HASH_NET = 0x20,
     HASH_REF = 0x40,
     HASH_VALUE = 0x80,
-    HASH_ALL = 0xff & ~( RELATIVE_TO_PARENT_COORDS | RELATIVE_TO_SHAPE_POS )
+    HASH_ALL = 0xff & ~( RELATIVE_TO_PARENT_COORDS | RELATIVE_TO_SHAPE_POS ),
+
+    /// A pad's number, for an export which shares one package among footprints of equal hash and names its pins
+    HASH_PAD_NUMBER = 0x100
 };
 
 /**
