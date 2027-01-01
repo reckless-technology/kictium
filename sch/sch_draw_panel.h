@@ -46,8 +46,7 @@ public:
 protected:
     virtual void onPaint( wxPaintEvent& WXUNUSED( aEvent ) ) override;
 
-    void setDefaultLayerOrder(); ///< Reassign layer order to the initial settings.
-    void setDefaultLayerDeps();  ///< Set rendering targets & dependencies for layers.
+    void setDefaultLayerDeps(); ///< Set rendering targets & dependencies for layers.
 };
 
 #endif // __SCH_DRAW_PANEL_H
