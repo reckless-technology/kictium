@@ -432,7 +432,7 @@ inline std::string GetFieldValue( const std::vector<SCH_FIELD>* aFields, const w
 }
 
 
-inline void SetFieldValue( std::vector<SCH_FIELD>& aFields, const wxString& aFieldName, const std::string& aValue,
+inline void SetFieldValue( std::vector<SCH_FIELD>& aFields, const wxString& aFieldName, const wxString& aValue,
                            bool aIsVisible = true, const SCH_SHEET_PATH* aSheetPath = nullptr,
                            const wxString& aVariantName = wxEmptyString )
 {

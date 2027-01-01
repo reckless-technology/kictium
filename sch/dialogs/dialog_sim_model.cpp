@@ -196,7 +196,7 @@ bool DIALOG_SIM_MODEL<T>::TransferDataToWindow()
 
         SetFieldValue( m_fields, SIM_PARAMS_FIELD, modelParams.ToStdString() );
 
-        SetFieldValue( m_fields, SIM_PINS_FIELD, pinMap.ToStdString() );
+        SetFieldValue( m_fields, SIM_PINS_FIELD, pinMap );
 
         storeInValue = true;
 
@@ -442,8 +442,7 @@ bool DIALOG_SIM_MODEL<T>::TransferDataFromWindow()
         wxString modelPinName = m_pinAssignmentsGrid->GetCellValue( row, PIN_COLUMN::MODEL );
         wxString symbolPinName = m_sortedPartPins.at( row )->GetShownNumber();
 
-        model.AssignSymbolPinNumberToModelPin( getModelPinIndex( modelPinName ),
-                                               std::string( symbolPinName.ToUTF8() ) );
+        model.AssignSymbolPinNumberToModelPin( getModelPinIndex( modelPinName ), symbolPinName );
     }
 
     removeOrphanedPinAssignments( &model );

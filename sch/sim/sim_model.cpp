@@ -440,6 +440,20 @@ TYPE SIM_MODEL::ReadTypeFromFields( const std::vector<SCH_FIELD>& aFields, bool 
 }
 
 
+/**
+ * The pin map field as the serializer reads it, in UTF-8 whatever the computer's character set (#1267).
+ */
+static std::string pinMapFieldText( const std::vector<SCH_FIELD>* aFields, bool aResolve, int aDepth )
+{
+    const SCH_FIELD* field = aFields ? FindField( *aFields, SIM_PINS_FIELD ) : nullptr;
+
+    if( !field )
+        return "";
+
+    return ( aResolve ? field->GetShownText( INTERNAL, aDepth ) : field->GetText() ).utf8_string();
+}
+
+
 void SIM_MODEL::ReadDataFields( const std::vector<SCH_FIELD>* aFields, bool aResolve, int aDepth,
                                 std::span<const wxString> aPins )
 {
@@ -449,7 +463,7 @@ void SIM_MODEL::ReadDataFields( const std::vector<SCH_FIELD>* aFields, bool aRes
     m_serializer->ParseEnable( GetFieldValue( aFields, SIM_LEGACY_ENABLE_FIELD_V7, aResolve, aDepth ) );
 
     createPins( aPins );
-    m_serializer->ParsePins( GetFieldValue( aFields, SIM_PINS_FIELD, aResolve, aDepth ) );
+    m_serializer->ParsePins( pinMapFieldText( aFields, aResolve, aDepth ) );
 
     std::string paramsField = GetFieldValue( aFields, SIM_PARAMS_FIELD, aResolve, aDepth );
 
@@ -486,7 +500,8 @@ void SIM_MODEL::WriteFields( std::vector<SCH_FIELD>& aFields, const SCH_SHEET_PA
     SetFieldValue( aFields, SIM_LEGACY_ENABLE_FIELD_V7, m_serializer->GenerateEnable(), false, aSheetPath,
                    aVariantName );
 
-    SetFieldValue( aFields, SIM_PINS_FIELD, m_serializer->GeneratePins(), false, aSheetPath, aVariantName );
+    SetFieldValue( aFields, SIM_PINS_FIELD, wxString::FromUTF8( m_serializer->GeneratePins() ), false, aSheetPath,
+                   aVariantName );
 
     SetFieldValue( aFields, SIM_PARAMS_FIELD, m_serializer->GenerateParams(), false, aSheetPath, aVariantName );
 
@@ -648,7 +663,7 @@ std::unique_ptr<SIM_MODEL> SIM_MODEL::Create( const std::vector<SCH_FIELD>& aFie
         try
         {
             model->createPins( aPins );
-            model->m_serializer->ParsePins( GetFieldValue( &aFields, SIM_PINS_FIELD, aResolve, aDepth ) );
+            model->m_serializer->ParsePins( pinMapFieldText( &aFields, aResolve, aDepth ) );
         }
         catch( const IO_ERROR& err )
         {
@@ -1198,7 +1213,7 @@ bool SIM_MODEL::InferSimModel( const wxString& aPrefix, std::span<const wxString
     *aDeviceType = GetFieldValue( aFields, SIM_DEVICE_FIELD, aResolve, aDepth );
     *aModelType = GetFieldValue( aFields, SIM_DEVICE_SUBTYPE_FIELD, aResolve, aDepth );
     *aModelParams = GetFieldValue( aFields, SIM_PARAMS_FIELD, aResolve, aDepth );
-    *aPinMap = GetFieldValue( aFields, SIM_PINS_FIELD, aResolve, aDepth );
+    *aPinMap = wxString::FromUTF8( pinMapFieldText( aFields, aResolve, aDepth ) );
 
     if( aPins.size() != 2 )
         return false;
@@ -1683,7 +1698,7 @@ void SIM_MODEL::MigrateSimModel( T& aSymbol, const PROJECT* aProject )
         {
             // Try to generate a default pin map from the SIM_MODEL's pins; if that fails,
             // generate one from the symbol's pins
-            pinMapInfo.m_Text = wxString( simModel.model.Serializer().GeneratePins() );
+            pinMapInfo.m_Text = wxString::FromUTF8( simModel.model.Serializer().GeneratePins() );
 
             if( pinMapInfo.IsEmpty() )
                 pinMapInfo.m_Text = generateDefaultPinMapFromSymbol( sourcePins );
@@ -1744,7 +1759,7 @@ void SIM_MODEL::MigrateSimModel( T& aSymbol, const PROJECT* aProject )
 
                             // Generate a default pin map from the SIM_MODEL's pins
                             simModel->createPins( PinNumbers( sourcePins ) );
-                            pinMapInfo.m_Text = wxString( simModel->Serializer().GeneratePins() );
+                            pinMapInfo.m_Text = wxString::FromUTF8( simModel->Serializer().GeneratePins() );
                         }
                     }
                     catch( ... )

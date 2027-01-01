@@ -1714,7 +1714,7 @@ void SIMULATOR_FRAME_UI::rebuildDeviceVoltages()
         std::vector<std::string> modelPins;
 
         for( const SIM_MODEL_PIN& pin : item.model->GetPins() )
-            modelPins.push_back( pin.symbolPinNumber.ToStdString() );
+            modelPins.push_back( pin.symbolPinNumber.utf8_string() );
 
         wxString expr = SIM_SIGNAL::DeviceVoltageExpression( modelPins, item.pinNumbers, item.pinNetNames );
 
