@@ -42,6 +42,7 @@
 
 #include <compoundfilereader.h>
 
+#include <wx/arrstr.h>
 #include <wx/filename.h>
 #include <wx/mstream.h>
 #include <wx/zstream.h>
@@ -306,6 +307,30 @@ std::string outcome( const std::vector<uint8_t>& aBytes )
     return std::string();
 }
 
+/// As outcome(), for a footprint library whose list of names and one footprint, "A", are asked for
+std::string libraryOutcome( const std::vector<uint8_t>& aBytes )
+{
+    const wxString path = fileOf( aBytes, wxS( "kictium_damaged_cut.PcbLib" ) );
+
+    try
+    {
+        PCB_IO_ALTIUM_DESIGNER plugin;
+        wxArrayString          names;
+
+        plugin.FootprintEnumerate( names, path, false );
+        std::unique_ptr<FOOTPRINT> loaded( plugin.FootprintLoad( path, wxS( "A" ) ) );
+    }
+    catch( const IO_ERROR& )
+    {
+    }
+    catch( const std::exception& e )
+    {
+        return e.what()[0] ? e.what() : "an exception with no message";
+    }
+
+    return std::string();
+}
+
 } // namespace
 
 
@@ -543,6 +568,32 @@ BOOST_AUTO_TEST_CASE( ADamagedLibraryStaysRefused )
 
             BOOST_CHECK_THROW( library.ListLibFootprints(), CFB::FileCorrupted );
             BOOST_CHECK_THROW( library.ListLibFootprints(), CFB::FileCorrupted );
+        }
+    }
+}
+
+
+BOOST_AUTO_TEST_CASE( ADamagedLibraryEndsInAMessage )
+{
+    std::unique_ptr<FOOTPRINT> footprint = footprintWithModel( nullptr, wxS( "A" ) );
+
+    const std::vector<uint8_t> whole = ALTIUM_PCBLIB_WRITER().Serialize( { footprint.get() } );
+
+    for( size_t length = 0; length < whole.size(); length += 97 )
+    {
+        const std::string said = libraryOutcome( std::vector<uint8_t>( whole.begin(), whole.begin() + length ) );
+        BOOST_CHECK_MESSAGE( said.empty(), "cut at " << length << ": " << said );
+    }
+
+    for( size_t entry : streamEntries( whole ) )
+    {
+        for( uint64_t size : { uint64_t( whole.size() ) * 2, uint64_t( 0x7FFFFFFF ), uint64_t( 1 ) << 62 } )
+        {
+            std::vector<uint8_t> bytes = whole;
+            std::memcpy( &bytes[entry + 120], &size, sizeof( size ) );
+
+            const std::string said = libraryOutcome( bytes );
+            BOOST_CHECK_MESSAGE( said.empty(), "entry at " << entry << ", length " << size << ": " << said );
         }
     }
 }
