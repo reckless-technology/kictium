@@ -66,6 +66,10 @@ public:
         }
     }
 
+    /// No row has a picture.  The sort arrow gives the list an image list (on GTK), and a virtual list with one
+    /// asserts unless this is overridden.
+    int OnGetItemImage( long aItem [[maybe_unused]] ) const override { return -1; }
+
 private:
     ROW_SOURCE m_source;
 };
