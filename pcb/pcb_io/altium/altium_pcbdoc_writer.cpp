@@ -142,7 +142,7 @@ std::pair<int, VECTOR2I> copperNearUnplatedHoles( const BOARD& aBoard )
             settings.m_NetSettings->GetDefaultNetclass()->GetClearanceOpt().value_or( settings.m_MinClearance );
 
     std::vector<const PAD*>                  holes;
-    std::vector<const BOARD_CONNECTED_ITEM*> items( aBoard.Tracks().begin(), aBoard.Tracks().end() );
+    std::vector<const BOARD_CONNECTED_ITEM*> connected( aBoard.Tracks().begin(), aBoard.Tracks().end() );
 
     for( const FOOTPRINT* footprint : aBoard.Footprints() )
     {
@@ -151,26 +151,45 @@ std::pair<int, VECTOR2I> copperNearUnplatedHoles( const BOARD& aBoard )
             if( pad->GetAttribute() == PAD_ATTRIB::NPTH )
                 holes.push_back( pad );
             else
-                items.push_back( pad );
+                connected.push_back( pad );
         }
     }
 
     int      count = 0;
     VECTOR2I first;
 
+    if( holes.empty() )
+        return { count, first };
+
+    // What a hole is compared with, worked out once for each item: the clearance of its net class and how far that
+    // reaches from it
+    struct COPPER
+    {
+        const BOARD_CONNECTED_ITEM* item;
+        int                         clearance;
+        BOX2I                       reach;
+    };
+
+    std::vector<COPPER> copper;
+    copper.reserve( connected.size() );
+
+    for( const BOARD_CONNECTED_ITEM* item : connected )
+    {
+        const NETCLASS* netclass = item->GetEffectiveNetClass();
+        const int clearance = netclass ? netclass->GetClearanceOpt().value_or( defaultClearance ) : defaultClearance;
+        BOX2I     reach = item->GetBoundingBox();
+        reach.Inflate( clearance );
+        copper.push_back( { item, clearance, reach } );
+    }
+
     for( const PAD* hole : holes )
     {
         const std::shared_ptr<SHAPE> shape = hole->GetEffectiveHoleShape();
+        const BOX2I                  box = shape->BBox();
 
-        for( const BOARD_CONNECTED_ITEM* item : items )
+        for( const auto& [item, clearance, reach] : copper )
         {
-            const NETCLASS* netclass = item->GetEffectiveNetClass();
-            const int       clearance =
-                    netclass ? netclass->GetClearanceOpt().value_or( defaultClearance ) : defaultClearance;
-            BOX2I reach = item->GetBoundingBox();
-            reach.Inflate( clearance );
-
-            if( !reach.Intersects( shape->BBox() ) )
+            if( !reach.Intersects( box ) )
                 continue;
 
             int nearest = std::numeric_limits<int>::max();
