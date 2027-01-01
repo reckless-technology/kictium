@@ -2458,7 +2458,8 @@ BOOST_AUTO_TEST_CASE( EscapedNamesAreWrittenAsTheyRead )
     for( const PAD* pad : back->Footprints().front()->Pads() )
         netOfPad[pad->GetNumber()] = pad->GetNetname();
 
-    BOOST_CHECK_EQUAL( netOfPad[wxS( "1/2" )], wxS( "VPP/MCLR" ) );
+    // The file holds the plain name, which is read back as a schematic saves it (#1237)
+    BOOST_CHECK_EQUAL( netOfPad[wxS( "1/2" )], wxS( "VPP{slash}MCLR" ) );
 
     // Where the plain name is another net's, the two stay two
     BOOST_CHECK_EQUAL( netOfPad[wxS( "3" )], wxS( "/a{slash}b" ) );

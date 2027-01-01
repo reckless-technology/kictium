@@ -286,6 +286,23 @@ BOOST_AUTO_TEST_CASE( QueryHelperConvertsAltiumQueries )
 }
 
 
+/// The imported board saves a slash in a net's name as {slash}, which Altium's scope does not (#1237)
+BOOST_AUTO_TEST_CASE( NetWithASlashIsFoundByAltiumsName )
+{
+    ALTIUM_RULES_BOARD_CONTEXT context;
+    context.m_NetNames = { wxT( "VPP{slash}MCLR" ) };
+
+    for( const wxString& scope : { wxString( wxT( "InNet('VPP/MCLR')" ) ), wxString( wxT( "InNet('vpp/mclr')" ) ) } )
+    {
+        BOOST_TEST_CONTEXT( scope )
+        {
+            BOOST_CHECK_EQUAL( ALTIUM_DESIGN_RULES::ConvertQuery( scope, wxT( "A" ), context ).m_Expression,
+                               wxT( "A.NetName == 'VPP{slash}MCLR'" ) );
+        }
+    }
+}
+
+
 /**
  * A (First, Second) pair matches one object against each; the same scope twice means both.
  */

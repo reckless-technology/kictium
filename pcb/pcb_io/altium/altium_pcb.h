@@ -357,7 +357,7 @@ private:
     void HelperAssignNetclassesToNets();
 
     void     MapSchematicNetNames( const std::map<std::string, UTF8>& aProperties );
-    wxString SchematicCasedNetName( const wxString& aNetName ) const;
+    wxString SchematicNetName( const wxString& aNetName ) const;
 
     void ParseTexts6Data( const ALTIUM_PCB_COMPOUND_FILE& aAltiumPcbFile, const CFB::COMPOUND_FILE_ENTRY* aEntry );
     void ConvertTexts6ToBoardItem( const ATEXT6& aElem );

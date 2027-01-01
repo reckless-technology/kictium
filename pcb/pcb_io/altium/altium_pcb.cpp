@@ -2885,7 +2885,7 @@ void ALTIUM_PCB::ParseClasses6Data( const ALTIUM_PCB_COMPOUND_FILE& aAltiumPcbFi
 
             for( const wxString& name : elem.names )
             {
-                m_board->GetDesignSettings().m_NetSettings->SetNetclassPatternAssignment( SchematicCasedNetName( name ),
+                m_board->GetDesignSettings().m_NetSettings->SetNetclassPatternAssignment( SchematicNetName( name ),
                                                                                           nc->GetName() );
             }
 
@@ -3895,14 +3895,18 @@ void ALTIUM_PCB::MapSchematicNetNames( const std::map<std::string, UTF8>& aPrope
 }
 
 
-wxString ALTIUM_PCB::SchematicCasedNetName( const wxString& aNetName ) const
+wxString ALTIUM_PCB::SchematicNetName( const wxString& aNetName ) const
 {
-    auto it = m_schematicNetNames.find( aNetName.Upper() );
+    auto           it = m_schematicNetNames.find( aNetName.Upper() );
+    const bool     isInSchematic = it != m_schematicNetNames.end();
+    const wxString name = isInSchematic ? it->second : aNetName;
 
-    if( it != m_schematicNetNames.end() )
-        return it->second;
+    // A slash in an Altium net's name is part of the name, which a schematic saves as {slash}.  A name which begins
+    // with one and which no schematic given here holds is taken to be a sheet's path, as we export them
+    if( !isInSchematic && name.StartsWith( wxS( "/" ) ) )
+        return name;
 
-    return aNetName;
+    return EscapeString( name, CTX_NETNAME );
 }
 
 
@@ -3923,7 +3927,7 @@ void ALTIUM_PCB::ParseNets6Data( const ALTIUM_PCB_COMPOUND_FILE& aAltiumPcbFile,
         checkpoint();
         ANET6 elem( reader );
 
-        wxString netName = SchematicCasedNetName( elem.name );
+        wxString netName = SchematicNetName( elem.name );
 
         if( netName.IsEmpty() )
         {
