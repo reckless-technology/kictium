@@ -115,60 +115,66 @@ void PCB_NET_INSPECTOR_PANEL::buildColumns()
 {
     m_columns.clear();
 
+    // What the columns which are lengths or delays hold in this view
+    const EDA_DATA_TYPE measured = m_showTimeDomainDetails ? EDA_DATA_TYPE::TIME : EDA_DATA_TYPE::DISTANCE;
+
     // Set up the column display vector
-    m_columns.emplace_back( 0u, UNDEFINED_LAYER, _( "Name" ), _( "Net Name" ), CSV_COLUMN_DESC::CSV_QUOTE, false );
+    m_columns.emplace_back( 0u, UNDEFINED_LAYER, _( "Name" ), _( "Net Name" ), CSV_COLUMN_DESC::CSV_QUOTE,
+                            std::nullopt );
     m_columns.emplace_back( 1u, UNDEFINED_LAYER, _( "Net Chain" ), _( "Net Chain" ), CSV_COLUMN_DESC::CSV_QUOTE,
-                            false );
-    m_columns.emplace_back( 2u, UNDEFINED_LAYER, _( "Netclass" ), _( "Netclass" ), CSV_COLUMN_DESC::CSV_QUOTE, false );
+                            std::nullopt );
+    m_columns.emplace_back( 2u, UNDEFINED_LAYER, _( "Netclass" ), _( "Netclass" ), CSV_COLUMN_DESC::CSV_QUOTE,
+                            std::nullopt );
 
     if( m_showTimeDomainDetails )
     {
         m_columns.emplace_back( 3u, UNDEFINED_LAYER, _( "Total Delay" ), _( "Net Delay" ), CSV_COLUMN_DESC::CSV_NONE,
-                                true );
+                                measured );
     }
     else
     {
         m_columns.emplace_back( 3u, UNDEFINED_LAYER, _( "Total Length" ), _( "Net Length" ), CSV_COLUMN_DESC::CSV_NONE,
-                                true );
+                                measured );
     }
 
     if( m_showTimeDomainDetails )
     {
         m_columns.emplace_back( 4u, UNDEFINED_LAYER, _( "Net Chain Delay" ), _( "Net Chain Delay" ),
-                                CSV_COLUMN_DESC::CSV_NONE, true );
+                                CSV_COLUMN_DESC::CSV_NONE, measured );
     }
     else
     {
         m_columns.emplace_back( 4u, UNDEFINED_LAYER, _( "Net Chain Length" ), _( "Net Chain Length" ),
-                                CSV_COLUMN_DESC::CSV_NONE, true );
+                                CSV_COLUMN_DESC::CSV_NONE, measured );
     }
 
-    m_columns.emplace_back( 5u, UNDEFINED_LAYER, _( "Via Count" ), _( "Via Count" ), CSV_COLUMN_DESC::CSV_NONE, false );
+    m_columns.emplace_back( 5u, UNDEFINED_LAYER, _( "Via Count" ), _( "Via Count" ), CSV_COLUMN_DESC::CSV_NONE,
+                            std::nullopt );
 
     if( m_showTimeDomainDetails )
     {
         m_columns.emplace_back( 6u, UNDEFINED_LAYER, _( "Via Delay" ), _( "Via Delay" ), CSV_COLUMN_DESC::CSV_NONE,
-                                true );
+                                measured );
         m_columns.emplace_back( 7u, UNDEFINED_LAYER, _( "Track Delay" ), _( "Track Delay" ), CSV_COLUMN_DESC::CSV_NONE,
-                                true );
+                                measured );
         m_columns.emplace_back( 8u, UNDEFINED_LAYER, _( "Die Delay" ), _( "Die Delay" ), CSV_COLUMN_DESC::CSV_NONE,
-                                true );
+                                measured );
     }
     else
     {
         m_columns.emplace_back( 6u, UNDEFINED_LAYER, _( "Via Length" ), _( "Via Length" ), CSV_COLUMN_DESC::CSV_NONE,
-                                true );
+                                measured );
         m_columns.emplace_back( 7u, UNDEFINED_LAYER, _( "Track Length" ), _( "Track Length" ),
-                                CSV_COLUMN_DESC::CSV_NONE, true );
+                                CSV_COLUMN_DESC::CSV_NONE, measured );
         m_columns.emplace_back( 8u, UNDEFINED_LAYER, _( "Die Length" ), _( "Die Length" ), CSV_COLUMN_DESC::CSV_NONE,
-                                true );
+                                measured );
     }
 
     m_columns.emplace_back( 9u, UNDEFINED_LAYER, _( "Unrouted Length" ), _( "Unrouted Length" ),
-                            CSV_COLUMN_DESC::CSV_NONE, true );
+                            CSV_COLUMN_DESC::CSV_NONE, EDA_DATA_TYPE::DISTANCE );
 
     m_columns.emplace_back( 10u, UNDEFINED_LAYER, _( "Pad Count" ), _( "Pad Count" ), CSV_COLUMN_DESC::CSV_NONE,
-                            false );
+                            std::nullopt );
 
     const std::vector<std::function<void( void )>> add_col{
         [&]()
@@ -295,7 +301,8 @@ void PCB_NET_INSPECTOR_PANEL::buildColumns()
             continue;
 
         m_columns.emplace_back( m_columns.size(), layer, m_board->GetLayerName( layer ), m_board->GetLayerName( layer ),
-                                CSV_COLUMN_DESC::CSV_NONE, true );
+                                CSV_COLUMN_DESC::CSV_NONE,
+                                m_showTimeDomainDetails ? EDA_DATA_TYPE::TIME : EDA_DATA_TYPE::DISTANCE );
     }
 
     // Add display columns in settings order
@@ -1533,6 +1540,8 @@ void PCB_NET_INSPECTOR_PANEL::generateShowHideColumnMenu( wxMenu* target )
 void PCB_NET_INSPECTOR_PANEL::onContextMenuSelection( wxCommandEvent& event )
 {
     bool saveAndRebuild = true;
+    // The time delay details rename the columns and change what they measure
+    bool areColumnsStale = false;
 
     switch( event.GetId() )
     {
@@ -1562,7 +1571,10 @@ void PCB_NET_INSPECTOR_PANEL::onContextMenuSelection( wxCommandEvent& event )
 
     case ID_SHOW_UNCONNECTED_NETS: m_showUnconnectedNets = !m_showUnconnectedNets; break;
 
-    case ID_SHOW_TIME_DOMAIN_DETAILS: m_showTimeDomainDetails = !m_showTimeDomainDetails; break;
+    case ID_SHOW_TIME_DOMAIN_DETAILS:
+        m_showTimeDomainDetails = !m_showTimeDomainDetails;
+        areColumnsStale = true;
+        break;
 
     case ID_GENERATE_REPORT:
         generateReport();
@@ -1608,7 +1620,7 @@ void PCB_NET_INSPECTOR_PANEL::onContextMenuSelection( wxCommandEvent& event )
     if( saveAndRebuild )
     {
         SaveSettings();
-        buildNetsList();
+        buildNetsList( areColumnsStale );
     }
 }
 
@@ -1662,10 +1674,12 @@ void PCB_NET_INSPECTOR_PANEL::generateReport()
     {
         txt += '"';
 
-        if( col.has_units )
+        if( col.unit_type )
         {
+            const EDA_UNITS units = m_frame->GetUnitsFromType( *col.unit_type );
+
             txt += wxString::Format( wxS( "%s (%s)" ), col.csv_name,
-                                     EDA_UNIT_UTILS::GetLabel( m_frame->GetUserUnits() ) );
+                                     EDA_UNIT_UTILS::GetLabel( units, *col.unit_type ) );
         }
         else
         {
