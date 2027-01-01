@@ -214,6 +214,13 @@ enum class ALTIUM_TEXT_POSITION
     RIGHT_BOTTOM = 9
 };
 
+/// The text size the reader gives a TrueType text of height 1, by its font's name; the writers divide by it
+inline double AltiumTrueTypeSizeRatio( const wxString& aFontName )
+{
+    return aFontName.Contains( wxS( "Arial" ) ) ? 0.63 : 0.5;
+}
+
+
 enum class ALTIUM_TEXT_TYPE
 {
     UNKNOWN = -1,
