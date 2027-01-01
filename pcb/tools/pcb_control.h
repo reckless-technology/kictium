@@ -201,6 +201,9 @@ private:
      */
     void pruneItemLayers( std::vector<BOARD_ITEM*>& aItems );
 
+    /// Say in the information bar what a paste into the footprint editor left out, if anything
+    void reportLeftOut( size_t aItemCount, bool aIsModelLeftOut );
+
     /**
      * Add and select or just select for move/place command a list of board items.
      *
