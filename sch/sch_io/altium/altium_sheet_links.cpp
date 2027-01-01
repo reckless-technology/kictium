@@ -21,6 +21,9 @@
 #include "altium_sheet_nets.h"
 
 #include <connectivity/conn_facade.h>
+#include <jumper_group.h>
+#include <kiid.h>
+#include <lib_symbol.h>
 #include <project/net_settings.h>
 #include <schematic.h>
 #include <sch_connection.h>
@@ -36,6 +39,7 @@
 #include <trigo.h>
 
 #include <algorithm>
+#include <core/kicad_algo.h>
 #include <map>
 #include <optional>
 #include <set>
@@ -216,6 +220,31 @@ public:
         }
     }
 
+    /// The net at a point, -1 where there is none
+    int NetAt( const VECTOR2I& aPoint ) const
+    {
+        const int piece = m_pieces.PieceAt( aPoint );
+        return piece < 0 ? -1 : find( piece );
+    }
+
+    /// A name of a net, one of the whole design before one of the sheet; none for a net with no name
+    std::optional<wxString> NameOfNet( int aNet ) const
+    {
+        std::optional<wxString> name;
+
+        for( const auto& [key, piece] : m_pieceOfName )
+        {
+            // the names of the sheet come first
+            if( find( piece ) == aNet && ( key.first || !name ) )
+                name = key.second;
+
+            if( key.first && name )
+                break;
+        }
+
+        return name;
+    }
+
     /// True where the net at a point is the one the design's name \a aName names
     bool IsOfGlobalNameAt( const VECTOR2I& aPoint, const wxString& aName ) const
     {
@@ -366,6 +395,148 @@ static bool hasNameInOtherCase( const NAMES& aNames, const wxString& aName )
 }
 
 
+/// The pins of a symbol which it joins inside itself, a list for each join, as KiCad's connectivity reads them
+static std::vector<std::vector<const SCH_PIN*>> jumperedPins( const SCH_SYMBOL& aSymbol, const SCH_SHEET_PATH& aPath,
+                                                              bool& aIsAcrossUnits )
+{
+    std::vector<std::vector<const SCH_PIN*>> joins;
+    const LIB_SYMBOL*                        library = aSymbol.GetLibSymbolRef().get();
+
+    if( !library )
+        return joins;
+
+    const std::vector<const SCH_PIN*> pins = aSymbol.GetPins( &aPath );
+
+    if( library->GetDuplicatePinNumbersAreJumpers() )
+    {
+        std::map<wxString, std::vector<const SCH_PIN*>> numbered;
+
+        for( const SCH_PIN* pin : pins )
+            numbered[pin->GetNumber()].push_back( pin );
+
+        for( const auto& [number, group] : numbered )
+            joins.push_back( group );
+    }
+
+    for( const JUMPER_GROUP& group : library->JumperPinGroups().GetAll() )
+    {
+        std::vector<const SCH_PIN*> joined;
+        size_t                      missing = 0;
+
+        for( const wxString& number : group.GetNames() )
+        {
+            auto found = std::find_if( pins.begin(), pins.end(),
+                                       [&]( const SCH_PIN* aPin )
+                                       {
+                                           return aPin->GetNumber() == number
+                                                  || alg::contains( aPin->GetStackedPinNumbers(), number );
+                                       } );
+
+            if( found == pins.end() )
+                missing++;
+            else if( !alg::contains( joined, *found ) )
+                joined.push_back( *found );
+        }
+
+        aIsAcrossUnits = aIsAcrossUnits || ( missing && !joined.empty() && library->GetUnitCount() > 1 );
+        joins.push_back( joined );
+    }
+
+    return joins;
+}
+
+
+/// The way a label at a pin's end reads, away from the symbol
+static SPIN_STYLE awayFromSymbol( const SCH_PIN& aPin, const SCH_SYMBOL& aSymbol )
+{
+    switch( aPin.PinDrawOrient( aSymbol.GetTransform() ) )
+    {
+    case PIN_ORIENTATION::PIN_RIGHT: return SPIN_STYLE::LEFT;
+    case PIN_ORIENTATION::PIN_UP: return SPIN_STYLE::BOTTOM;
+    case PIN_ORIENTATION::PIN_DOWN: return SPIN_STYLE::UP;
+    default: return SPIN_STYLE::RIGHT;
+    }
+}
+
+
+void ALTIUM_SHEET_LINKS::joinJumpers( const SCH_SHEET_LIST& aHierarchy )
+{
+    std::set<const SCH_SCREEN*> done;
+
+    for( const SCH_SHEET_PATH& path : aHierarchy )
+    {
+        SCH_SCREEN* screen = path.LastScreen();
+
+        if( !done.insert( screen ).second )
+            continue;
+
+        std::map<wxString, const SCH_SYMBOL*> symbols; // by reference, for an order that is the design's
+
+        for( const SCH_ITEM* item : screen->Items().OfType( SCH_SYMBOL_T ) )
+        {
+            const SCH_SYMBOL* symbol = static_cast<const SCH_SYMBOL*>( item );
+            const LIB_SYMBOL* library = symbol->GetLibSymbolRef().get();
+
+            if( library
+                && ( library->GetDuplicatePinNumbersAreJumpers() || !library->JumperPinGroups().GetAll().empty() ) )
+            {
+                symbols.emplace( symbol->GetRef( &path ) + wxS( " " ) + symbol->m_Uuid.AsString(), symbol );
+            }
+        }
+
+        if( symbols.empty() )
+            continue;
+
+        const SHEET_NETS nets( *screen, path, false );
+
+        for( const auto& [key, symbol] : symbols )
+        {
+            bool isAcrossUnits = false;
+
+            for( const std::vector<const SCH_PIN*>& pins : jumperedPins( *symbol, path, isAcrossUnits ) )
+            {
+                std::map<int, const SCH_PIN*> apart; // the nets the pins are on, and a pin of each
+
+                for( const SCH_PIN* pin : pins )
+                    apart.emplace( nets.NetAt( pin->GetPosition() ), pin );
+
+                if( apart.size() < 2 )
+                    continue;
+
+                std::optional<wxString> name;
+
+                for( const auto& [net, pin] : apart )
+                {
+                    if( std::optional<wxString> own = nets.NameOfNet( net ); own && ( !name || *own < *name ) )
+                        name = own;
+                }
+
+                if( !name )
+                {
+                    name = wxString::Format( wxS( "JUMPER_%s_%s" ), symbol->GetRef( &path ),
+                                             pins.front()->GetNumber() );
+                }
+
+                for( const auto& [net, pin] : apart )
+                {
+                    auto label = std::make_unique<SCH_LABEL>( pin->GetPosition(), *name );
+                    label->SetSpinStyle( awayFromSymbol( *pin, *symbol ) );
+                    label->SetParent( screen );
+                    add( *screen, std::move( label ) );
+                }
+            }
+
+            if( isAcrossUnits )
+            {
+                m_notKept.push_back( wxString::Format( wxS( "jumper pins of %s on several units (Altium does not join "
+                                                            "them)" ),
+                                                       symbol->GetRef( &path ) ) );
+            }
+        }
+    }
+}
+
+
 void ALTIUM_SHEET_LINKS::reportCutNets( const SCH_SHEET_LIST& aHierarchy )
 {
     const SCHEMATIC& schematic = *aHierarchy[0].LastScreen()->Schematic();
@@ -405,7 +576,10 @@ ALTIUM_SHEET_LINKS::ALTIUM_SHEET_LINKS( const SCH_SHEET_LIST& aHierarchy )
     if( aHierarchy.size() < 2 )
     {
         if( !aHierarchy.empty() )
+        {
+            joinJumpers( aHierarchy );
             reportCutNets( aHierarchy );
+        }
 
         return;
     }
@@ -614,6 +788,7 @@ ALTIUM_SHEET_LINKS::ALTIUM_SHEET_LINKS( const SCH_SHEET_LIST& aHierarchy )
         m_notKept = reported;
         m_notKept.insert( m_notKept.end(), refusals.begin(), refusals.end() );
         onPowerAtTop.clear();
+        joinJumpers( aHierarchy );
 
         for( auto& [text, name] : names )
             name.m_local.clear();

@@ -5281,6 +5281,40 @@ BOOST_AUTO_TEST_CASE( BusMembersOfTheNameKeepTheirNets )
 }
 
 
+/**
+ * Altium does not join the pins a part joins inside itself: a net label of one name on the wire of each does.
+ */
+BOOST_AUTO_TEST_CASE( JumperedPinsGetANetLabelEach )
+{
+    SETTINGS_MANAGER           settings;
+    std::unique_ptr<SCHEMATIC> schematic;
+    KI_TEST::LoadSchematic( settings, wxS( "netlists/jumpers/jumpers" ), schematic );
+
+    LINKED_EXPORT written( *schematic );
+
+    auto labels = [&]( const wxString& aName )
+    {
+        size_t count = 0;
+
+        for( const auto& [sheet, records] : written.m_records )
+        {
+            for( const SCHDOC_RECORD& record : records )
+            {
+                if( valueOf( record, wxS( "RECORD" ) ) == wxS( "25" ) && valueOf( record, wxS( "TEXT" ) ) == aName )
+                    count++;
+            }
+        }
+
+        return count;
+    };
+
+    // U1 joins 1 with 3 and 2 with 4; TB1 joins its two pins numbered 1, and its two numbered 2
+    BOOST_CHECK_GE( labels( wxS( "+3.3V" ) ), 2u );
+    BOOST_CHECK_GE( labels( wxS( "GND" ) ), 4u );
+    BOOST_CHECK_GE( labels( wxS( "+2V5" ) ), 2u );
+}
+
+
 BOOST_AUTO_TEST_CASE( PortsKeepClearOfWhatTheyWouldMeet )
 {
     constexpr int MIL_100 = 25400;
