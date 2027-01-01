@@ -287,17 +287,11 @@ std::vector<uint8_t> ALTIUM_PCBLIB_WRITER::Serialize( const std::vector<const FO
             file.AddStorage( keys[i] );
             file.AddStream( keys[i] + "/Header", BYTES().U32( static_cast<uint32_t>( count ) ).Data() );
 
-            std::string parameters = "|PATTERN=" + toShortLatin1( name ) + "|HEIGHT=0mil";
+            bool        hasUnicode = false;
+            std::string parameters = unicodeProperty( "PATTERN", name, hasUnicode ) + "|HEIGHT=0mil";
 
-            if( !isLatin1( name ) )
-            {
-                std::string codes;
-
-                for( wxUniChar character : name )
-                    codes += ( codes.empty() ? "" : "," ) + std::to_string( character.GetValue() );
-
-                parameters += "|UNICODE=EXISTS|UNICODE__PATTERN=" + codes;
-            }
+            if( hasUnicode )
+                parameters += "|UNICODE=EXISTS";
 
             wxString description = footprint.GetLibDescription();
             parameters += isLatin1( description ) ? "|DESCRIPTION=" + toShortLatin1( description )
