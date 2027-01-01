@@ -348,4 +348,149 @@ BOOST_AUTO_TEST_CASE( TwistedPairDoutRoundTrip )
 }
 
 
+// No width reaches 400 ohm: the synthesis must say so, not give the width at which it gave up.
+BOOST_AUTO_TEST_CASE( MicrostripUnreachableImpedanceGivesNoWidth )
+{
+    for( double target : { 50.0, 400.0 } )
+    {
+        BOOST_TEST_CONTEXT( "target " << target << " ohm" )
+        {
+            MICROSTRIP calc;
+            calc.SetParameter( TCP::EPSILONR, 4.3 );
+            calc.SetParameter( TCP::TAND, 0.02 );
+            calc.SetParameter( TCP::MURC, 1.0 );
+            calc.SetParameter( TCP::ROUGH, 0.0 );
+            calc.SetParameter( TCP::SIGMA, 5.8e7 );
+            calc.SetParameter( TCP::H, 0.2 * TC::UNIT_MM );
+            calc.SetParameter( TCP::H_T, 1.0e20 );
+            calc.SetParameter( TCP::T, 35.0 * TC::UNIT_MICRON );
+            calc.SetParameter( TCP::PHYS_WIDTH, 0.15 * TC::UNIT_MM );
+            calc.SetParameter( TCP::MUR, 1.0 );
+            calc.SetParameter( TCP::Z0, target );
+            calc.SetParameter( TCP::PHYS_LEN, 100.0 * TC::UNIT_MM );
+            calc.SetParameter( TCP::FREQUENCY, 1.0e9 );
+            calc.SetParameter( TCP::ANG_L, M_PI / 2.0 );
+
+            const bool isReachable = target < 100.0;
+
+            BOOST_CHECK_EQUAL( calc.Synthesize( SYNTHESIZE_OPTS::DEFAULT ), isReachable );
+
+            const auto& [value, status] = calc.GetSynthesisResults().at( TCP::PHYS_WIDTH );
+
+            BOOST_CHECK_EQUAL( status == TRANSLINE_STATUS::OK, isReachable );
+            BOOST_CHECK_EQUAL( std::isfinite( value ), isReachable );
+        }
+    }
+}
+
+
+// The same for the width of a coupled pair at a given gap.
+BOOST_AUTO_TEST_CASE( CoupledMicrostripUnreachableImpedanceGivesNoWidth )
+{
+    for( double target : { 50.0, 400.0 } )
+    {
+        BOOST_TEST_CONTEXT( "target " << target << " ohm" )
+        {
+            COUPLED_MICROSTRIP calc;
+            calc.SetParameter( TCP::EPSILONR, 4.3 );
+            calc.SetParameter( TCP::TAND, 0.02 );
+            calc.SetParameter( TCP::MURC, 1.0 );
+            calc.SetParameter( TCP::ROUGH, 0.0 );
+            calc.SetParameter( TCP::SIGMA, 5.8e7 );
+            calc.SetParameter( TCP::H, 0.2 * TC::UNIT_MM );
+            calc.SetParameter( TCP::H_T, 1.0e20 );
+            calc.SetParameter( TCP::T, 35.0 * TC::UNIT_MICRON );
+            calc.SetParameter( TCP::PHYS_WIDTH, 0.15 * TC::UNIT_MM );
+            calc.SetParameter( TCP::PHYS_S, 0.2 * TC::UNIT_MM );
+            calc.SetParameter( TCP::Z0_E, 1.2 * target );
+            calc.SetParameter( TCP::Z0_O, target );
+            calc.SetParameter( TCP::PHYS_LEN, 100.0 * TC::UNIT_MM );
+            calc.SetParameter( TCP::FREQUENCY, 1.0e9 );
+            calc.SetParameter( TCP::ANG_L, M_PI / 2.0 );
+
+            const bool isReachable = target < 100.0;
+
+            BOOST_CHECK_EQUAL( calc.Synthesize( SYNTHESIZE_OPTS::FIX_SPACING ), isReachable );
+
+            const auto& [value, status] = calc.GetSynthesisResults().at( TCP::PHYS_WIDTH );
+
+            BOOST_CHECK_EQUAL( status == TRANSLINE_STATUS::OK, isReachable );
+            BOOST_CHECK_EQUAL( std::isfinite( value ), isReachable );
+        }
+    }
+}
+
+
+// The same for the gap of a coupled pair at a given width, which no gap brings down to 0.5 ohm.
+BOOST_AUTO_TEST_CASE( CoupledMicrostripUnreachableImpedanceGivesNoGap )
+{
+    for( double target : { 50.0, 0.5 } )
+    {
+        BOOST_TEST_CONTEXT( "target " << target << " ohm" )
+        {
+            COUPLED_MICROSTRIP calc;
+            calc.SetParameter( TCP::EPSILONR, 4.3 );
+            calc.SetParameter( TCP::TAND, 0.02 );
+            calc.SetParameter( TCP::MURC, 1.0 );
+            calc.SetParameter( TCP::ROUGH, 0.0 );
+            calc.SetParameter( TCP::SIGMA, 5.8e7 );
+            calc.SetParameter( TCP::H, 0.2 * TC::UNIT_MM );
+            calc.SetParameter( TCP::H_T, 1.0e20 );
+            calc.SetParameter( TCP::T, 35.0 * TC::UNIT_MICRON );
+            calc.SetParameter( TCP::PHYS_WIDTH, 0.15 * TC::UNIT_MM );
+            calc.SetParameter( TCP::PHYS_S, 0.2 * TC::UNIT_MM );
+            calc.SetParameter( TCP::Z0_E, 1.2 * target );
+            calc.SetParameter( TCP::Z0_O, target );
+            calc.SetParameter( TCP::PHYS_LEN, 100.0 * TC::UNIT_MM );
+            calc.SetParameter( TCP::FREQUENCY, 1.0e9 );
+            calc.SetParameter( TCP::ANG_L, M_PI / 2.0 );
+
+            const bool isReachable = target > 1.0;
+
+            BOOST_CHECK_EQUAL( calc.Synthesize( SYNTHESIZE_OPTS::FIX_WIDTH ), isReachable );
+
+            const auto& [value, status] = calc.GetSynthesisResults().at( TCP::PHYS_S );
+
+            BOOST_CHECK_EQUAL( status == TRANSLINE_STATUS::OK, isReachable );
+            BOOST_CHECK_EQUAL( std::isfinite( value ), isReachable );
+        }
+    }
+}
+
+
+// For this line the optimiser stops about a milliohm from 70 ohm, short of its own limit: the width is still good
+BOOST_AUTO_TEST_CASE( MicrostripNearlyConvergedWidthIsKept )
+{
+    MICROSTRIP calc;
+    calc.SetParameter( TCP::EPSILONR, 4.3 );
+    calc.SetParameter( TCP::TAND, 0.02 );
+    calc.SetParameter( TCP::MUR, 1.0 );
+    calc.SetParameter( TCP::MURC, 1.0 );
+    calc.SetParameter( TCP::ROUGH, 0.0 );
+    calc.SetParameter( TCP::SIGMA, 5.8e7 );
+    calc.SetParameter( TCP::H, 0.8 * TC::UNIT_MM );
+    calc.SetParameter( TCP::H_T, 1.0e20 );
+    calc.SetParameter( TCP::T, 35.0 * TC::UNIT_MICRON );
+    calc.SetParameter( TCP::PHYS_WIDTH, 0.8 * TC::UNIT_MM );
+    calc.SetParameter( TCP::PHYS_LEN, 0.1 );
+    calc.SetParameter( TCP::FREQUENCY, 1.0e9 );
+    calc.SetParameter( TCP::ANG_L, 1.0 );
+    calc.SetParameter( TCP::Z0, 70.0 );
+    calc.SetParameter( TCP::SOLDERMASK_PRESENT, 1.0 );
+    calc.SetParameter( TCP::SOLDERMASK_THICKNESS, 20.0 * TC::UNIT_MICRON );
+    calc.SetParameter( TCP::SOLDERMASK_EPSILONR, 3.5 );
+    calc.SetParameter( TCP::SOLDERMASK_TAND, 0.02 );
+
+    BOOST_CHECK( calc.Synthesize( SYNTHESIZE_OPTS::DEFAULT ) );
+
+    const auto& [width, status] = calc.GetSynthesisResults().at( TCP::PHYS_WIDTH );
+
+    BOOST_REQUIRE( status == TRANSLINE_STATUS::OK );
+
+    calc.SetParameter( TCP::PHYS_WIDTH, width );
+    calc.Analyse();
+
+    BOOST_CHECK_CLOSE( calc.GetParameter( TCP::Z0 ), 70.0, 0.01 );
+}
+
 BOOST_AUTO_TEST_SUITE_END()
