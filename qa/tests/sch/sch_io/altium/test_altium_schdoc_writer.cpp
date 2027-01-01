@@ -5164,6 +5164,20 @@ BOOST_AUTO_TEST_CASE( APowerNetLeftCutByAPortOnItsObjectsWireIsReported )
 }
 
 
+BOOST_AUTO_TEST_CASE( HarnessLinesOfOneNameAreOneHarnessInTheReport )
+{
+    // a sheet entry on a harness line which has no connector, beside a line of the same name which has one
+    const wxString             path = wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() )
+                                      + wxS( "netlists/bus_connection/bus_connection.kicad_sch" );
+    std::unique_ptr<SCHEMATIC> schematic( EESCHEMA_HELPERS::LoadSchematic( path, true, false ) );
+    BOOST_REQUIRE( schematic );
+
+    const LINKED_EXPORT written( *schematic );
+
+    BOOST_CHECK( !written.Reports( wxS( "does not join" ) ) );
+}
+
+
 BOOST_AUTO_TEST_CASE( AHarnessEntryIsWiredWithEveryNameOfItsNet )
 {
     // one bus under the names {SCL SDA} and G{SCL SDA}, with wires of its nets under both
