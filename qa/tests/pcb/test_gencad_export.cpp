@@ -258,6 +258,23 @@ static std::vector<std::string> sectionNames( const std::string& aText, const st
 }
 
 
+// Footprints which share a reference have shapes of their own names (#1284)
+BOOST_AUTO_TEST_CASE( ExportGencadNamesEachIndividualShapeApart )
+{
+    const std::string text = exportIndividualShapes( { wxS( "H1" ), wxS( "H1" ), wxS( "H1_0" ), wxS( "H1" ) } );
+
+    std::vector<std::string> shapes = sectionNames( text, "SHAPES", "SHAPE" );
+    std::vector<std::string> placed = sectionNames( text, "COMPONENTS", "SHAPE" );
+
+    BOOST_CHECK_EQUAL( shapes.size(), 4 );
+    BOOST_CHECK_EQUAL( std::set<std::string>( shapes.begin(), shapes.end() ).size(), 4 );
+    BOOST_CHECK( placed == shapes );
+
+    // A footprint's own reference is never taken for another's
+    BOOST_CHECK_EQUAL( shapes[2], "H1_0" );
+}
+
+
 // Every component's device is defined, also with a shape for each footprint (#1284)
 BOOST_AUTO_TEST_CASE( ExportGencadDefinesTheDevicesOfIndividualShapes )
 {
