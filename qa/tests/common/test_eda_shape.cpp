@@ -451,6 +451,28 @@ BOOST_AUTO_TEST_CASE( EllipseArcEndingTangentsFollowBody )
 }
 
 
+BOOST_AUTO_TEST_CASE( MirroredEllipseArcKeepsItsEndingsOnTheirPoints )
+{
+    EDA_SHAPE_MOCK arc( SHAPE_T::ELLIPSE_ARC );
+    arc.SetEllipseCenter( VECTOR2I( 0, 0 ) );
+    arc.SetEllipseMajorRadius( 1000 );
+    arc.SetEllipseMinorRadius( 500 );
+    arc.SetEllipseStartAngle( EDA_ANGLE( 10.0, DEGREES_T ) );
+    arc.SetEllipseEndAngle( EDA_ANGLE( 100.0, DEGREES_T ) );
+    arc.SetStartEndingStyle( LINE_ENDING_STYLE::ARROW );
+    arc.SetEndEndingStyle( LINE_ENDING_STYLE::SQUARE );
+
+    const SEG      axis( { 0, 0 }, { 1000, 1000 } );
+    const VECTOR2I expected = axis.ReflectPoint( arc.GetStart() );
+
+    arc.Mirror( axis );
+
+    const VECTOR2I arrowNow = arc.GetStartEndingStyle() == LINE_ENDING_STYLE::ARROW ? arc.GetStart() : arc.GetEnd();
+
+    BOOST_CHECK_LE( ( arrowNow - expected ).EuclideanNorm(), 2 );
+}
+
+
 BOOST_AUTO_TEST_CASE( EllipsePerimeterForCircleCase )
 {
     // An ellipse with MajorRadius == MinorRadius is a circle.
