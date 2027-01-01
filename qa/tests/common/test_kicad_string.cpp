@@ -24,6 +24,9 @@
 
 #include <qa_utils/wx_utils/unit_test_utils.h>
 
+#include <fast_float/fast_float.h>
+#include <limits>
+
 // Code under test
 #include <string_utils.h>
 
@@ -197,6 +200,22 @@ BOOST_AUTO_TEST_CASE( Double2StrNegativeZero )
     BOOST_CHECK_EQUAL( FormatDouble2Str( -0.00000000000000001523 ), "0" ); // cut off to nothing
     BOOST_CHECK_EQUAL( FormatDouble2Str( -1.050 ), "-1.05" );
     BOOST_CHECK_EQUAL( FormatDouble2Str( -0.00001523 ), "-0.00001523" );
+}
+
+
+BOOST_AUTO_TEST_CASE( Double2StrNearMaxParsesBack )
+{
+    for( double value : { 1.7976931345e308, std::numeric_limits<double>::max(), -std::numeric_limits<double>::max() } )
+    {
+        const std::string str = FormatDouble2Str( value );
+        double            parsed = 0.0;
+
+        const fast_float::from_chars_result result =
+                fast_float::from_chars( str.data(), str.data() + str.size(), parsed );
+
+        BOOST_CHECK_MESSAGE( result.ec == std::errc(), str );
+        BOOST_CHECK_EQUAL( parsed, value );
+    }
 }
 
 
