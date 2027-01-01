@@ -17,6 +17,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <algorithm>
 #include <unordered_map>
 
 #include <common.h>
@@ -153,11 +154,11 @@ bool DRC_TEST_PROVIDER_SILK_CLEARANCE::Run()
     REPORT_AUX( wxString::Format( wxT( "Testing %zu silkscreen features against %zu board items." ), silkTree.size(),
                                   targetTree.size() ) );
 
-    // Cache the board-outline bounding box and per-subshape collision results so that each
-    // subshape is only tested against the outline once during the visitor sweep.  Without
-    // caching, QueryCollidingPairs invokes the visitor O(silk * target) times and the outline
-    // Collide (which walks the outline's triangulation) was dominating DRC runtime on boards
-    // with many silkscreen/mask polygons (see issue 24007).
+    // Silkscreen lying wholly off the board is left out, and every part of any other silkscreen item is tested against
+    // everything it meets, on the board or off it: a part hanging over the edge is as much of the item as the rest.
+    // The answer is kept for each item's shape on a layer, since QueryCollidingPairs calls the visitor once for each
+    // pair of parts and colliding with the outline, which walks its triangulation, dominated the run on boards with many
+    // silkscreen and mask polygons.
     PCB_BOARD_OUTLINE* boardOutline = m_board->BoardOutline();
     BOX2I              outlineBBox;
 
@@ -167,7 +168,36 @@ bool DRC_TEST_PROVIDER_SILK_CLEARANCE::Run()
     if( boardOutline )
         outlineBBox = boardOutline->GetOutline().BBoxFromCaches();
 
-    std::unordered_map<const SHAPE*, bool> outlineCollisionCache;
+    std::unordered_map<const SHAPE*, bool> onBoardCache;
+
+    auto isOnBoard = [&]( const DRC_RTREE::ITEM_WITH_SHAPE* aEntry ) -> bool
+    {
+        if( !boardOutline )
+            return true;
+
+        if( !aEntry->parent->GetBoundingBox().Intersects( outlineBBox ) )
+            return false;
+
+        auto [it, inserted] = onBoardCache.try_emplace( aEntry->parentShape.get(), false );
+
+        if( inserted )
+        {
+            std::vector<const SHAPE*> parts;
+
+            if( aEntry->parentShape->HasIndexableSubshapes() )
+                aEntry->parentShape->GetIndexableSubshapes( parts );
+            else
+                parts.push_back( aEntry->parentShape.get() );
+
+            it->second = std::any_of( parts.begin(), parts.end(),
+                                      [&]( const SHAPE* aPart )
+                                      {
+                                          return aPart->Collide( &boardOutline->GetOutline() );
+                                      } );
+        }
+
+        return it->second;
+    };
 
     const std::vector<DRC_RTREE::LAYER_PAIR> layerPairs = {
         DRC_RTREE::LAYER_PAIR( F_SilkS, F_SilkS ),   DRC_RTREE::LAYER_PAIR( F_SilkS, F_Mask ),
@@ -215,33 +245,8 @@ bool DRC_TEST_PROVIDER_SILK_CLEARANCE::Run()
                     }
                 }
 
-                if( boardOutline )
-                {
-                    if( !testItem->GetBoundingBox().Intersects( outlineBBox ) )
-                        return true;
-
-                    // Only cache for shapes owned by the R-tree (stable pointers).  Hole
-                    // shapes are freshly created per visitor call via shared_ptr, so their
-                    // raw addresses cannot be safely used as cache keys.
-                    bool collidesOutline;
-
-                    if( testShape == aTestItemShape->shape )
-                    {
-                        auto [it, inserted] = outlineCollisionCache.try_emplace( testShape, false );
-
-                        if( inserted )
-                            it->second = testShape->Collide( &boardOutline->GetOutline() );
-
-                        collidesOutline = it->second;
-                    }
-                    else
-                    {
-                        collidesOutline = testShape->Collide( &boardOutline->GetOutline() );
-                    }
-
-                    if( !collidesOutline )
-                        return true;
-                }
+                if( !isOnBoard( aRefItemShape ) )
+                    return true;
 
                 int            errorCode = DRCE_SILK_CLEARANCE;
                 DRC_CONSTRAINT constraint =
