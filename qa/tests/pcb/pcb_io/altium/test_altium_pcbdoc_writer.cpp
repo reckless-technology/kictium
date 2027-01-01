@@ -2974,7 +2974,7 @@ BOOST_AUTO_TEST_CASE( ScopedClearancesSurviveTheRoundTrip )
     };
     BOOST_CHECK_EQUAL_COLLECTIONS( scopes.begin(), scopes.end(), expected.begin(), expected.end() );
 
-    BOOST_REQUIRE_EQUAL( written.Of( "ShortCircuit" ).size(), 1u );
+    BOOST_REQUIRE_EQUAL( written.Of( "ShortCircuit" ).size(), 2u );
     BOOST_CHECK_EQUAL( written.Of( "ShortCircuit" )[0].at( "SCOPE1EXPRESSION" ), "InComponent('Q1')" );
     BOOST_CHECK_EQUAL( written.Of( "ShortCircuit" )[0].at( "ALLOWED" ), "TRUE" );
 }
@@ -3036,7 +3036,7 @@ BOOST_AUTO_TEST_CASE( ViaAndHoleRulesSurviveTheRoundTrip )
 
     // The hole size the via rule took is not written a second time
     BOOST_CHECK_EQUAL( written.Of( "HoleSize" ).size(), 2u );
-    BOOST_CHECK_EQUAL( written.Of( "MinimumAnnularRing" ).size(), 1u );
+    BOOST_CHECK_EQUAL( written.Of( "MinimumAnnularRing" ).size(), 2u );
     BOOST_CHECK_EQUAL( written.Of( "HoleToHoleClearance" ).size(), 2u );
 }
 
@@ -3620,6 +3620,95 @@ BOOST_AUTO_TEST_CASE( AnEdgeClearanceGoesRoundTwice )
     BOOST_REQUIRE( !again.Of( "BoardOutlineClearance" ).empty() );
     BOOST_CHECK( again.Of( "BoardOutlineClearance" ).front().at( "SCOPE1EXPRESSION" ).find( "OnLayer(" )
                  != std::string::npos );
+}
+
+/// Altium adds its default rule of a kind only to a file with none of that kind, so a scoped custom rule must not be the
+/// only one of its kind: every other object would be left without a rule
+BOOST_AUTO_TEST_CASE( AShortAllowanceLeavesOtherShortsForbidden )
+{
+    std::unique_ptr<BOARD> board = ruleBoard();
+
+    const RULES_WRITTEN written =
+            rulesWritten( *board, "(version 1)\n"
+                                  "(rule \"star\" (constraint clearance (min -1mm))\n"
+                                  "    (condition \"A.Reference == 'Q1' && B.Reference == 'Q1'\"))\n"
+                                  "(rule \"other\" (constraint clearance (min -1mm))\n"
+                                  "    (condition \"A.Reference == 'Q2' && B.Reference == 'Q2'\"))\n" );
+
+    const auto shorts = written.Of( "ShortCircuit" );
+    BOOST_REQUIRE_EQUAL( shorts.size(), 3u );
+    BOOST_CHECK_EQUAL( shorts[0].at( "ALLOWED" ), "TRUE" );
+    BOOST_CHECK_EQUAL( shorts[1].at( "ALLOWED" ), "TRUE" );
+    BOOST_CHECK_EQUAL( shorts[2].at( "ALLOWED" ), "FALSE" );
+    BOOST_CHECK_EQUAL( shorts[2].at( "SCOPE1EXPRESSION" ), "All" );
+    BOOST_CHECK_EQUAL( shorts[2].at( "SCOPE2EXPRESSION" ), "All" );
+    BOOST_CHECK_EQUAL( shorts[2].at( "PRIORITY" ), "3" );
+    BOOST_CHECK_EQUAL( shorts[2].at( "ENABLED" ), "TRUE" );
+    BOOST_CHECK_EQUAL( shorts[2].at( "NETSCOPE" ), shorts[0].at( "NETSCOPE" ) );
+
+    // A board which allows every short is not then forbidden them
+    const RULES_WRITTEN every =
+            rulesWritten( *board, "(version 1)\n(rule \"all\" (constraint clearance (min -1mm)))\n" );
+    BOOST_REQUIRE_EQUAL( every.Of( "ShortCircuit" ).size(), 1u );
+    BOOST_CHECK_EQUAL( every.Of( "ShortCircuit" )[0].at( "ALLOWED" ), "TRUE" );
+}
+
+
+static const std::string SCOPED_RULES_OF_KINDS_WITH_NO_GENERAL_ONE =
+        "(version 1)\n"
+        "(rule \"star\" (constraint clearance (min -1mm))\n"
+        "    (condition \"A.Reference == 'Q1' && B.Reference == 'Q1'\"))\n"
+        "(rule \"ring\" (constraint annular_width (min 0.2mm)) (condition \"A.Type == 'Via'\"))\n"
+        "(rule \"yard\" (constraint courtyard_clearance (min 0.5mm)) (condition \"A.Reference == 'Q1'\"))\n"
+        "(rule \"solid\" (constraint zone_connection solid) (condition \"A.Reference == 'Q1'\"))\n";
+
+
+/// A board whose pads no polygon reaches, so that no zone gives a common connection
+static std::unique_ptr<BOARD> boardWithoutZones()
+{
+    std::unique_ptr<BOARD> board = ruleBoard();
+
+    for( ZONE* zone : std::vector<ZONE*>( board->Zones() ) )
+    {
+        board->Remove( zone );
+        delete zone;
+    }
+
+    board->GetDesignSettings().m_ViasMinAnnularWidth = 130000;
+    return board;
+}
+
+
+BOOST_AUTO_TEST_CASE( AScopedRuleHasARuleOfItsKindForTheRest )
+{
+    std::unique_ptr<BOARD> board = boardWithoutZones();
+    const RULES_WRITTEN    written = rulesWritten( *board, SCOPED_RULES_OF_KINDS_WITH_NO_GENERAL_ONE );
+
+    for( const char* kind : { "ShortCircuit", "MinimumAnnularRing", "ComponentClearance", "PolygonConnect" } )
+    {
+        BOOST_TEST_CONTEXT( kind )
+        {
+            const auto records = written.Of( kind );
+            BOOST_REQUIRE_EQUAL( records.size(), 2u );
+            BOOST_CHECK_NE( records[0].at( "SCOPE1EXPRESSION" ), "All" );
+            BOOST_CHECK_EQUAL( records[1].at( "SCOPE1EXPRESSION" ), "All" );
+            BOOST_CHECK_EQUAL( records[1].at( "SCOPE2EXPRESSION" ), "All" );
+            BOOST_CHECK_EQUAL( records[1].at( "ENABLED" ), "TRUE" );
+            BOOST_CHECK_EQUAL( records[1].at( "PRIORITY" ), "2" );
+        }
+    }
+
+    BOOST_CHECK_EQUAL( written.Of( "MinimumAnnularRing" ).back().at( "MINIMUMRING" ), "5.1181mil" );
+    BOOST_CHECK_EQUAL( written.Of( "ComponentClearance" ).back().at( "GAP" ), "0.0000mil" );
+    BOOST_CHECK_EQUAL( written.Of( "PolygonConnect" ).back().at( "CONNECTSTYLE" ), "Relief" );
+
+    // Without custom rules the file is as it was: the checks DRC has no rule for stay off, and no rule is added
+    const RULES_WRITTEN plain = rulesWritten( *board, "(version 1)\n" );
+    BOOST_CHECK( plain.Of( "ShortCircuit" ).empty() );
+    BOOST_CHECK( plain.Of( "MinimumAnnularRing" ).empty() );
+    BOOST_CHECK( plain.Of( "PolygonConnect" ).empty() );
+    BOOST_REQUIRE_EQUAL( plain.Of( "ComponentClearance" ).size(), 1u );
+    BOOST_CHECK_EQUAL( plain.Of( "ComponentClearance" )[0].at( "ENABLED" ), "FALSE" );
 }
 
 

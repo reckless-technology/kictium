@@ -1064,6 +1064,20 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
                 rules.Add( aKind, aScope, aExtra, aNetScope, aIsEnabled );
         };
 
+        // Altium adds its default rule of a kind only to a file with none of that kind, so beside a custom rule each kind
+        // needs a rule for everything else.  Those the board's settings give are written anyway; these are not
+        auto hasCustom = [&]( const std::string& aKind )
+        {
+            auto found = customScopes.lower_bound( { aKind, "", "" } );
+            return found != customScopes.end() && std::get<0>( *found ) == aKind;
+        };
+
+        if( hasCustom( "ShortCircuit" ) )
+            addGeneral( "ShortCircuit", "All", "|ALLOWED=FALSE", "DifferentNets" );
+
+        if( hasCustom( "MinimumAnnularRing" ) )
+            addGeneral( "MinimumAnnularRing", "All", "|MINIMUMRING=" + milText( settings.m_ViasMinAnnularWidth ) );
+
         for( const auto& [name, netclass] : namedClasses )
         {
             if( netclass->HasClearance() )
@@ -1127,12 +1141,17 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
                     "|GAP=" + milText( settings.m_HoleToHoleMin ) + "|ALLOWSTACKEDMICROVIAS=TRUE" );
 
         // The checks the designs this was compared with switch off, which Altium switches on again when it fills in
-        // the rules a file lacks: KiCad has no counterpart of any of the three
+        // the rules a file lacks: KiCad has no counterpart of any of the three.  Beside a custom courtyard rule the
+        // courtyards of every other part may still not overlap, as DRC holds them
         addGeneral( "SilkToSilkClearance", "All", "|SILKTOSILKCLEARANCE=10mil", "AnyNet", false );
         addGeneral( "SilkToSolderMaskClearance", "IsPad", "|MINSILKSCREENTOMASKGAP=10mil|CLEARANCETOEXPOSEDCOPPER=TRUE",
                     "AnyNet", false );
+        const bool        hasCourtyardRule = hasCustom( "ComponentClearance" );
+        const std::string courtyardGap = hasCourtyardRule ? milText( 0 ) : "10mil";
         addGeneral( "ComponentClearance", "All",
-                    "|GAP=10mil|COLLISIONCHECKMODE=3|VERTICALGAP=10mil|SHOWDISTANCES=FALSE", "DifferentNets", false );
+                    "|GAP=" + courtyardGap + "|COLLISIONCHECKMODE=3|VERTICALGAP=" + courtyardGap
+                            + "|SHOWDISTANCES=FALSE",
+                    "DifferentNets", hasCourtyardRule );
         if( customScopes.count( { "BoardOutlineClearance", "All", "All" } ) == 0 )
         {
             addGeneral( "BoardOutlineClearance", copperScope,
@@ -1148,6 +1167,16 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
 
         if( settings.m_SolderPasteMarginRatio != 0.0 )
             m_losses[AltiumPcbLossText( ALTIUM_PCB_LOSS::SOLDER_PASTE_MARGIN_RATIO )]++;
+
+        static const char* const styles[3] = { "Direct", "Relief", "NoConnect" };
+
+        auto addPolygonConnect = [&]( const CONNECTION_STYLE& aStyle )
+        {
+            addGeneral( "PolygonConnect", "All",
+                        std::string( "|CONNECTSTYLE=" ) + styles[aStyle.connect]
+                                + "|RELIEFCONDUCTORWIDTH=" + milText( aStyle.spoke )
+                                + "|RELIEFENTRIES=4|POLYGONRELIEFANGLE=90 Angle|AIRGAPWIDTH=" + milText( aStyle.gap ) );
+        };
 
         if( !zoneSettings.empty() )
         {
@@ -1182,13 +1211,25 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
                     m_losses[AltiumPcbLossText( ALTIUM_PCB_LOSS::ZONE_WITHOUT_OWN_CLEARANCE )]++;
             }
 
-            static const char* const styles[3] = { "Direct", "Relief", "NoConnect" };
-
-            addGeneral( "PolygonConnect", "All",
-                        std::string( "|CONNECTSTYLE=" ) + styles[common.connect]
-                                + "|RELIEFCONDUCTORWIDTH=" + milText( common.spoke )
-                                + "|RELIEFENTRIES=4|POLYGONRELIEFANGLE=90 Angle|AIRGAPWIDTH=" + milText( common.gap ) );
+            addPolygonConnect( common );
             addGeneral( "PlaneClearance", "All", "|CLEARANCE=" + milText( clearance ) );
+        }
+        else if( hasCustom( "PolygonConnect" ) )
+        {
+            // No polygon says how the board connects its pads: the settings a new zone takes do
+            const ZONE_SETTINGS& zoneDefaults = settings.GetDefaultZoneSettings();
+            CONNECTION_STYLE     style;
+
+            switch( zoneDefaults.GetPadConnection() )
+            {
+            case ZONE_CONNECTION::FULL: style.connect = 0; break;
+            case ZONE_CONNECTION::NONE: style.connect = 2; break;
+            default: style.connect = 1; break;
+            }
+
+            style.gap = zoneDefaults.m_ThermalReliefGap;
+            style.spoke = zoneDefaults.m_ThermalReliefSpokeWidth;
+            addPolygonConnect( style );
         }
     }
 
