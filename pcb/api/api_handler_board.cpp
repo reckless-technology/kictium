@@ -699,6 +699,25 @@ HANDLER_RESULT<ItemRequestStatus> API_HANDLER_BOARD::handleCreateUpdateItemsInte
                 EDA_GROUP*  parentGroup = boardItem->GetParentGroup();
                 BOARD_ITEM* parent = boardItem->GetParent();
 
+                // A footprint's children are held in its frame.  A request which names no container unpacked the
+                // item on the board, so it is unpacked again where it lives
+                if( boardItem->GetParentFootprint() && item->GetParentFootprint() != boardItem->GetParentFootprint() )
+                {
+                    HANDLER_RESULT<std::unique_ptr<BOARD_ITEM>> placed =
+                            createItemForType( *type, dynamic_cast<BOARD_ITEM_CONTAINER*>( parent ) );
+
+                    if( !placed || !*placed || !( *placed )->Deserialize( anyItem ) )
+                    {
+                        status.set_code( ItemStatusCode::ISC_INVALID_DATA );
+                        status.set_error_message( "could not unpack the item in its footprint" );
+                        aItemHandler( status, anyItem );
+                        continue;
+                    }
+
+                    item = std::move( *placed );
+                    item->RemoveConflictingCustomProperties();
+                }
+
                 commit->Modify( boardItem );
                 boardItem->CopyFrom( item.get() );
 

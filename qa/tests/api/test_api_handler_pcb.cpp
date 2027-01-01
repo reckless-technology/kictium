@@ -32,7 +32,11 @@
 #include <drc/drc_exclusion.h>
 #include <drc/drc_item.h>
 #include <drc/drc_rule.h>
+#include <footprint.h>
+#include <pcb_group.h>
 #include <pcb_marker.h>
+#include <pcb_shape.h>
+#include <pcb_text.h>
 #include <settings/settings_manager.h>
 #include <zone.h>
 #include <zone_filler.h>
@@ -114,6 +118,16 @@ struct API_HANDLER_PCB_FIXTURE
         }
     }
 };
+
+
+API_RESULT sendCommand( API_HANDLER& aHandler, const google::protobuf::Message& aCommand )
+{
+    kiapi::common::ApiRequest request;
+    request.mutable_header()->set_client_name( "kicad.qa" );
+    BOOST_REQUIRE( request.mutable_message()->PackFrom( aCommand ) );
+
+    return aHandler.Handle( request );
+}
 
 
 kiapi::common::ApiRequest makeBeginCommitRequest()
@@ -799,6 +813,57 @@ BOOST_AUTO_TEST_CASE( DrcExclusionDropsMarkerReportFields )
     BOOST_CHECK( roundTrippedMsg.violating_rule().empty() );
     BOOST_CHECK( roundTrippedMsg.description().empty() );
     BOOST_CHECK( !roundTrippedMsg.excluded() );
+}
+
+
+// A footprint's children are held in its frame: sent back unchanged, they must stay where they are
+BOOST_AUTO_TEST_CASE( UpdateFootprintChildrenKeepsPlacement )
+{
+    BOARD* board = loadBoard( wxS( "issue5830" ) );
+
+    FOOTPRINT* footprint = new FOOTPRINT( board );
+    footprint->SetPosition( VECTOR2I( pcbIUScale.mmToIU( 30 ), pcbIUScale.mmToIU( 40 ) ) );
+    footprint->SetOrientation( ANGLE_90 );
+
+    PCB_TEXT* text = new PCB_TEXT( footprint );
+    text->SetText( wxS( "note" ) );
+    text->SetPosition( footprint->GetPosition() + VECTOR2I( pcbIUScale.mmToIU( 3 ), 0 ) );
+    text->SetTextAngle( ANGLE_45 );
+    footprint->Add( text );
+
+    PCB_SHAPE* line = new PCB_SHAPE( footprint, SHAPE_T::SEGMENT );
+    line->SetLayer( F_SilkS );
+    line->SetStart( footprint->GetPosition() + VECTOR2I( 0, pcbIUScale.mmToIU( 2 ) ) );
+    line->SetEnd( footprint->GetPosition() + VECTOR2I( pcbIUScale.mmToIU( 5 ), pcbIUScale.mmToIU( 2 ) ) );
+    footprint->Add( line );
+
+    board->Add( footprint );
+
+    const VECTOR2I  textPosition = text->GetPosition();
+    const EDA_ANGLE textAngle = text->GetTextAngle();
+    const VECTOR2I  start = line->GetStart();
+    const VECTOR2I  end = line->GetEnd();
+
+    kiapi::common::commands::UpdateItems command;
+    *command.mutable_header()->mutable_document() = makeBoardDocument( *board );
+    text->Serialize( *command.add_items() );
+    line->Serialize( *command.add_items() );
+
+    API_HANDLER_PCB handler( m_context );
+    API_RESULT      result = sendCommand( handler, command );
+    BOOST_REQUIRE( result.has_value() );
+
+    kiapi::common::commands::UpdateItemsResponse response;
+    BOOST_REQUIRE( result->message().UnpackTo( &response ) );
+    BOOST_REQUIRE_EQUAL( response.updated_items_size(), 2 );
+
+    for( const auto& updated : response.updated_items() )
+        BOOST_CHECK_EQUAL( updated.status().code(), kiapi::common::commands::ISC_OK );
+
+    BOOST_CHECK_EQUAL( text->GetPosition(), textPosition );
+    BOOST_CHECK_EQUAL( text->GetTextAngle().AsDegrees(), textAngle.AsDegrees() );
+    BOOST_CHECK_EQUAL( line->GetStart(), start );
+    BOOST_CHECK_EQUAL( line->GetEnd(), end );
 }
 
 
