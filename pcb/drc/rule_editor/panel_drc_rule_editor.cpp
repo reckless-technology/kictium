@@ -736,9 +736,7 @@ void PANEL_DRC_RULE_EDITOR::onScintillaCharAdded( wxStyledTextEvent& aEvent )
                     if( prop->IsHiddenFromRulesEditor() )
                         continue;
 
-                    wxString ref( prop->Name() );
-                    ref.Replace( wxT( " " ), wxT( "_" ) );
-                    propNames.insert( ref );
+                    propNames.insert( PCBEXPR_VAR_REF::ExpressionName( prop->Name() ) );
                 }
             }
 

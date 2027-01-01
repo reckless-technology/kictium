@@ -148,6 +148,12 @@ public:
 
     ~PCBEXPR_VAR_REF() override = default;
 
+    /**
+     * The name an expression gives a property: whatever is neither a letter nor a digit is written as an underscore,
+     * since a space ends a name and a hyphen is a minus sign (#1252).
+     */
+    static wxString ExpressionName( const wxString& aPropertyName );
+
     static PCBEXPR_PROPERTY_KIND ClassifyProperty( const PROPERTY_BASE* aProperty );
     static LIBEVAL::VAR_TYPE_T   ExpressionType( PCBEXPR_PROPERTY_KIND aKind );
 

@@ -771,9 +771,7 @@ void PANEL_SETUP_RULES::onScintillaCharAdded( wxStyledTextEvent& aEvent )
                     if( prop->IsHiddenFromRulesEditor() )
                         continue;
 
-                    wxString ref( prop->Name() );
-                    ref.Replace( wxT( " " ), wxT( "_" ) );
-                    propNames.insert( ref );
+                    propNames.insert( PCBEXPR_VAR_REF::ExpressionName( prop->Name() ) );
                 }
             }
 
