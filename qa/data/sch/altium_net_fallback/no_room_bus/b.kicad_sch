@@ -1,0 +1,129 @@
+(kicad_sch (version 20250114) (generator "eeschema") (generator_version "9.0") (uuid "31af48f8-52b0-516e-8f0b-8b0477054334") (paper "A4")
+(lib_symbols (symbol "complex_hierarchy:R"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "R"
+				(at 2.032 0 90)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "R"
+				(at 0 0 90)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at -1.778 0 90)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+				)
+			)
+			(property "Description" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_fp_filters" "R_* Resistor_*"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "R_0_1"
+				(rectangle
+					(start -1.016 -2.54)
+					(end 1.016 2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "R_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name "~"
+						(effects
+							(font
+								(size 1.524 1.524)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.524 1.524)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name "~"
+						(effects
+							(font
+								(size 1.524 1.524)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.524 1.524)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		) )
+(bus (pts (xy 50.80 35.56) (xy 76.20 35.56)) (uuid "d7cf2b3e-99ba-500c-9aea-d8c338731d5e"))
+(global_label "D[0..1]" (shape bidirectional) (at 50.80 35.56 180) (effects (font (size 1.27 1.27))) (uuid "3059b74e-0a23-568b-b4fb-3430ec2cd113"))
+(wire (pts (xy 50.80 50.80) (xy 76.20 50.80)) (uuid "719bb729-f77b-5ecf-994a-b68e458b8509"))
+(label "D0" (at 50.80 50.80 180) (effects (font (size 1.27 1.27))) (uuid "ab04c5c4-b8b2-5af2-b639-f8a87f8621ea"))
+(symbol (lib_id "complex_hierarchy:R") (at 80.01 50.80 90) (unit 1) (uuid "f0841606-0af5-5085-80eb-ac7eb34cb6e7")
+(property "Reference" "R11" (at 80.01 47.80 0) (effects (font (size 1.27 1.27))))
+(property "Value" "1k" (at 80.01 53.80 0) (effects (font (size 1.27 1.27))))
+(instances (project "no_room_bus" (path "/30e2c7fd-a411-5753-bd8e-6d976e51d0dc/a60c2b44-9ae5-5d18-b989-22644749adbe" (reference "R11") (unit 1)))))
+(wire (pts (xy 50.80 60.96) (xy 76.20 60.96)) (uuid "2752e525-60e7-5d9e-a1b3-b3a097b40d21"))
+(label "D1" (at 50.80 60.96 180) (effects (font (size 1.27 1.27))) (uuid "cb36bb79-dd8e-5ba3-b992-2698386b9bd5"))
+(symbol (lib_id "complex_hierarchy:R") (at 80.01 60.96 90) (unit 1) (uuid "09fc7288-d1c1-5857-a62d-bd2cd7de1266")
+(property "Reference" "R12" (at 80.01 57.96 0) (effects (font (size 1.27 1.27))))
+(property "Value" "1k" (at 80.01 63.96 0) (effects (font (size 1.27 1.27))))
+(instances (project "no_room_bus" (path "/30e2c7fd-a411-5753-bd8e-6d976e51d0dc/a60c2b44-9ae5-5d18-b989-22644749adbe" (reference "R12") (unit 1)))))
+)

@@ -37,6 +37,7 @@
 
 #include <connection_graph.h>
 #include <drawing_sheet/ds_data_model.h>
+#include <eeschema_helpers.h>
 #include <compoundfilereader.h>
 #include <io/altium/altium_binary_parser.h>
 #include <lib_id.h>
@@ -2664,10 +2665,13 @@ BOOST_AUTO_TEST_CASE( ProjectsInTheTestData )
 
     BOOST_CHECK_GE( result.m_files, 3 );
 
-    // Two of the projects have a global label GND on a top sheet with no power object of its own: each of their four
-    // sheets of that kind gets a power object on a short wire with a net label, which comes back as a label
-    BOOST_CHECK_EQUAL( result.m_differences["label.local.extra"], 8 );
+    // Each power object drawn for Altium comes back with the net label of its short wire. Two of the projects have a
+    // global label GND on a top sheet with no power object of its own, four such sheets; one has four nets on two
+    // top-level sheets, which only power objects join
+    BOOST_CHECK_EQUAL( result.m_differences["label.local.extra"], 16 );
+    BOOST_CHECK_EQUAL( result.m_differences["power.extra"], 8 );
     result.m_differences.erase( "label.local.extra" );
+    result.m_differences.erase( "power.extra" );
 
     for( const auto& [kind, count] : result.m_differences )
     {
@@ -4629,8 +4633,20 @@ struct LINKED_EXPORT
         wxRemoveFile( directory );
         wxFileName::Mkdir( directory, wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL );
 
-        const std::vector<wxString> written = ALTIUM_SCHDOC_WRITER().WriteHierarchy(
-                directory + wxS( "/top.SchDoc" ), aSchematic.GetTopLevelSheets()[0], aSchematic, &m_omissions );
+        std::vector<wxString>         written;
+        const std::vector<SCH_SHEET*> tops = aSchematic.GetTopLevelSheets();
+
+        // as the exporter does: a call for each top-level sheet, the first as "top"
+        for( SCH_SHEET* top : tops )
+        {
+            const wxString name = top == tops.front() ? wxString( wxS( "top" ) ) : top->GetName();
+
+            for( const wxString& file : ALTIUM_SCHDOC_WRITER().WriteHierarchy(
+                         directory + wxS( "/" ) + name + wxS( ".SchDoc" ), top, aSchematic, &m_omissions ) )
+            {
+                written.push_back( file );
+            }
+        }
 
         BOOST_CHECK( stateOf() == before );
 
@@ -4970,10 +4986,6 @@ BOOST_AUTO_TEST_CASE( AnEntryThatIsThereAndWiredIsNoLoss )
 }
 
 
-/**
- * The project's scope is hierarchical: what KiCad joins across sheets without an entry is given one, and what it keeps
- * apart stays apart. The design has no sheet pin; its third sheet is used twice.
- */
 BOOST_AUTO_TEST_CASE( OnlyAPortOnItsOwnWireMakesAPowerObjectLocal )
 {
     SETTINGS_MANAGER           settings;
@@ -5041,6 +5053,96 @@ BOOST_AUTO_TEST_CASE( OnlyAPortOnItsOwnWireMakesAPowerObjectLocal )
 }
 
 
+/// The export of one of the designs whose net S only power objects can join, or nothing can
+static std::unique_ptr<LINKED_EXPORT> exportedFallback( const wxString& aDesign )
+{
+    // as the command line loads it, which takes all the top-level sheets of the project
+    const wxString path = wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() ) + wxS( "altium_net_fallback/" )
+                          + aDesign + wxS( "/" ) + aDesign + wxS( ".kicad_sch" );
+    std::unique_ptr<SCHEMATIC> schematic( EESCHEMA_HELPERS::LoadSchematic( path, true, false ) );
+    BOOST_REQUIRE( schematic );
+
+    return std::make_unique<LINKED_EXPORT>( *schematic );
+}
+
+
+BOOST_AUTO_TEST_CASE( ASheetSymbolWithNoRoomForAnEntryGivesTheNetPowerObjects )
+{
+    const auto written = exportedFallback( wxS( "no_room" ) );
+
+    // on every sheet of the net, and no port or entry on any
+    BOOST_CHECK_EQUAL( written->Count( wxS( "a" ), wxS( "17" ), wxS( "S" ) ), 1u );
+    BOOST_CHECK_EQUAL( written->Count( wxS( "b" ), wxS( "17" ), wxS( "S" ) ), 1u );
+    BOOST_CHECK_EQUAL( written->Count( wxS( "a" ), wxS( "18" ), wxS( "S" ) ), 0u );
+    BOOST_CHECK_EQUAL( written->Count( wxS( "b" ), wxS( "18" ), wxS( "S" ) ), 0u );
+    BOOST_CHECK_EQUAL( written->Count( wxS( "no_room" ), wxS( "16" ), wxS( "S" ) ), 0u );
+    BOOST_CHECK( written->Reports( wxS( "global net S (written as power objects" ) ) );
+    BOOST_CHECK( !written->Reports( wxS( "does not join" ) ) );
+
+    // a bar, whatever the name
+    for( const SCHDOC_RECORD& record : written->m_records["b"] )
+    {
+        if( valueOf( record, wxS( "RECORD" ) ) == wxS( "17" ) )
+            BOOST_CHECK_EQUAL( valueOf( record, wxS( "STYLE" ) ), wxS( "2" ) );
+    }
+}
+
+
+BOOST_AUTO_TEST_CASE( APowerObjectStubKeepsClearOfAPortOfTheNet )
+{
+    const auto written = exportedFallback( wxS( "no_room_port" ) );
+
+    // the sheet keeps its hierarchical label, and the power object is on a wire of its own
+    BOOST_CHECK_EQUAL( written->Count( wxS( "a" ), wxS( "17" ), wxS( "S" ) ), 1u );
+    BOOST_CHECK_EQUAL( written->Count( wxS( "a" ), wxS( "18" ), wxS( "H" ) ), 1u );
+    BOOST_CHECK_EQUAL( written->Count( wxS( "no_room_port" ), wxS( "16" ), wxS( "H" ) ), 1u );
+    BOOST_CHECK_EQUAL( written->PortsOnObjectWires( wxS( "a" ), wxS( "H" ), wxS( "S" ) ), 0u );
+    BOOST_CHECK( !written->Reports( wxS( "does not join" ) ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( ANameAnotherNetHasIsNotWrittenAsPowerObjects )
+{
+    const auto written = exportedFallback( wxS( "no_room_other_net" ) );
+
+    BOOST_CHECK_EQUAL( written->Count( wxS( "a" ), wxS( "17" ), wxS( "S" ) ), 0u );
+    BOOST_CHECK_EQUAL( written->Count( wxS( "b" ), wxS( "17" ), wxS( "S" ) ), 0u );
+    BOOST_CHECK( written->Reports( wxS( "global net S (cannot be written as power objects: another net has the name "
+                                        "in other case)" ) ) );
+    BOOST_CHECK( written->Reports( wxS( "net S (Altium does not join all its pins)" ) ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( TwoTopLevelSheetsShareAGlobalNameByPowerObjects )
+{
+    const auto written = exportedFallback( wxS( "two_tops" ) );
+
+    BOOST_CHECK_EQUAL( written->Count( wxS( "two_tops" ), wxS( "17" ), wxS( "S" ) ), 1u );
+    BOOST_CHECK_EQUAL( written->Count( wxS( "second" ), wxS( "17" ), wxS( "S" ) ), 1u );
+    BOOST_CHECK( written->Reports( wxS( "global net S (written as power objects" ) ) );
+    BOOST_CHECK( !written->Reports( wxS( "does not join" ) ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( ABusWithNoRoomForAnEntryIsJoinedMemberByMember )
+{
+    const auto written = exportedFallback( wxS( "no_room_bus" ) );
+
+    for( const wxString member : { wxS( "D0" ), wxS( "D1" ) } )
+    {
+        BOOST_CHECK_EQUAL( written->Count( wxS( "a" ), wxS( "17" ), member ), 1u );
+        BOOST_CHECK_EQUAL( written->Count( wxS( "b" ), wxS( "17" ), member ), 1u );
+        BOOST_CHECK( written->Reports( wxS( "global net " ) + member + wxS( " (written as power objects" ) ) );
+    }
+
+    BOOST_CHECK( !written->Reports( wxS( "does not join" ) ) );
+}
+
+
+/**
+ * The project's scope is hierarchical: what KiCad joins across sheets without an entry is given one, and what it keeps
+ * apart stays apart. The design has no sheet pin; its third sheet is used twice.
+ */
 BOOST_AUTO_TEST_CASE( AHierarchicalScopeKeepsTheNetsOfADesignWithoutEntries )
 {
     SETTINGS_MANAGER           settings;
