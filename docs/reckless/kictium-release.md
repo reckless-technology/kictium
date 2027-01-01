@@ -662,6 +662,12 @@ installs them with `NOTICE` and the `LICENSE*` files in `share/doc/kictium/`, an
 `Contents/Resources/notices` and the offer and `NOTICE` at the root of the disk image; both the Windows installer's
 license page and the macOS image read `KICTIUM_INSTALLER_LICENSE_FILE` (also `CPACK_RESOURCE_FILE_LICENSE`), the offer
 followed by `NOTICE`. The Help > About "Source code" link (`GetSourceCodeUrl()`) gives the same repository.
+A Linux package's list then gets what the build itself says went into it
+(`tools/reckless/linked_components.py`, run by `make-debs.sh`): every library the programs need from the system or load
+while they run, with its Debian package; every system package whose headers or static libraries the compiler and linker
+read, from ninja's dependency log; and every part of `thirdparty/` compiled, each of which must already have an entry or
+the package is not made. A macOS or Windows package has no such step yet.
+
 `reckless_kictium_notices` checks the generated files, and `check_kictium_install.py` that an install holds them. Not
 verified: the macOS and Windows hooks (no installer or disk-image packaging is in this tree).
 
@@ -705,19 +711,40 @@ maintainer script: the desktop, MIME and icon caches are refreshed by the distri
 ### 10.2 What the test proves
 
 Each package's files are only in its own places and its notices are there; `apt-get install` of the packages alone finds
-every library, each named in `Depends`, and every run-time dependency works; `check_kictium_install.py --run` passes on
-the installed programs; with the library packages the program reads every stock library; Ubuntu's `kicad` installs
-beside it with no file in common and neither changed; and removal leaves nothing of Kictium. A desktop, asked through
+every library, each named in `Depends`, and every run-time dependency works. Then, on the installed programs
+(`check_kictium_install.py --run`): every program shows its own window with the file it was given, not a first-run or
+error box (the first-run questions are answered in the scratch home first); the About box, read from the screen with
+tesseract, gives the Kictium version, the KiCad version it is based on, that it is a modified version the KiCad project
+does not endorse, the thanks to KiCad and the GPL version 3 only; and nothing is written in the home directory outside
+Kictium's folders, save the fontconfig, Mesa and dconf caches and the recent-files list that every GTK program keeps. The
+third-party list names every library the programs need or load, the directories of fonts and the parts of `thirdparty/`.
+An install of the program package alone, between two snapshots of the system, makes only its own files and changes only
+the package manager's records and the caches dpkg's triggers rebuild. With the library packages the program reads every
+stock library.
+
+KiCad 11, from KiCad's own archive (`test-in-container.sh` names the version, in one place), is then installed beside
+it: the two share no file; KiCad's board and schematic editors open a project of its own; Kictium opens a project KiCad
+wrote and saves it, and KiCad reads the saved files and exports the same positions, drill data and netlist; Kictium runs
+in the home that holds KiCad's settings and leaves them as they are; and KiCad still opens its files once Kictium is
+removed. No KiCad before 11 reads the formats Kictium writes. A board with a footprint 3D body of its own outline, as an
+import from Altium can make, does not open in KiCad (#206), and the release notes must say so. A desktop, asked through
 GIO, opens each file type with Kictium when it is alone or KiCad has been removed, with KiCad when both are installed in
-either order, with gerbv for Gerber and drill files, and with what the user chose. Without `kictium-demos` a demo of the
-checkout stands in, so the program package is also tested alone. Not covered: a simulation, a plug-in run from end to
-end, a real graphics processor, KDE (tried by hand on 2026-12-31), and any distribution but `ubuntu:24.04`.
+either order, with gerbv for Gerber and drill files, and with what the user chose; removal leaves nothing of Kictium.
+Without `kictium-demos` a demo of the checkout stands in, so the program package is also tested alone.
+
+Not covered: a simulation, a plug-in run from end to end, a real graphics processor, KDE (tried by hand on 2026-12-31),
+and any distribution but `ubuntu:24.04`. The third-party check reads what program files say they need and what the build
+read; it cannot see a library loaded by a name computed at run time, code copied into this tree's own files from
+elsewhere, or a new file with another license in a directory that already has an entry.
+
+`test-debs-selftest.sh` breaks each of these and holds the test to fail.
 
 ### 10.3 CI
 
 The `packages` job of `ci.yml` builds, tests and uploads the packages as artifacts (kept 14 days), once a night on
 `reckless/main` and by hand with `packages` on; never on a pull request. It needs a Linux runner whose user can use
-Docker. It signs and publishes nothing: releasing is #214.
+Docker, and reaches Ubuntu's and KiCad's archives: where KiCad cannot be fetched, the job fails and says that it says
+nothing about the packages. It signs and publishes nothing: releasing is #214.
 
 ### 10.4 Open
 
