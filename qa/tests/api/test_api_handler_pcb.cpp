@@ -212,6 +212,13 @@ kiapi::common::ApiRequest makeGetDrcTaskResultRequest( const std::string& aToken
     return request;
 }
 
+
+// A check's message is built whether or not it fails, so it must not take the error of a success
+std::string why( const std::string& aWhen, const API_RESULT& aResult )
+{
+    return aResult.has_value() ? std::string() : aWhen + aResult.error().error_message();
+}
+
 } // namespace
 
 
@@ -893,6 +900,42 @@ BOOST_AUTO_TEST_CASE( FlipGroupAndMemberFlipsOnce )
     BOOST_REQUIRE( result.has_value() );
 
     BOOST_CHECK_EQUAL( line->GetLayer(), B_SilkS );
+}
+
+
+// A request which changes nothing must not leave the client with a commit it never began
+BOOST_AUTO_TEST_CASE( RequestThatChangesNothingLeavesNoCommit )
+{
+    BOARD*          board = loadBoard( wxS( "issue5830" ) );
+    API_HANDLER_PCB handler( m_context );
+
+    kiapi::board::commands::FlipItems flip;
+    *flip.mutable_header()->mutable_document() = makeBoardDocument( *board );
+    flip.set_direction( kiapi::board::commands::BFD_LEFT_RIGHT );
+    flip.add_items()->set_value( "12345678-1234-1234-1234-123456789abc" );
+
+    BOOST_REQUIRE( sendCommand( handler, flip ).has_value() );
+
+    kiapi::common::ApiRequest begin = makeBeginCommitRequest();
+    API_RESULT                begun = handler.Handle( begin );
+    BOOST_REQUIRE_MESSAGE( begun.has_value(), why( "after a flip of nothing: ", begun ) );
+
+    kiapi::common::commands::UpdateItems update;
+    *update.mutable_header()->mutable_document() = makeBoardDocument( *board );
+
+    google::protobuf::Any* unreadable = update.add_items();
+    unreadable->set_type_url( "type.googleapis.com/kiapi.board.types.BoardText" );
+    unreadable->set_value( "\xff\xff\xff" );
+
+    kiapi::common::ApiRequest request;
+    request.mutable_header()->set_client_name( "kicad.qa.other" );
+    BOOST_REQUIRE( request.mutable_message()->PackFrom( update ) );
+    BOOST_CHECK( !handler.Handle( request ).has_value() );
+
+    request = makeBeginCommitRequest();
+    request.mutable_header()->set_client_name( "kicad.qa.other" );
+    begun = handler.Handle( request );
+    BOOST_CHECK_MESSAGE( begun.has_value(), why( "after an unreadable item: ", begun ) );
 }
 
 

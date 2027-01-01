@@ -507,6 +507,9 @@ HANDLER_RESULT<ItemRequestStatus> API_HANDLER_BOARD::handleCreateUpdateItemsInte
         {
             commit->RevertToCheckpoint( commitCheckpoint );
 
+            if( !m_activeClients.count( aClientName ) )
+                pushCurrentCommit( aClientName, wxEmptyString );
+
             e.set_status( ApiStatusCode::AS_BAD_REQUEST );
             e.set_error_message( fmt::format( "could not unpack {} from request", item->GetClass().ToStdString() ) );
             return tl::unexpected( e );
@@ -1363,7 +1366,6 @@ HANDLER_RESULT<FlipItemsResponse> API_HANDLER_BOARD::handleFlipItems( const HAND
 
     BOARD_COMMIT* commit = static_cast<BOARD_COMMIT*>( getCurrentCommit( aCtx.ClientName ) );
 
-    bool           anyModified = false;
     std::set<KIID> requested;
 
     for( const types::KIID& id : aCtx.Request.items() )
@@ -1445,8 +1447,6 @@ HANDLER_RESULT<FlipItemsResponse> API_HANDLER_BOARD::handleFlipItems( const HAND
         if( boardItem->Type() == PCB_FOOTPRINT_T )
             static_cast<FOOTPRINT*>( boardItem )->InvalidateComponentClassCache();
 
-        anyModified = true;
-
         google::protobuf::Any itemBuf;
         boardItem->Serialize( itemBuf );
         *result->mutable_item() = std::move( itemBuf );
@@ -1456,7 +1456,8 @@ HANDLER_RESULT<FlipItemsResponse> API_HANDLER_BOARD::handleFlipItems( const HAND
 
     response.set_status( ItemRequestStatus::IRS_OK );
 
-    if( anyModified && !m_activeClients.count( aCtx.ClientName ) )
+    // Pushed even when nothing was flipped, so that the commit does not stay open
+    if( !m_activeClients.count( aCtx.ClientName ) )
         pushCurrentCommit( aCtx.ClientName, _( "Flipped items via API" ) );
 
     return response;
