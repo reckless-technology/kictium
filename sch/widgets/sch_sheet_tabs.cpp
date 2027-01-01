@@ -21,8 +21,37 @@
 #include <widgets/editor_tabs_panel.h>
 #include <widgets/kicad_tab_art.h>
 
+#include <sch_screen.h>
+#include <sch_sheet.h>
+#include <sch_sheet_path.h>
+
+#include <wx/filename.h>
+#include <wx/intl.h>
+
 #include <algorithm>
 #include <map>
+
+
+SCH_SHEET_TAB_SHEET SchSheetTabEntry( const SCH_SHEET_PATH& aPath )
+{
+    SCH_SHEET_TAB_SHEET entry;
+
+    // Not PathAsString(), which leaves the first sheet out and so is "/" for every top-level sheet
+    entry.key = aPath.Path().AsString();
+    entry.fullPath = aPath.PathHumanReadable( false, true );
+
+    // A sheet is called by its name; the root has none, and any sheet without one by its file
+    if( aPath.size() > 1 && aPath.Last() )
+        entry.name = aPath.Last()->GetName();
+
+    if( entry.name.IsEmpty() && aPath.LastScreen() )
+        entry.name = wxFileName( aPath.LastScreen()->GetFileName() ).GetFullName();
+
+    if( entry.name.IsEmpty() )
+        entry.name = _( "[Unsaved]" );
+
+    return entry;
+}
 
 
 SCH_SHEET_TAB_SET::SCH_SHEET_TAB_SET( const SCH_SHEET_TAB_SHEET& aRoot )
@@ -98,11 +127,17 @@ bool SCH_SHEET_TAB_SET::Reconcile( const std::vector<SCH_SHEET_TAB_SHEET>& aHier
 
     const SCH_SHEET_TAB_SHEET& root = aHierarchy.front();
 
-    // The first tab is the root, whichever schematic is loaded
-    if( m_tabs.front().key != root.key )
+    // The first tab is the root, whichever schematic is loaded.  While its sheet is still there it stays that sheet's,
+    // as when new page numbers put another top-level sheet first.
+    if( sheets.count( m_tabs.front().key ) == 0 )
     {
         if( m_activeKey == m_tabs.front().key )
             m_activeKey = root.key;
+
+        const int opened = Find( root.key );
+
+        if( opened > 0 )
+            m_tabs.erase( m_tabs.begin() + opened );
 
         m_tabs.front().key = root.key;
         changed = true;

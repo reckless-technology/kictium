@@ -1133,9 +1133,6 @@ private:
      */
     void updateTitle();
 
-    /// How the sheet tabs name a sheet.
-    SCH_SHEET_TAB_SHEET sheetTabEntry( const SCH_SHEET_PATH& aPath ) const;
-
     /// Bring the sheet tabs in line with the hierarchy, and raise the tab of the sheet shown (the root tab at first).
     void syncSheetTabs( bool aShowCurrentSheet );
 

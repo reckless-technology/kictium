@@ -25,6 +25,11 @@
 
 #include <widgets/sch_sheet_tabs.h>
 
+#include <schematic.h>
+#include <sch_screen.h>
+#include <sch_sheet.h>
+#include <sch_sheet_path.h>
+
 
 namespace
 {
@@ -246,6 +251,48 @@ BOOST_AUTO_TEST_CASE( TwoSheetsOfOneNameAreToldApartByTheirPaths )
     BOOST_CHECK_EQUAL( tabs.Title( 1 ), wxS( "/Left/Channel/" ) );
     BOOST_CHECK_EQUAL( tabs.Title( 2 ), wxS( "/Right/Channel/" ) );
     BOOST_CHECK_EQUAL( tabs.Title( 0 ), wxS( "top.kicad_sch" ) );
+}
+
+
+// #1161: with several top-level sheets the one tab was named after the last of them, whichever was on screen
+BOOST_AUTO_TEST_CASE( EachTopLevelSheetHasATabOfItsOwn )
+{
+    SCHEMATIC schematic( nullptr );
+    SCH_SHEET first( &schematic );
+    SCH_SHEET second( &schematic );
+
+    for( auto [sheet, file] :
+         { std::pair( &first, wxS( "first.kicad_sch" ) ), std::pair( &second, wxS( "second.kicad_sch" ) ) } )
+    {
+        sheet->SetScreen( new SCH_SCREEN( nullptr ) );
+        sheet->GetScreen()->SetFileName( file );
+    }
+
+    SCH_SHEET_PATH firstPath;
+    SCH_SHEET_PATH secondPath;
+    firstPath.push_back( &first );
+    secondPath.push_back( &second );
+
+    // What the frame does as it loads a schematic, showing the first sheet
+    SCH_SHEET_TAB_SET tabs( sheet( wxS( "/" ), wxEmptyString ) );
+    tabs.Reconcile( { SchSheetTabEntry( firstPath ), SchSheetTabEntry( secondPath ) } );
+    tabs.Show( SchSheetTabEntry( firstPath ) );
+
+    BOOST_REQUIRE_EQUAL( tabs.Tabs().size(), 1u );
+    BOOST_CHECK_EQUAL( tabs.Title( 0 ), wxS( "first.kicad_sch" ) );
+
+    tabs.Show( SchSheetTabEntry( secondPath ) );
+
+    BOOST_REQUIRE_EQUAL( tabs.Tabs().size(), 2u );
+    BOOST_CHECK_EQUAL( tabs.Title( 0 ), wxS( "first.kicad_sch" ) );
+    BOOST_CHECK_EQUAL( tabs.Title( 1 ), wxS( "second.kicad_sch" ) );
+
+    // A change of page numbers puts the second sheet first: each tab stays with its sheet
+    tabs.Reconcile( { SchSheetTabEntry( secondPath ), SchSheetTabEntry( firstPath ) } );
+
+    BOOST_REQUIRE_EQUAL( tabs.Tabs().size(), 2u );
+    BOOST_CHECK_EQUAL( tabs.Title( 0 ), wxS( "first.kicad_sch" ) );
+    BOOST_CHECK_EQUAL( tabs.Title( 1 ), wxS( "second.kicad_sch" ) );
 }
 
 

@@ -299,7 +299,7 @@ SCH_EDIT_FRAME::SCH_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
 
     m_sheetTabs->currentKey = [this]() -> wxString
     {
-        return GetCurrentSheet().PathAsString();
+        return GetCurrentSheet().Path().AsString();
     };
 
     m_sheetTabs->onCloseDocument = [this]()
@@ -316,7 +316,7 @@ SCH_EDIT_FRAME::SCH_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     {
         for( const SCH_SHEET_PATH& path : Schematic().Hierarchy() )
         {
-            if( path.PathAsString() == aKey )
+            if( path.Path().AsString() == aKey )
                 return path.LastScreen() && path.LastScreen()->IsContentModified();
         }
 
@@ -1991,27 +1991,6 @@ void SCH_EDIT_FRAME::updateTitle()
 }
 
 
-SCH_SHEET_TAB_SHEET SCH_EDIT_FRAME::sheetTabEntry( const SCH_SHEET_PATH& aPath ) const
-{
-    SCH_SHEET_TAB_SHEET entry;
-
-    entry.key = aPath.PathAsString();
-    entry.fullPath = aPath.PathHumanReadable( false, true );
-
-    // A sheet is called by its name; the root has none, and any sheet without one by its file
-    if( aPath.size() > 1 && aPath.Last() )
-        entry.name = aPath.Last()->GetName();
-
-    if( entry.name.IsEmpty() && aPath.LastScreen() )
-        entry.name = wxFileName( aPath.LastScreen()->GetFileName() ).GetFullName();
-
-    if( entry.name.IsEmpty() )
-        entry.name = _( "[Unsaved]" );
-
-    return entry;
-}
-
-
 void SCH_EDIT_FRAME::syncSheetTabs( bool aShowCurrentSheet )
 {
     if( !m_sheetTabs || !m_schematic )
@@ -2020,7 +1999,7 @@ void SCH_EDIT_FRAME::syncSheetTabs( bool aShowCurrentSheet )
     std::vector<SCH_SHEET_TAB_SHEET> hierarchy;
 
     for( const SCH_SHEET_PATH& path : Schematic().Hierarchy() )
-        hierarchy.push_back( sheetTabEntry( path ) );
+        hierarchy.push_back( SchSheetTabEntry( path ) );
 
     if( hierarchy.empty() )
         return;
@@ -2028,7 +2007,7 @@ void SCH_EDIT_FRAME::syncSheetTabs( bool aShowCurrentSheet )
     m_sheetTabs->Reconcile( hierarchy );
 
     if( aShowCurrentSheet && GetCurrentSheet().size() > 0 )
-        m_sheetTabs->ShowSheet( sheetTabEntry( GetCurrentSheet() ) );
+        m_sheetTabs->ShowSheet( SchSheetTabEntry( GetCurrentSheet() ) );
 }
 
 
@@ -2062,7 +2041,7 @@ void SCH_EDIT_FRAME::navigateToSheetTab( const wxString& aKey )
 {
     for( SCH_SHEET_PATH path : Schematic().Hierarchy() )
     {
-        if( path.PathAsString() == aKey )
+        if( path.Path().AsString() == aKey )
         {
             if( path != GetCurrentSheet() )
                 m_toolManager->RunAction<SCH_SHEET_PATH*>( SCH_ACTIONS::changeSheet, &path );
