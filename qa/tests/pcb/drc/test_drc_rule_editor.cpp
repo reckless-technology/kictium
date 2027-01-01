@@ -18,7 +18,10 @@
  */
 
 #include <boost/test/unit_test.hpp>
+#include <clocale>
+#include <optional>
 #include <wx/ffile.h>
+#include <qa_utils/wx_utils/latin1_locale.h>
 #include <board.h>
 #include <core/typeinfo.h>
 #include <drc/rule_editor/drc_rule_editor_utils.h>
@@ -2075,6 +2078,45 @@ BOOST_AUTO_TEST_CASE( RuleSaverQuotesNameStartingWithDigit )
     std::vector<DRC_RE_LOADED_PANEL_ENTRY> reloaded = loader.LoadFromString( result );
     BOOST_REQUIRE_EQUAL( reloaded.size(), 1 );
     BOOST_CHECK_EQUAL( reloaded[0].ruleName, "3.3" );
+}
+
+
+// A rule named with other than ASCII letters is saved and read back as it was (#1192)
+BOOST_AUTO_TEST_CASE( RuleSaverPreservesUnicodeName )
+{
+    const std::string locale = std::setlocale( LC_CTYPE, nullptr );
+
+    for( const char* localeName : { "C", "C.UTF-8", "Latin-1" } )
+    {
+        std::optional<KI_TEST::SCOPED_LATIN1_LOCALE> latin1;
+
+        if( std::string( localeName ) == "Latin-1" )
+            latin1.emplace();
+        else
+            std::setlocale( LC_CTYPE, localeName );
+
+        for( const char* utf8 : { "\xE5\xB9\x85",
+                                  "Gr\xC3\xB6\xC3\x9F"
+                                  "e",
+                                  "3 \xE5\xB9\x85" } )
+        {
+            const wxString name = wxString::FromUTF8( utf8 );
+
+            BOOST_TEST_CONTEXT( localeName << " " << utf8 )
+            {
+                const wxString formatted = DRC_RE_BASE_CONSTRAINT_DATA::formatRuleName( name );
+
+                DRC_RULE_LOADER loader;
+                auto            entries = loader.LoadFromString( wxS( "(version 1)\n(rule " ) + formatted
+                                                                 + wxS( " (constraint track_width (min 0.2mm)))\n" ) );
+
+                BOOST_REQUIRE_EQUAL( entries.size(), 1u );
+                BOOST_CHECK( entries[0].ruleName == name );
+            }
+        }
+    }
+
+    std::setlocale( LC_CTYPE, locale.c_str() );
 }
 
 
