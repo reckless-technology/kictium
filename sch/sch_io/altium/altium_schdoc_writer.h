@@ -113,7 +113,8 @@ public:
                                     const std::map<const SCH_SCREEN*, wxString>& aSheetFiles, bool aIsFlat,
                                     OMISSIONS* aOmissions = nullptr, ALTIUM_HARNESS_TYPES* aHarnessTypes = nullptr,
                                     const ALTIUM_UNIQUE_IDS* aIds = nullptr, const std::vector<SCH_ITEM*>& aAdded = {},
-                                    const std::set<const SCH_ITEM*>& aNetLabels = {} ) const;
+                                    const std::set<const SCH_ITEM*>& aNetLabels = {},
+                                    const std::set<const SCH_ITEM*>& aLeftOut = {} ) const;
 
     /**
      * Write \a aRootSheet and every sheet below it, each once: the root at \a aRootFile, the others beside it, and

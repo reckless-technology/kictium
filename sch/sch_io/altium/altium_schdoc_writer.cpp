@@ -256,9 +256,9 @@ public:
                    const wxString& aFontFace, ALTIUM_SCHDOC_WRITER::OMISSIONS& aOmissions, bool aIsShared, bool aIsFlat,
                    bool aDoesWriteDrawingSheet, bool aIsGridVisible, int aSheetColor, int aHotSpotGridSize,
                    ALTIUM_HARNESS_TYPES& aHarnessTypes, const ALTIUM_UNIQUE_IDS& aIds,
-                   const std::set<const SCH_ITEM*>& aNetLabels ) :
+                   const std::set<const SCH_ITEM*>& aNetLabels, const std::set<const SCH_ITEM*>& aLeftOut ) :
             m_screen( aScreen ),
-            m_drawing( aScreen, aAdded ),
+            m_drawing( aScreen, aAdded, aLeftOut ),
             m_path( aPath ),
             m_schematic( aSchematic ),
             m_sheetFiles( aSheetFiles ),
@@ -1804,12 +1804,11 @@ private:
 } // namespace
 
 
-std::vector<uint8_t>
-ALTIUM_SCHDOC_WRITER::Serialize( const SCH_SCREEN& aScreen, const SCH_SHEET_PATH& aPath, const SCHEMATIC& aSchematic,
-                                 const std::map<const SCH_SCREEN*, wxString>& aSheetFiles, bool aIsFlat,
-                                 OMISSIONS* aOmissions, ALTIUM_HARNESS_TYPES* aHarnessTypes,
-                                 const ALTIUM_UNIQUE_IDS* aIds, const std::vector<SCH_ITEM*>& aAdded,
-                                 const std::set<const SCH_ITEM*>& aNetLabels ) const
+std::vector<uint8_t> ALTIUM_SCHDOC_WRITER::Serialize(
+        const SCH_SCREEN& aScreen, const SCH_SHEET_PATH& aPath, const SCHEMATIC& aSchematic,
+        const std::map<const SCH_SCREEN*, wxString>& aSheetFiles, bool aIsFlat, OMISSIONS* aOmissions,
+        ALTIUM_HARNESS_TYPES* aHarnessTypes, const ALTIUM_UNIQUE_IDS* aIds, const std::vector<SCH_ITEM*>& aAdded,
+        const std::set<const SCH_ITEM*>& aNetLabels, const std::set<const SCH_ITEM*>& aLeftOut ) const
 {
     const ALTIUM_UNIQUE_IDS localIds = aIds ? ALTIUM_UNIQUE_IDS() : AltiumSchematicIds( aSchematic );
 
@@ -1830,7 +1829,7 @@ ALTIUM_SCHDOC_WRITER::Serialize( const SCH_SCREEN& aScreen, const SCH_SHEET_PATH
     SHEET_BUILDER builder( aScreen, aAdded, aPath, aSchematic, aSheetFiles, m_options.m_fontFace, omissions,
                            sharing > 1, aIsFlat, m_options.m_isDrawingSheetWritten, m_options.m_isGridVisible,
                            m_options.m_sheetColor, m_options.m_hotSpotGridSize, harnessTypes, aIds ? *aIds : localIds,
-                           aNetLabels );
+                           aNetLabels, aLeftOut );
     std::vector<uint8_t> records = builder.Finish();
 
     TEXT_RECORD header( 0 );
@@ -2140,8 +2139,9 @@ std::vector<wxString> ALTIUM_SCHDOC_WRITER::WriteHierarchy( const wxString& aRoo
     {
         const SCH_SCREEN*    screen = path->LastScreen();
         const wxString&      name = fileOfScreen.at( screen );
-        std::vector<uint8_t> bytes = Serialize( *screen, *path, aSchematic, fileOfScreen, isFlat, aOmissions,
-                                                &harnessTypes, &ids, links.AddedTo( *screen ), links.NetLabels() );
+        std::vector<uint8_t> bytes =
+                Serialize( *screen, *path, aSchematic, fileOfScreen, isFlat, aOmissions, &harnessTypes, &ids,
+                           links.AddedTo( *screen ), links.NetLabels(), links.LeftOutOf( *screen ) );
 
         wxFileName target( root );
         target.SetFullName( name );

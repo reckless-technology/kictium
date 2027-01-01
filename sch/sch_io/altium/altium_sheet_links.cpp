@@ -537,6 +537,239 @@ void ALTIUM_SHEET_LINKS::joinJumpers( const SCH_SHEET_LIST& aHierarchy )
 }
 
 
+void ALTIUM_SHEET_LINKS::giveRangedEntriesBuses( const SCH_SHEET_LIST& aHierarchy )
+{
+    const SCHEMATIC& schematic = *aHierarchy[0].LastScreen()->Schematic();
+    const int        step = schIUScale.MilsToIU( 100 );
+    const bool       isFlat = aHierarchy.size() < 2;
+
+    std::set<const SCH_SCREEN*> done;
+
+    for( const SCH_SHEET_PATH& path : aHierarchy )
+    {
+        SCH_SCREEN* screen = path.LastScreen();
+
+        if( !done.insert( screen ).second )
+            continue;
+
+        const ALTIUM_DRAWING drawing( *screen, AddedTo( *screen ), LeftOutOf( *screen ) );
+
+        std::vector<SCH_SHEET_PIN*> entries;
+        std::set<wxString>          names; // every text of the sheet, so that the added bus takes none of them
+
+        for( SCH_ITEM* item : drawing.Items() )
+        {
+            if( item->Type() == SCH_SHEET_T )
+            {
+                for( SCH_SHEET_PIN* pin : drawing.PinsOf( *static_cast<SCH_SHEET*>( item ) ) )
+                {
+                    if( NET_SETTINGS::ParseBusVector( UnescapeString( pin->GetText() ), nullptr, nullptr ) )
+                        entries.push_back( pin );
+
+                    names.insert( UnescapeString( pin->GetText() ) );
+                }
+            }
+            else if( const EDA_TEXT* text = dynamic_cast<const EDA_TEXT*>( item ) )
+            {
+                names.insert( UnescapeString( text->GetText() ) );
+            }
+        }
+
+        if( entries.empty() )
+            continue;
+
+        std::vector<const SCH_ITEM*> portLabels;
+
+        for( const SCH_ITEM* item : drawing.OfType( SCH_HIER_LABEL_T ) )
+            portLabels.push_back( item );
+
+        for( const SCH_ITEM* item : drawing.OfType( SCH_GLOBAL_LABEL_T ) )
+        {
+            if( !isFlat && !m_netLabels.count( item ) )
+                portLabels.push_back( item );
+        }
+
+        ALTIUM_HARNESS_TYPES         types; // those of the files are gathered as they are written
+        const ALTIUM_SHEET_HARNESSES harnesses = AltiumSheetHarnesses( drawing, schematic, portLabels, types );
+
+        if( harnesses.m_lines.empty() )
+            continue;
+
+        const ALTIUM_SHEET_PIECES buses( drawing, true );
+
+        // in an order that is the drawing's, not the container's
+        std::sort( entries.begin(), entries.end(),
+                   []( const SCH_SHEET_PIN* aFirst, const SCH_SHEET_PIN* aSecond )
+                   {
+                       const VECTOR2I first = aFirst->GetPosition();
+                       const VECTOR2I second = aSecond->GetPosition();
+                       return std::tie( first.y, first.x ) < std::tie( second.y, second.x );
+                   } );
+
+        // the lines as shortened so far, by the line of the screen
+        std::map<const SCH_LINE*, std::pair<VECTOR2I, VECTOR2I>> shortened;
+
+        for( const SCH_SHEET_PIN* entry : entries )
+        {
+            const VECTOR2I at = entry->GetPosition();
+            const int      piece = buses.PieceOf( entry );
+
+            // the names of the group bus the entry is on, the one its other members are listed by
+            const std::vector<wxString>* nets = nullptr;
+
+            for( const SCH_ITEM* name : buses.Names() )
+            {
+                auto found = harnesses.m_members.find( name );
+
+                if( found != harnesses.m_members.end() && buses.PieceOf( name ) == piece
+                    && ( !nets || name->Type() != SCH_SHEET_PIN_T ) )
+                {
+                    nets = &found->second;
+                }
+            }
+
+            if( !nets )
+                continue;
+
+            std::vector<const SCH_LINE*> here;
+
+            for( const SCH_LINE* line : buses.LinesOf( piece ) )
+            {
+                if( IsPointOnSegment( line->GetStartPoint(), line->GetEndPoint(), at ) )
+                    here.push_back( line );
+            }
+
+            // the end of one straight line, long enough for a stub of the new bus and a gap to the harness
+            if( here.size() != 1 || ( here[0]->GetStartPoint() != at && here[0]->GetEndPoint() != at ) )
+                continue;
+
+            const SCH_LINE* line = here[0];
+            auto&     ends = shortened.try_emplace( line, line->GetStartPoint(), line->GetEndPoint() ).first->second;
+            VECTOR2I& mine = ends.first == at ? ends.first : ends.second;
+            const VECTOR2I other = ends.first == at ? ends.second : ends.first;
+            const VECTOR2I along = other - at;
+
+            if( mine != at || ( along.x != 0 && along.y != 0 ) )
+                continue;
+
+            const int length = std::abs( along.x ) + std::abs( along.y );
+            const int stub = std::min( 2 * step, length - step );
+
+            if( stub < step )
+                continue;
+
+            const VECTOR2I way( along.x > 0 ? 1 : along.x < 0 ? -1 : 0, along.y > 0 ? 1 : along.y < 0 ? -1 : 0 );
+            const VECTOR2I stubEnd = at + way * stub;
+
+            mine = at + way * ( stub + step );
+
+            // a name no text of the sheet begins with: the sheet's and the entry's
+            std::vector<wxString> members;
+            NET_SETTINGS::ParseBusVector( UnescapeString( entry->GetText() ), nullptr, &members );
+
+            const wxString plain = UnescapeString( entry->GetText() ).BeforeFirst( '[' );
+            wxString       stem;
+
+            for( wxUniChar character :
+                 UnescapeString( static_cast<const SCH_SHEET*>( entry->GetParent() )->GetName() ) + wxS( "_" ) + plain )
+            {
+                stem += wxIsalnum( character ) ? character : wxUniChar( '_' );
+            }
+
+            if( wxIsdigit( stem.Last() ) )
+                stem += '_';
+
+            wxString base = stem;
+
+            for( int number = 2; std::any_of( names.begin(), names.end(),
+                                              [&]( const wxString& aName )
+                                              {
+                                                  return aName.StartsWith( base );
+                                              } );
+                 number++ )
+            {
+                base.Printf( wxS( "%s_%d_" ), stem, number );
+            }
+
+            const wxString busName = wxString::Format( wxS( "%s[0..%zu]" ), base, members.size() - 1 );
+            names.insert( busName );
+
+            auto bus = std::make_unique<SCH_LINE>( at, LAYER_BUS );
+            bus->SetEndPoint( stubEnd );
+            bus->SetParent( screen );
+            add( *screen, std::move( bus ) );
+
+            auto busLabel = std::make_unique<SCH_LABEL>( stubEnd, busName );
+            busLabel->SetSpinStyle( way.x ? SPIN_STYLE::RIGHT : SPIN_STYLE::UP );
+            busLabel->SetParent( screen );
+            add( *screen, std::move( busLabel ) );
+
+            // a wire for each member, where there is room, with the labels of both names
+            const size_t count = std::min( members.size(), nets->size() );
+            size_t       longest = busName.length();
+
+            for( const wxString& net : *nets )
+                longest = std::max( longest, net.length() );
+
+            const int      share = ( static_cast<int>( longest ) * schIUScale.MilsToIU( 60 ) / step + 2 ) * step;
+            const VECTOR2I size( 2 * share, static_cast<int>( count ) * step );
+            const VECTOR2I place =
+                    AltiumFreeArea( ALTIUM_DRAWING( *screen, AddedTo( *screen ), LeftOutOf( *screen ) ), size, at );
+
+            wxString list;
+
+            for( size_t member = 0; member < count; member++ )
+            {
+                const VECTOR2I start = place + VECTOR2I( 0, static_cast<int>( member ) * step );
+
+                auto wire = std::make_unique<SCH_LINE>( start, LAYER_WIRE );
+                wire->SetEndPoint( start + VECTOR2I( 2 * share, 0 ) );
+                wire->SetParent( screen );
+                add( *screen, std::move( wire ) );
+
+                const wxString labels[] = { ( *nets )[member], wxString::Format( wxS( "%s%zu" ), base, member ) };
+
+                for( int name = 0; name < 2; name++ )
+                {
+                    auto label = std::make_unique<SCH_LABEL>( start + VECTOR2I( name * share, 0 ),
+                                                              EscapeString( labels[name], CTX_NETNAME ) );
+                    label->SetSpinStyle( SPIN_STYLE::RIGHT );
+                    label->SetParent( screen );
+                    add( *screen, std::move( label ) );
+                }
+
+                list << ( list.IsEmpty() ? wxS( "" ) : wxS( ", " ) ) << ( *nets )[member];
+            }
+
+            m_notKept.push_back( wxString::Format( wxS( "net names %s (Altium names these nets after the bus %s, "
+                                                        "drawn for the sheet entry %s)" ),
+                                                   list, busName, UnescapeString( entry->GetText() ) ) );
+        }
+
+        for( const auto& [line, ends] : shortened )
+        {
+            if( ends.first == line->GetStartPoint() && ends.second == line->GetEndPoint() )
+                continue;
+
+            m_leftOut[screen].insert( line );
+
+            auto rest = std::make_unique<SCH_LINE>( ends.first, LAYER_BUS );
+            rest->SetEndPoint( ends.second );
+            rest->SetLineWidth( line->GetLineWidth() );
+            rest->SetParent( screen );
+            add( *screen, std::move( rest ) );
+        }
+    }
+}
+
+
+std::set<const SCH_ITEM*> ALTIUM_SHEET_LINKS::LeftOutOf( const SCH_SCREEN& aScreen ) const
+{
+    auto found = m_leftOut.find( &aScreen );
+    return found == m_leftOut.end() ? std::set<const SCH_ITEM*>() : found->second;
+}
+
+
 void ALTIUM_SHEET_LINKS::reportCutNets( const SCH_SHEET_LIST& aHierarchy )
 {
     const SCHEMATIC& schematic = *aHierarchy[0].LastScreen()->Schematic();
@@ -784,6 +1017,7 @@ ALTIUM_SHEET_LINKS::ALTIUM_SHEET_LINKS( const SCH_SHEET_LIST& aHierarchy )
         isAgain = false;
         m_items.clear();
         m_added.clear();
+        m_leftOut.clear();
         m_netLabels.clear();
         m_notKept = reported;
         m_notKept.insert( m_notKept.end(), refusals.begin(), refusals.end() );
@@ -1453,5 +1687,6 @@ ALTIUM_SHEET_LINKS::ALTIUM_SHEET_LINKS( const SCH_SHEET_LIST& aHierarchy )
 
     } while( isAgain );
 
+    giveRangedEntriesBuses( aHierarchy );
     reportCutNets( aHierarchy );
 }

@@ -43,14 +43,17 @@ class SCH_SHEET_PIN;
 
 /**
  * A sheet's drawing as the writer has it: what is on its screen, and what is drawn for the Altium files alone, which
- * the screen does not hold. An entry of a sheet symbol among the latter has the symbol as its parent.
+ * the screen does not hold. An entry of a sheet symbol among the latter has the symbol as its parent. What the
+ * screen holds and the files draw otherwise is left out.
  */
 class ALTIUM_DRAWING
 {
 public:
-    ALTIUM_DRAWING( const SCH_SCREEN& aScreen, std::vector<SCH_ITEM*> aAdded = {} ) :
+    ALTIUM_DRAWING( const SCH_SCREEN& aScreen, std::vector<SCH_ITEM*> aAdded = {},
+                    std::set<const SCH_ITEM*> aLeftOut = {} ) :
             m_screen( aScreen ),
-            m_added( std::move( aAdded ) )
+            m_added( std::move( aAdded ) ),
+            m_leftOut( std::move( aLeftOut ) )
     {
     }
 
@@ -68,8 +71,9 @@ public:
     std::vector<SCH_SHEET_PIN*> PinsOf( const SCH_SHEET& aSheet ) const;
 
 private:
-    const SCH_SCREEN&      m_screen;
-    std::vector<SCH_ITEM*> m_added;
+    const SCH_SCREEN&         m_screen;
+    std::vector<SCH_ITEM*>    m_added;
+    std::set<const SCH_ITEM*> m_leftOut;
 };
 
 
@@ -210,7 +214,14 @@ struct ALTIUM_SHEET_HARNESSES
     std::set<const SCH_ITEM*>                  m_memberNamers; ///< ports and sheet entries that name a member's wire
     std::vector<ALTIUM_JOIN_LABEL>             m_joinLabels;   ///< of the sheet, harness or not
     std::map<const SCH_ITEM*, int>             m_portWidths;   ///< of each port of the sheet, in internal units
+
+    /// For each name of a group bus on a harness, the nets of its members in the order the name lists them
+    std::map<const SCH_ITEM*, std::vector<wxString>> m_members;
 };
+
+
+/// The top left of an area of \a aSize on the sheet's page with nothing drawn in it, the nearest to \a aNear
+VECTOR2I AltiumFreeArea( const ALTIUM_DRAWING& aScreen, const VECTOR2I& aSize, const VECTOR2I& aNear );
 
 
 /**

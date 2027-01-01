@@ -62,6 +62,9 @@ public:
     /// What is to be written on a sheet besides what its screen holds
     std::vector<SCH_ITEM*> AddedTo( const SCH_SCREEN& aScreen ) const;
 
+    /// What of a sheet's screen is drawn otherwise among what is added, and so not written
+    std::set<const SCH_ITEM*> LeftOutOf( const SCH_SCREEN& aScreen ) const;
+
     /// The global labels which are written as net labels: their sheets are joined by other means, or by none
     const std::set<const SCH_ITEM*>& NetLabels() const { return m_netLabels; }
 
@@ -74,11 +77,19 @@ private:
     /// Net labels on the wires of the pins a part joins inside itself, which Altium does not
     void joinJumpers( const SCH_SHEET_LIST& aHierarchy );
 
+    /**
+     * A sheet entry with a range on a bus which is written as a signal harness gets a bus of its own, which Altium
+     * asks for: "Bus Sheet Entry placed on a harness" leaves it unconnected. Each member's wire has the label of its
+     * net and that of the member of the added bus.
+     */
+    void giveRangedEntriesBuses( const SCH_SHEET_LIST& aHierarchy );
+
     /// Adds to the report each net of KiCad's that what is drawn leaves cut in Altium
     void reportCutNets( const SCH_SHEET_LIST& aHierarchy );
 
-    std::vector<std::unique_ptr<SCH_ITEM>>              m_items;
-    std::map<const SCH_SCREEN*, std::vector<SCH_ITEM*>> m_added;
-    std::set<const SCH_ITEM*>                           m_netLabels;
-    std::vector<wxString>                               m_notKept;
+    std::vector<std::unique_ptr<SCH_ITEM>>                 m_items;
+    std::map<const SCH_SCREEN*, std::vector<SCH_ITEM*>>    m_added;
+    std::map<const SCH_SCREEN*, std::set<const SCH_ITEM*>> m_leftOut;
+    std::set<const SCH_ITEM*>                              m_netLabels;
+    std::vector<wxString>                                  m_notKept;
 };
