@@ -308,6 +308,12 @@ class TestAltiumExportLinks:
         components = component_ids( exported / "complex_hierarchy.PcbDoc" )
         assert set( components ) == set( symbol_references( original_netlist ) )
 
+        # and says of each what the schematic does, with three groups of parameters for each
+        for key in ( b"|SOURCECOMPONENTLIBRARY=", b"|SOURCELIBREFERENCE=" ):
+            assert board.count( key ) == len( components ), key
+
+        assert board.count( b"|ID=Component#" ) == 3 * len( components )
+
         for designator, unique_id in ids.items():
             if designator in components:
                 assert components[designator] == unique_id, designator
@@ -355,6 +361,32 @@ class TestAltiumExportLinks:
 
         for file in written:
             assert ( output / "again" / file.name ).read_bytes() == file.read_bytes(), file.name
+
+
+class TestAltiumExportParts:
+    def test_parameters_reach_the_board_and_parts_naming_no_footprint_are_counted( self, kitest: KiTestFixture ):
+        """The board's component has the symbol's own fields, and as Altium takes a component with no footprint for
+        none of the board's, the export says how many there are"""
+        source = Path( __file__ ).resolve().parents[3] / "demos" / "ecc83" / "ecc83-pp.kicad_pro"
+        project = kitest.copy_project_of( source ).parent
+        schematic = project / "ecc83-pp.kicad_sch"
+
+        # blank the footprint of three symbols placed on the sheet, not of the library's
+        library, placed = schematic.read_text().split( "\n\t(symbol\n", 1 )
+        placed, count = re.subn( r'(\(property "Footprint" )"[^"]+"', r'\1""', placed, count=3 )
+        assert count == 3
+        placed = placed.replace( '(property "Footprint" ',
+                                 '(property "Note" "checked" (at 0 0 0))\n\t\t(property "Footprint" ', 1 )
+        schematic.write_text( library + "\n\t(symbol\n" + placed )
+
+        output = kitest.get_output_path( "cli/altium_export/parts/" )
+        _, stderr, return_code = utils.run_and_capture(
+                [ utils.kicad_cli(), "project", "export", "altium", "-o", str( output ),
+                  str( project / "ecc83-pp.kicad_pro" ) ] )
+        assert return_code == 0, stderr
+        assert any( line.startswith( "Warning: 3 not kept: SchDoc: parts that name no footprint" )
+                    for line in warning_lines( stderr ) ), stderr
+        assert b"|NAME=Note|VALUE=checked|ISIMPORTED=TRUE" in ( output / "ecc83-pp.PcbDoc" ).read_bytes()
 
 
 class TestAltiumExportFailures:
