@@ -788,7 +788,7 @@ BOOST_AUTO_TEST_CASE( FailedCreateLeavesNoCommit )
     kiapi::common::commands::CreateItems unreadable;
     *unreadable.mutable_header()->mutable_document() = makeDocument( *schematic );
     google::protobuf::Any* item = unreadable.add_items();
-    item->PackFrom( text );
+    BOOST_REQUIRE( item->PackFrom( text ) );
     item->set_value( "\xff\xff\xff" );
 
     BOOST_CHECK( !sendAs( handler, "kicad.qa.item", unreadable ).has_value() );
