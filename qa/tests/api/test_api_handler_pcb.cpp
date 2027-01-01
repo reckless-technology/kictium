@@ -1084,12 +1084,12 @@ BOOST_AUTO_TEST_CASE( FailedSpecctraImportLeavesCommitsAsTheyWere )
     *create.mutable_header()->mutable_document() = makeBoardDocument( *board );
     line.Serialize( *create.add_items() );
 
-    request.mutable_message()->PackFrom( create );
+    BOOST_REQUIRE( request.mutable_message()->PackFrom( create ) );
     BOOST_REQUIRE( handler.Handle( request ).has_value() );
 
     const size_t drawings = board->Drawings().size();
 
-    request.mutable_message()->PackFrom( import );
+    BOOST_REQUIRE( request.mutable_message()->PackFrom( import ) );
     BOOST_REQUIRE( !handler.Handle( request ).has_value() );
 
     kiapi::common::commands::EndCommit end;
@@ -1097,7 +1097,7 @@ BOOST_AUTO_TEST_CASE( FailedSpecctraImportLeavesCommitsAsTheyWere )
     *end.mutable_id() = commit.id();
     end.set_action( kiapi::common::commands::CMA_COMMIT );
 
-    request.mutable_message()->PackFrom( end );
+    BOOST_REQUIRE( request.mutable_message()->PackFrom( end ) );
     BOOST_REQUIRE( handler.Handle( request ).has_value() );
 
     BOOST_CHECK_EQUAL( board->Drawings().size(), drawings + 1 );
