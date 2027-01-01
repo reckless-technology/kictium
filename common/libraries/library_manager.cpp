@@ -703,6 +703,10 @@ void LIBRARY_MANAGER::maintainPcmLibraries()
     const ENV_VAR_MAP&      vars = Pgm().GetLocalEnvVariables();
     std::optional<wxString> packagesPath = ENV_VAR::GetVersionedEnvVarValue( vars, wxT( "3RD_PARTY" ) );
 
+    // The user types this path, so it may name another variable
+    if( packagesPath )
+        packagesPath = ExpandEnvVarSubstitutions( *packagesPath, nullptr );
+
     if( packagesPath && settings->m_PcmLibAutoAdd )
     {
         // Scan for libraries in PCM packages directory

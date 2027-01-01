@@ -24,6 +24,7 @@
 #include <kicad_curl/kicad_curl.h>
 
 #include "core/wx_stl_compat.h"
+#include <common.h>
 #include <env_vars.h>
 #include <background_jobs_monitor.h>
 #include <json_schema_validator.h>
@@ -190,7 +191,7 @@ void PLUGIN_CONTENT_MANAGER::ReadEnvVar()
     const ENV_VAR_MAP& env = Pgm().GetLocalEnvVariables();
 
     if( std::optional<wxString> v = ENV_VAR::GetVersionedEnvVarValue( env, wxT( "3RD_PARTY" ) ) )
-        m_3rdparty_path = *v;
+        m_3rdparty_path = ExpandEnvVarSubstitutions( *v, nullptr );
     else
         m_3rdparty_path = PATHS::GetDefault3rdPartyPath();
 }

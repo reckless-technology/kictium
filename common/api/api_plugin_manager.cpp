@@ -22,6 +22,7 @@
 
 #include <algorithm>
 
+#include <common.h>
 #include <env_vars.h>
 #include <fmt/format.h>
 #include <wx/dir.h>
@@ -288,7 +289,7 @@ void API_PLUGIN_MANAGER::ReloadPlugins( std::optional<wxString> aDirectoryToScan
         const ENV_VAR_MAP& env = Pgm().GetLocalEnvVariables();
 
         if( std::optional<wxString> v = ENV_VAR::GetVersionedEnvVarValue( env, wxT( "3RD_PARTY" ) ) )
-            thirdPartyPath = *v;
+            thirdPartyPath = ExpandEnvVarSubstitutions( *v, nullptr );
         else
             thirdPartyPath = PATHS::GetDefault3rdPartyPath();
 
