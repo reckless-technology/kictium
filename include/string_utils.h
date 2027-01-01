@@ -30,6 +30,8 @@
 
 #include <kicommon.h>
 
+class wxDateTime;
+
 class PROJECT;
 
 void ConvertMarkdown2Html( const wxString& aMarkdownInput, wxString& aHtmlOutput );
@@ -191,6 +193,21 @@ KICOMMON_API char* StrPurge( char* text );
  * @return a string giving the current date and time.
  */
 KICOMMON_API wxString GetISO8601CurrentDateTime();
+
+/**
+ * A date or time as wxDateTime::Format() writes it in the strftime @p aFormat, but without its assert: on macOS the
+ * locale's %X, %x and %c hold a narrow no-break space before AM and PM, which the "C" character set does not, and
+ * Format() then gives nothing and asserts.  The text is then written as UTF-8 bytes, and @p aFallbackFormat is used
+ * where that gives nothing either.  Without a fallback the result is empty.
+ *
+ * @param aFallbackFormat numbers and punctuation only, which every character set holds.
+ */
+KICOMMON_API wxString FormatLocaleDateTime( const wxDateTime& aDateTime, const wxString& aFormat,
+                                            const wxString& aFallbackFormat );
+
+
+/// Whether wxDateTime::Format() can write the locale's time, as it does at the head of every log line
+KICOMMON_API bool CanWxFormatLocaleTime();
 
 
 enum class CMP_T

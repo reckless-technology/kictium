@@ -24,6 +24,9 @@
 
 #include <clocale>
 #include <cmath>
+#include <ctime>
+#include <cwchar>
+#include <iterator>
 #include <map>
 #include <core/map_helpers.h>
 #include <fmt/core.h>
@@ -34,10 +37,12 @@
 #include <wx_filename.h>
 #include <fmt/chrono.h>
 #include <harfbuzz/hb.h>
+#include <wx/datetime.h>
 #include <wx/intl.h>
 #include <wx/log.h>
 #include <wx/regex.h>
 #include <wx/tokenzr.h>
+#include <wx/uilocale.h>
 #include <libeval/numeric_evaluator.h>
 #include "locale_io.h"
 #include <wx/event.h>
@@ -912,6 +917,85 @@ char* GetLine( FILE* File, char* Line, int* LineNum, int SizeLine )
 
     strtok( Line, "\n\r" );
     return Line;
+}
+
+
+namespace
+{
+std::tm timeFields( const wxDateTime& aDateTime )
+{
+    const wxDateTime::Tm parts = aDateTime.GetTm();
+    std::tm              fields{};
+    fields.tm_year = parts.year - 1900;
+    fields.tm_mon = parts.mon;
+    fields.tm_mday = parts.mday;
+    fields.tm_hour = parts.hour;
+    fields.tm_min = parts.min;
+    fields.tm_sec = parts.sec;
+    fields.tm_wday = aDateTime.GetWeekDay();
+    fields.tm_yday = aDateTime.GetDayOfYear() - 1;
+    fields.tm_isdst = aDateTime.IsDST();
+    return fields;
+}
+
+
+/// The format wxDateTime::Format() hands to the C library: on macOS it first puts the user interface locale's formats
+/// in place of %c, %x and %X
+wxString wxExpandedFormat( const wxString& aFormat )
+{
+    wxString format = aFormat;
+
+#ifdef __WXOSX__
+    const std::pair<wxString, wxLocaleInfo> replacements[] = { { wxS( "%c" ), wxLOCALE_DATE_TIME_FMT },
+                                                               { wxS( "%x" ), wxLOCALE_SHORT_DATE_FMT },
+                                                               { wxS( "%X" ), wxLOCALE_TIME_FMT } };
+
+    for( const auto& [specifier, info] : replacements )
+    {
+        if( format.Contains( specifier ) )
+            format.Replace( specifier, wxUILocale::GetCurrent().GetInfo( info ) );
+    }
+#endif
+
+    return format;
+}
+
+
+/// The text as wx asks the C library for it, which says when it cannot, where wx asserts
+wxString wideTimeText( const wxString& aFormat, const std::tm& aFields )
+{
+    wchar_t text[256];
+
+    return std::wcsftime( text, std::size( text ), aFormat.wc_str(), &aFields ) > 0 ? wxString( text ) : wxString();
+}
+} // namespace
+
+
+wxString FormatLocaleDateTime( const wxDateTime& aDateTime, const wxString& aFormat, const wxString& aFallbackFormat )
+{
+    const std::tm  fields = timeFields( aDateTime );
+    const wxString format = wxExpandedFormat( aFormat );
+    wxString       text = wideTimeText( format, fields );
+
+    if( text.IsEmpty() )
+    {
+        // Bytes pass through strftime() whatever the character set holds
+        char bytes[512];
+
+        if( std::strftime( bytes, std::size( bytes ), format.utf8_str(), &fields ) > 0 )
+            text = wxString::FromUTF8( bytes );
+    }
+
+    if( !text.IsEmpty() || aFallbackFormat.IsEmpty() )
+        return text;
+
+    return aDateTime.Format( aFallbackFormat );
+}
+
+
+bool CanWxFormatLocaleTime()
+{
+    return !wideTimeText( wxExpandedFormat( wxS( "%X" ) ), timeFields( wxDateTime::Now() ) ).IsEmpty();
 }
 
 

@@ -22,6 +22,10 @@
 #include <qa_utils/wx_utils/unit_test_utils.h>
 
 #include <string_utils.h>
+#include <title_block.h>
+#include <qa_utils/wx_utils/latin1_locale.h>
+
+#include <wx/datetime.h>
 
 #include <wx/filefn.h>
 #include <wx/utils.h>
@@ -414,5 +418,33 @@ BOOST_AUTO_TEST_CASE( SplitGraphemeClustersKeepsCharactersWhole )
     BOOST_TEST( clusters == expected, boost::test_tools::per_element() );
 }
 
+
+/// Where wx can write the locale's form, the helper gives the same text: wx changes %X, %x and %c on macOS before it
+/// asks the C library, and only this comparison shows there that the helper does too (#1304)
+BOOST_AUTO_TEST_CASE( LocaleDateTimeIsWhatWxFormats )
+{
+    const wxDateTime when( 1, wxDateTime::Jan, 2027, 17, 51, 35 );
+
+    for( const wxString& format : { wxString( wxS( "%X" ) ), wxString( wxS( "%x" ) ), wxString( wxS( "%c" ) ) } )
+        BOOST_CHECK_EQUAL( FormatLocaleDateTime( when, format, wxEmptyString ), when.Format( format ) );
+}
+
+
+/// A date or time has a form under every locale: the locale's own where it can be had, else the fallback (#1304). That
+/// the "C" character set cannot hold macOS's own form is what only macOS can test
+BOOST_AUTO_TEST_CASE( LocaleDateTimeFallsBack )
+{
+    const wxDateTime when( 1, wxDateTime::Jan, 2027, 17, 51, 35 );
+
+    // A format which gives nothing stands for one the C library cannot write
+    BOOST_CHECK_EQUAL( FormatLocaleDateTime( when, wxEmptyString, wxS( "%H:%M:%S" ) ), wxS( "17:51:35" ) );
+    BOOST_CHECK( FormatLocaleDateTime( when, wxEmptyString, wxEmptyString ).IsEmpty() );
+    BOOST_CHECK_EQUAL( FormatLocaleDateTime( when, wxS( "%Y-%m-%d %H:%M" ), wxEmptyString ),
+                       wxS( "2027-01-01 17:51" ) );
+
+    KI_TEST::SCOPED_LATIN1_LOCALE latin1;
+    BOOST_CHECK( !TITLE_BLOCK::GetCurrentTimeLocale().IsEmpty() );
+    BOOST_CHECK( !FormatLocaleDateTime( when, wxS( "%c" ), wxS( "%H:%M:%S" ) ).IsEmpty() );
+}
 
 BOOST_AUTO_TEST_SUITE_END()

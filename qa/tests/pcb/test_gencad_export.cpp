@@ -445,6 +445,23 @@ BOOST_AUTO_TEST_CASE( ExportGencadSaysWhyItFailed )
 }
 
 
+// The export's warnings go to its reporter, not past it into the log (#1304)
+BOOST_AUTO_TEST_CASE( ExportGencadReportsAMalformedOutline )
+{
+    BOARD                       board;
+    KI_TEST::SCOPED_TEMP_DIR    directory( wxS( "gencad_outline" ) );
+    const std::filesystem::path path = directory.Path() / "no_outline.cad";
+
+    GENCAD_EXPORTER    exporter( &board );
+    WX_STRING_REPORTER reporter;
+    exporter.SetReporter( &reporter );
+
+    BOOST_CHECK( exporter.WriteFile( KI_TEST::ToWxPath( path ) ) );
+    BOOST_CHECK_MESSAGE( reporter.GetMessages().Contains( wxS( "Board outline is malformed" ) ),
+                         reporter.GetMessages().utf8_string() );
+}
+
+
 // Letters beyond ASCII are kept and numbered under any character set (#1293); this can only fail on macOS
 BOOST_AUTO_TEST_CASE( ExportGencadKeepsLettersBeyondAscii )
 {
