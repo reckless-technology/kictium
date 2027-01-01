@@ -26,6 +26,7 @@
 #include <pcb_io/pcb_io_mgr.h>
 #include <functional>
 #include <memory>
+#include <vector>
 #include <lset.h>
 #include <tools/pcb_planning_mode.h>
 #include <tools/pcb_tool_base.h>
@@ -42,6 +43,9 @@ class EDA_DRAW_FRAME;
 class PCB_BASE_FRAME;
 class BOARD;
 class BOARD_ITEM;
+class MSG_PANEL_ITEM;
+class SELECTION;
+class UNITS_PROVIDER;
 class PCB_GENERATED_TABLE;
 class BOARD_COMMIT;
 
@@ -167,6 +171,10 @@ public:
 
     /// Regenerate and redraw an item's hatching, skipping non-hatched shapes. Static for testing.
     static void rehatchBoardItem( KIGFX::VIEW* aView, BOARD_ITEM* aItem );
+
+    /// Append the length and area of a selection of two or more items to the message panel's items
+    static void AppendSelectionMeasures( const SELECTION& aSelection, const BOARD& aBoard, const UNITS_PROVIDER& aUnits,
+                                         std::vector<MSG_PANEL_ITEM>& aItems );
 
     // Drag and drop
     int DdAppendBoard( const TOOL_EVENT& aEvent );
