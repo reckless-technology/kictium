@@ -53,11 +53,20 @@ wxString AltiumSchSpecialStringsToKiCadVariables( const wxString&               
 /**
  * Convert the special strings in Altium PCB text to KiCad variables.
  *
+ * A name is a special string where Altium has one of that name of its own, the overrides name it, or the project has
+ * a parameter of it; any other stays as written, its point and quotes included, as Altium keeps and shows it.
+ *
+ * @param aParameters the names of the Altium project's parameters, in capitals.
  * @param[out] aUnmapped, when not null, collects each variable that is not an override, which KiCad
  *             cannot resolve by itself.
+ * @param[out] aHasKeptName, when not null, is set where a name was kept as written.
  */
 wxString AltiumPcbSpecialStringsToKiCadStrings( const wxString& aString, const std::map<wxString, wxString>& aOverrides,
-                                                std::set<wxString>* aUnmapped = nullptr );
+                                                const std::set<wxString>& aParameters = {},
+                                                std::set<wxString>* aUnmapped = nullptr, bool* aHasKeptName = nullptr );
+
+/// Whether Altium has a PCB special string of this name (without its point) of its own
+bool IsAltiumPcbSpecialString( const wxString& aName );
 
 /**
  * Write KiCad's text variables as Altium's special strings, the reverse of the above: a whole text as ".NAME", one
