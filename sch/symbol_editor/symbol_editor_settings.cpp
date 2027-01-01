@@ -28,7 +28,7 @@
 
 
 ///! Update the schema version whenever a migration is required
-const int libeditSchemaVersion = 1;
+const int libeditSchemaVersion = 2;
 
 
 SYMBOL_EDITOR_SETTINGS::SYMBOL_EDITOR_SETTINGS() :
@@ -222,6 +222,78 @@ SYMBOL_EDITOR_SETTINGS::SYMBOL_EDITOR_SETTINGS() :
                            // This is actually a migration for APP_SETTINGS_BASE::m_LibTree
                            return migrateLibTreeWidth();
                        } );
+
+    registerMigration( 1, 2,
+                       [this]() -> bool
+                       {
+                           return migrateLibFieldNames();
+                       } );
+}
+
+
+bool SYMBOL_EDITOR_SETTINGS::migrateLibFieldNames()
+{
+    // The library fields table's columns for a symbol's own properties were given the names of text variables
+    const std::map<std::string, std::string> names = { { "Symbol Name", "${SYMBOL_NAME}" },
+                                                       { "Keywords", "${SYMBOL_KEYWORDS}" },
+                                                       { "Power", "${SYMBOL_IS_POWER}" },
+                                                       { "LocalPower", "${SYMBOL_IS_LOCAL_POWER}" } };
+
+    auto migratePreset = [&]( nlohmann::json& aPreset )
+    {
+        if( !aPreset.is_object() )
+            return;
+
+        for( const auto& [oldName, newName] : names )
+        {
+            if( aPreset.contains( "fields_ordered" ) && aPreset["fields_ordered"].is_array() )
+            {
+                nlohmann::json& fields = aPreset["fields_ordered"];
+                bool            hasNewName = false;
+
+                for( const nlohmann::json& field : fields )
+                    hasNewName |= field.contains( "name" ) && field["name"] == newName;
+
+                // A preset which has the property already may have a field of the user's with its old name
+                if( hasNewName )
+                    continue;
+
+                for( nlohmann::json& field : fields )
+                {
+                    if( field.contains( "name" ) && field["name"] == oldName )
+                        field["name"] = newName;
+                }
+            }
+
+            if( aPreset.contains( "sort_field" ) && aPreset["sort_field"] == oldName )
+                aPreset["sort_field"] = newName;
+        }
+    };
+
+    if( Contains( "lib_field_editor.bom_settings" ) )
+        migratePreset( At( "lib_field_editor.bom_settings" ) );
+
+    if( Contains( "lib_field_editor.bom_presets" ) )
+    {
+        for( nlohmann::json& preset : At( "lib_field_editor.bom_presets" ) )
+            migratePreset( preset );
+    }
+
+    if( Contains( "lib_field_editor.field_widths" ) )
+    {
+        nlohmann::json& widths = At( "lib_field_editor.field_widths" );
+
+        for( const auto& [oldName, newName] : names )
+        {
+            if( widths.contains( oldName ) && !widths.contains( newName ) )
+            {
+                widths[newName] = widths.at( oldName );
+                widths.erase( oldName );
+            }
+        }
+    }
+
+    return true;
 }
 
 

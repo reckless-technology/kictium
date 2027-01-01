@@ -130,4 +130,7 @@ public:
 
 protected:
     virtual std::string getLegacyFrameName() const override { return "LibeditFrame"; }
+
+private:
+    bool migrateLibFieldNames();
 };
