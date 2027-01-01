@@ -316,6 +316,8 @@ private:
     /**
      * Make ports, net labels and power symbols reach as far as the project's Net Identifier Scope says.
      *
+     * Power symbols are global, and local to their sheet in the Strict Hierarchical scope.
+     *
      * A hierarchical label joins only the sheet pin of its name above it, as Altium's ports do in the Hierarchical
      * scopes.  In the Flat and Global scopes ports join by name, so they become global labels, and on top-level
      * sheets, which have no parent, they always do.

@@ -1979,12 +1979,22 @@ public:
                                                       "|CURRENTPARTID=1|LOCATION.X=%d|LOCATION.Y=%d|ORIENTATION=0" ),
                                                  aX + 50, aY ) );
 
+        m_lastPart = owner;
+
         add( wxString::Format( wxS( "|RECORD=2|OWNERINDEX=%d|OWNERPARTID=1|NAME=1|DESIGNATOR=1|ELECTRICAL=4"
                                     "|PINCONGLOMERATE=58|PINLENGTH=20|LOCATION.X=%d|LOCATION.Y=%d" ),
                                owner, aX + 20, aY ) );
         add( wxString::Format( wxS( "|RECORD=34|OWNERINDEX=%d|OWNERPARTID=-1|NAME=Designator|TEXT=%s"
                                     "|LOCATION.X=%d|LOCATION.Y=%d|FONTID=1" ),
                                owner, aReference, aX + 40, aY + 10 ) );
+    }
+
+    /// A hidden power input of the part added last, named aName
+    void HiddenPowerPin( const wxString& aName )
+    {
+        add( wxString::Format( wxS( "|RECORD=2|OWNERINDEX=%d|OWNERPARTID=1|NAME=%s|DESIGNATOR=2|ELECTRICAL=7"
+                                    "|PINCONGLOMERATE=62|PINLENGTH=20|LOCATION.X=0|LOCATION.Y=0" ),
+                               m_lastPart, aName ) );
     }
 
     void Wire( int aX1, int aY1, int aX2, int aY2 ) { line( 27, aX1, aY1, aX2, aY2 ); }
@@ -2048,6 +2058,7 @@ private:
     }
 
     std::vector<wxString> m_records;
+    int                   m_lastPart = 0;
 };
 
 
@@ -2136,6 +2147,27 @@ BOOST_AUTO_TEST_CASE( AltiumPortsJoinAcrossSubsheetsWhereTheScopeSaysSo )
     }
 
     std::map<wxString, wxString> nets = importedPinNets( m_settingsManager, 2, sheets );
+    BOOST_CHECK_NE( nets[wxS( "R1" )], nets[wxS( "R2" )] );
+}
+
+
+// Strict Hierarchical keeps power objects on their own sheet (#1220)
+BOOST_AUTO_TEST_CASE( AltiumStrictHierarchicalKeepsPowerLocal )
+{
+    std::map<wxString, ALTIUM_TEXT_SHEET> sheets;
+
+    for( const auto& [file, reference] :
+         { std::make_pair( wxS( "a.SchDoc" ), wxS( "R1" ) ), std::make_pair( wxS( "b.SchDoc" ), wxS( "R2" ) ) } )
+    {
+        sheets[file].Part( reference, 200, 400 );
+        sheets[file].Wire( 100, 400, 200, 400 );
+        sheets[file].Power( wxS( "VCC" ), 100, 400 );
+    }
+
+    std::map<wxString, wxString> nets = importedPinNets( m_settingsManager, 2, sheets );
+    BOOST_CHECK_EQUAL( nets[wxS( "R1" )], nets[wxS( "R2" )] );
+
+    nets = importedPinNets( m_settingsManager, 4, sheets );
     BOOST_CHECK_NE( nets[wxS( "R1" )], nets[wxS( "R2" )] );
 }
 
@@ -2245,6 +2277,32 @@ BOOST_AUTO_TEST_CASE( AltiumRepeatedSheetInAFlatScopeIsReportedOnce )
         BOOST_TEST_CONTEXT( "HierarchyMode " << mode )
         {
             BOOST_CHECK_EQUAL( text.Replace( wxS( "'twice' is used more than once" ), wxEmptyString ), reports );
+        }
+    }
+}
+
+
+// Strict Hierarchical cannot keep a part's hidden power pin to its sheet, and the report says so (#1220)
+BOOST_AUTO_TEST_CASE( AltiumStrictHierarchicalReportsHiddenPowerPins )
+{
+    std::map<wxString, ALTIUM_TEXT_SHEET> sheets;
+
+    for( const auto& [file, reference] :
+         { std::make_pair( wxS( "a.SchDoc" ), wxS( "R1" ) ), std::make_pair( wxS( "b.SchDoc" ), wxS( "R2" ) ) } )
+    {
+        sheets[file].Part( reference, 200, 400 );
+        sheets[file].HiddenPowerPin( wxS( "VDD" ) );
+    }
+
+    for( const auto& [mode, reports] : { std::make_pair( 4, 1 ), std::make_pair( 2, 0 ) } )
+    {
+        WX_STRING_REPORTER reporter;
+        importedPinNets( m_settingsManager, mode, sheets, &reporter );
+
+        wxString text = reporter.GetMessages();
+        BOOST_TEST_CONTEXT( "HierarchyMode " << mode )
+        {
+            BOOST_CHECK_EQUAL( text.Replace( wxS( "hidden power pins" ), wxEmptyString ), reports );
         }
     }
 }
