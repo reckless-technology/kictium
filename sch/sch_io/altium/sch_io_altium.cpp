@@ -1572,8 +1572,12 @@ void SCH_IO_ALTIUM::NormalizeRepeatedSheetInstances()
 
     m_schematic->RefreshHierarchy();
 
-    SCH_SHEET_LIST                                  sheetList = m_schematic->Hierarchy();
-    std::map<wxString, std::vector<SCH_SHEET_PATH>> pathsByFile;
+    SCH_SHEET_LIST sheetList = m_schematic->Hierarchy();
+
+    // Identifiers are new on every import, so the groups are ordered by where their sheet symbols are: that order
+    // decides the page numbers and the suffixes. The parent's path comes last, to keep two parents in one place apart
+    using PLACE = std::vector<std::tuple<int, int, wxString>>;
+    std::map<std::tuple<PLACE, wxString, wxString>, std::vector<SCH_SHEET_PATH>> pathsByFile;
 
     for( const SCH_SHEET_PATH& sheetPath : sheetList )
     {
@@ -1585,10 +1589,18 @@ void SCH_IO_ALTIUM::NormalizeRepeatedSheetInstances()
         if( sheetFileName.IsEmpty() )
             continue;
 
+        PLACE parent;
+
+        for( size_t ii = 0; ii + 1 < sheetPath.size(); ++ii )
+        {
+            const SCH_SHEET* sheet = sheetPath.at( ii );
+            parent.emplace_back( sheet->GetPosition().y, sheet->GetPosition().x, sheet->GetName() );
+        }
+
         SCH_SHEET_PATH parentPath = sheetPath;
         parentPath.pop_back();
 
-        pathsByFile[parentPath.Path().AsString() + wxT( "|" ) + sheetFileName].push_back( sheetPath );
+        pathsByFile[{ parent, sheetFileName, parentPath.Path().AsString() }].push_back( sheetPath );
     }
 
     // Channels of one file share a screen, where each suffix must be unique
