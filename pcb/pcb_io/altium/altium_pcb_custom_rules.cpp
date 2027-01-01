@@ -22,6 +22,7 @@
 #include "altium_pcb_writing.h"
 
 #include <algorithm>
+#include <functional>
 #include <memory>
 #include <optional>
 
@@ -311,6 +312,30 @@ namespace
     }
 
 
+    /// True when \a aScope is an "or": one outside every parenthesis and quoted name
+    bool isAlternative( const wxString& aScope )
+    {
+        bool isQuoted = false;
+        int  depth = 0;
+
+        for( size_t i = 0; i < aScope.length(); i++ )
+        {
+            const wxUniChar c = aScope[i];
+
+            if( c == '\'' )
+                isQuoted = !isQuoted; // a quote in a name is doubled, and so leaves this as it was
+            else if( !isQuoted && c == '(' )
+                depth++;
+            else if( !isQuoted && c == ')' )
+                depth--;
+            else if( !isQuoted && depth == 0 && aScope.Mid( i, 4 ) == wxS( " Or " ) )
+                return true;
+        }
+
+        return false;
+    }
+
+
     /// "designator-pad number" when \a aNode is a pad named by both
     std::optional<wxString> namedPad( const NODE& aNode )
     {
@@ -474,22 +499,50 @@ namespace
             }
         }
 
+        /// The parts of an "and" or an "or", each said once: the importer names a track for Altium's track and again
+        /// for its arc, so that without this a scope would grow with every export and import
         std::optional<wxString> joined( const std::vector<NODE>& aNodes, const wxString& aWord )
         {
+            const bool            isOr = aWord == wxS( " Or " );
+            std::vector<wxString> parts;
+
+            std::function<bool( const std::vector<NODE>& )> add = [&]( const std::vector<NODE>& aChildren )
+            {
+                for( const NODE& child : aChildren )
+                {
+                    if( isOr && child.type == NODE::TYPE::OR && !namedPads( child ) )
+                    {
+                        if( !add( child.children ) )
+                            return false;
+
+                        continue;
+                    }
+
+                    std::optional<wxString> part = expression( child );
+
+                    if( !part )
+                        return false;
+
+                    if( std::find( parts.begin(), parts.end(), *part ) == parts.end() )
+                        parts.push_back( *part );
+                }
+
+                return true;
+            };
+
+            if( !add( aNodes ) )
+                return std::nullopt;
+
             wxString result;
 
-            for( const NODE& child : aNodes )
+            for( const wxString& part : parts )
             {
-                std::optional<wxString> part = expression( child );
-
-                if( !part )
-                    return std::nullopt;
-
                 if( !result.IsEmpty() )
                     result += aWord;
 
-                // "And" binds before "Or", so an "or" inside an "and" is put in parentheses
-                result += child.type == NODE::TYPE::OR && !namedPads( child ) ? wxS( "(" ) + *part + wxS( ")" ) : *part;
+                // "And" binds before "Or", so an "or" that goes into an "and" is put in parentheses.  The text says
+                // what it is, not the node it came of: an "and" of one part may be an "or"
+                result += !isOr && isAlternative( part ) ? wxS( "(" ) + part + wxS( ")" ) : part;
             }
 
             return result;
@@ -761,6 +814,94 @@ namespace
                                 return ( aTerm.type == NODE::TYPE::COMPARE && aTerm.field == wxS( "layer" ) )
                                        || namesLayers( aTerm.children );
                             } );
+    }
+
+
+    /// The terms of an "or", with those of the "or"s inside it
+    void alternatives( const NODE& aNode, std::vector<const NODE*>& aTerms )
+    {
+        if( aNode.type != NODE::TYPE::OR )
+        {
+            aTerms.push_back( &aNode );
+            return;
+        }
+
+        for( const NODE& child : aNode.children )
+            alternatives( child, aTerms );
+    }
+
+
+    /// The values \a aNode allows of \a aField, when it is that test or an "or" of such tests; empty otherwise
+    std::set<wxString> valuesOf( const NODE& aNode, const wxString& aField )
+    {
+        std::vector<const NODE*> terms;
+        std::set<wxString>       values;
+        alternatives( aNode, terms );
+
+        for( const NODE* term : terms )
+        {
+            if( term->type != NODE::TYPE::COMPARE || term->field != aField )
+                return {};
+
+            values.insert( term->value.Lower() );
+        }
+
+        return values;
+    }
+
+
+    /**
+     * True when \a aTerms name the copper as the importer names the scope of the board outline clearance this writer
+     * gives the board: pads, vias, and the tracks and zones on every copper layer.
+     */
+    bool isWholeCopper( const std::vector<NODE>& aTerms, const std::map<wxString, wxString>& aCopperLayers )
+    {
+        if( aTerms.size() != 1 )
+            return false;
+
+        std::set<wxString> allLayers;
+
+        for( const auto& [name, written] : aCopperLayers )
+            allLayers.insert( written );
+
+        std::vector<const NODE*> terms;
+        std::set<wxString>       objects;
+        std::set<wxString>       layers;
+        alternatives( aTerms.front(), terms );
+
+        for( const NODE* term : terms )
+        {
+            if( term->type == NODE::TYPE::COMPARE && term->field == wxS( "type" ) )
+            {
+                if( !term->value.IsSameAs( wxS( "Pad" ), false ) && !term->value.IsSameAs( wxS( "Via" ), false ) )
+                    return false;
+
+                objects.insert( term->value.Lower() );
+                continue;
+            }
+
+            if( term->type != NODE::TYPE::AND || term->children.size() != 2 )
+                return false;
+
+            const std::set<wxString> types = valuesOf( term->children[0], wxS( "type" ) );
+
+            if( types != std::set<wxString>{ wxS( "track" ), wxS( "zone" ) } )
+                return false;
+
+            for( const wxString& layer : valuesOf( term->children[1], wxS( "layer" ) ) )
+            {
+                auto found = aCopperLayers.find( layer );
+
+                if( found == aCopperLayers.end() )
+                    return false;
+
+                layers.insert( found->second );
+            }
+
+            objects.insert( types.begin(), types.end() );
+        }
+
+        return objects.size() == 4 && layers == allLayers;
     }
 
 
@@ -1174,8 +1315,13 @@ namespace
             {
                 // DRC measures the copper only, and Altium everything a scope takes in.  A rule the importer made of one
                 // of Altium's keeps the scope Altium gave it, and a condition which names layers says what it is for
-                if( !aRule.m_Name.StartsWith( wxS( "Altium BoardOutline " ) ) && !namesLayers( aSides.first )
-                    && !namesLayers( aSides.second ) )
+                if( isWholeCopper( aSides.first, m_context.copperLayers ) && aSides.second.empty() )
+                {
+                    // The general rule as an import gives it back: written as itself, so that it stays one rule
+                    scope->first = wxString::FromUTF8( m_context.copperScope );
+                }
+                else if( !aRule.m_Name.StartsWith( wxS( "Altium BoardOutline " ) ) && !namesLayers( aSides.first )
+                         && !namesLayers( aSides.second ) )
                 {
                     const wxString copper = wxString::FromUTF8( m_context.copperScope );
 

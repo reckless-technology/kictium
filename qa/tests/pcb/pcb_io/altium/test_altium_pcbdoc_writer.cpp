@@ -33,6 +33,7 @@
 #include <pcb_utils/board_test_utils.h>
 #include <qa_utils/wx_utils/unit_test_utils.h>
 
+#include <pcb/pcb_io/altium/altium_design_rules.h>
 #include <pcb/pcb_io/altium/altium_parser_pcb.h>
 #include <pcb/pcb_io/altium/altium_pcb_compound_file.h>
 #include <pcb/pcb_io/altium/altium_pcb_losses.h>
@@ -40,6 +41,8 @@
 #include <pcb/pcb_io/altium/pcb_io_altium_designer.h>
 
 #include "altium_authored_reference.h"
+
+#include <random>
 
 #include <board.h>
 #include <board_design_settings.h>
@@ -2593,6 +2596,9 @@ struct RULES_WRITTEN
     /// The pad classes of Classes6, each name with its pads
     std::vector<std::pair<wxString, std::vector<wxString>>> padClasses;
 
+    /// Every record of Classes6, as the importer takes them
+    std::vector<ACLASS6> classes;
+
     /// The records of one kind, in the order of the file, which is the order of their priority
     std::vector<std::map<std::string, std::string>> Of( const std::string& aKind ) const
     {
@@ -2653,6 +2659,7 @@ RULES_WRITTEN rulesWritten( BOARD& aBoard, const std::string& aRules )
         while( reader.GetRemainingBytes() >= 4 )
         {
             ACLASS6 record( reader );
+            written.classes.push_back( record );
 
             if( record.kind == ALTIUM_CLASS_KIND::PAD_CLASS )
                 written.padClasses.emplace_back( record.name, record.names );
@@ -3617,7 +3624,7 @@ BOOST_AUTO_TEST_CASE( AnEdgeClearanceGoesRoundTwice )
     for( const auto& [reason, count] : again.losses )
         BOOST_CHECK_MESSAGE( !reason.Contains( wxS( "BoardOutline" ) ), reason );
 
-    BOOST_REQUIRE( !again.Of( "BoardOutlineClearance" ).empty() );
+    BOOST_REQUIRE_EQUAL( again.Of( "BoardOutlineClearance" ).size(), 1u );
     BOOST_CHECK( again.Of( "BoardOutlineClearance" ).front().at( "SCOPE1EXPRESSION" ).find( "OnLayer(" )
                  != std::string::npos );
 }
@@ -3709,6 +3716,303 @@ BOOST_AUTO_TEST_CASE( AScopedRuleHasARuleOfItsKindForTheRest )
     BOOST_CHECK( plain.Of( "PolygonConnect" ).empty() );
     BOOST_REQUIRE_EQUAL( plain.Of( "ComponentClearance" ).size(), 1u );
     BOOST_CHECK_EQUAL( plain.Of( "ComponentClearance" )[0].at( "ENABLED" ), "FALSE" );
+}
+
+
+/// The rules an import gives, without its comments and the lines they leave empty
+static std::string rulesOnly( const wxString& aRules )
+{
+    std::string out;
+
+    for( const wxString& line : wxSplit( aRules, '\n' ) )
+    {
+        if( !line.IsEmpty() && !line.StartsWith( wxS( "#" ) ) )
+            out += std::string( line.utf8_str() ) + "\n";
+    }
+
+    return out;
+}
+
+
+BOOST_AUTO_TEST_CASE( TheRulesForTheRestComeBackTheSame )
+{
+    std::unique_ptr<BOARD> board = boardWithoutZones();
+    std::string rules = SCOPED_RULES_OF_KINDS_WITH_NO_GENERAL_ONE
+                        + "(rule \"tracks\" (constraint clearance (min 0.4mm)) (condition \"A.Type == 'Track'\"))\n";
+    std::string imported[3];
+
+    for( std::string& result : imported )
+    {
+        const wxFileName path = tempBoard( wxS( "kictium_pcbdoc_restrules" ) );
+        board->SetFileName( path.GetFullPath() );
+        wxFileName rulesPath( path );
+        rulesPath.SetExt( wxS( "kicad_dru" ) );
+        FILE* out = wxFopen( rulesPath.GetFullPath(), wxS( "wb" ) );
+        BOOST_REQUIRE( out );
+        fwrite( rules.data(), 1, rules.size(), out );
+        fclose( out );
+
+        ALTIUM_PCBDOC_WRITER writer;
+        writer.Write( path.GetFullPath(), *board );
+        wxRemoveFile( rulesPath.GetFullPath() );
+
+        PCB_IO_ALTIUM_DESIGNER plugin;
+        board = plugin.LoadBoard( path.GetFullPath(), nullptr );
+        wxRemoveFile( path.GetFullPath() );
+        BOOST_REQUIRE( board );
+
+        rules = std::string( plugin.GetImportedDesignRules().utf8_str() );
+        result = rulesOnly( plugin.GetImportedDesignRules() );
+    }
+
+    BOOST_CHECK_EQUAL( imported[1], imported[2] );
+    BOOST_TEST_MESSAGE( imported[0] );
+    BOOST_TEST_MESSAGE( imported[1] );
+    BOOST_CHECK_EQUAL( imported[0], imported[1] );
+}
+
+/// The one object the conditions below test: the value of each property they name
+using SCOPE_OBJECT = std::map<std::string, std::string>;
+
+
+/// Whether \a aObject satisfies a condition of the rules language, read from \a aAt: an "or" of "and"s of tests
+static bool holds( const std::string& aCondition, size_t& aAt, const SCOPE_OBJECT& aObject )
+{
+    auto take = [&]( const std::string& aToken )
+    {
+        while( aAt < aCondition.size() && aCondition[aAt] == ' ' )
+            aAt++;
+
+        if( aCondition.compare( aAt, aToken.size(), aToken ) != 0 )
+            return false;
+
+        aAt += aToken.size();
+        return true;
+    };
+
+    auto quoted = [&]()
+    {
+        BOOST_REQUIRE_MESSAGE( take( "'" ), aCondition );
+        const size_t      end = aCondition.find( '\'', aAt );
+        const std::string text = aCondition.substr( aAt, end - aAt );
+        aAt = end + 1;
+        return text;
+    };
+
+    std::function<bool()> factor = [&]() -> bool
+    {
+        if( take( "!" ) )
+            return !factor();
+
+        if( take( "(" ) )
+        {
+            const bool value = holds( aCondition, aAt, aObject );
+            BOOST_REQUIRE_MESSAGE( take( ")" ), aCondition );
+            return value;
+        }
+
+        if( take( "true" ) )
+            return true;
+
+        BOOST_REQUIRE_MESSAGE( take( "A." ), aCondition );
+
+        if( take( "hasNetclass(" ) )
+        {
+            const bool value = aObject.at( "NetClass" ) == quoted();
+            take( ")" );
+            return value;
+        }
+
+        const size_t      end = aCondition.find_first_of( " =!", aAt );
+        const std::string field = aCondition.substr( aAt, end - aAt );
+        aAt = end;
+
+        const bool isNegated = take( "!=" );
+        BOOST_REQUIRE_MESSAGE( isNegated || take( "==" ), aCondition );
+        return ( aObject.at( field ) == quoted() ) != isNegated;
+    };
+
+    bool any = false;
+
+    do
+    {
+        bool all = true;
+
+        do
+        {
+            all = factor() && all;
+        } while( take( "&&" ) );
+
+        any = any || all;
+    } while( take( "||" ) );
+
+    return any;
+}
+
+
+/// Every object there can be of the properties the conditions name
+static std::vector<SCOPE_OBJECT> everyObject()
+{
+    std::vector<SCOPE_OBJECT> objects{ {} };
+
+    const std::vector<std::pair<std::string, std::vector<std::string>>> properties = {
+        { "Type", { "Pad", "Via", "Track", "Zone" } },
+        { "Layer", { "F.Cu", "B.Cu", "none" } },
+        { "NetClass", { "Power", "Default" } },
+        { "NetName", { "SIG", "VCC" } },
+        { "Reference", { "Q1", "Q2", "R1" } },
+        { "Name", { "GND", "none" } },
+        { "Pad_Number", { "1", "2" } }
+    };
+
+    for( const auto& [property, values] : properties )
+    {
+        std::vector<SCOPE_OBJECT> wider;
+
+        for( const SCOPE_OBJECT& object : objects )
+        {
+            for( const std::string& value : values )
+            {
+                wider.push_back( object );
+                wider.back()[property] = value;
+            }
+        }
+
+        objects = std::move( wider );
+    }
+
+    return objects;
+}
+
+
+/**
+ * Write each condition as a clearance rule's, read its scope back as the importer does, and hold the two to the same
+ * truth table.  Each rule has a gap of its own, by which its record is found.
+ *
+ * @return how many of the conditions were written.
+ */
+static int checkScopesMeanTheirConditions( const std::vector<std::string>& aConditions )
+{
+    std::string rules = "(version 1)\n";
+
+    for( size_t i = 0; i < aConditions.size(); i++ )
+    {
+        rules += "(rule \"r" + std::to_string( i ) + "\" (constraint clearance (min "
+                 + std::to_string( 1.0 + i / 1000.0 ) + "mm))\n    (condition \"" + aConditions[i] + "\"))\n";
+    }
+
+    std::unique_ptr<BOARD> board = ruleBoard();
+    const RULES_WRITTEN    written = rulesWritten( *board, rules );
+
+    ALTIUM_RULES_BOARD_CONTEXT context;
+    context.m_NetNames = { wxS( "VCC" ), wxS( "GND" ), wxS( "SIG" ) };
+    context.m_References = { wxS( "Q1" ), wxS( "Q2" ), wxS( "R1" ) };
+    context.m_NetClassNames = { wxS( "Power" ) };
+    context.m_CopperLayers = { { wxS( "F.Cu" ), LT_SIGNAL }, { wxS( "B.Cu" ), LT_SIGNAL } };
+
+    ALTIUM_DESIGN_RULES importer( {}, written.classes, context );
+
+    const std::vector<SCOPE_OBJECT> objects = everyObject();
+    int                             checked = 0;
+
+    for( const auto& record : written.Of( "Clearance" ) )
+    {
+        // The general and net class rules have gaps below those of the conditions
+        const long i = std::lround( std::stod( record.at( "GAP" ) ) * 25.4 ) - 1000;
+
+        if( i < 0 || i >= static_cast<long>( aConditions.size() ) )
+            continue;
+
+        const std::string& scope = record.at( "SCOPE1EXPRESSION" );
+        const auto         read = importer.TranslateScope( wxString::FromUTF8( scope ), wxS( "A" ) );
+        std::string        back;
+
+        if( std::holds_alternative<wxString>( read ) )
+            back = std::string( std::get<wxString>( read ).utf8_str() );
+
+        for( const SCOPE_OBJECT& object : objects )
+        {
+            size_t     at = 0;
+            const bool expected = holds( aConditions[i], at, object );
+            at = 0;
+            const bool got = back.empty() ? std::get<bool>( read ) : holds( back, at, object );
+
+            if( expected != got )
+            {
+                BOOST_ERROR( aConditions[i] + "\n  was written as " + scope + "\n  which reads as " + back );
+                break;
+            }
+        }
+
+        checked++;
+    }
+
+    return checked;
+}
+
+
+/// A scope is put together from parts, and an "or" among them has to keep its parentheses wherever it is put
+BOOST_AUTO_TEST_CASE( AScopeKeepsTheParenthesesOfItsCondition )
+{
+    const std::string layers = "(A.Layer == 'F.Cu' || A.Layer == 'B.Cu')";
+    const std::string kinds = "(A.Type == 'Pad' || A.Type == 'Via')";
+    const std::string zone = "A.Type == 'Zone' && A.Name == 'GND' && " + layers;
+    const std::string pad = "A.Reference == 'Q2' && A.Pad_Number == '1' && " + layers;
+    const std::string twice = "A.NetClass == 'Power' && (" + kinds + " && " + kinds + ")";
+
+    const std::vector<std::string> conditions = {
+        zone, pad, twice, "!(" + zone + ")", "!(" + pad + ")", "A.NetName == 'SIG' && !(" + kinds + " && " + kinds + ")"
+    };
+
+    BOOST_CHECK_EQUAL( checkScopesMeanTheirConditions( conditions ), static_cast<int>( conditions.size() ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( AnyScopeMeansItsCondition )
+{
+    const std::vector<std::string> tests = { "A.Type == 'Pad'", "A.Type == 'Via'", "A.Type == 'Track'",
+                                             "A.Type == 'Zone'", "A.Layer == 'F.Cu'", "A.Layer == 'B.Cu'",
+                                             "A.NetName == 'SIG'", "A.NetClass == 'Power'", "A.Reference == 'Q1'",
+                                             // Two tests which make one of Altium's between them
+                                             "A.Type == 'Zone' && A.Name == 'GND'",
+                                             "A.Reference == 'Q2' && A.Pad_Number == '1'" };
+
+    // The generator's own values, not a distribution's, are the same with every standard library
+    std::mt19937 random( 1235 );
+
+    std::function<std::string( int, bool )> condition = [&]( int aDepth, bool aIsInAnd ) -> std::string
+    {
+        const unsigned choice = aDepth == 0 ? 0 : random() % 5;
+
+        if( choice == 0 )
+        {
+            const std::string test = tests[random() % tests.size()];
+            const bool        isPair = test.find( "&&" ) != std::string::npos;
+            return isPair && !aIsInAnd ? "(" + test + ")" : test;
+        }
+
+        if( choice == 1 )
+            return "!(" + condition( aDepth - 1, true ) + ")";
+
+        const bool        isAnd = choice == 2 || choice == 3;
+        const std::string first = condition( aDepth - 1, isAnd );
+        std::string       result = first;
+
+        // Now and then the same part twice, which is written once
+        result += ( isAnd ? " && " : " || " ) + ( random() % 4 == 0 ? first : condition( aDepth - 1, isAnd ) );
+
+        return "(" + result + ")";
+    };
+
+    std::vector<std::string> conditions;
+
+    for( int i = 0; i < 1500; i++ )
+        conditions.push_back( condition( 3, true ) );
+
+    // Some say nothing Altium can, and some the same as one before them
+    const int checked = checkScopesMeanTheirConditions( conditions );
+    BOOST_TEST_MESSAGE( "scopes compared: " << checked );
+    BOOST_CHECK_GT( checked, 500 );
 }
 
 
