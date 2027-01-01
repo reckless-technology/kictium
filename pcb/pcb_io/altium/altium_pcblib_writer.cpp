@@ -196,6 +196,8 @@ std::vector<uint8_t> ALTIUM_PCBLIB_WRITER::Serialize( const std::vector<const FO
             {
                 for( const FP_3DMODEL& model : footprint->Models() )
                     hasBodies |= !model.m_Filename.IsEmpty();
+
+                hasBodies |= !footprint->Bodies().empty();
             }
 
             if( hasBodies )
