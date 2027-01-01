@@ -30,6 +30,9 @@ namespace
 /// Open the job's dialog, as showing it does, and close it with OK
 void acceptUnchanged( JOB_EXPORT_SCH_NETLIST& aJob )
 {
+    // As the job set's panel opens it
+    DIALOG_SHIM::JOB_SETTINGS_SCOPE jobSettings;
+
     // On the heap and released with Destroy(), as no event loop runs here
     DIALOG_EXPORT_NETLIST* dialog = new DIALOG_EXPORT_NETLIST( nullptr, nullptr, &aJob );
 

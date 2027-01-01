@@ -25,6 +25,7 @@
 #include <wx/aui/auibook.h>
 #include <jobs/jobset.h>
 #include <jobs/job_registry.h>
+#include <dialog_shim.h>
 #include <eda_list_dialog.h>
 #include <wx/checkbox.h>
 #include <wx/menu.h>
@@ -665,8 +666,14 @@ bool PANEL_JOBSET::OpenJobOptionsForListItem( size_t aItemIndex )
     KIWAY::FACE_T iface = JOB_REGISTRY::GetKifaceType( job.m_type );
 
     if( iface < KIWAY::KIWAY_FACE_COUNT )
-    {
         EnsurePcbSchFramesOpen();
+
+    // Every window opened from here on shows the job's own values and nothing remembered.  Not before the editors
+    // are open: a window one of them makes for itself would be marked for as long as it lives.
+    DIALOG_SHIM::JOB_SETTINGS_SCOPE jobSettings;
+
+    if( iface < KIWAY::KIWAY_FACE_COUNT )
+    {
         success = m_frame->Kiway().ProcessJobConfigDialog( iface, job.m_job.get(), m_frame );
     }
     else

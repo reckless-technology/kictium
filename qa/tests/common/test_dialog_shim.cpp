@@ -174,6 +174,41 @@ BOOST_AUTO_TEST_CASE( OptOutControlNotSaved )
 }
 
 
+// A job's window shows the job's values, and its title is another job's too (#1361)
+BOOST_AUTO_TEST_CASE( JobSettingsNeitherRestoredNorSaved )
+{
+    SKIP_IF_HEADLESS();
+
+    // A dialog needs an application object, which the test program does not have
+    KI_TEST::WINDOW_APP_FIXTURE app;
+
+    wxString title = wxS( "PersistTestJobSettings" );
+
+    TEST_PERSIST_DIALOG* seed = new TEST_PERSIST_DIALOG( title, false );
+    seed->m_plainCtrl->SetValue( wxS( "from_another_window" ) );
+    seed->SaveControlState();
+    seed->Destroy();
+
+    {
+        DIALOG_SHIM::JOB_SETTINGS_SCOPE jobSettings;
+
+        TEST_PERSIST_DIALOG* job = new TEST_PERSIST_DIALOG( title, false );
+        job->m_plainCtrl->SetValue( wxS( "the_jobs_own" ) );
+        job->LoadControlState();
+        BOOST_CHECK_EQUAL( job->m_plainCtrl->GetValue(), wxString( "the_jobs_own" ) );
+
+        job->SaveControlState();
+        job->Destroy();
+    }
+
+    // What the job's window held was not remembered, and a dialog made afterwards restores as ever
+    TEST_PERSIST_DIALOG* dlg = new TEST_PERSIST_DIALOG( title, false );
+    dlg->LoadControlState();
+    BOOST_CHECK_EQUAL( dlg->m_plainCtrl->GetValue(), wxString( "from_another_window" ) );
+    dlg->Destroy();
+}
+
+
 BOOST_AUTO_TEST_CASE( AskedPageNotMovedByRestore )
 {
     SKIP_IF_HEADLESS();

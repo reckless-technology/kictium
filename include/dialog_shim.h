@@ -89,6 +89,21 @@ public:
     ~DIALOG_SHIM();
 
     /**
+     * Held while the settings window of a job is open.  A dialog made in that time neither restores nor remembers
+     * what is in its controls: every value there belongs to the job, and another job's window has the same title, so
+     * the remembered values of that one would replace this one's (#1361).  Size and place are remembered as ever.
+     */
+    class KICOMMON_API JOB_SETTINGS_SCOPE
+    {
+    public:
+        JOB_SETTINGS_SCOPE();
+        ~JOB_SETTINGS_SCOPE();
+
+        JOB_SETTINGS_SCOPE( const JOB_SETTINGS_SCOPE& ) = delete;
+        JOB_SETTINGS_SCOPE& operator=( const JOB_SETTINGS_SCOPE& ) = delete;
+    };
+
+    /**
      * Sets the window (usually a wxTextCtrl) that should be focused when the dialog is
      * shown.
      */
@@ -396,6 +411,7 @@ protected:
     bool      m_firstPaintEvent;
     wxWindow* m_initialFocusTarget;
     bool      m_isClosing;
+    bool      m_isEditingJob; ///< Was made under a JOB_SETTINGS_SCOPE
 
     // Notebooks opened on a page which was asked for, with that page
     std::map<wxNotebook*, int> m_askedPages;
