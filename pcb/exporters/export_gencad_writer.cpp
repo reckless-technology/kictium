@@ -735,6 +735,12 @@ void GENCAD_EXPORTER::createShapesSection()
     wxString                   pinname;
     const char*                mirror = "0";
     std::map<wxString, size_t> shapes;
+    std::set<wxString>         references;
+    std::set<wxString>         individualNames;
+
+    // A shape of its own is named by its footprint's reference, which several footprints may share
+    for( FOOTPRINT* footprint : m_board->Footprints() )
+        references.insert( footprint->GetReference() );
 
     fmt::print( m_file, "$SHAPES\n" );
 
@@ -787,10 +793,22 @@ void GENCAD_EXPORTER::createShapesSection()
         }
         else // individual shape for each component
         {
+            wxString shapeName = footprint->GetReference();
+            int      suffix = 0;
+
+            // A number is added to a name already taken, passing over those which are references themselves
+            while( individualNames.count( shapeName )
+                   || ( shapeName != footprint->GetReference() && references.count( shapeName ) ) )
+            {
+                shapeName = wxString::Format( wxT( "%s_%d" ), footprint->GetReference(), suffix++ );
+            }
+
+            individualNames.insert( shapeName );
+
             // Recorded like a shared shape, for the components and the devices to name it
             const int shapeIndex = static_cast<int>( componentShapes.size() );
             componentShapes[footprint] = shapeIndex;
-            shapeNames[shapeIndex] = footprint->GetReference();
+            shapeNames[shapeIndex] = shapeName;
             footprintWriteShape( footprint, shapeNames[shapeIndex] );
         }
 
