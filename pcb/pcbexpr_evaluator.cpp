@@ -398,6 +398,17 @@ KICAD_T PCBEXPR_CONTEXT::GetEffectiveType( const BOARD_ITEM* aItem ) const
 }
 
 
+wxString PCBEXPR_VAR_REF::ExpressionName( const wxString& aPropertyName )
+{
+    wxString name;
+
+    for( wxUniChar ch : aPropertyName )
+        name += wxIsalnum( ch ) ? ch : wxUniChar( '_' );
+
+    return name;
+}
+
+
 PCBEXPR_PROPERTY_KIND PCBEXPR_VAR_REF::ClassifyProperty( const PROPERTY_BASE* aProperty )
 {
     const TYPE_ID type = aProperty->TypeHash();
@@ -839,20 +850,29 @@ std::unique_ptr<LIBEVAL::VAR_REF> PCBEXPR_UCODE::CreateVarRef( const wxString& a
     if( aField.length() == 0 ) // return reference to base object
         return vref;
 
-    wxString field( aField );
-    field.Replace( wxT( "_" ), wxT( " " ) );
+    wxString field = PCBEXPR_VAR_REF::ExpressionName( aField );
 
     // Alias renamed properties so that older custom rules keep working.
-    if( !field.CmpNoCase( wxT( "Origin X" ) ) )
-        field = wxT( "Start X" );
-    else if( !field.CmpNoCase( wxT( "Origin Y" ) ) )
-        field = wxT( "Start Y" );
+    if( !field.CmpNoCase( wxT( "Origin_X" ) ) )
+        field = wxT( "Start_X" );
+    else if( !field.CmpNoCase( wxT( "Origin_Y" ) ) )
+        field = wxT( "Start_Y" );
 
     for( const PROPERTY_MANAGER::CLASS_INFO& cls : propMgr.GetAllClasses() )
     {
         if( propMgr.IsOfType( cls.type, TYPE_HASH( BOARD_ITEM ) ) )
         {
-            PROPERTY_BASE* prop = propMgr.GetProperty( cls.type, field );
+            PROPERTY_BASE* prop = nullptr;
+
+            for( PROPERTY_BASE* candidate : propMgr.GetProperties( cls.type ) )
+            {
+                if( candidate->Name().length() == field.length()
+                    && !field.CmpNoCase( PCBEXPR_VAR_REF::ExpressionName( candidate->Name() ) ) )
+                {
+                    prop = candidate;
+                    break;
+                }
+            }
 
             if( prop )
             {

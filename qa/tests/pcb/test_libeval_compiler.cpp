@@ -320,6 +320,66 @@ BOOST_AUTO_TEST_CASE( ALengthEqualsTheValueItNames )
 }
 
 
+BOOST_AUTO_TEST_CASE( EveryPropertyThePanelShowsCanBeNamed )
+{
+    PROPERTY_MANAGER& propMgr = PROPERTY_MANAGER::Instance();
+    propMgr.Rebuild();
+
+    std::set<wxString> names;
+
+    for( const PROPERTY_MANAGER::CLASS_INFO& cls : propMgr.GetAllClasses() )
+    {
+        if( !propMgr.IsOfType( cls.type, TYPE_HASH( BOARD_ITEM ) ) )
+            continue;
+
+        for( PROPERTY_BASE* property : propMgr.GetProperties( cls.type ) )
+        {
+            if( !property->IsHiddenFromPropertiesManager() )
+                names.insert( property->Name() );
+        }
+    }
+
+    BOOST_REQUIRE( names.contains( wxS( "Front Post-machining Angle" ) ) );
+
+    // A graphic item's shape is a choice of names and a target's a number, so no name can stand for both: see
+    // ExpressionPropertyTypesAreSupported
+    names.erase( wxS( "Shape" ) );
+
+    std::set<wxString> spellings;
+
+    for( const wxString& name : names )
+    {
+        // What is neither a letter nor a digit is written as an underscore
+        wxString spelled = name;
+
+        for( size_t ii = 0; ii < spelled.length(); ++ii )
+        {
+            if( !wxIsalnum( spelled[ii] ) )
+                spelled[ii] = '_';
+        }
+
+        BOOST_CHECK_MESSAGE( spellings.insert( spelled.Lower() ).second,
+                             "two properties are both written " << spelled.utf8_string() );
+
+        PCBEXPR_UCODE                     ucode;
+        std::unique_ptr<LIBEVAL::VAR_REF> ref = ucode.CreateVarRef( wxS( "A" ), spelled );
+
+        // A name which no property answers to gives a reference with no type to it
+        BOOST_CHECK_MESSAGE( ref && ref->GetType() != LIBEVAL::VT_PARSE_ERROR,
+                             "no expression names the property '" << name.utf8_string() << "'" );
+
+        expectCompileSuccess( wxS( "A." ) + spelled + wxS( " == A." ) + spelled );
+    }
+
+    BOARD   board;
+    PCB_VIA via( &board );
+    via.SetFrontPostMachiningMode( PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK );
+    via.SetFrontPostMachiningAngle( 820 );
+
+    testEvalExpr( wxS( "A.Front_Post_machining_Angle == 82deg" ), VAL( 1.0 ), &via, &via );
+}
+
+
 BOOST_AUTO_TEST_CASE( UnitlessStringProperties )
 {
     PROPERTY_MANAGER& propMgr = PROPERTY_MANAGER::Instance();

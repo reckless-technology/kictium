@@ -380,7 +380,7 @@ void DIALOG_QUERY_HELPER::buildCategories( BOARD* aBoard )
 
             wxString name( property->Name() );
 
-            name.Replace( wxS( " " ), wxS( "_" ) );
+            name = PCBEXPR_VAR_REF::ExpressionName( name );
             fieldNames.insert( name );
         }
     }

@@ -223,10 +223,7 @@ wxString fieldFor( const FIND_SIMILAR::ROW& aRow )
     if( aRow.m_name == wxS( "Net" ) )
         return wxS( "NetName" );
 
-    wxString field = aRow.m_name;
-    field.Replace( wxS( " " ), wxS( "_" ) );
-
-    return field;
+    return PCBEXPR_VAR_REF::ExpressionName( aRow.m_name );
 }
 
 

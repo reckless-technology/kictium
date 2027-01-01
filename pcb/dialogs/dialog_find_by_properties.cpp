@@ -398,8 +398,7 @@ wxString normalizeQueryFieldAliases( const wxString& aExpression, const std::vec
 
     for( const wxString& fieldName : getQueryableFootprintFieldNames( aRows ) )
     {
-        wxString exprName = fieldName;
-        exprName.Replace( wxT( " " ), wxT( "_" ) );
+        const wxString exprName = PCBEXPR_VAR_REF::ExpressionName( fieldName );
 
         wxString escapedFieldName = fieldName;
         escapedFieldName.Replace( wxT( "'" ), wxT( "\\'" ) );
@@ -986,8 +985,7 @@ void DIALOG_FIND_BY_PROPERTIES::selectMatchingFromQuery()
 
 wxString DIALOG_FIND_BY_PROPERTIES::propNameToExprField( const wxString& aPropName )
 {
-    wxString result = aPropName;
-    result.Replace( wxT( " " ), wxT( "_" ) );
+    wxString result = PCBEXPR_VAR_REF::ExpressionName( aPropName );
 
     // We store netcodes internally for performance, but compares need to be done against the string
     // (which is represented by the property "NetName").
@@ -1240,7 +1238,7 @@ void DIALOG_FIND_BY_PROPERTIES::onScintillaCharAdded( wxStyledTextEvent& aEvent 
                 if( !isVisibleInFindByProperties( name, prop ) )
                     continue;
 
-                name.Replace( wxT( " " ), wxT( "_" ) );
+                name = PCBEXPR_VAR_REF::ExpressionName( name );
 
                 if( seen.insert( name ).second )
                     tokens.Add( name );
@@ -1249,8 +1247,7 @@ void DIALOG_FIND_BY_PROPERTIES::onScintillaCharAdded( wxStyledTextEvent& aEvent 
 
         for( const wxString& fieldName : getQueryableFootprintFieldNames( m_propertyRows ) )
         {
-            wxString exprName = fieldName;
-            exprName.Replace( wxT( " " ), wxT( "_" ) );
+            const wxString exprName = PCBEXPR_VAR_REF::ExpressionName( fieldName );
 
             if( seen.insert( exprName ).second )
                 tokens.Add( exprName );
