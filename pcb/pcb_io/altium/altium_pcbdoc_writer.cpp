@@ -437,9 +437,10 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
         }
     }
 
-    // Every keep-out of the board's Keep-Out layer, which Altium's clearance rule holds against the pours: a pour is
-    // held to the rule of polygons where there is one, the rule of everything otherwise. KiCad's fills reach a rule
-    // area, which it holds to no clearance, so each fill is drawn back from these by that clearance
+    // Every keep-out of the board's Keep-Out layer, and every unplated hole, which Altium's clearance rule holds
+    // against the pours: a pour is held to the rule of polygons where there is one, the rule of everything otherwise.
+    // KiCad's fills reach a rule area, which it holds to no clearance, and come as near an unplated hole with no copper
+    // around it as the board's hole clearance, so each fill is drawn back from these by that clearance
     SHAPE_POLY_SET pourKeepOuts;
     {
         std::shared_ptr<NETCLASS> defaultClass = aBoard.GetDesignSettings().m_NetSettings->GetDefaultNetclass();
@@ -465,6 +466,12 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
         {
             for( const ZONE* zone : footprint->Zones() )
                 addKeepOut( zone );
+
+            for( const PAD* pad : footprint->Pads() )
+            {
+                if( pad->GetAttribute() == PAD_ATTRIB::NPTH )
+                    pad->TransformHoleToPolygon( pourKeepOuts, 0, KEEP_OUT_ARC_ERROR, ERROR_OUTSIDE );
+            }
         }
 
         pourKeepOuts.Simplify();

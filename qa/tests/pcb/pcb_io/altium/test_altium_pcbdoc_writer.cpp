@@ -2586,6 +2586,94 @@ BOOST_AUTO_TEST_CASE( PourStaysClearOfTheKeepOutLayer )
 }
 
 
+// #1231: KiCad's fill keeps the board's hole clearance from an unplated hole with no copper around it, and Altium holds
+// the hole to its clearance rule against the pour: the poured copper is written drawn back from the hole by the rule
+BOOST_AUTO_TEST_CASE( PourStaysClearOfAnUnplatedHole )
+{
+    constexpr int CLEARANCE = 500000;      // 0.5 mm
+    constexpr int HOLE_CLEARANCE = 250000; // what KiCad's fill keeps
+    constexpr int HOLE = 2 * MM;
+
+    std::unique_ptr<BOARD> board = std::make_unique<BOARD>();
+    board->SetCopperLayerCount( 2 );
+    addRectangleOutline( *board );
+
+    NETINFO_ITEM* pourNet = addNet( *board, wxS( "POUR" ) );
+    FOOTPRINT*    footprint = addFootprint( *board, wxS( "H1" ), wxS( "Holes" ), VECTOR2I( 0, 0 ) );
+
+    // A hole larger than its pad, one as large as its pad, and a slot
+    const VECTOR2I larger( -4 * MM, 0 );
+    const VECTOR2I equal( 4 * MM, 0 );
+    const VECTOR2I slot( 0, 4 * MM );
+
+    auto addHole = [&]( const VECTOR2I& aAt, const VECTOR2I& aDrill, const VECTOR2I& aPadSize )
+    {
+        const PAD_SHAPE shape = aDrill.x == aDrill.y ? PAD_SHAPE::CIRCLE : PAD_SHAPE::OVAL;
+        PAD*            pad = addPad( *footprint, wxEmptyString, aAt, PAD_ATTRIB::NPTH, shape, aPadSize, nullptr );
+        pad->SetDrillShape( aDrill.x == aDrill.y ? PAD_DRILL_SHAPE::CIRCLE : PAD_DRILL_SHAPE::OBLONG );
+        pad->SetDrillSize( aDrill );
+    };
+
+    addHole( larger, VECTOR2I( HOLE, HOLE ), VECTOR2I( HOLE / 2, HOLE / 2 ) );
+    addHole( equal, VECTOR2I( HOLE, HOLE ), VECTOR2I( HOLE, HOLE ) );
+    addHole( slot, VECTOR2I( 2 * HOLE, HOLE ), VECTOR2I( HOLE / 2, HOLE / 2 ) );
+
+    ZONE* zone = new ZONE( board.get() );
+    zone->SetLayerSet( LSET( { F_Cu } ) );
+    zone->SetNet( pourNet );
+    zone->SetLocalClearance( CLEARANCE );
+    zone->Outline()->NewOutline();
+    zone->Outline()->Append( -9 * MM, -9 * MM );
+    zone->Outline()->Append( 9 * MM, -9 * MM );
+    zone->Outline()->Append( 9 * MM, 9 * MM );
+    zone->Outline()->Append( -9 * MM, 9 * MM );
+
+    SHAPE_POLY_SET fill( *zone->Outline() );
+    SHAPE_POLY_SET knockouts;
+
+    for( const PAD* pad : footprint->Pads() )
+        pad->TransformHoleToPolygon( knockouts, HOLE_CLEARANCE, 1000, ERROR_OUTSIDE );
+
+    fill.BooleanSubtract( knockouts );
+    fill.Fracture();
+    zone->SetFilledPolysList( F_Cu, fill );
+    zone->SetIsFilled( true );
+    zone->SetNeedRefill( false );
+    board->Add( zone );
+
+    std::unique_ptr<BOARD> back;
+    roundTripBoard( *board, wxS( "kictium_pcbdoc_pour_unplated_hole" ), nullptr, &back );
+
+    const ZONE* backZone = nullptr;
+
+    for( const ZONE* candidate : back->Zones() )
+    {
+        if( !candidate->GetIsRuleArea() && candidate->HasFilledPolysForLayer( F_Cu ) )
+            backZone = candidate;
+    }
+
+    BOOST_REQUIRE( backZone );
+
+    SHAPE_POLY_SET poured = *backZone->GetFilledPolysList( F_Cu );
+    poured.Unfracture();
+    const VECTOR2I origin = poured.BBox().GetCenter();
+
+    // Just inside the rule from each hole's edge there is no copper, just outside it there is
+    for( const VECTOR2I& edge : { larger + VECTOR2I( 0, -HOLE / 2 ), equal + VECTOR2I( 0, -HOLE / 2 ),
+                                  slot + VECTOR2I( HOLE, 0 ), slot + VECTOR2I( 0, HOLE / 2 ) } )
+    {
+        const bool     isRight = edge.x == slot.x + HOLE;
+        const VECTOR2I away = isRight ? VECTOR2I( 1, 0 ) : VECTOR2I( 0, edge.y > slot.y ? 1 : -1 );
+
+        BOOST_TEST_CONTEXT( "hole edge at " << edge.x << ", " << edge.y )
+        {
+            BOOST_CHECK( !poured.Contains( origin + edge + away * ( CLEARANCE - 1000 ) ) );
+            BOOST_CHECK( poured.Contains( origin + edge + away * ( CLEARANCE + 10000 ) ) );
+        }
+    }
+}
+
+
 /// A clearance rule of a whole component (a star point, whose pads lie against each other on purpose) is written as
 /// the rule of that component, so Altium holds the pads of the part to it and not to the board's clearance
 namespace
