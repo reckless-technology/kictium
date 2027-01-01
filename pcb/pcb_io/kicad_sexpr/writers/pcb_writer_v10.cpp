@@ -786,9 +786,13 @@ void PCB_WRITER_V10::format( const PCB_SHAPE* aShape ) const
 
     KICAD_FORMAT::LEGACY::FormatStroke( m_out, aShape->GetStroke(), pcbIUScale );
 
-    // The filled flag represents if a solid fill is present on circles, rectangles and polygons
-    if( ( aShape->GetShape() == SHAPE_T::POLY ) || ( aShape->GetShape() == SHAPE_T::RECTANGLE )
-        || ( aShape->GetShape() == SHAPE_T::CIRCLE ) )
+    // The filled flag represents if a solid fill is present on circles, rectangles and polygons.  An arc or a curve
+    // says so only when it has a fill, which KiCad 10 reads
+    const bool isClosed = aShape->GetShape() == SHAPE_T::POLY || aShape->GetShape() == SHAPE_T::RECTANGLE
+                          || aShape->GetShape() == SHAPE_T::CIRCLE;
+    const bool isOpen = aShape->GetShape() == SHAPE_T::ARC || aShape->GetShape() == SHAPE_T::BEZIER;
+
+    if( isClosed || ( isOpen && ( aShape->GetFillMode() == FILL_T::FILLED_SHAPE || aShape->IsHatchedFill() ) ) )
     {
         switch( aShape->GetFillMode() )
         {
@@ -1698,6 +1702,11 @@ void PCB_WRITER_V10::format( const PAD* aPad ) const
                 || ( primitive->GetShape() == SHAPE_T::CIRCLE ) )
             {
                 KICAD_FORMAT::LEGACY::FormatBool( m_out, "fill", primitive->IsSolidFill() );
+            }
+            else if( ( primitive->GetShape() == SHAPE_T::ARC || primitive->GetShape() == SHAPE_T::BEZIER )
+                     && primitive->IsSolidFill() )
+            {
+                KICAD_FORMAT::LEGACY::FormatBool( m_out, "fill", true );
             }
 
             m_out->Print( ")" );

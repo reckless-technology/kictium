@@ -1351,9 +1351,14 @@ void PCB_IO_KICAD_SEXPR::format( const PCB_SHAPE* aShape ) const
     aShape->GetStartEnding().Format( m_out, pcbIUScale, "start_shape" );
     aShape->GetEndEnding().Format( m_out, pcbIUScale, "end_shape" );
 
-    // The filled flag represents if a solid fill is present on circles, rectangles and polygons
-    if( ( aShape->GetShape() == SHAPE_T::POLY ) || ( aShape->GetShape() == SHAPE_T::RECTANGLE )
-        || ( aShape->GetShape() == SHAPE_T::CIRCLE ) || ( aShape->GetShape() == SHAPE_T::ELLIPSE ) )
+    // A closed shape always says whether it is filled.  An arc or a curve, which the editor offers no fill, says so
+    // only when a file or the API gave it one
+    const bool isClosed = aShape->GetShape() == SHAPE_T::POLY || aShape->GetShape() == SHAPE_T::RECTANGLE
+                          || aShape->GetShape() == SHAPE_T::CIRCLE || aShape->GetShape() == SHAPE_T::ELLIPSE;
+    const bool isOpen = aShape->GetShape() == SHAPE_T::ARC || aShape->GetShape() == SHAPE_T::BEZIER
+                        || aShape->GetShape() == SHAPE_T::ELLIPSE_ARC;
+
+    if( isClosed || ( isOpen && ( aShape->GetFillMode() == FILL_T::FILLED_SHAPE || aShape->IsHatchedFill() ) ) )
     {
         switch( aShape->GetFillMode() )
         {
@@ -2448,6 +2453,10 @@ void PCB_IO_KICAD_SEXPR::format( const PAD* aPad ) const
             if( libShape == SHAPE_T::POLY || libShape == SHAPE_T::RECTANGLE || libShape == SHAPE_T::CIRCLE )
             {
                 KICAD_FORMAT::FormatBool( m_out, "fill", primitive->IsSolidFill() );
+            }
+            else if( ( libShape == SHAPE_T::ARC || libShape == SHAPE_T::BEZIER ) && primitive->IsSolidFill() )
+            {
+                KICAD_FORMAT::FormatBool( m_out, "fill", true );
             }
 
             m_out->Print( ")" );
