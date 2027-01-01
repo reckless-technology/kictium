@@ -5758,6 +5758,135 @@ BOOST_AUTO_TEST_CASE( TextBoxBorderIsWrittenAsLines )
 }
 
 
+/// A footprint's extruded 3D bodies are Altium's own extruded bodies: their outline, heights and color come back
+/// (#1259)
+BOOST_AUTO_TEST_CASE( ExtrudedBodiesAreWritten )
+{
+    BOARD board;
+    board.SetCopperLayerCount( 2 );
+
+    for( bool isBack : { false, true } )
+    {
+        FOOTPRINT* footprint = new FOOTPRINT( &board );
+        footprint->SetFPID( LIB_ID( wxS( "test" ), isBack ? wxS( "back" ) : wxS( "front" ) ) );
+        footprint->SetReference( isBack ? wxS( "U2" ) : wxS( "U1" ) );
+        const VECTOR2I position( isBack ? 30 * MM : 10 * MM, 10 * MM );
+        footprint->SetPosition( position );
+        board.Add( footprint );
+
+        if( isBack )
+            footprint->Flip( position, FLIP_DIRECTION::LEFT_RIGHT );
+
+        footprint->SetOrientationDegrees( 30 );
+
+        PCB_3D_BODY* body = new PCB_3D_BODY( footprint );
+        footprint->Add( body, ADD_MODE::APPEND );
+
+        SHAPE_POLY_SET outline;
+        outline.NewOutline();
+        outline.Append( position.x - MM, position.y - MM );
+        outline.Append( position.x + 2 * MM, position.y - MM );
+        outline.Append( position.x + 2 * MM, position.y + MM );
+        outline.Append( position.x - MM, position.y + MM );
+        body->SetBoardOutline( outline );
+
+        EXTRUDED_3D_BODY& extruded = *body->MutableExtruded();
+        extruded.m_height = 2 * MM;
+        extruded.m_standoff = MM / 4;
+        extruded.m_color = KIGFX::COLOR4D( 0.2, 0.4, 0.6, 0.8 );
+    }
+
+    std::map<wxString, int> losses;
+    std::unique_ptr<BOARD>  back;
+    roundTripBoard( board, wxS( "kictium_pcbdoc_bodies" ), &losses, &back );
+    BOOST_REQUIRE( back );
+
+    for( const auto& [reason, number] : losses )
+        BOOST_CHECK_MESSAGE( !reason.Contains( wxS( "3D" ) ) && !reason.Contains( wxS( "graphic item" ) ),
+                             reason << ": " << number );
+
+    for( const FOOTPRINT* before : board.Footprints() )
+    {
+        const FOOTPRINT* after = nullptr;
+
+        for( const FOOTPRINT* candidate : back->Footprints() )
+        {
+            if( candidate->GetReference() == before->GetReference() )
+                after = candidate;
+        }
+
+        BOOST_REQUIRE( after );
+        BOOST_TEST_CONTEXT( before->GetReference() )
+        {
+            BOOST_REQUIRE_EQUAL( after->Bodies().size(), 1u );
+
+            const EXTRUDED_3D_BODY& was = *before->Bodies().front()->GetExtruded();
+            const EXTRUDED_3D_BODY& is = *after->Bodies().front()->GetExtruded();
+
+            BOOST_CHECK_LE( std::abs( is.m_height - was.m_height ), 10 );
+            BOOST_CHECK_LE( std::abs( is.m_standoff - was.m_standoff ), 10 );
+            BOOST_CHECK_CLOSE( is.m_color.r, was.m_color.r, 1.0 );
+            BOOST_CHECK_CLOSE( is.m_color.g, was.m_color.g, 1.0 );
+            BOOST_CHECK_CLOSE( is.m_color.b, was.m_color.b, 1.0 );
+            BOOST_CHECK_CLOSE( is.m_color.a, was.m_color.a, 1.0 );
+
+            BOX2I wasBox = before->Bodies().front()->GetBoardOutline().BBox();
+            BOX2I isBox = after->Bodies().front()->GetBoardOutline().BBox();
+            wasBox.Move( after->GetPosition() - before->GetPosition() );
+            BOOST_CHECK_LT( ( isBox.GetOrigin() - wasBox.GetOrigin() ).EuclideanNorm(), MM / 100 );
+            BOOST_CHECK_LT( ( isBox.GetEnd() - wasBox.GetEnd() ).EuclideanNorm(), MM / 100 );
+        }
+    }
+}
+
+
+/// A ring-shaped extruded body, held as Altium holds it (one outline, out to the hole and back along a slit), keeps
+/// its hole (#1259)
+BOOST_AUTO_TEST_CASE( ExtrudedBodyHoleIsKept )
+{
+    BOARD board;
+    board.SetCopperLayerCount( 2 );
+
+    FOOTPRINT* footprint = new FOOTPRINT( &board );
+    footprint->SetFPID( LIB_ID( wxS( "test" ), wxS( "ring" ) ) );
+    footprint->SetReference( wxS( "U1" ) );
+    footprint->SetPosition( VECTOR2I( 10 * MM, 10 * MM ) );
+    board.Add( footprint );
+
+    PCB_3D_BODY* body = new PCB_3D_BODY( footprint );
+    footprint->Add( body, ADD_MODE::APPEND );
+
+    SHAPE_POLY_SET outline;
+    outline.NewOutline();
+
+    // Around the 4 mm square, then in along the slit and around the 2 mm square the other way
+    for( const VECTOR2I& corner :
+         { VECTOR2I( -2, -2 ), VECTOR2I( 2, -2 ), VECTOR2I( 2, 2 ), VECTOR2I( -2, 2 ), VECTOR2I( -2, -2 ),
+           VECTOR2I( -1, -1 ), VECTOR2I( -1, 1 ), VECTOR2I( 1, 1 ), VECTOR2I( 1, -1 ), VECTOR2I( -1, -1 ) } )
+    {
+        outline.Append( footprint->GetPosition() + corner * MM );
+    }
+
+    body->SetBoardOutline( outline );
+    body->MutableExtruded()->m_height = MM;
+
+    std::map<wxString, int> losses;
+    std::unique_ptr<BOARD>  back;
+    roundTripBoard( board, wxS( "kictium_pcbdoc_body_hole" ), &losses, &back );
+    BOOST_REQUIRE( back );
+
+    for( const auto& [reason, number] : losses )
+        BOOST_CHECK_MESSAGE( !reason.Contains( wxS( "3D" ) ), reason << ": " << number );
+
+    BOOST_REQUIRE_EQUAL( back->Footprints().size(), 1u );
+    BOOST_REQUIRE_EQUAL( back->Footprints().front()->Bodies().size(), 1u );
+
+    SHAPE_POLY_SET ring = back->Footprints().front()->Bodies().front()->GetBoardOutline();
+    ring.Simplify();
+    BOOST_CHECK_CLOSE( ring.Area(), 12.0 * MM * MM, 0.01 );
+}
+
+
 /// A frame of Altium's has no negative margin, and the report says so (#1259)
 BOOST_AUTO_TEST_CASE( TextBoxNegativeMarginsAreReported )
 {
@@ -5781,6 +5910,47 @@ BOOST_AUTO_TEST_CASE( TextBoxNegativeMarginsAreReported )
     roundTripBoard( board, wxS( "kictium_pcbdoc_negative_margins" ), &losses );
 
     BOOST_CHECK_EQUAL( losses[AltiumPcbLossText( ALTIUM_PCB_LOSS::TEXTBOX_NEGATIVE_MARGINS )], 1 );
+}
+
+
+/// A real hole in a body's own outline, which Altium's single ring holds by a slit (#1259)
+BOOST_AUTO_TEST_CASE( ExtrudedBodyOwnHoleIsKept )
+{
+    BOARD board;
+    board.SetCopperLayerCount( 2 );
+
+    FOOTPRINT* footprint = new FOOTPRINT( &board );
+    footprint->SetFPID( LIB_ID( wxS( "test" ), wxS( "holed" ) ) );
+    footprint->SetReference( wxS( "U1" ) );
+    footprint->SetPosition( VECTOR2I( 10 * MM, 10 * MM ) );
+    board.Add( footprint );
+
+    PCB_3D_BODY* body = new PCB_3D_BODY( footprint );
+    footprint->Add( body, ADD_MODE::APPEND );
+
+    // Set as held, in the footprint's frame
+    SHAPE_POLY_SET& outline = body->MutableExtruded()->m_outline;
+    auto            square = [&]( int aHalf, int aHole )
+    {
+        for( const VECTOR2I& corner : { VECTOR2I( -1, -1 ), VECTOR2I( 1, -1 ), VECTOR2I( 1, 1 ), VECTOR2I( -1, 1 ) } )
+            outline.Append( corner * aHalf, -1, aHole );
+    };
+
+    outline.NewOutline();
+    square( 2 * MM, -1 );
+    outline.NewHole();
+    square( MM, 0 );
+    body->MutableExtruded()->m_height = MM;
+
+    std::unique_ptr<BOARD> back;
+    roundTripBoard( board, wxS( "kictium_pcbdoc_body_own_hole" ), nullptr, &back );
+    BOOST_REQUIRE( back );
+    BOOST_REQUIRE_EQUAL( back->Footprints().size(), 1u );
+    BOOST_REQUIRE_EQUAL( back->Footprints().front()->Bodies().size(), 1u );
+
+    SHAPE_POLY_SET ring = back->Footprints().front()->Bodies().front()->GetBoardOutline();
+    ring.Simplify();
+    BOOST_CHECK_CLOSE( ring.Area(), 12.0 * MM * MM, 0.01 );
 }
 
 

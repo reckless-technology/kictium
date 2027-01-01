@@ -36,11 +36,13 @@
 #include <utility>
 #include <vector>
 
+#include <3d_rendering/3d_placeholder_utils.h>
 #include <convert_shape_list_to_polygon.h>
 #include <filename_resolver.h>
 #include <footprint.h>
 #include <geometry/eda_angle.h>
 #include <geometry/shape_poly_set.h>
+#include <pcb_3d_body.h>
 #include <pcb_shape.h>
 #include <math/vector2d.h>
 #include <pgm_base.h>
@@ -94,6 +96,9 @@ public:
 
         if( isFlipped )
             orientation = -orientation;
+
+        for( const PCB_3D_BODY* body : footprint->Bodies() )
+            addExtruded( footprint, *body, index, aLosses );
 
         for( const FP_3DMODEL& model : footprint->Models() )
         {
@@ -215,18 +220,106 @@ public:
 
             const std::vector<VECTOR2I> outline = BodyOutline( footprint );
 
-            BYTES body;
-            commonHeader( body, ALTIUM_FIRST_MECHANICAL, FLAGS_SAVED_UNLOCKED, 0xFFFF, index );
-            body.U8( 0 ).U8( 0 ).U8( 0 ).U8( 0 ).U8( 0 );
-            body.Raw( propertyBlock( properties ) );
-            body.U32( static_cast<uint32_t>( outline.size() ) );
-
-            for( const VECTOR2I& point : outline )
-                body.F64( point.x ).F64( point.y );
-
-            m_bodies.U8( 12 ).Block( body.Data() );
-            m_bodyCount++;
+            addRecord( properties, outline, index );
         }
+    }
+
+    /**
+     * A footprint's extruded 3D body as Altium's extruded body: its outline, from where to where above the board, and
+     * its color (MODELTYPE=0, no model and no placement).
+     */
+    void addExtruded( const FOOTPRINT* aFootprint, const PCB_3D_BODY& aBody, uint16_t aIndex,
+                      std::map<wxString, int>& aLosses )
+    {
+        const EXTRUDED_3D_BODY& body = *aBody.GetExtruded();
+        SHAPE_POLY_SET          outlines;
+
+        // An outline of the body's own is written as it is held: a ring-shaped one is a single outline with a slit, as
+        // in Altium's files, which simplifying would turn into a hole
+        if( body.HasOwnOutline() )
+        {
+            // In the footprint's frame, where it still has its holes
+            outlines = body.m_outline;
+
+            // Altium's record holds one ring, so a hole is joined to its outline by a slit
+            if( outlines.HasHoles() )
+                outlines.Fracture();
+
+            for( int i = 0; i < outlines.VertexCount(); i++ )
+                outlines.SetVertex( i, aFootprint->GetTransform().Apply( outlines.CVertex( i ) ) );
+        }
+        else if( GetBodyOutline( aFootprint, &aBody, outlines ) )
+        {
+            outlines.Fracture();
+        }
+        else
+        {
+            aLosses[AltiumPcbLossText( ALTIUM_PCB_LOSS::EXTRUDED_BODY_WITHOUT_OUTLINE )]++;
+            return;
+        }
+
+        if( !body.m_show )
+            aLosses[AltiumPcbLossText( ALTIUM_PCB_LOSS::HIDDEN_MODEL )]++;
+
+        if( body.m_offset != VECTOR3D( 0, 0, 0 ) || body.m_rotation != VECTOR3D( 0, 0, 0 )
+            || body.m_scale != VECTOR3D( 1, 1, 1 ) )
+        {
+            aLosses[AltiumPcbLossText( ALTIUM_PCB_LOSS::EXTRUDED_BODY_PLACEMENT )]++;
+        }
+
+        if( body.m_material != EXTRUSION_MATERIAL::PLASTIC )
+            aLosses[AltiumPcbLossText( ALTIUM_PCB_LOSS::EXTRUDED_BODY_MATERIAL )]++;
+
+        const KIGFX::COLOR4D color = body.m_color == KIGFX::COLOR4D::UNSPECIFIED
+                                             ? EXTRUDED_3D_BODY::GetDefaultColor( body.m_material )
+                                             : body.m_color;
+
+        // A Windows color: red in the low byte, blue in the third
+        const int windowsColor =
+                KiROUND( color.r * 255 ) | KiROUND( color.g * 255 ) << 8 | KiROUND( color.b * 255 ) << 16;
+
+        for( int i = 0; i < outlines.OutlineCount(); i++ )
+        {
+            const SHAPE_LINE_CHAIN& chain = outlines.COutline( i );
+            std::vector<VECTOR2I>   outline;
+
+            for( int k = 0; k < chain.PointCount(); k++ )
+                outline.push_back( altiumPoint( chain.CPoint( k ) ) );
+
+            std::string properties =
+                    "V7_LAYER=MECHANICAL1|NAME= |KIND=0|SUBPOLYINDEX=-1|UNIONINDEX=0|ARCRESOLUTION=0.5mil"
+                    "|ISSHAPEBASED=FALSE|CAVITYHEIGHT=0mil|STANDOFFHEIGHT="
+                    + milText( body.m_standoff ) + "|OVERALLHEIGHT=" + milText( body.m_height ) + "|BODYPROJECTION="
+                    + ( aFootprint->IsFlipped() ? "1" : "0" ) + "|ARCRESOLUTION=0.5mil|BODYCOLOR3D="
+                    + std::to_string( windowsColor ) + "|BODYOPACITY3D=" + fmt::format( "{:.3f}", color.a )
+                    + "|IDENTIFIER=|TEXTURE=|TEXTURECENTERX=0mil|TEXTURECENTERY=0mil|TEXTURESIZEX=0mil"
+                      "|TEXTURESIZEY=0mil|TEXTUREROTATION="
+                    + delphiExponent( 0.0 ) + "|MODELID=" + guidText( "extruded" + std::to_string( m_bodyCount ) )
+                    + "|MODEL.CHECKSUM=0|MODEL.EMBED=FALSE|MODEL.NAME=|MODEL.2D.X="
+                    + milText( shiftedX( aFootprint->GetPosition().x ) )
+                    + "|MODEL.2D.Y=" + milText( -shiftedY( aFootprint->GetPosition().y ) )
+                    + "|MODEL.2D.ROTATION=0.000|MODEL.3D.ROTX=0.000|MODEL.3D.ROTY=0.000|MODEL.3D.ROTZ=0.000"
+                      "|MODEL.3D.DZ=0mil|MODEL.MODELTYPE=0|MODEL.EXTRUDED.MINZ="
+                    + milText( body.m_standoff ) + "|MODEL.EXTRUDED.MAXZ=" + milText( body.m_height );
+
+            addRecord( properties, outline, aIndex );
+        }
+    }
+
+    /// One body record of \a aProperties and \a aOutline on component \a aIndex
+    void addRecord( const std::string& aProperties, const std::vector<VECTOR2I>& aOutline, uint16_t aIndex )
+    {
+        BYTES body;
+        commonHeader( body, ALTIUM_FIRST_MECHANICAL, FLAGS_SAVED_UNLOCKED, 0xFFFF, aIndex );
+        body.U8( 0 ).U8( 0 ).U8( 0 ).U8( 0 ).U8( 0 );
+        body.Raw( propertyBlock( aProperties ) );
+        body.U32( static_cast<uint32_t>( aOutline.size() ) );
+
+        for( const VECTOR2I& point : aOutline )
+            body.F64( point.x ).F64( point.y );
+
+        m_bodies.U8( 12 ).Block( body.Data() );
+        m_bodyCount++;
     }
 
     /**

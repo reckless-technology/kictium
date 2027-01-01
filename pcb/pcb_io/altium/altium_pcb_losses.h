@@ -64,6 +64,9 @@ enum class ALTIUM_PCB_LOSS
     POLYGON_BEYOND_FILE_LIMIT,
     MODEL_SCALE_NOT_ONE,
     HIDDEN_MODEL,
+    EXTRUDED_BODY_WITHOUT_OUTLINE,
+    EXTRUDED_BODY_PLACEMENT,
+    EXTRUDED_BODY_MATERIAL,
     EMBEDDED_MODEL_FILE_MISSING,
     NET_BEYOND_FILE_LIMIT,
     FOOTPRINT_BEYOND_FILE_LIMIT,
@@ -145,6 +148,9 @@ inline wxString AltiumPcbLossText( ALTIUM_PCB_LOSS aKind )
     case ALTIUM_PCB_LOSS::POLYGON_BEYOND_FILE_LIMIT: return wxS( "polygon beyond the 65534 a file holds" );
     case ALTIUM_PCB_LOSS::MODEL_SCALE_NOT_ONE: return wxS( "3D model scale other than 1" );
     case ALTIUM_PCB_LOSS::HIDDEN_MODEL: return wxS( "hidden 3D model" );
+    case ALTIUM_PCB_LOSS::EXTRUDED_BODY_WITHOUT_OUTLINE: return wxS( "extruded 3D body with no outline" );
+    case ALTIUM_PCB_LOSS::EXTRUDED_BODY_PLACEMENT: return wxS( "extruded 3D body's own offset, rotation or scale" );
+    case ALTIUM_PCB_LOSS::EXTRUDED_BODY_MATERIAL: return wxS( "extruded 3D body material other than plastic" );
     case ALTIUM_PCB_LOSS::EMBEDDED_MODEL_FILE_MISSING: return wxS( "embedded 3D model whose file is missing" );
     case ALTIUM_PCB_LOSS::NET_BEYOND_FILE_LIMIT: return wxS( "net beyond the 65534 a file holds" );
     case ALTIUM_PCB_LOSS::FOOTPRINT_BEYOND_FILE_LIMIT:
