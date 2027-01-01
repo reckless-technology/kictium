@@ -120,6 +120,48 @@ VVIA* DRAGGER::checkVirtualVia( const VECTOR2D& aP, SEGMENT* aSeg )
 }
 
 
+bool DRAGGER::isHeldEnd( int aIndex ) const
+{
+    const SHAPE_LINE_CHAIN& line = m_draggedLine.CLine();
+
+    if( aIndex != 0 && aIndex != line.PointCount() - 1 )
+        return false;
+
+    const VECTOR2I end = line.CPoint( aIndex );
+
+    // The board joins copper which overlaps the end, not only what shares a joint with it
+    SEGMENT probe( SEG( end, end ), m_draggedLine.Net() );
+    probe.SetWidth( m_draggedLine.Width() );
+    probe.SetLayers( m_draggedLine.Layers() );
+
+    NODE::OBSTACLES          obstacles;
+    COLLISION_SEARCH_OPTIONS options;
+    options.m_differentNetsOnly = false;
+    options.m_useClearanceEpsilon = false;
+    options.m_overrideExemptPairs = true;
+    options.SetFixedClearanceOverride( 0 );
+    m_world->QueryColliding( &probe, obstacles, options );
+
+    for( const OBSTACLE& obstacle : obstacles )
+    {
+        const ITEM* item = obstacle.m_item;
+
+        if( item->Net() != m_draggedLine.Net() || item->IsVirtual()
+            || !item->OfKind( ITEM::SOLID_T | ITEM::VIA_T | ITEM::SEGMENT_T | ITEM::ARC_T ) )
+        {
+            continue;
+        }
+
+        const LINKED_ITEM* linked = dynamic_cast<const LINKED_ITEM*>( item );
+
+        if( !linked || !m_draggedLine.ContainsLink( linked ) )
+            return true;
+    }
+
+    return false;
+}
+
+
 bool DRAGGER::startDragSegment( const VECTOR2D& aP, SEGMENT* aSeg )
 {
     if( m_mode & DM_BREAK )
@@ -142,10 +184,29 @@ bool DRAGGER::startDragSegment( const VECTOR2D& aP, SEGMENT* aSeg )
     }
     else if( m_freeAngleMode )
     {
+        const int segStart = m_draggedSegmentIndex;
+
         if( distB < distA && ( m_draggedSegmentIndex < m_draggedLine.PointCount() - 2 )
             && ( !m_draggedLine.CLine().IsPtOnArc( static_cast<size_t>( m_draggedSegmentIndex ) + 1 ) ) )
         {
             m_draggedSegmentIndex++;
+        }
+
+        // The corner dragged must not be an end of the line which something holds: take the segment's other corner,
+        // and with neither free make a corner where the segment was grabbed (#1129)
+        if( isHeldEnd( m_draggedSegmentIndex ) )
+        {
+            const int other = m_draggedSegmentIndex == segStart ? segStart + 1 : segStart;
+
+            if( !isHeldEnd( other ) )
+            {
+                m_draggedSegmentIndex = other;
+            }
+            else
+            {
+                m_draggedSegmentIndex = segStart + 1;
+                m_draggedLine.Line().Insert( m_draggedSegmentIndex, aSeg->Seg().NearestPoint( VECTOR2I( aP ) ) );
+            }
         }
 
         m_mode = DM_CORNER;
