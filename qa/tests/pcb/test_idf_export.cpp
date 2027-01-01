@@ -45,6 +45,7 @@
 #include <filename_resolver.h>
 #include <footprint.h>
 #include <pcb_3d_body.h>
+#include <3d_rendering/3d_placeholder_utils.h>
 #include <geometry/eda_angle.h>
 #include <jobs/job_export_pcb_idf.h>
 #include <pcb_shape.h>
@@ -337,6 +338,129 @@ BOOST_AUTO_TEST_CASE( EveryBodyOfAFootprintIsExported )
     BOOST_CHECK_MESSAGE( contains( outlines[1], "two_bodies#2\"" ) && contains( outlines[1], "5.000" ), outlines[1] );
     BOOST_CHECK_MESSAGE( contains( offsets[0], " 0.200" ), offsets[0] );
     BOOST_CHECK_MESSAGE( contains( offsets[1], " 0.400" ), offsets[1] );
+}
+
+
+// A body's own rotation and scale turn it about its footprint, as the STEP export does, not about the board's
+// origin (#1345)
+BOOST_AUTO_TEST_CASE( BodyRotationAndScaleAreAboutTheFootprint )
+{
+    BOARD board;
+
+    PCB_SHAPE* edge = new PCB_SHAPE( &board, SHAPE_T::RECTANGLE );
+    edge->SetLayer( Edge_Cuts );
+    edge->SetStart( VECTOR2I( 0, 0 ) );
+    edge->SetEnd( VECTOR2I( pcbIUScale.mmToIU( 80 ), pcbIUScale.mmToIU( 80 ) ) );
+    board.Add( edge );
+
+    auto addFootprint = [&]( const wxString& aName, const VECTOR2I& aPosition, bool aIsBottom )
+    {
+        FOOTPRINT* footprint = new FOOTPRINT( &board );
+        footprint->SetReference( aName );
+        footprint->SetFPID( LIB_ID( wxS( "parts" ), aName ) );
+        footprint->SetAttributes( FP_SMD );
+        footprint->SetPosition( aPosition );
+        board.Add( footprint );
+
+        SHAPE_POLY_SET outline;
+
+        outline.NewOutline();
+
+        for( const VECTOR2I& corner : { VECTOR2I( 1, 1 ), VECTOR2I( 5, 1 ), VECTOR2I( 5, 2 ), VECTOR2I( 2, 4 ) } )
+        {
+            outline.Append( aPosition + VECTOR2I( pcbIUScale.mmToIU( corner.x ), pcbIUScale.mmToIU( corner.y ) ) );
+        }
+
+        PCB_3D_BODY* body = new PCB_3D_BODY( footprint );
+        body->MutableExtruded()->m_height = pcbIUScale.mmToIU( 3 );
+        body->MutableExtruded()->m_rotation.z = 30.0;
+        body->MutableExtruded()->m_scale = VECTOR3D( 2.0, 0.5, 1.0 );
+        body->MutableExtruded()->m_offset = VECTOR3D( 0.5, -0.25, 0.0 );
+        body->SetBoardOutline( outline );
+        footprint->Add( body, ADD_MODE::APPEND );
+
+        if( aIsBottom )
+            footprint->Flip( aPosition, FLIP_DIRECTION::TOP_BOTTOM );
+
+        footprint->SetOrientation( EDA_ANGLE( 70.0, DEGREES_T ) );
+        return footprint;
+    };
+
+    const FOOTPRINT* footprints[] = {
+        addFootprint( wxS( "U1" ), VECTOR2I( pcbIUScale.mmToIU( 30 ), pcbIUScale.mmToIU( 40 ) ), false ),
+        addFootprint( wxS( "U2" ), VECTOR2I( pcbIUScale.mmToIU( 55 ), pcbIUScale.mmToIU( 25 ) ), true )
+    };
+
+    KI_TEST::SCOPED_TEMP_DIR outDir( wxS( "kicad_idf_turned_body_test" ) );
+
+    const std::filesystem::path emnPath = outDir.Path() / "turned.emn";
+    std::filesystem::path       empPath = emnPath;
+    empPath.replace_extension( ".emp" );
+
+    JOB_EXPORT_PCB_IDF job;
+    job.m_originMode = IDF_SETTINGS::COORD_ORIGIN::USER;
+    FILENAME_RESOLVER  resolver;
+    WX_STRING_REPORTER reporter;
+
+    IDF_EXPORTER exporter( &board, &resolver, &job, &reporter );
+
+    BOOST_REQUIRE_MESSAGE( exporter.Export( KI_TEST::ToWxPath( emnPath ) ), reporter.GetMessages() );
+
+    for( const FOOTPRINT* footprint : footprints )
+    {
+        BOOST_TEST_CONTEXT( footprint->GetReference().ToStdString() )
+        {
+            // The outline on the board as the STEP export places it
+            const PCB_3D_BODY& body = *footprint->GetBody();
+            SHAPE_POLY_SET     placed;
+
+            BOOST_REQUIRE( GetBodyOutline( footprint, &body, placed ) );
+            ApplyExtrusionTransform( placed, body.GetExtruded(), footprint->GetPosition() );
+
+            // The library's points are in the component's own frame: millimeters, y upwards
+            std::vector<VECTOR2D> expected;
+
+            for( VECTOR2I point : placed.COutline( 0 ).CPoints() )
+            {
+                point -= footprint->GetPosition();
+                RotatePoint( point, -footprint->GetOrientation() );
+                expected.emplace_back( pcbIUScale.IUTomm( point.x ), -pcbIUScale.IUTomm( point.y ) );
+            }
+
+            std::ifstream library( empPath );
+            std::string   line;
+            bool          isWanted = false;
+            std::string   got;
+            int           matched = 0;
+
+            while( std::getline( library, line ) )
+            {
+                if( line.rfind( ".ELECTRICAL", 0 ) == 0 && std::getline( library, line ) )
+                {
+                    isWanted = line.find( ":" + footprint->GetReference().ToStdString() + "\"" ) != std::string::npos;
+                }
+                else if( line.rfind( ".END_ELECTRICAL", 0 ) == 0 )
+                {
+                    isWanted = false;
+                }
+                else if( isWanted )
+                {
+                    std::istringstream fields( line );
+                    int                loop = 0;
+                    double             x = 0.0, y = 0.0;
+
+                    BOOST_REQUIRE( fields >> loop >> x >> y );
+                    got += line + "\n";
+
+                    for( const VECTOR2D& point : expected )
+                        matched += std::abs( point.x - x ) < 0.001 && std::abs( point.y - y ) < 0.001;
+                }
+            }
+
+            // The loop repeats its first point to close
+            BOOST_CHECK_MESSAGE( matched == static_cast<int>( expected.size() ) + 1, "the outline is\n" << got );
+        }
+    }
 }
 
 
