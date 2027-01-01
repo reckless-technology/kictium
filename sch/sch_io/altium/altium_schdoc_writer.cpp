@@ -374,6 +374,22 @@ private:
         m_recordCount += aRecords;
     }
 
+    /// A coordinate as it is written, in the fraction's own steps of Altium's unit
+    static int64_t written( int aInternalUnits )
+    {
+        const SPLIT_COORDINATE split = splitCoordinate( onImportGrid( aInternalUnits ) );
+        return int64_t( split.m_whole ) * FRACTION_DIVISOR + split.m_fraction;
+    }
+
+    /// A length given in those steps
+    static void addLength( TEXT_RECORD& aRecord, const std::string& aKey, int64_t aLength )
+    {
+        aRecord.AddInt( aKey, static_cast<int>( aLength / FRACTION_DIVISOR ) );
+
+        if( aLength % FRACTION_DIVISOR )
+            aRecord.AddInt( aKey + "_Frac", static_cast<int>( aLength % FRACTION_DIVISOR ) );
+    }
+
     /// A point of the sheet, in KiCad's coordinates, as Altium states it
     void addPoint( TEXT_RECORD& aRecord, const std::string& aKeyX, const std::string& aKeyY,
                    const VECTOR2I& aPoint ) const
@@ -1337,8 +1353,11 @@ private:
             record.AddInt( "IndexInSheet", -1 );
             record.AddInt( "OwnerPartId", -1 );
             addPoint( record, "Location.X", "Location.Y", sheet.GetPosition() );
-            record.AddCoordinate( "XSize", sheet.GetSize().x );
-            record.AddCoordinate( "YSize", sheet.GetSize().y );
+            // from the corner as written to the far edges as written, where an entry and its wire are
+            const VECTOR2I corner = sheet.GetPosition();
+            const VECTOR2I opposite = corner + sheet.GetSize();
+            addLength( record, "XSize", written( opposite.x ) - written( corner.x ) );
+            addLength( record, "YSize", written( m_sheetHeight - corner.y ) - written( m_sheetHeight - opposite.y ) );
             record.AddInt( "Color", colorToAltium( sheet.GetBorderColor() ) );
 
             if( sheet.GetBackgroundColor() != KIGFX::COLOR4D::UNSPECIFIED )
@@ -1396,28 +1415,27 @@ private:
     void addSheetEntry( const SCH_SHEET& aSheet, int aSheetIndex, const SCH_SHEET_PIN& aPin )
     {
         ALTIUM_TEXT_STYLE style = styleOf( aPin, m_fonts.DefaultFace() );
-        VECTOR2I          offset = aPin.GetPosition() - aSheet.GetPosition();
+        const VECTOR2I    corner = aSheet.GetPosition();
+        const VECTOR2I    at = aPin.GetPosition();
         int               side = 0;
-        int               distance = offset.y;
 
         switch( aPin.GetSide() )
         {
         case SHEET_SIDE::RIGHT: side = 1; break;
-        case SHEET_SIDE::TOP:
-            side = 2;
-            distance = offset.x;
-            break;
-        case SHEET_SIDE::BOTTOM:
-            side = 3;
-            distance = offset.x;
-            break;
+        case SHEET_SIDE::TOP: side = 2; break;
+        case SHEET_SIDE::BOTTOM: side = 3; break;
         default: break;
         }
 
-        // The distance is in units of 100 mil and a fraction of 10 mil: the importer reads it as ten times the whole
-        int hundredMil = distance / ( 10 * UNIT );
-        int fraction = static_cast<int>(
-                std::lround( ( distance - hundredMil * 10 * UNIT ) * static_cast<double>( FRACTION_DIVISOR ) / UNIT ) );
+        // The distance is in units of 100 mil and a fraction of 10 mil: the importer reads it as ten times the whole.
+        // It is the difference of the two coordinates as they are written: rounding the offset by itself can leave
+        // the entry a step off the wire that ends at it. It runs rightwards from the corner, or down from it, which
+        // for Altium's y is towards zero
+        const int64_t distance = side >= 2 ? written( at.x ) - written( corner.x )
+                                           : written( m_sheetHeight - corner.y ) - written( m_sheetHeight - at.y );
+
+        const int hundredMil = static_cast<int>( distance / ( 10 * FRACTION_DIVISOR ) );
+        const int fraction = static_cast<int>( distance - int64_t( hundredMil ) * 10 * FRACTION_DIVISOR );
 
         TEXT_RECORD record( RECORD_SHEET_ENTRY );
         record.AddInt( "OwnerIndex", aSheetIndex );
