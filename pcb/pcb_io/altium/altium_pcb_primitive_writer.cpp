@@ -1832,9 +1832,11 @@ void WRITER::writeFootprintContent( const FOOTPRINT& aFootprint )
             const PCB_TEXT* text = static_cast<const PCB_TEXT*>( item );
             int             layer = m_plan.Altium( text->GetLayer() );
 
-            if( !text->IsVisible() )
+            if( text->GetText().IsEmpty() )
+                continue; // nothing to lose
+            else if( !text->IsVisible() )
                 loss( ALTIUM_PCB_LOSS::HIDDEN_TEXT );
-            else if( layer == 0 || text->GetText().IsEmpty() )
+            else if( layer == 0 )
                 loss( ALTIUM_PCB_LOSS::TEXT_ON_UNMAPPED_LAYER );
             else
                 writeText( *text, *text, layer, false, false );
@@ -1859,8 +1861,11 @@ void WRITER::writeFootprintContent( const FOOTPRINT& aFootprint )
     {
         int layer = m_plan.Altium( field->GetLayer() );
 
+        if( field->GetText().IsEmpty() )
+            continue;
+
         // A board keeps a hidden designator or comment, and says in the component that it is hidden
-        if( ( !field->IsVisible() && !m_isBoard ) || layer == 0 || field->GetText().IsEmpty() )
+        if( ( !field->IsVisible() && !m_isBoard ) || layer == 0 )
         {
             loss( ALTIUM_PCB_LOSS::HIDDEN_REFERENCE_OR_VALUE );
             continue;
