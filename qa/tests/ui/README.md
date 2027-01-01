@@ -125,6 +125,10 @@ the editor did itself:
   frame benchmark's `--no-time-limits` does. A drag or a route that ran out of its budget on a busy machine came out
   differently from one that did not, and a case that pictures the result (`ui_move_reroute_drag`'s `followed_board`)
   failed with it (#697).
+- **The long press is lifted** for every case (`DisambiguationTime`, 10 s, in the same `kicad_advanced` file). A left
+  press starts the editor's 500 ms long-press timer, and `drag` waits for a quiet editor before its first move, which
+  takes longer than that on a loaded machine: the editor then selected what lay under the press, and a box begun
+  outside an entered group left the group and selected it whole (#1223).
 - **The PCB editor checks its kept history text after every edit** (`HistoryTextCheckEachEdit` in the same
   `kicad_advanced` file): each time the text it keeps for the local history has caught up with a change, it compares it
   with a fresh format of the whole board, and prints a line to its log on a difference. `run_case` fails a case whose
