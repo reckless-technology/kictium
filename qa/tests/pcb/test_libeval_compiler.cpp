@@ -268,6 +268,31 @@ BOOST_AUTO_TEST_CASE( IntrospectedExtendedNumericProperties )
 }
 
 
+// An angle held in tenths of a degree reads in degrees, as the interface shows it (#1192)
+BOOST_AUTO_TEST_CASE( DecidegreePropertiesReadInDegrees )
+{
+    PROPERTY_MANAGER::Instance().Rebuild();
+
+    BOARD     brd;
+    FOOTPRINT footprint( &brd );
+    PAD*      pad = new PAD( &footprint );
+
+    pad->SetAttribute( PAD_ATTRIB::PTH );
+    pad->SetDrillShape( PAD_DRILL_SHAPE::CIRCLE );
+    pad->SetDrillSize( VECTOR2I( pcbIUScale.mmToIU( 0.5 ), pcbIUScale.mmToIU( 0.5 ) ) );
+    pad->SetFrontPostMachining( PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK );
+    pad->SetFrontPostMachiningAngle( 825 );
+    pad->SetBackPostMachining( PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK );
+    pad->SetBackPostMachiningAngle( 900 );
+    footprint.Add( pad );
+
+    testEvalExpr( wxT( "A.Top_Countersink_Angle == 82.5deg" ), VAL( 1.0 ), pad, pad );
+    testEvalExpr( wxT( "A.Top_Countersink_Angle == 825" ), VAL( 0.0 ), pad, pad );
+    testEvalExpr( wxT( "A.Bottom_Countersink_Angle == 90deg" ), VAL( 1.0 ), pad, pad );
+    testEvalExpr( wxT( "A.Bottom_Countersink_Angle < 100deg" ), VAL( 1.0 ), pad, pad );
+}
+
+
 BOOST_AUTO_TEST_CASE( UnitlessStringProperties )
 {
     PROPERTY_MANAGER& propMgr = PROPERTY_MANAGER::Instance();

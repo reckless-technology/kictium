@@ -482,6 +482,39 @@ BOOST_FIXTURE_TEST_CASE( ExpressionKeepsAnOddWidthExactly, FIND_SIMILAR_EXPRESSI
 }
 
 
+// An angle the board holds in tenths of a degree is written into the expression in degrees (#1192)
+BOOST_FIXTURE_TEST_CASE( ExpressionWritesACountersinkAngleInDegrees, FIND_SIMILAR_EXPRESSION_BOARD )
+{
+    for( PAD* pad : { padRound, padRound2 } )
+    {
+        pad->SetAttribute( PAD_ATTRIB::PTH );
+        pad->SetDrillShape( PAD_DRILL_SHAPE::CIRCLE );
+        pad->SetDrillSize( VECTOR2I( pcbIUScale.mmToIU( 0.4 ), pcbIUScale.mmToIU( 0.4 ) ) );
+        pad->SetFrontPostMachining( PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK );
+    }
+
+    padRound->SetFrontPostMachiningAngle( 825 );
+    padRound2->SetFrontPostMachiningAngle( 900 );
+
+    FIND_SIMILAR       criteria( padRound );
+    FIND_SIMILAR::ROW* row = criteria.FindRow( wxS( "Top Countersink Angle" ) );
+
+    BOOST_REQUIRE( row );
+    row->m_mode = FIND_SIMILAR::MODE::SAME;
+
+    FIND_SIMILAR_EXPRESSION expression = BuildFindSimilarExpression( criteria );
+
+    BOOST_CHECK_MESSAGE( expression.m_text.Contains( wxS( "A.Top_Countersink_Angle == 82.5deg" ) ), expression.m_text );
+
+    std::vector<EDA_ITEM*> found;
+    wxString               error;
+
+    BOOST_REQUIRE( SelectByExpression( expression.m_text, candidates(), found, error ) );
+    BOOST_REQUIRE_EQUAL( found.size(), 1u );
+    BOOST_CHECK( found.front() == padRound );
+}
+
+
 BOOST_FIXTURE_TEST_CASE( AnExpressionThatDoesNotCompileIsRefused, FIND_SIMILAR_EXPRESSION_BOARD )
 {
     std::vector<EDA_ITEM*> found;
