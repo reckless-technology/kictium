@@ -336,6 +336,16 @@ protected:
     /// The maximum error for Z0 optimisations
     static constexpr double m_maxError{ 0.000001 };
 
+    /**
+     * Whether an optimisation which stopped short of m_maxError still gives a usable width or gap, aValue in meters.
+     * The solver can stall a milliohm from its target, while for a target it cannot reach it stops anywhere: also at
+     * a value of next to nothing, where the impedance levels off and can come close to the target.
+     */
+    static bool isUsableStall( double aValue, double aReached, double aTarget )
+    {
+        return aValue >= 1.0e-6 && std::abs( aReached - aTarget ) <= 0.001 * std::abs( aTarget );
+    }
+
     /// Which geometry parameter is the unknown during synthesis (set by the UI)
     TRANSLINE_PARAMETERS m_synthesizeTarget{ TRANSLINE_PARAMETERS::UNKNOWN_ID };
 

@@ -97,7 +97,16 @@ bool MICROSTRIP::Synthesize( const SYNTHESIZE_OPTS aOpts [[maybe_unused]] )
 
     // Optimise Z0, varying width
     if( !MinimiseZ0Error1D( TCP::PHYS_WIDTH, TCP::Z0 ) )
-        return false;
+    {
+        // The optimiser leaves Z0 at the target; analyse to see what the width it stopped at reaches
+        Analyse();
+
+        if( !isUsableStall( GetParameter( TCP::PHYS_WIDTH ), GetParameter( TCP::Z0 ), z0_dest ) )
+        {
+            SetParameter( TCP::PHYS_WIDTH, std::numeric_limits<double>::quiet_NaN() );
+            return false;
+        }
+    }
 
     // Re-calculate with required output parameters
     SetParameter( TCP::Z0, z0_dest );

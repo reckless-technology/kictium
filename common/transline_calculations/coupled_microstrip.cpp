@@ -103,11 +103,19 @@ void COUPLED_MICROSTRIP::Analyse()
 
 bool COUPLED_MICROSTRIP::Synthesize( const SYNTHESIZE_OPTS aOpts )
 {
-    if( aOpts == SYNTHESIZE_OPTS::FIX_WIDTH )
-        return MinimiseZ0Error1D( TCP::PHYS_S, TCP::Z0_O, false );
+    if( aOpts == SYNTHESIZE_OPTS::FIX_WIDTH || aOpts == SYNTHESIZE_OPTS::FIX_SPACING )
+    {
+        const TCP    unknown = aOpts == SYNTHESIZE_OPTS::FIX_WIDTH ? TCP::PHYS_S : TCP::PHYS_WIDTH;
+        const double target = GetParameter( TCP::Z0_O );
 
-    if( aOpts == SYNTHESIZE_OPTS::FIX_SPACING )
-        return MinimiseZ0Error1D( TCP::PHYS_WIDTH, TCP::Z0_O, false );
+        // When no value reaches the target the optimiser stops wherever it gave up: that is no result
+        if( MinimiseZ0Error1D( unknown, TCP::Z0_O, false )
+            || isUsableStall( GetParameter( unknown ), GetParameter( TCP::Z0_O ), target ) )
+            return true;
+
+        SetParameter( unknown, std::numeric_limits<double>::quiet_NaN() );
+        return false;
+    }
 
     double Z0_e, Z0_o, ang_l_dest;
     double f1, f2, ft1, ft2, j11, j12, j21, j22, d_s_h, d_w_h, err;
