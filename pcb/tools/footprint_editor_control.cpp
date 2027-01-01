@@ -53,6 +53,7 @@
 #include <wildcards_and_files_ext.h>
 #include <launch_ext.h> // To default when file manager setting is empty
 #include <gestfich.h>   // To open with a text editor
+#include <validators.h>
 #include <widgets/wx_infobar.h>
 #include <footprint.h>
 #include <pad.h>
@@ -489,32 +490,36 @@ int FOOTPRINT_EDITOR_CONTROL::RenameFootprint( const TOOL_EVENT& aEvent [[maybe_
     wxString newName;
     wxString msg;
 
-    if( !libTool->RenameLibrary( _( "Change Footprint Name" ), oldName,
-                                 [&]( const wxString& aNewName )
-                                 {
-                                     newName = aNewName;
+    // The characters a footprint's name may not hold, as in its properties
+    const FOOTPRINT_NAME_VALIDATOR nameCharacters;
 
-                                     if( newName.IsEmpty() )
-                                     {
-                                         wxMessageBox( _( "Footprint must have a name." ) );
-                                         return false;
-                                     }
+    if( !libTool->RenameLibrary(
+                _( "Change Footprint Name" ), oldName,
+                [&]( const wxString& aNewName )
+                {
+                    newName = aNewName;
 
-                                     // If no change, accept it without prompting
-                                     if( oldName != newName && adapter->FootprintExists( libraryName, newName ) )
-                                     {
-                                         msg = wxString::Format( _( "Footprint '%s' already exists in library '%s'." ),
-                                                                 newName, libraryName );
+                    if( newName.IsEmpty() )
+                    {
+                        wxMessageBox( _( "Footprint must have a name." ) );
+                        return false;
+                    }
 
-                                         KIDIALOG errorDlg( m_frame, msg, _( "Confirmation" ),
-                                                            wxOK | wxCANCEL | wxICON_WARNING );
-                                         errorDlg.SetOKLabel( _( "Overwrite" ) );
+                    // If no change, accept it without prompting
+                    if( oldName != newName && adapter->FootprintExists( libraryName, newName ) )
+                    {
+                        msg = wxString::Format( _( "Footprint '%s' already exists in library '%s'." ), newName,
+                                                libraryName );
 
-                                         return errorDlg.ShowModal() == wxID_OK;
-                                     }
+                        KIDIALOG errorDlg( m_frame, msg, _( "Confirmation" ), wxOK | wxCANCEL | wxICON_WARNING );
+                        errorDlg.SetOKLabel( _( "Overwrite" ) );
 
-                                     return true;
-                                 } ) )
+                        return errorDlg.ShowModal() == wxID_OK;
+                    }
+
+                    return true;
+                },
+                &nameCharacters ) )
     {
         return 0; // canceled by user
     }

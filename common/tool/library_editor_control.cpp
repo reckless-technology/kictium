@@ -187,9 +187,13 @@ private:
 
 
 bool LIBRARY_EDITOR_CONTROL::RenameLibrary( const wxString& aTitle, const wxString& aName,
-                                            std::function<bool( const wxString& aNewName )> aValidator )
+                                            std::function<bool( const wxString& aNewName )> aValidator,
+                                            const wxTextValidator*                          aCharValidator )
 {
     RENAME_DIALOG dlg( m_frame, aTitle, aName, std::move( aValidator ) );
+
+    if( aCharValidator )
+        dlg.SetTextValidator( *aCharValidator );
 
     return dlg.ShowModal() == wxID_OK;
 }
