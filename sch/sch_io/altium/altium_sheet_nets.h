@@ -28,6 +28,8 @@
 
 #include <wx/string.h>
 
+#include <core/typeinfo.h>
+#include <math/box2.h>
 #include <math/vector2d.h>
 
 class SCH_BUS_WIRE_ENTRY;
@@ -35,6 +37,40 @@ class SCH_ITEM;
 class SCH_LINE;
 class SCHEMATIC;
 class SCH_SCREEN;
+class SCH_SHEET;
+class SCH_SHEET_PIN;
+
+
+/**
+ * A sheet's drawing as the writer has it: what is on its screen, and what is drawn for the Altium files alone, which
+ * the screen does not hold. An entry of a sheet symbol among the latter has the symbol as its parent.
+ */
+class ALTIUM_DRAWING
+{
+public:
+    ALTIUM_DRAWING( const SCH_SCREEN& aScreen, std::vector<SCH_ITEM*> aAdded = {} ) :
+            m_screen( aScreen ),
+            m_added( std::move( aAdded ) )
+    {
+    }
+
+    const SCH_SCREEN& Screen() const { return m_screen; }
+
+    /// Every item, those of the screen first
+    std::vector<SCH_ITEM*> Items() const;
+
+    std::vector<SCH_ITEM*> OfType( KICAD_T aType ) const;
+
+    /// The items whose bounding boxes meet a box
+    std::vector<SCH_ITEM*> Overlapping( const BOX2I& aBox ) const;
+
+    /// The entries of a sheet symbol on this drawing
+    std::vector<SCH_SHEET_PIN*> PinsOf( const SCH_SHEET& aSheet ) const;
+
+private:
+    const SCH_SCREEN&      m_screen;
+    std::vector<SCH_ITEM*> m_added;
+};
 
 
 /**
@@ -48,7 +84,7 @@ public:
     /**
      * @param aIsBus picks the buses of the sheet, else its wires.
      */
-    ALTIUM_SHEET_PIECES( const SCH_SCREEN& aScreen, bool aIsBus );
+    ALTIUM_SHEET_PIECES( const ALTIUM_DRAWING& aScreen, bool aIsBus );
 
     /// The piece a label, sheet entry or wire of the screen is of
     int PieceOf( const SCH_ITEM* aItem ) const;
@@ -109,7 +145,7 @@ wxString AltiumBusName( const wxString& aText );
  * @param aMemberNamers are ports and sheet entries that name a member of a signal harness, whose wire gets a net label
  *                      whatever else bears the name.
  */
-std::vector<ALTIUM_JOIN_LABEL> AltiumJoinLabels( const SCH_SCREEN&                   aScreen,
+std::vector<ALTIUM_JOIN_LABEL> AltiumJoinLabels( const ALTIUM_DRAWING&               aScreen,
                                                  const std::vector<const SCH_ITEM*>& aPortLabels,
                                                  const std::set<const SCH_ITEM*>&    aMemberNamers = {},
                                                  std::vector<wxString>*              aUntied = nullptr );
@@ -182,7 +218,7 @@ struct ALTIUM_SHEET_HARNESSES
  * @param aPortLabels are the labels of the screen which are written as ports.
  * @param aTypes collects the types the sheet uses.
  */
-ALTIUM_SHEET_HARNESSES AltiumSheetHarnesses( const SCH_SCREEN& aScreen, const SCHEMATIC& aSchematic,
+ALTIUM_SHEET_HARNESSES AltiumSheetHarnesses( const ALTIUM_DRAWING& aScreen, const SCHEMATIC& aSchematic,
                                              const std::vector<const SCH_ITEM*>& aPortLabels,
                                              ALTIUM_HARNESS_TYPES&               aTypes );
 

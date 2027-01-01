@@ -17,6 +17,7 @@
 
 #pragma once
 
+#include <map>
 #include <memory>
 #include <utility>
 #include <vector>
@@ -33,14 +34,14 @@ class SCH_SHEET_LIST;
  * name; and a port on the net of a power object makes the object local to its sheet. Both are joined by an entry of
  * the name on each sheet symbol up to the sheet they share, each with a short wire or bus and a net label of the name.
  *
- * The drawing items are added to the screens for the length of the object's life, so that they are written as the
- * drawing is, and removed with it.
+ * The drawing items are for the writer alone: they are on no screen and no sheet symbol, and the design is left as it
+ * was.
  */
 class ALTIUM_SHEET_LINKS
 {
 public:
     /**
-     * @param aHierarchy is the design's sheets, its connectivity built.
+     * @param aHierarchy is the design's sheets.
      */
     explicit ALTIUM_SHEET_LINKS( const SCH_SHEET_LIST& aHierarchy );
 
@@ -49,13 +50,16 @@ public:
     ALTIUM_SHEET_LINKS( const ALTIUM_SHEET_LINKS& ) = delete;
     ALTIUM_SHEET_LINKS& operator=( const ALTIUM_SHEET_LINKS& ) = delete;
 
+    /// What is to be written on a sheet besides what its screen holds
+    std::vector<SCH_ITEM*> AddedTo( const SCH_SCREEN& aScreen ) const;
+
     /// What could not be joined, each a line for the export's report
     const std::vector<wxString>& NotKept() const { return m_notKept; }
 
 private:
-    void add( SCH_SCREEN* aScreen, SCH_ITEM* aItem );
+    void add( const SCH_SCREEN& aScreen, std::unique_ptr<SCH_ITEM> aItem );
 
-    std::vector<std::pair<SCH_SCREEN*, SCH_ITEM*>> m_items;
-    std::vector<std::pair<SCH_SHEET*, SCH_ITEM*>>  m_pins;
-    std::vector<wxString>                          m_notKept;
+    std::vector<std::unique_ptr<SCH_ITEM>>              m_items;
+    std::map<const SCH_SCREEN*, std::vector<SCH_ITEM*>> m_added;
+    std::vector<wxString>                               m_notKept;
 };

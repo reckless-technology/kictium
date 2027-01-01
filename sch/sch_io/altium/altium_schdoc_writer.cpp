@@ -251,12 +251,13 @@ static bool isPowerPort( const SCH_SYMBOL& aSymbol )
 class SHEET_BUILDER
 {
 public:
-    SHEET_BUILDER( const SCH_SCREEN& aScreen, const SCH_SHEET_PATH& aPath, const SCHEMATIC& aSchematic,
-                   const std::map<const SCH_SCREEN*, wxString>& aSheetFiles, const wxString& aFontFace,
-                   ALTIUM_SCHDOC_WRITER::OMISSIONS& aOmissions, bool aIsShared, bool aIsFlat,
+    SHEET_BUILDER( const SCH_SCREEN& aScreen, const std::vector<SCH_ITEM*>& aAdded, const SCH_SHEET_PATH& aPath,
+                   const SCHEMATIC& aSchematic, const std::map<const SCH_SCREEN*, wxString>& aSheetFiles,
+                   const wxString& aFontFace, ALTIUM_SCHDOC_WRITER::OMISSIONS& aOmissions, bool aIsShared, bool aIsFlat,
                    bool aDoesWriteDrawingSheet, bool aIsGridVisible, int aSheetColor, int aHotSpotGridSize,
                    ALTIUM_HARNESS_TYPES& aHarnessTypes, const ALTIUM_UNIQUE_IDS& aIds ) :
             m_screen( aScreen ),
+            m_drawing( aScreen, aAdded ),
             m_path( aPath ),
             m_schematic( aSchematic ),
             m_sheetFiles( aSheetFiles ),
@@ -298,7 +299,7 @@ public:
 
     std::vector<uint8_t> Build()
     {
-        m_harnesses = AltiumSheetHarnesses( m_screen, m_schematic, portLabels(), *m_harnessTypes );
+        m_harnesses = AltiumSheetHarnesses( m_drawing, m_schematic, portLabels(), *m_harnessTypes );
 
         for( const auto& [name, count] : m_harnesses.m_notKept )
             omit( std::string( name.utf8_str() ), count );
@@ -348,13 +349,13 @@ private:
     {
         std::vector<const SCH_ITEM*> ports;
 
-        for( const SCH_ITEM* item : m_screen.Items().OfType( SCH_HIER_LABEL_T ) )
+        for( const SCH_ITEM* item : m_drawing.OfType( SCH_HIER_LABEL_T ) )
             ports.push_back( item );
 
         // Where nothing but labels joins the sheets, global labels are net labels, else ports
         if( !m_isFlat )
         {
-            for( const SCH_ITEM* item : m_screen.Items().OfType( SCH_GLOBAL_LABEL_T ) )
+            for( const SCH_ITEM* item : m_drawing.OfType( SCH_GLOBAL_LABEL_T ) )
                 ports.push_back( item );
         }
 
@@ -934,7 +935,7 @@ private:
 
     void addWires()
     {
-        for( const SCH_ITEM* item : m_screen.Items().OfType( SCH_LINE_T ) )
+        for( const SCH_ITEM* item : m_drawing.OfType( SCH_LINE_T ) )
         {
             const SCH_LINE* line = static_cast<const SCH_LINE*>( item );
 
@@ -953,7 +954,7 @@ private:
 
     void addBuses()
     {
-        for( const SCH_ITEM* item : m_screen.Items().OfType( SCH_LINE_T ) )
+        for( const SCH_ITEM* item : m_drawing.OfType( SCH_LINE_T ) )
         {
             const SCH_LINE* line = static_cast<const SCH_LINE*>( item );
 
@@ -980,7 +981,7 @@ private:
 
     void addBusEntries()
     {
-        for( const SCH_ITEM* item : m_screen.Items().OfType( SCH_BUS_WIRE_ENTRY_T ) )
+        for( const SCH_ITEM* item : m_drawing.OfType( SCH_BUS_WIRE_ENTRY_T ) )
         {
             const SCH_BUS_WIRE_ENTRY* entry = static_cast<const SCH_BUS_WIRE_ENTRY*>( item );
 
@@ -1001,7 +1002,7 @@ private:
 
     void addJunctions()
     {
-        for( const SCH_ITEM* item : m_screen.Items().OfType( SCH_JUNCTION_T ) )
+        for( const SCH_ITEM* item : m_drawing.OfType( SCH_JUNCTION_T ) )
         {
             TEXT_RECORD record( RECORD_JUNCTION );
             record.AddInt( "OwnerPartId", -1 );
@@ -1016,7 +1017,7 @@ private:
 
     void addNoConnects()
     {
-        for( const SCH_ITEM* item : m_screen.Items().OfType( SCH_NO_CONNECT_T ) )
+        for( const SCH_ITEM* item : m_drawing.OfType( SCH_NO_CONNECT_T ) )
         {
             TEXT_RECORD record( RECORD_NO_ERC );
             record.AddInt( "OwnerPartId", -1 );
@@ -1054,10 +1055,10 @@ private:
 
     void addLabels()
     {
-        for( const SCH_ITEM* item : m_screen.Items().OfType( SCH_LABEL_T ) )
+        for( const SCH_ITEM* item : m_drawing.OfType( SCH_LABEL_T ) )
             addNetLabel( *static_cast<const SCH_LABEL_BASE*>( item ) );
 
-        for( const SCH_ITEM* item : m_screen.Items().OfType( SCH_GLOBAL_LABEL_T ) )
+        for( const SCH_ITEM* item : m_drawing.OfType( SCH_GLOBAL_LABEL_T ) )
         {
             // Where nothing but labels joins the sheets, Altium's own scope rule makes the net labels that share a name
             // global; where sheet symbols have entries, a port is what joins: the importer makes a global label of
@@ -1068,10 +1069,10 @@ private:
                 addPort( *static_cast<const SCH_LABEL_BASE*>( item ) );
         }
 
-        for( const SCH_ITEM* item : m_screen.Items().OfType( SCH_HIER_LABEL_T ) )
+        for( const SCH_ITEM* item : m_drawing.OfType( SCH_HIER_LABEL_T ) )
             addPort( *static_cast<const SCH_LABEL_BASE*>( item ) );
 
-        for( const SCH_ITEM* item : m_screen.Items().OfType( SCH_DIRECTIVE_LABEL_T ) )
+        for( const SCH_ITEM* item : m_drawing.OfType( SCH_DIRECTIVE_LABEL_T ) )
         {
             (void) item;
             omit( "directiveLabel" );
@@ -1309,7 +1310,7 @@ private:
 
     void addSymbols()
     {
-        for( const SCH_ITEM* item : m_screen.Items().OfType( SCH_SYMBOL_T ) )
+        for( const SCH_ITEM* item : m_drawing.OfType( SCH_SYMBOL_T ) )
         {
             const SCH_SYMBOL& symbol = static_cast<const SCH_SYMBOL&>( *item );
 
@@ -1357,7 +1358,7 @@ private:
 
     void addSheetSymbols()
     {
-        for( const SCH_ITEM* item : m_screen.Items().OfType( SCH_SHEET_T ) )
+        for( const SCH_ITEM* item : m_drawing.OfType( SCH_SHEET_T ) )
         {
             const SCH_SHEET& sheet = static_cast<const SCH_SHEET&>( *item );
 
@@ -1393,7 +1394,7 @@ private:
 
             addSheetField( RECORD_FILE_NAME, symbolIndex, *sheet.GetField( FIELD_T::SHEET_FILENAME ), fileName );
 
-            for( const SCH_SHEET_PIN* pin : sheet.GetPins() )
+            for( const SCH_SHEET_PIN* pin : m_drawing.PinsOf( sheet ) )
                 addSheetEntry( sheet, symbolIndex, *pin );
         }
     }
@@ -1495,7 +1496,7 @@ private:
 
     void addHarnesses()
     {
-        for( const SCH_ITEM* item : m_screen.Items().OfType( SCH_LINE_T ) )
+        for( const SCH_ITEM* item : m_drawing.OfType( SCH_LINE_T ) )
         {
             const SCH_LINE* line = static_cast<const SCH_LINE*>( item );
 
@@ -1595,7 +1596,7 @@ private:
 
     void addTexts()
     {
-        for( const SCH_ITEM* item : m_screen.Items().OfType( SCH_TEXT_T ) )
+        for( const SCH_ITEM* item : m_drawing.OfType( SCH_TEXT_T ) )
         {
             const SCH_TEXT&   text = static_cast<const SCH_TEXT&>( *item );
             ALTIUM_TEXT_STYLE style = styleOf( text, m_fonts.DefaultFace() );
@@ -1633,7 +1634,7 @@ private:
             addRecord( record );
         }
 
-        for( const SCH_ITEM* item : m_screen.Items().OfType( SCH_TEXTBOX_T ) )
+        for( const SCH_ITEM* item : m_drawing.OfType( SCH_TEXTBOX_T ) )
             addTextBox( static_cast<const SCH_TEXTBOX&>( *item ) );
     }
 
@@ -1689,7 +1690,7 @@ private:
     {
         LIB_SYMBOL scratch( wxS( "sheet" ) );
 
-        for( const SCH_ITEM* item : m_screen.Items().OfType( SCH_SHAPE_T ) )
+        for( const SCH_ITEM* item : m_drawing.OfType( SCH_SHAPE_T ) )
         {
             SYMBOL_WRITER writer( scratch, m_fonts, wxS( "sheet" ) );
             writer.SetSheetHeight( m_sheetHeight );
@@ -1697,7 +1698,7 @@ private:
             addBytes( writer.Data(), writer.RecordCount() );
         }
 
-        for( const SCH_ITEM* item : m_screen.Items().OfType( SCH_LINE_T ) )
+        for( const SCH_ITEM* item : m_drawing.OfType( SCH_LINE_T ) )
         {
             const SCH_LINE* line = static_cast<const SCH_LINE*>( item );
 
@@ -1735,7 +1736,7 @@ private:
         {
             int count = 0;
 
-            for( const SCH_ITEM* item : m_screen.Items().OfType( type ) )
+            for( const SCH_ITEM* item : m_drawing.OfType( type ) )
             {
                 (void) item;
                 count++;
@@ -1758,6 +1759,7 @@ public:
 
 private:
     const SCH_SCREEN&                            m_screen;
+    ALTIUM_DRAWING                               m_drawing;
     const SCH_SHEET_PATH&                        m_path;
     const SCHEMATIC&                             m_schematic;
     const std::map<const SCH_SCREEN*, wxString>& m_sheetFiles;
@@ -1790,12 +1792,11 @@ private:
 } // namespace
 
 
-std::vector<uint8_t> ALTIUM_SCHDOC_WRITER::Serialize( const SCH_SCREEN& aScreen, const SCH_SHEET_PATH& aPath,
-                                                      const SCHEMATIC&                             aSchematic,
-                                                      const std::map<const SCH_SCREEN*, wxString>& aSheetFiles,
-                                                      bool aIsFlat, OMISSIONS* aOmissions,
-                                                      ALTIUM_HARNESS_TYPES*    aHarnessTypes,
-                                                      const ALTIUM_UNIQUE_IDS* aIds ) const
+std::vector<uint8_t>
+ALTIUM_SCHDOC_WRITER::Serialize( const SCH_SCREEN& aScreen, const SCH_SHEET_PATH& aPath, const SCHEMATIC& aSchematic,
+                                 const std::map<const SCH_SCREEN*, wxString>& aSheetFiles, bool aIsFlat,
+                                 OMISSIONS* aOmissions, ALTIUM_HARNESS_TYPES* aHarnessTypes,
+                                 const ALTIUM_UNIQUE_IDS* aIds, const std::vector<SCH_ITEM*>& aAdded ) const
 {
     const ALTIUM_UNIQUE_IDS localIds = aIds ? ALTIUM_UNIQUE_IDS() : AltiumSchematicIds( aSchematic );
 
@@ -1813,8 +1814,8 @@ std::vector<uint8_t> ALTIUM_SCHDOC_WRITER::Serialize( const SCH_SCREEN& aScreen,
             sharing++;
     }
 
-    SHEET_BUILDER builder( aScreen, aPath, aSchematic, aSheetFiles, m_options.m_fontFace, omissions, sharing > 1,
-                           aIsFlat, m_options.m_isDrawingSheetWritten, m_options.m_isGridVisible,
+    SHEET_BUILDER builder( aScreen, aAdded, aPath, aSchematic, aSheetFiles, m_options.m_fontFace, omissions,
+                           sharing > 1, aIsFlat, m_options.m_isDrawingSheetWritten, m_options.m_isGridVisible,
                            m_options.m_sheetColor, m_options.m_hotSpotGridSize, harnessTypes, aIds ? *aIds : localIds );
     std::vector<uint8_t> records = builder.Finish();
 
@@ -2052,7 +2053,7 @@ std::vector<wxString> ALTIUM_SCHDOC_WRITER::WriteHierarchy( const wxString& aRoo
 
     const ALTIUM_UNIQUE_IDS ids = AltiumSchematicIds( aSchematic );
 
-    // The entries and ports that global labels and power nets need across sheets, drawn while the sheets are written
+    // The entries and ports that global labels and power nets need across sheets, written with the sheets and never put on their screens
     std::optional<ALTIUM_SHEET_LINKS> links;
 
     if( !isFlat )
@@ -2071,7 +2072,8 @@ std::vector<wxString> ALTIUM_SCHDOC_WRITER::WriteHierarchy( const wxString& aRoo
         const SCH_SCREEN*    screen = path->LastScreen();
         const wxString&      name = fileOfScreen.at( screen );
         std::vector<uint8_t> bytes =
-                Serialize( *screen, *path, aSchematic, fileOfScreen, isFlat, aOmissions, &harnessTypes, &ids );
+                Serialize( *screen, *path, aSchematic, fileOfScreen, isFlat, aOmissions, &harnessTypes, &ids,
+                           links ? links->AddedTo( *screen ) : std::vector<SCH_ITEM*>() );
 
         wxFileName target( root );
         target.SetFullName( name );

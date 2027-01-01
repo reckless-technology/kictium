@@ -28,6 +28,7 @@
 #include <sch_sheet_pin.h>
 #include <sch_symbol.h>
 #include <string_utils.h>
+#include <trigo.h>
 
 #include <algorithm>
 #include <map>
@@ -45,10 +46,54 @@ static int lengthOf( const wxString& aText )
 }
 
 
-/// True where nothing of the drawing is in \a aArea, \a aBut apart
-static bool isFree( const SCH_SCREEN& aScreen, const BOX2I& aArea, const SCH_ITEM* aBut )
+/// True where a wire, a bus or a connection point of the drawing touches the segment, its ends included, \a aBut apart
+static bool isTouched( const ALTIUM_DRAWING& aDrawing, const VECTOR2I& aStart, const VECTOR2I& aEnd,
+                       const SCH_ITEM* aBut )
 {
-    for( const SCH_ITEM* item : aScreen.Items() )
+    const auto isOnSegment = [&]( const VECTOR2I& aPoint )
+    {
+        return IsPointOnSegment( aStart, aEnd, aPoint );
+    };
+
+    for( SCH_ITEM* item : aDrawing.Items() )
+    {
+        if( item == aBut )
+            continue;
+
+        if( item->Type() == SCH_LINE_T )
+        {
+            const SCH_LINE* line = static_cast<const SCH_LINE*>( item );
+
+            if( isOnSegment( line->GetStartPoint() ) || isOnSegment( line->GetEndPoint() )
+                || IsPointOnSegment( line->GetStartPoint(), line->GetEndPoint(), aStart )
+                || IsPointOnSegment( line->GetStartPoint(), line->GetEndPoint(), aEnd ) )
+            {
+                return true;
+            }
+
+            continue;
+        }
+
+        std::vector<VECTOR2I> points = item->GetConnectionPoints();
+
+        if( item->Type() == SCH_SHEET_T )
+        {
+            for( const SCH_SHEET_PIN* pin : static_cast<const SCH_SHEET*>( item )->GetPins() )
+                points.push_back( pin->GetPosition() );
+        }
+
+        if( std::any_of( points.begin(), points.end(), isOnSegment ) )
+            return true;
+    }
+
+    return false;
+}
+
+
+/// True where nothing of the drawing is in \a aArea, \a aBut apart
+static bool isFree( const ALTIUM_DRAWING& aDrawing, const BOX2I& aArea, const SCH_ITEM* aBut )
+{
+    for( const SCH_ITEM* item : aDrawing.Items() )
     {
         if( item == aBut )
             continue;
@@ -74,9 +119,9 @@ static bool isFree( const SCH_SCREEN& aScreen, const BOX2I& aArea, const SCH_ITE
 
 
 /// A free place on the page for \a aSize, clear of the border and of the title block; none where the page is full
-static std::optional<VECTOR2I> findRoom( const SCH_SCREEN& aScreen, const VECTOR2I& aSize )
+static std::optional<VECTOR2I> findRoom( const ALTIUM_DRAWING& aDrawing, const VECTOR2I& aSize )
 {
-    const VECTOR2D page = aScreen.GetPageSettings().GetSizeIU( schIUScale.IU_PER_MILS );
+    const VECTOR2D page = aDrawing.Screen().GetPageSettings().GetSizeIU( schIUScale.IU_PER_MILS );
     const int      margin = 5 * STEP;
     const VECTOR2I titleBlock( static_cast<int>( page.x ) - 45 * STEP, static_cast<int>( page.y ) - 16 * STEP );
 
@@ -91,7 +136,7 @@ static std::optional<VECTOR2I> findRoom( const SCH_SCREEN& aScreen, const VECTOR
             BOX2I area( VECTOR2I( x, y ), aSize );
             area.Inflate( STEP / 2 );
 
-            if( isFree( aScreen, area, nullptr ) )
+            if( isFree( aDrawing, area, nullptr ) )
                 return VECTOR2I( x, y );
         }
     }
@@ -101,64 +146,97 @@ static std::optional<VECTOR2I> findRoom( const SCH_SCREEN& aScreen, const VECTOR
 
 
 /**
- * Which points of a sheet are on a net that a port is on, as the drawing says it: wires that touch, and the names a
- * sheet joins by.
+ * The nets of a sheet as its drawing says them: wires or buses that touch, and the names the sheet joins by, which are
+ * apart for a name of the sheet's own (a local or hierarchical label) and a name of the whole design (a global label or
+ * a power object).
  */
 class SHEET_NETS
 {
 public:
-    SHEET_NETS( const SCH_SCREEN& aScreen, const SCH_SHEET_PATH& aPath ) :
-            m_pieces( aScreen, false )
+    SHEET_NETS( const SCH_SCREEN& aScreen, const SCH_SHEET_PATH& aPath, bool aIsBus ) :
+            m_pieces( aScreen, aIsBus )
     {
-        std::map<wxString, int> pieceOfName;
-
-        auto named = [&]( const wxString& aName, int aPiece )
-        {
-            auto [found, isFirst] = pieceOfName.emplace( aName, aPiece );
-
-            if( !isFirst )
-                m_joined[find( aPiece )] = find( found->second );
-        };
-
-        std::vector<int> ports;
-
         for( const SCH_ITEM* item : m_pieces.Names() )
         {
             if( item->Type() == SCH_SHEET_PIN_T )
                 continue;
 
-            const int piece = m_pieces.PieceOf( item );
-            named( static_cast<const SCH_LABEL_BASE*>( item )->GetText(), piece );
+            const int             piece = m_pieces.PieceOf( item );
+            const SCH_LABEL_BASE* label = static_cast<const SCH_LABEL_BASE*>( item );
+            named( item->Type() == SCH_GLOBAL_LABEL_T, label->GetText(), piece );
 
             if( item->Type() != SCH_LABEL_T )
-                ports.push_back( piece );
+                m_ports.push_back( piece );
         }
+
+        if( aIsBus )
+            return;
 
         for( const SCH_ITEM* item : aScreen.Items().OfType( SCH_SYMBOL_T ) )
         {
             const SCH_SYMBOL* symbol = static_cast<const SCH_SYMBOL*>( item );
 
-            if( !symbol->IsPower() )
-                continue;
-
             for( const SCH_PIN* pin : symbol->GetPins( &aPath ) )
             {
+                if( !pin->IsGlobalPower() )
+                    continue;
+
                 if( const int piece = m_pieces.PieceAt( pin->GetPosition() ); piece >= 0 )
-                    named( symbol->GetField( FIELD_T::VALUE )->GetText(), piece );
+                {
+                    named( true,
+                           symbol->IsPower() ? symbol->GetField( FIELD_T::VALUE )->GetText() : pin->GetShownName(),
+                           piece );
+                }
             }
         }
-
-        for( int piece : ports )
-            m_ported.insert( find( piece ) );
     }
 
     bool IsPortedAt( const VECTOR2I& aPoint ) const
     {
         const int piece = m_pieces.PieceAt( aPoint );
-        return piece >= 0 && m_ported.count( find( piece ) );
+
+        return piece >= 0
+               && std::any_of( m_ports.begin(), m_ports.end(),
+                               [&]( int aPort )
+                               {
+                                   return find( aPort ) == find( piece );
+                               } );
+    }
+
+    /// True where the net at a point is the one the design's name \a aName names
+    bool IsOfGlobalNameAt( const VECTOR2I& aPoint, const wxString& aName ) const
+    {
+        const int piece = m_pieces.PieceAt( aPoint );
+        auto      found = m_pieceOfName.find( { true, aName } );
+
+        return piece >= 0 && found != m_pieceOfName.end() && find( found->second ) == find( piece );
+    }
+
+    /**
+     * True where the sheet has a local or hierarchical label of the name on a net that the design's name of it is not
+     * on: a net label of the name, which Altium joins to it, would join the two.
+     */
+    bool HasOtherNetOfName( const wxString& aName ) const
+    {
+        auto own = m_pieceOfName.find( { false, aName } );
+
+        if( own == m_pieceOfName.end() )
+            return false;
+
+        auto global = m_pieceOfName.find( { true, aName } );
+
+        return global == m_pieceOfName.end() || find( global->second ) != find( own->second );
     }
 
 private:
+    void named( bool aIsGlobal, const wxString& aName, int aPiece )
+    {
+        auto [found, isFirst] = m_pieceOfName.emplace( std::make_pair( aIsGlobal, aName ), aPiece );
+
+        if( !isFirst && find( aPiece ) != find( found->second ) )
+            m_joined[find( aPiece )] = find( found->second );
+    }
+
     int find( int aPiece ) const
     {
         for( auto found = m_joined.find( aPiece ); found != m_joined.end() && found->second != aPiece;
@@ -170,30 +248,26 @@ private:
         return aPiece;
     }
 
-    ALTIUM_SHEET_PIECES m_pieces;
-    std::map<int, int>  m_joined;
-    std::set<int>       m_ported;
+    ALTIUM_SHEET_PIECES                      m_pieces;
+    std::map<std::pair<bool, wxString>, int> m_pieceOfName;
+    std::map<int, int>                       m_joined;
+    std::vector<int>                         m_ports;
 };
 
 
-void ALTIUM_SHEET_LINKS::add( SCH_SCREEN* aScreen, SCH_ITEM* aItem )
+void ALTIUM_SHEET_LINKS::add( const SCH_SCREEN& aScreen, std::unique_ptr<SCH_ITEM> aItem )
 {
-    aScreen->Append( aItem );
-    m_items.emplace_back( aScreen, aItem );
+    m_added[&aScreen].push_back( m_items.emplace_back( std::move( aItem ) ).get() );
 }
 
 
-ALTIUM_SHEET_LINKS::~ALTIUM_SHEET_LINKS()
-{
-    for( const auto& [screen, item] : m_items )
-    {
-        screen->Remove( item );
-        delete item;
-    }
+ALTIUM_SHEET_LINKS::~ALTIUM_SHEET_LINKS() = default;
 
-    // the sheet deletes its pin
-    for( const auto& [sheet, pin] : m_pins )
-        sheet->RemovePin( static_cast<SCH_SHEET_PIN*>( pin ) );
+
+std::vector<SCH_ITEM*> ALTIUM_SHEET_LINKS::AddedTo( const SCH_SCREEN& aScreen ) const
+{
+    auto found = m_added.find( &aScreen );
+    return found == m_added.end() ? std::vector<SCH_ITEM*>() : found->second;
 }
 
 
@@ -214,7 +288,7 @@ ALTIUM_SHEET_LINKS::ALTIUM_SHEET_LINKS( const SCH_SHEET_LIST& aHierarchy )
     {
         const SCH_SHEET_PATH& path = aHierarchy[ii];
         const SCH_SCREEN*     screen = path.LastScreen();
-        const SHEET_NETS      nets( *screen, path );
+        const SHEET_NETS      nets( *screen, path, false );
 
         for( const SCH_ITEM* item : screen->Items().OfType( SCH_GLOBAL_LABEL_T ) )
             names[static_cast<const SCH_GLOBALLABEL*>( item )->GetText()].m_labels.insert( ii );
@@ -306,9 +380,7 @@ ALTIUM_SHEET_LINKS::ALTIUM_SHEET_LINKS( const SCH_SHEET_LIST& aHierarchy )
 
             while( path.size() > common )
             {
-                SCH_SHEET*  sheet = path.Last();
-                SCH_SCREEN* child = path.LastScreen();
-                ports.emplace( child, text );
+                SCH_SHEET* sheet = path.Last();
                 path.pop_back();
                 entries.emplace( sheet, text );
             }
@@ -322,20 +394,6 @@ ALTIUM_SHEET_LINKS::ALTIUM_SHEET_LINKS( const SCH_SHEET_LIST& aHierarchy )
         }
     }
 
-    const auto line = [&]( SCH_SCREEN* aScreen, const VECTOR2I& aStart, const VECTOR2I& aEnd, bool aIsBus )
-    {
-        SCH_LINE* wire = new SCH_LINE( aStart, aIsBus ? LAYER_BUS : LAYER_WIRE );
-        wire->SetEndPoint( aEnd );
-        add( aScreen, wire );
-    };
-
-    const auto label = [&]( SCH_SCREEN* aScreen, const VECTOR2I& aAt, const wxString& aText )
-    {
-        SCH_LABEL* netLabel = new SCH_LABEL( aAt, aText );
-        netLabel->SetSpinStyle( SPIN_STYLE::RIGHT );
-        add( aScreen, netLabel );
-    };
-
     // the screen each sheet symbol is drawn on
     std::map<SCH_SHEET*, SCH_SCREEN*> drawnOn;
     std::map<SCH_SCREEN*, size_t>     pathOf;
@@ -348,6 +406,64 @@ ALTIUM_SHEET_LINKS::ALTIUM_SHEET_LINKS( const SCH_SHEET_LIST& aHierarchy )
         for( SCH_ITEM* item : screen->Items().OfType( SCH_SHEET_T ) )
             drawnOn[static_cast<SCH_SHEET*>( item )] = screen;
     }
+
+    const auto drawing = [&]( const SCH_SCREEN* aScreen )
+    {
+        return ALTIUM_DRAWING( *aScreen, AddedTo( *aScreen ) );
+    };
+
+    const auto line = [&]( SCH_SCREEN* aScreen, const VECTOR2I& aStart, const VECTOR2I& aEnd, bool aIsBus )
+    {
+        auto wire = std::make_unique<SCH_LINE>( aStart, aIsBus ? LAYER_BUS : LAYER_WIRE );
+        wire->SetEndPoint( aEnd );
+        wire->SetParent( aScreen );
+        add( *aScreen, std::move( wire ) );
+    };
+
+    const auto label = [&]( SCH_SCREEN* aScreen, const VECTOR2I& aAt, const wxString& aText )
+    {
+        auto netLabel = std::make_unique<SCH_LABEL>( aAt, aText );
+        netLabel->SetSpinStyle( SPIN_STYLE::RIGHT );
+        netLabel->SetParent( aScreen );
+        add( *aScreen, std::move( netLabel ) );
+    };
+
+    // A stub's net label joins in Altium whatever net label of its name the sheet has: a sheet that has one on another
+    // net gets no stub
+    std::map<std::pair<const SCH_SCREEN*, wxString>, bool> refused;
+
+    const auto isRefused = [&]( SCH_SCREEN* aScreen, const wxString& aText )
+    {
+        auto [found, isFirst] = refused.emplace( std::make_pair( aScreen, aText ), false );
+
+        if( isFirst )
+        {
+            const SHEET_NETS nets( *aScreen, aHierarchy[pathOf.at( aScreen )], SCH_CONNECTION::IsBusLabel( aText ) );
+
+            if( nets.HasOtherNetOfName( aText ) )
+            {
+                found->second = true;
+                m_notKept.push_back( wxString::Format( wxS( "global net %s (not joined on the sheet %s, which has a "
+                                                            "label of that name on another net)" ),
+                                                       UnescapeString( aText ), aScreen->GetFileName() ) );
+            }
+        }
+
+        return found->second;
+    };
+
+    // true where the entry a sheet symbol has is wired to the net of the name
+    const auto isWired = [&]( SCH_SCREEN* aScreen, const SCH_SHEET& aSheet, const wxString& aText )
+    {
+        const SHEET_NETS nets( *aScreen, aHierarchy[pathOf.at( aScreen )], SCH_CONNECTION::IsBusLabel( aText ) );
+
+        return std::any_of( aSheet.GetPins().begin(), aSheet.GetPins().end(),
+                            [&]( const SCH_SHEET_PIN* aPin )
+                            {
+                                return aPin->GetText() == aText && nets.IsOfGlobalNameAt( aPin->GetPosition(), aText );
+                            } );
+    };
+
 
     // in an order that is the design's, not that of addresses in memory
     const auto ordered = [&]( const auto& aSet, const auto& aKey )
@@ -376,13 +492,26 @@ ALTIUM_SHEET_LINKS::ALTIUM_SHEET_LINKS( const SCH_SHEET_LIST& aHierarchy )
     {
         SCH_SCREEN* screen = drawnOn.at( sheet );
 
+        SCH_SCREEN* child = sheet->GetScreen();
+
         if( sheet->HasPin( text ) )
         {
-            m_notKept.push_back( wxString::Format( wxS( "global net %s (the sheet %s has an entry of that name "
-                                                        "already)" ),
-                                                   UnescapeString( text ), sheet->GetName() ) );
+            if( isWired( screen, *sheet, text ) )
+            {
+                ports.emplace( child, text );
+            }
+            else
+            {
+                m_notKept.push_back( wxString::Format( wxS( "global net %s (the sheet %s has an entry of that name on "
+                                                            "another net)" ),
+                                                       UnescapeString( text ), sheet->GetName() ) );
+            }
+
             continue;
         }
+
+        if( isRefused( screen, text ) || isRefused( child, text ) )
+            continue;
 
         const bool isBus = SCH_CONNECTION::IsBusLabel( text );
         const int  length = lengthOf( UnescapeString( text ) );
@@ -396,10 +525,12 @@ ALTIUM_SHEET_LINKS::ALTIUM_SHEET_LINKS( const SCH_SHEET_LIST& aHierarchy )
 
             for( int down = STEP; !isPlaced && down <= sheet->GetSize().y - STEP; down += STEP )
             {
-                const VECTOR2I at( x, sheet->GetPosition().y + down );
-                const VECTOR2I end( x + way * length, at.y );
+                const VECTOR2I                    at( x, sheet->GetPosition().y + down );
+                const VECTOR2I                    end( x + way * length, at.y );
+                const ALTIUM_DRAWING              sheetDrawing = drawing( screen );
+                const std::vector<SCH_SHEET_PIN*> pins = sheetDrawing.PinsOf( *sheet );
 
-                if( std::any_of( sheet->GetPins().begin(), sheet->GetPins().end(),
+                if( std::any_of( pins.begin(), pins.end(),
                                  [&]( const SCH_SHEET_PIN* aPin )
                                  {
                                      return aPin->GetSide() == side && std::abs( aPin->GetPosition().y - at.y ) < STEP;
@@ -408,21 +539,22 @@ ALTIUM_SHEET_LINKS::ALTIUM_SHEET_LINKS( const SCH_SHEET_LIST& aHierarchy )
                     continue;
                 }
 
-                // the wire and the label above it, clear of the symbol's own edge
+                // the wire and the label above it, clear of the symbol's own edge; the wire's ends and all between
+                // them are looked at exactly, as Altium joins an end to what it lies on
                 BOX2I area( VECTOR2I( std::min( at.x, end.x ), at.y - STEP * 8 / 10 ), VECTOR2I( length, STEP ) );
                 area.Inflate( -schIUScale.MilsToIU( 10 ) );
 
-                if( !isFree( *screen, area, sheet ) )
+                if( !isFree( sheetDrawing, area, sheet ) || isTouched( sheetDrawing, at, end, sheet ) )
                     continue;
 
-                SCH_SHEET_PIN* pin = new SCH_SHEET_PIN( sheet, at, text );
+                auto pin = std::make_unique<SCH_SHEET_PIN>( sheet, at, text );
                 pin->SetSide( side );
                 pin->SetPosition( at );
-                sheet->AddPin( pin );
-                m_pins.emplace_back( sheet, pin );
+                add( *screen, std::move( pin ) );
 
                 line( screen, at, end, isBus );
                 label( screen, isLeft ? end : at + VECTOR2I( STEP, 0 ), text );
+                ports.emplace( child, text );
                 isPlaced = true;
             }
 
@@ -449,11 +581,11 @@ ALTIUM_SHEET_LINKS::ALTIUM_SHEET_LINKS( const SCH_SHEET_LIST& aHierarchy )
                 isThere = isThere || static_cast<const SCH_LABEL_BASE*>( item )->GetText() == text;
         }
 
-        if( isThere )
+        if( isThere || isRefused( screen, text ) )
             continue;
 
         const int                     length = lengthOf( UnescapeString( text ) );
-        const std::optional<VECTOR2I> room = findRoom( *screen, VECTOR2I( 2 * length, STEP ) );
+        const std::optional<VECTOR2I> room = findRoom( drawing( screen ), VECTOR2I( 2 * length, STEP ) );
 
         if( !room )
         {
@@ -468,9 +600,10 @@ ALTIUM_SHEET_LINKS::ALTIUM_SHEET_LINKS( const SCH_SHEET_LIST& aHierarchy )
         line( screen, start, end, SCH_CONNECTION::IsBusLabel( text ) );
         label( screen, start, text );
 
-        SCH_HIERLABEL* port = new SCH_HIERLABEL( end, text );
+        auto port = std::make_unique<SCH_HIERLABEL>( end, text );
         port->SetSpinStyle( SPIN_STYLE::RIGHT );
-        add( screen, port );
+        port->SetParent( screen );
+        add( *screen, std::move( port ) );
     }
 
     for( const auto& [text, symbol] : rootPower )
@@ -478,7 +611,10 @@ ALTIUM_SHEET_LINKS::ALTIUM_SHEET_LINKS( const SCH_SHEET_LIST& aHierarchy )
         SCH_SCREEN* root = aHierarchy[0].LastScreen();
         const int   length = lengthOf( UnescapeString( text ) );
 
-        const std::optional<VECTOR2I> room = findRoom( *root, VECTOR2I( 2 * length, 4 * STEP ) );
+        const std::optional<VECTOR2I> room = findRoom( drawing( root ), VECTOR2I( 2 * length, 4 * STEP ) );
+
+        if( isRefused( root, text ) )
+            continue;
 
         if( !room || !symbol )
         {
@@ -494,8 +630,9 @@ ALTIUM_SHEET_LINKS::ALTIUM_SHEET_LINKS( const SCH_SHEET_LIST& aHierarchy )
         line( root, start, end, false );
         label( root, start, text );
 
-        SCH_SYMBOL* copy = new SCH_SYMBOL( *symbol );
+        auto copy = std::make_unique<SCH_SYMBOL>( *symbol );
+        copy->SetParent( root );
         copy->SetPosition( end );
-        add( root, copy );
+        add( *root, std::move( copy ) );
     }
 }
