@@ -389,6 +389,10 @@ bool PCB_DIMENSION_BASE::Deserialize( const google::protobuf::Any& aContainer )
 
     EDA_TEXT::Deserialize( dimension.text(), pcbIUScale );
 
+    // The angle read above is the board's; a footprint's dimension holds its own in the footprint's frame
+    if( dimension.text().has_attributes() )
+        SetTextAngle( EDA_TEXT::GetTextAngle() );
+
     SetOverrideTextEnabled( dimension.override_text_enabled() );
     SetOverrideText( wxString::FromUTF8( dimension.override_text() ) );
     SetPrefix( wxString::FromUTF8( dimension.prefix() ) );
