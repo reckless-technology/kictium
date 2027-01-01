@@ -1514,10 +1514,15 @@ message ExtrudedBody
 
   // Absent means use the material's default color
   optional kiapi.common.types.Color color = 5;
+
+  // The body's own outline, in the same coordinates as the footprint's other items in this message. Absent or empty:
+  // no outline of its own, and outline_layer says what is extruded. A body's outline has no holes: any given are
+  // dropped
+  kiapi.common.types.PolySet outline = 6;
 }
 
 // A free 3D body. Currently only used as a footprint child (to support the extruded 3D body
-// feature) but may be extended in the future
+// feature) but may be extended in the future. A footprint with several bodies has one Body3D item for each
 // Since: 11.0
 message Body3D
 {
