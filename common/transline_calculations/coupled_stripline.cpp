@@ -167,9 +167,11 @@ bool COUPLED_STRIPLINE::Synthesize( const SYNTHESIZE_OPTS aOpts )
 
     if( aOpts == SYNTHESIZE_OPTS::FIX_WIDTH || aOpts == SYNTHESIZE_OPTS::FIX_SPACING )
     {
-        const TCP unknown = aOpts == SYNTHESIZE_OPTS::FIX_WIDTH ? TCP::PHYS_S : TCP::PHYS_WIDTH;
+        const TCP    unknown = aOpts == SYNTHESIZE_OPTS::FIX_WIDTH ? TCP::PHYS_S : TCP::PHYS_WIDTH;
+        const double target = GetParameter( TCP::Z0_O );
 
-        if( MinimiseZ0Error1D( unknown, TCP::Z0_O, false ) )
+        if( MinimiseZ0Error1D( unknown, TCP::Z0_O, false )
+            || isUsableStall( GetParameter( unknown ), GetParameter( TCP::Z0_O ), target ) )
             return true;
 
         // When no value reaches the target, such as a track too wide for it at any gap, the solver stops wherever it

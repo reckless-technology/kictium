@@ -493,4 +493,60 @@ BOOST_AUTO_TEST_CASE( MicrostripNearlyConvergedWidthIsKept )
     BOOST_CHECK_CLOSE( calc.GetParameter( TCP::Z0 ), 70.0, 0.01 );
 }
 
+// For this pair the optimiser stops 11 milliohm from 12.5 ohm, short of its own limit: the width is good
+BOOST_AUTO_TEST_CASE( CoupledStriplineNearlyConvergedWidthIsKept )
+{
+    COUPLED_STRIPLINE calc;
+    calc.SetParameter( TCP::EPSILONR, 10 );
+    calc.SetParameter( TCP::TAND, 0.02 );
+    calc.SetParameter( TCP::MURC, 1.0 );
+    calc.SetParameter( TCP::SIGMA, 5.8e7 );
+    calc.SetParameter( TCP::H, 0.1 * TC::UNIT_MM );
+    calc.SetParameter( TCP::STRIPLINE_A, 0.45 * 0.1 * TC::UNIT_MM );
+    calc.SetParameter( TCP::T, 35.0 * TC::UNIT_MICRON );
+    calc.SetParameter( TCP::PHYS_WIDTH, 0.025 * TC::UNIT_MM );
+    calc.SetParameter( TCP::PHYS_S, 0.025 * TC::UNIT_MM );
+    calc.SetParameter( TCP::Z0_E, 15.0 );
+    calc.SetParameter( TCP::Z0_O, 12.5 );
+    calc.SetParameter( TCP::PHYS_LEN, 0.1 );
+    calc.SetParameter( TCP::FREQUENCY, 1.0e9 );
+    calc.SetParameter( TCP::ANG_L, 1.0 );
+
+    BOOST_CHECK( calc.Synthesize( SYNTHESIZE_OPTS::FIX_SPACING ) );
+
+    const auto& [width, status] = calc.GetSynthesisResults().at( TCP::PHYS_WIDTH );
+
+    BOOST_REQUIRE( status == TRANSLINE_STATUS::OK );
+
+    calc.SetParameter( TCP::PHYS_WIDTH, width );
+    calc.Analyse();
+
+    BOOST_CHECK_CLOSE( calc.GetParameter( TCP::Z0_O ), 12.5, 0.1 );
+}
+
+
+// Here the optimiser reaches 115 ohm only by shrinking the tracks to 0.4 nm: that is no width
+BOOST_AUTO_TEST_CASE( CoupledStriplineWidthOfNothingIsNoResult )
+{
+    COUPLED_STRIPLINE calc;
+    calc.SetParameter( TCP::EPSILONR, 4.3 );
+    calc.SetParameter( TCP::TAND, 0.02 );
+    calc.SetParameter( TCP::MURC, 1.0 );
+    calc.SetParameter( TCP::SIGMA, 5.8e7 );
+    calc.SetParameter( TCP::H, 0.8 * TC::UNIT_MM );
+    calc.SetParameter( TCP::STRIPLINE_A, 0.45 * 0.8 * TC::UNIT_MM );
+    calc.SetParameter( TCP::T, 35.0 * TC::UNIT_MICRON );
+    calc.SetParameter( TCP::PHYS_WIDTH, 0.2 * TC::UNIT_MM );
+    calc.SetParameter( TCP::PHYS_S, 0.2 * TC::UNIT_MM );
+    calc.SetParameter( TCP::Z0_E, 138.0 );
+    calc.SetParameter( TCP::Z0_O, 115.0 );
+    calc.SetParameter( TCP::PHYS_LEN, 0.1 );
+    calc.SetParameter( TCP::FREQUENCY, 1.0e9 );
+    calc.SetParameter( TCP::ANG_L, 1.0 );
+
+    BOOST_CHECK( !calc.Synthesize( SYNTHESIZE_OPTS::FIX_SPACING ) );
+    BOOST_CHECK( calc.GetSynthesisResults().at( TCP::PHYS_WIDTH ).second != TRANSLINE_STATUS::OK );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
