@@ -33,6 +33,7 @@
 
 #include <wx_filename.h>
 #include <wx/clipbrd.h>
+#include <wx/crt.h>
 #include <wx/buffer.h>
 #include <wx/filedlg.h>
 #include <wx/filefn.h>
