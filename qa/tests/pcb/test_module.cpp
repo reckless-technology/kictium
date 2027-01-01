@@ -83,5 +83,5 @@ int main( int argc, char* argv[] )
     // but without it, Valgrind notices a lot of leaks from WX
     wxUninitialize();
 
-    return ret;
+    return KI_TEST::ReportDisplaySkips( ret );
 }

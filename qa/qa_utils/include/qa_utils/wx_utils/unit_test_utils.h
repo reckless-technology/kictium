@@ -519,13 +519,27 @@ std::vector<uint8_t> LoadBinaryData( const std::string& aFilePath, std::optional
 std::string LoadStringData( const wxString& aPath );
 
 /**
- * Some tests on some platforms require a display connection to run.
- * This function checks if a display is available on those platforms
- * (GTK).
+ * Whether there is a display to make windows and widgets on.  On GTK the one the environment names is opened, if none
+ * is open yet, and kept until the program ends.  Other platforms always answer true.
  *
- * On platforms where this doesn't matter, this always returns true.
+ * A test case which asks and is told false counts as skipped (see ReportDisplaySkips()).
  */
 bool CanDoDisplayTests();
+
+/**
+ * CanDoDisplayTests() as the precondition of a test case or suite:
+ * *boost::unit_test::precondition( KI_TEST::HasDisplay )
+ */
+boost::test_tools::assertion_result HasDisplay( boost::unit_test::test_unit_id aUnit );
+
+/**
+ * A test program's last word, from its main(): say how many test cases were skipped for want of a display, and where
+ * the CI environment variable is set fail the run over them.
+ *
+ * @param aResult what the tests themselves came to
+ * @return the program's exit code
+ */
+int ReportDisplaySkips( int aResult );
 
 /**
  * The module's application object is a wxAppConsole, and wxMSW casts it to wxApp when it creates a top-level window
@@ -561,9 +575,8 @@ struct WINDOW_APP_FIXTURE
 };
 
 /**
- * Opens the display for the duration of a test that makes widgets such as menus, in programs that start wxWidgets with
- * no application object (so GTK is not initialized), and closes it again so the other tests that need a display
- * still find none and skip themselves.
+ * For a test that makes widgets such as menus, in a program that starts wxWidgets with no application object: asks
+ * CanDoDisplayTests() when made.
  *
  * IsAvailable() is false when there is no display connection to make widgets on, and the test may skip.
  */
@@ -571,19 +584,11 @@ class DISPLAY_FOR_WIDGETS
 {
 public:
     DISPLAY_FOR_WIDGETS();
-    ~DISPLAY_FOR_WIDGETS();
-
-    DISPLAY_FOR_WIDGETS( const DISPLAY_FOR_WIDGETS& ) = delete;
-    DISPLAY_FOR_WIDGETS& operator=( const DISPLAY_FOR_WIDGETS& ) = delete;
 
     bool IsAvailable() const { return m_isAvailable; }
 
 private:
     bool m_isAvailable = false;
-
-#ifdef __WXGTK__
-    bool m_isOpenedHere = false; ///< only GTK opens a display, and only GTK closes it
-#endif
 };
 
 } // namespace KI_TEST

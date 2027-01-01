@@ -143,13 +143,6 @@ struct IN_PLACE_FIXTURE
 };
 
 
-/// A window can be made: not under GTK, which the test program starts wx without (it skips there)
-bool canRunDisplayTests( boost::unit_test::test_unit_id )
-{
-    return KI_TEST::CanDoDisplayTests();
-}
-
-
 /// The least frame whose update-UI handler can be asked: it has no canvas and is never shown
 class IN_PLACE_TEST_FRAME : public EDA_BASE_FRAME
 {
@@ -313,7 +306,7 @@ BOOST_AUTO_TEST_CASE( KiCadsOwnConditionalMenusStillHide )
 // right-click menu disabled in place disabled. It needs a frame, so it runs on macOS and Windows only (it skips under
 // GTK, which the test program starts without a display); the rule it asks is tested above on every platform.
 BOOST_FIXTURE_TEST_CASE( TheFramesUpdateUiLeavesAnInPlaceEntryDisabled, KI_TEST::WINDOW_APP_FIXTURE,
-                         *boost::unit_test::precondition( canRunDisplayTests ) )
+                         *boost::unit_test::precondition( KI_TEST::HasDisplay ) )
 {
     IN_PLACE_TEST_FRAME* frame = new IN_PLACE_TEST_FRAME();
 

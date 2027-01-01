@@ -42,13 +42,6 @@
 
 namespace
 {
-/// A window can be made: not under GTK, which the test program starts wx without (it skips there)
-bool canRunDisplayTests( boost::unit_test::test_unit_id )
-{
-    return KI_TEST::CanDoDisplayTests();
-}
-
-
 /// A frame with no canvas, with or without key sequences: one menu, File, whose one entry is on Z
 class KEY_SEQUENCE_TEST_FRAME : public EDA_BASE_FRAME
 {
@@ -119,7 +112,7 @@ ROOT_OUTCOME runRoot( bool aHasKeySequences, const TOOL_ACTION& aRoot )
 
 
 BOOST_FIXTURE_TEST_SUITE( KeySequenceRoots, KI_TEST::WINDOW_APP_FIXTURE,
-                          *boost::unit_test::precondition( canRunDisplayTests ) )
+                          *boost::unit_test::precondition( KI_TEST::HasDisplay ) )
 
 
 BOOST_AUTO_TEST_CASE( AFrameWithKeySequencesStartsOneOnItsRoot )

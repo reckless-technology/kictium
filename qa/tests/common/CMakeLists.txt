@@ -429,11 +429,6 @@ add_test( NAME reckless_icon_set_is_current
 
 setup_qa_env( qa_common )
 
-# Alone in its process: it opens a display and keeps it, which the rest of qa_common must not see
-add_test( NAME qa_common_dialog_paths
-          COMMAND qa_common --run_test=DialogConfigurePaths --log_level=message --log_sink=stderr )
-setup_qa_env( qa_common_dialog_paths )
-
 
 kicad_add_shaders( TARGET qa_common SHADERS
     rhi_compute/checkerboard.comp

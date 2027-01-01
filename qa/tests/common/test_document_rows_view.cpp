@@ -82,13 +82,6 @@ DOCUMENT_PROPERTIES testRows( bool* aSwitch, int* aChoice )
 }
 
 
-/// A window can be made: not under GTK, which the test program starts wx without (it skips there)
-bool canRunDisplayTests( boost::unit_test::test_unit_id )
-{
-    return KI_TEST::CanDoDisplayTests();
-}
-
-
 /// The least frame for the view: it has no canvas and is never shown
 class ROWS_VIEW_TEST_FRAME : public EDA_BASE_FRAME
 {
@@ -216,7 +209,7 @@ BOOST_AUTO_TEST_CASE( EveryPartOfARowsShapeCounts )
 
 
 BOOST_FIXTURE_TEST_CASE( AFullWidthRowGetsItsControlAndKeepsItOnAnUpdate, ROWS_VIEW_FIXTURE,
-                         *boost::unit_test::precondition( canRunDisplayTests ) )
+                         *boost::unit_test::precondition( KI_TEST::HasDisplay ) )
 {
     BOOST_CHECK( !m_view->IsShown() );
 
@@ -243,7 +236,7 @@ BOOST_FIXTURE_TEST_CASE( AFullWidthRowGetsItsControlAndKeepsItOnAnUpdate, ROWS_V
 
 
 BOOST_FIXTURE_TEST_CASE( LeavingForgetsTheRowsAndTheirControls, ROWS_VIEW_FIXTURE,
-                         *boost::unit_test::precondition( canRunDisplayTests ) )
+                         *boost::unit_test::precondition( KI_TEST::HasDisplay ) )
 {
     m_view->Build( testRows( &m_switch, &m_choice ) );
 

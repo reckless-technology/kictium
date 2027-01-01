@@ -24,6 +24,7 @@
 #include <mock_pgm_base.h>
 #include <qa_utils/wx_utils/wx_assert.h>
 #include <qa_utils/file_utils.h>
+#include <qa_utils/wx_utils/unit_test_utils.h>
 #include <settings/settings_manager.h>
 #include <settings/kicad_settings.h>
 
@@ -78,5 +79,5 @@ int main( int argc, char* argv[] )
     // but without it, Valgrind notices a lot of leaks from WX
     wxUninitialize();
 
-    return ret;
+    return KI_TEST::ReportDisplaySkips( ret );
 }

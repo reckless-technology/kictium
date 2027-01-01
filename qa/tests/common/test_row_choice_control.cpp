@@ -45,11 +45,6 @@ COLOR4D hex( const char* aHex )
 }
 
 
-/// A window can be made: not under GTK, which the test program starts wx without (it skips there)
-bool canRunDisplayTests( boost::unit_test::test_unit_id )
-{
-    return KI_TEST::CanDoDisplayTests();
-}
 } // namespace
 
 
@@ -142,7 +137,7 @@ BOOST_AUTO_TEST_CASE( ShortFormsShowInEverySegmentOnceOneFullNameDoesNotFitItsOw
 
 
 BOOST_FIXTURE_TEST_CASE( ArrowsAndClicksChangeTheSegmentAndItsName, KI_TEST::WINDOW_APP_FIXTURE,
-                         *boost::unit_test::precondition( canRunDisplayTests ) )
+                         *boost::unit_test::precondition( KI_TEST::HasDisplay ) )
 {
     // Never shown: the control is made, sized and sent its events
     wxFrame* frame = new wxFrame( nullptr, wxID_ANY, wxS( "RowChoiceControl" ) );
@@ -228,7 +223,7 @@ BOOST_FIXTURE_TEST_CASE( ArrowsAndClicksChangeTheSegmentAndItsName, KI_TEST::WIN
 
 
 BOOST_FIXTURE_TEST_CASE( ANarrowRowShowsTheShortFormsAndAWideOneTheNames, KI_TEST::WINDOW_APP_FIXTURE,
-                         *boost::unit_test::precondition( canRunDisplayTests ) )
+                         *boost::unit_test::precondition( KI_TEST::HasDisplay ) )
 {
     wxFrame* frame = new wxFrame( nullptr, wxID_ANY, wxS( "RowChoiceControl" ) );
 
