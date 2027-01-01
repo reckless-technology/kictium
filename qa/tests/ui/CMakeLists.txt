@@ -215,6 +215,7 @@ kicad_add_ui_test( ui_sch_edits_justify_then_turn case_sch_edits.py --scenario j
 kicad_add_ui_test( ui_sch_edits_symbol_turn case_sch_edits.py --scenario symbol_turn )
 kicad_add_ui_test( ui_sch_edits_symbol_turn_clockwise case_sch_edits.py --scenario symbol_turn_clockwise )
 kicad_add_ui_test( ui_sch_edits_symbol_mirror case_sch_edits.py --scenario symbol_mirror )
+kicad_add_ui_test( ui_sch_edits_save_all_from_schematic_copy case_sch_edits.py --scenario save_all_from_schematic_copy )
 kicad_add_ui_test( ui_board_edits_append_locked case_board_edits.py --scenario append_locked )
 kicad_add_ui_test( ui_board_edits_paste_then_delete_pcb case_board_edits.py --scenario paste_then_delete_pcb )
 kicad_add_ui_test( ui_board_edits_paste_then_delete_sch case_board_edits.py --scenario paste_then_delete_sch )

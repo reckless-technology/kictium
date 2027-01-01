@@ -806,10 +806,7 @@ void SYMBOL_EDIT_FRAME::setupUIConditions()
     };
 
     // clang-format off
-    // The menu tree always has Save All; a symbol opened from the schematic has no libraries to save (the stock menu
-    // left the entry out)
-    mgr->SetConditions( ACTIONS::saveAll,
-                        ENABLE( !SELECTION_CONDITION( isSymbolFromSchematicCond ) ) );
+    mgr->SetConditions( ACTIONS::saveAll,                       ENABLE( SELECTION_CONDITIONS::ShowAlways ) );
     mgr->SetConditions( ACTIONS::save,                          ENABLE( SELECTION_CONDITIONS::ShowAlways ) );
     mgr->SetConditions( SCH_ACTIONS::saveLibraryAs,             ENABLE( libSelectedCondition ) );
     mgr->SetConditions( ACTIONS::exportForOlderVersion,         ENABLE( libSelectedCondition ) );
