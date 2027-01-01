@@ -176,6 +176,25 @@ void SCH_CONNECTION::configureFromLabel( const wxString& aLabel, std::set<wxStri
             member->SetGraph( m_graph );
             m_members.push_back( std::move( member ) );
         }
+
+        // Each member is the prefix, its number and any suffix, from the lowest number to the highest
+        const auto number = [&]( const wxString& aMember )
+        {
+            size_t end = m_vector_prefix.length();
+
+            while( end < aMember.length() && wxIsdigit( aMember[end] ) )
+                ++end;
+
+            long value = 0;
+            aMember.Mid( m_vector_prefix.length(), end - m_vector_prefix.length() ).ToLong( &value );
+            return value;
+        };
+
+        if( !members.empty() )
+        {
+            m_vector_start = number( members.front() );
+            m_vector_end = number( members.back() );
+        }
     }
     else if( NET_SETTINGS::ParseBusGroup( unescaped, &prefix, &members ) )
     {

@@ -24,6 +24,7 @@
 #include <common.h>
 #include <inspectable_impl.h>
 #include <set>
+#include <unordered_set>
 #include <tuple>
 #include <variant>
 #include <bus_alias.h>
@@ -1568,6 +1569,105 @@ std::vector<SCH_MARKER*> SCHEMATIC::ResolveERCExclusions()
     settings.m_ErcExclusions.clear();
 
     return newMarkers;
+}
+
+
+std::vector<BUS_LABEL_CONFLICT> SCHEMATIC::GetBusesNeedingMigration()
+{
+    std::vector<BUS_LABEL_CONFLICT> conflicts;
+
+    auto addIfNamesDiffer = [&]( const SCH_SHEET_PATH& aSheet, std::vector<SCH_LABEL_BASE*> aLabels )
+    {
+        const auto name = [&]( const SCH_LABEL_BASE* aLabel )
+        {
+            return aLabel->GetShownText( &aSheet, FOR_NETNAME );
+        };
+
+        if( std::ranges::all_of( aLabels,
+                                 [&]( const SCH_LABEL_BASE* aLabel )
+                                 {
+                                     return name( aLabel ) == name( aLabels.front() );
+                                 } ) )
+        {
+            return;
+        }
+
+        std::ranges::sort( aLabels,
+                           []( const SCH_LABEL_BASE* a, const SCH_LABEL_BASE* b )
+                           {
+                               return std::make_tuple( a->GetPosition().y, a->GetPosition().x, a->m_Uuid )
+                                      < std::make_tuple( b->GetPosition().y, b->GetPosition().x, b->m_Uuid );
+                           } );
+        conflicts.push_back( { aSheet, std::move( aLabels ) } );
+    };
+
+    // The engine does not fill the old graph's subgraphs, so they answer only when it is off
+    if( !ADVANCED_CFG::GetCfg().m_ConnectivityEngine )
+    {
+        for( const CONNECTION_SUBGRAPH* subgraph : ConnectionGraph()->GetBusesNeedingMigration() )
+        {
+            std::vector<SCH_LABEL_BASE*> labels;
+
+            for( SCH_ITEM* item : subgraph->GetVectorBusLabels() )
+                labels.push_back( static_cast<SCH_LABEL_BASE*>( item ) );
+
+            addIfNamesDiffer( subgraph->GetSheet(), std::move( labels ) );
+        }
+
+        return conflicts;
+    }
+
+    // A screen changed since the last rebuild answers nothing, and the editor asks after its load cleanup
+    RebuildConnectivity();
+
+    for( const SCH_SHEET_PATH& sheet : Hierarchy() )
+    {
+        const auto isVectorBusLabel = [&]( const SCH_ITEM* aItem )
+        {
+            if( aItem->Type() != SCH_LABEL_T && aItem->Type() != SCH_GLOBAL_LABEL_T
+                && aItem->Type() != SCH_HIER_LABEL_T )
+            {
+                return false;
+            }
+
+            const auto* label = static_cast<const SCH_LABEL_BASE*>( aItem );
+            return NET_SETTINGS::ParseBusVector( label->GetShownText( &sheet, FOR_NETNAME ), nullptr, nullptr );
+        };
+
+        std::unordered_set<SCH_ITEM*> seen;
+
+        for( SCH_ITEM* seed : sheet.LastScreen()->Items() )
+        {
+            if( !isVectorBusLabel( seed ) || !seen.insert( seed ).second )
+                continue;
+
+            // Walk everything wired to this label on this sheet
+            std::vector<SCH_LABEL_BASE*> labels;
+            std::vector<SCH_ITEM*>       pending{ seed };
+
+            while( !pending.empty() )
+            {
+                SCH_ITEM* item = pending.back();
+                pending.pop_back();
+
+                if( isVectorBusLabel( item ) )
+                    labels.push_back( static_cast<SCH_LABEL_BASE*>( item ) );
+
+                if( const auto connection = Connectivity().Connection( item->m_Uuid, sheet.PathRef() ) )
+                {
+                    for( SCH_ITEM* neighbor : connection->ConnectedItems() )
+                    {
+                        if( seen.insert( neighbor ).second )
+                            pending.push_back( neighbor );
+                    }
+                }
+            }
+
+            addIfNamesDiffer( sheet, std::move( labels ) );
+        }
+    }
+
+    return conflicts;
 }
 
 

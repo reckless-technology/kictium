@@ -802,17 +802,18 @@ bool SCH_EDIT_FRAME::OpenProjectFiles( const std::vector<wxString>& aFileSet, in
         dummy.Push( _( "Schematic Cleanup" ), SKIP_UNDO | SKIP_SET_DIRTY | SKIP_CONNECTIVITY | DELETE_REMOVED_ITEMS );
 
         // Migrate conflicting bus definitions, but only for files old enough to store them.
-        // The connection graph must be rebuilt first so GetBusesNeedingMigration() can see the
-        // conflicting subgraphs; the earlier Reset() clears them.
+        // Connectivity must be rebuilt first so that GetBusesNeedingMigration() can see the
+        // conflicting buses.
         SCH_SCREEN* schRootScreen = Schematic().RootScreen();
         int         schFileVersion = schRootScreen ? schRootScreen->GetFileFormatVersionAtLoad() : 0;
 
-        if( DIALOG_MIGRATE_BUSES::ShouldPrompt( schFileVersion,
-                                                Schematic().ConnectionGraph()->GetBusesNeedingMigration().size() ) )
+        // Only an old file is searched, which costs a rebuild of the connections
+        if( DIALOG_MIGRATE_BUSES::ShouldPrompt( schFileVersion, 1 )
+            && DIALOG_MIGRATE_BUSES::ShouldPrompt( schFileVersion, Schematic().GetBusesNeedingMigration().size() ) )
         {
             progressReporter.Hide();
 
-            // The rebuild below frees the subgraphs the dialog caches, and a progress update can
+            // The dialog holds the labels, which the rebuild below may delete, and a progress update can
             // dispatch queued UI events into its still-bound handlers, so destroy the dialog first.
             {
                 DIALOG_MIGRATE_BUSES dlg( this );
