@@ -19,6 +19,7 @@
 #define LIBRARY_EDITOR_CONTROL_H
 
 #include <tool/tool_interactive.h>
+#include <wx/valtext.h>
 #include <project.h>
 
 
@@ -43,7 +44,8 @@ public:
     int LibraryTreeSearch( const TOOL_EVENT& aEvent );
 
     bool RenameLibrary( const wxString& aTitle, const wxString& aName,
-                        std::function<bool( const wxString& aNewName )> aValidator );
+                        std::function<bool( const wxString& aNewName )> aValidator,
+                        const wxTextValidator*                          aCharValidator = nullptr );
 
 private:
     void changeSelectedPinStatus( const bool aPin );
