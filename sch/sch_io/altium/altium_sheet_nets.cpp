@@ -840,17 +840,6 @@ private:
 } // namespace
 
 
-/// True where two segments, each along an axis, share a point
-static bool isTouching( const VECTOR2I& aStart, const VECTOR2I& aEnd, const VECTOR2I& aOtherStart,
-                        const VECTOR2I& aOtherEnd )
-{
-    return std::max( std::min( aStart.x, aEnd.x ), std::min( aOtherStart.x, aOtherEnd.x ) )
-                   <= std::min( std::max( aStart.x, aEnd.x ), std::max( aOtherStart.x, aOtherEnd.x ) )
-           && std::max( std::min( aStart.y, aEnd.y ), std::min( aOtherStart.y, aOtherEnd.y ) )
-                      <= std::min( std::max( aStart.y, aEnd.y ), std::max( aOtherStart.y, aOtherEnd.y ) );
-}
-
-
 /// Where a port of \a aWidth ends, away from its connection point and on the side its label reads towards
 static VECTOR2I farEndOf( const SCH_ITEM* aPort, int aWidth )
 {
@@ -869,10 +858,10 @@ static VECTOR2I farEndOf( const SCH_ITEM* aPort, int aWidth )
 
 
 /**
- * The width of each port of the sheet. Altium joins a port to what meets its far end, and may to what meets its body:
- * another port, the end of a wire, a pin, a sheet entry or a label's point. A port is as wide as its name takes, or
- * wider where that clears what is in the way, else narrower than its name, as a short port is better than a short
- * circuit. The importer takes the far end from the same width.
+ * The width of each port of the sheet. Only the two ends of a port connect in Altium, to another port's end, the middle
+ * or end of a wire, a pin's end or a net label's point: the body joins nothing. So a port is at least as wide as its
+ * name takes, and narrower only where no such width has a clear far end. Among those, one whose drawing covers nothing
+ * is taken for looks. The importer takes the far end from the same width.
  */
 static void setPortWidths( ALTIUM_SHEET_HARNESSES& aHarnesses, const SCH_SCREEN& aScreen,
                            std::vector<const SCH_ITEM*> aPortLabels, const ALTIUM_SHEET_PIECES& aWires,
@@ -941,7 +930,7 @@ static void setPortWidths( ALTIUM_SHEET_HARNESSES& aHarnesses, const SCH_SCREEN&
         };
 
         // Nothing at all in the way, or at least nothing of another net: what is connected anyway does no harm
-        auto isClear = [&]( int aWidth, bool aMayMeetOwnNet )
+        auto isClear = [&]( int aWidth, bool aMayMeetOwnNet, bool aIsBodyClearToo )
         {
             const VECTOR2I end = farEndOf( port, aWidth );
 
@@ -958,45 +947,54 @@ static void setPortWidths( ALTIUM_SHEET_HARNESSES& aHarnesses, const SCH_SCREEN&
 
             for( const VECTOR2I& point : points )
             {
-                if( point != anchor && IsPointOnSegment( anchor, end, point ) && isInTheWay( point ) )
+                const bool isUnder = aIsBodyClearToo ? IsPointOnSegment( anchor, end, point ) : point == end;
+
+                if( point != anchor && isUnder && isInTheWay( point ) )
                     return false;
             }
 
-            // two ports at one connection point are joined there
+            // two ports are joined where an end of one is an end of the other
             return std::none_of( ports.begin(), ports.end(),
                                  [&]( const std::pair<VECTOR2I, VECTOR2I>& aOther )
                                  {
-                                     return aOther.first != anchor
-                                            && isTouching( anchor, end, aOther.first, aOther.second );
+                                     return aOther.first != anchor && ( end == aOther.first || end == aOther.second );
                                  } );
         };
 
         // 30 of Altium's units of 10 mil at least, and 8 for each character, in whole steps
         const int natural = ( std::max( 30, 10 + 8 * static_cast<int>( name.length() ) ) + 9 ) / 10 * step;
 
-        std::vector<int> widths;
+        std::vector<int> asWideAsName;
+        std::vector<int> narrower;
 
         for( int extra = 0; extra <= 40; extra++ )
-            widths.push_back( natural + extra * step );
+            asWideAsName.push_back( natural + extra * step );
 
         for( int width = natural - step; width >= step; width -= step )
-            widths.push_back( width );
+            narrower.push_back( width );
 
         int chosen = 0;
 
-        for( bool mayMeetOwnNet : { false, true } )
+        // the name wins over a drawing that covers nothing, as only the ends connect
+        for( const std::vector<int>* widths : { &asWideAsName, &narrower } )
         {
-            for( size_t i = 0; !chosen && i < widths.size(); i++ )
+            for( bool isBodyClearToo : { true, false } )
             {
-                if( isClear( widths[i], mayMeetOwnNet ) )
-                    chosen = widths[i];
+                for( bool mayMeetOwnNet : { false, true } )
+                {
+                    for( size_t i = 0; !chosen && i < widths->size(); i++ )
+                    {
+                        if( isClear( ( *widths )[i], mayMeetOwnNet, isBodyClearToo ) )
+                            chosen = ( *widths )[i];
+                    }
+                }
             }
         }
 
         if( !chosen )
         {
             chosen = natural;
-            aHarnesses.m_notKept[wxString::Format( wxS( "port %s (Altium may join it to what its drawing there "
+            aHarnesses.m_notKept[wxString::Format( wxS( "port %s (Altium may join it to what its end there "
                                                         "meets)" ),
                                                    name )]++;
         }
@@ -1276,7 +1274,7 @@ ALTIUM_SHEET_HARNESSES AltiumSheetHarnesses( const SCH_SCREEN& aScreen, const SC
     CONNECTOR_ROOM room( aScreen );
     HARNESS_ROUTER router( aScreen, pieces );
 
-    // A port connects at its far end too, and along its body in Altium's drawing of it: no line runs through one
+    // A port connects at its far end too, and no line runs through its drawing
     for( const auto& [port, width] : harnesses.m_portWidths )
     {
         BOX2I body( port->GetPosition(), farEndOf( port, width ) - port->GetPosition() );

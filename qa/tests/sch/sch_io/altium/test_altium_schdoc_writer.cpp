@@ -4021,7 +4021,7 @@ BOOST_AUTO_TEST_CASE( PortsKeepClearOfWhatTheyWouldMeet )
             screen->Append( label );
         };
 
-        // two ports end to end: FIRST_PORT takes 900 mil, and SECOND starts there
+        // two ports end to end: FIRST_PORT takes 900 mil, and SECOND starts there, so it is drawn past
         port( at( 0, 0 ), wxS( "FIRST_PORT" ) );
         addLine( screen, at( -5, 0 ), at( 0, 0 ), LAYER_WIRE );
         port( at( 9, 0 ), wxS( "SECOND" ) );
@@ -4038,6 +4038,11 @@ BOOST_AUTO_TEST_CASE( PortsKeepClearOfWhatTheyWouldMeet )
         port( at( 4, 14 ), wxS( "TWO{SCL SDA}" ) );
         addLine( screen, at( 4, 14 ), at( 4, 18 ), LAYER_BUS );
 
+        // the end of a wire under BODY_CROSSED, which takes 1100 mil: only a port's ends connect, so its name wins
+        port( at( 0, 22 ), wxS( "BODY_CROSSED" ) );
+        addLine( screen, at( -5, 22 ), at( 0, 22 ), LAYER_WIRE );
+        addLine( screen, at( 2, 22 ), at( 2, 26 ), LAYER_WIRE );
+
         aSchematic.RebuildConnectivity();
     };
 
@@ -4049,10 +4054,11 @@ BOOST_AUTO_TEST_CASE( PortsKeepClearOfWhatTheyWouldMeet )
         widths[valueOf( record, wxS( "NAME" ) )] = valueOf( record, wxS( "WIDTH" ) );
 
     // in Altium's units of 10 mil
-    BOOST_CHECK_EQUAL( widths[wxS( "FIRST_PORT" )], wxS( "80" ) );
+    BOOST_CHECK_EQUAL( widths[wxS( "BODY_CROSSED" )], wxS( "110" ) );
+    BOOST_CHECK_EQUAL( widths[wxS( "FIRST_PORT" )], wxS( "100" ) );
     BOOST_CHECK_EQUAL( widths[wxS( "SECOND" )], wxS( "60" ) );
     BOOST_CHECK_EQUAL( widths[wxS( "CROSSED" )], wxS( "80" ) );
-    BOOST_CHECK_EQUAL( widths[wxS( "ONE" )], wxS( "30" ) );
+    BOOST_CHECK_EQUAL( widths[wxS( "ONE" )], wxS( "50" ) );
     BOOST_CHECK_EQUAL( widths[wxS( "TWO" )], wxS( "40" ) );
 }
 
