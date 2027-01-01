@@ -25,6 +25,7 @@
 #include <cmath>
 
 #include "panel_preview_3d_model.h"
+#include <dialog_shim.h>
 #include <dialogs/dialog_unit_entry.h>
 #include <libeval/numeric_evaluator.h>
 #include <3d_canvas/eda_3d_canvas.h>
@@ -715,6 +716,10 @@ void PANEL_PREVIEW_3D_MODEL::applyAlignment()
         updateOrientation( event );
     }
 
+    // The fields are set without events, so the dialog has to be told of the change
+    if( DIALOG_SHIM* dialog = dynamic_cast<DIALOG_SHIM*>( wxGetTopLevelParent( this ) ) )
+        dialog->RecordControlChanges( { xrot, yrot, zrot, xoff, yoff, zoff } );
+
     if( m_alignSeed < m_alignRegions.size() )
         m_alignFaceTriangles = alignmentRegionTriangles( m_alignSeed );
 
@@ -968,6 +973,8 @@ void PANEL_PREVIEW_3D_MODEL::SetSelectedModel( int idx )
 {
     cancelAlignment();
 
+    const bool changedModel = m_extrudedBody || idx != m_selected;
+
     m_extrudedBody = nullptr;
     m_opacity->Enable( true );
 
@@ -1012,16 +1019,30 @@ void PANEL_PREVIEW_3D_MODEL::SetSelectedModel( int idx )
 
         m_opacity->SetValue( 100 );
     }
+
+    // Callers also reselect the model already shown, which keeps its history
+    if( changedModel )
+        resetTransformHistory();
+}
+
+
+void PANEL_PREVIEW_3D_MODEL::resetTransformHistory()
+{
+    if( DIALOG_SHIM* dialog = dynamic_cast<DIALOG_SHIM*>( wxGetTopLevelParent( this ) ) )
+    {
+        for( wxTextCtrl* ctrl : { xscale, yscale, zscale, xrot, yrot, zrot, xoff, yoff, zoff } )
+            dialog->ResetControlHistory( ctrl );
+    }
 }
 
 
 void PANEL_PREVIEW_3D_MODEL::SetExtrusionTransformMode( PCB_3D_BODY* aBody )
 {
-    cancelAlignment();
-    m_extrudedBody = aBody;
-
     if( aBody )
     {
+        cancelAlignment();
+        m_extrudedBody = aBody;
+
         const EXTRUDED_3D_BODY& body = *aBody->GetExtruded();
 
         xscale->ChangeValue( formatScaleValue( body.m_scale.x ) );
@@ -1038,6 +1059,8 @@ void PANEL_PREVIEW_3D_MODEL::SetExtrusionTransformMode( PCB_3D_BODY* aBody )
 
         m_opacity->SetValue( 100 );
         m_opacity->Enable( false );
+
+        resetTransformHistory();
     }
     else
     {
