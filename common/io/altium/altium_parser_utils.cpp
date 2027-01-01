@@ -215,8 +215,9 @@ wxString AltiumPcbSpecialStringsToKiCadStrings( const wxString& aString, const s
         return wxString::Format( wxT( "${%s}" ), str );
     };
 
-    // special case: string starts with dot -> whole string is special string, unless it is an assignment
-    if( aString.at( 0 ) == '.' )
+    // special case: string starts with dot -> whole string is special string, unless it is an assignment. A lone
+    // point names nothing: it is a point
+    if( aString.at( 0 ) == '.' && aString.length() > 1 )
     {
         wxString specialString = aString.substr( 1 );
 
