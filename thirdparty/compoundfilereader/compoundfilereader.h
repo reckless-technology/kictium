@@ -318,7 +318,7 @@ public:
         size_t sector = 0;
         size_t offset = 0;
         LocateFinalSector(m_hdr->firstDirectorySectorLocation, entryID * sizeof(COMPOUND_FILE_ENTRY), &sector, &offset);
-        return reinterpret_cast<const COMPOUND_FILE_ENTRY*>(SectorOffsetToAddress(sector, offset));
+        return reinterpret_cast<const COMPOUND_FILE_ENTRY*>(SectorOffsetToAddress(sector, offset, sizeof(COMPOUND_FILE_ENTRY)));
     }
 
     const COMPOUND_FILE_ENTRY* GetRootEntry() const
@@ -483,22 +483,23 @@ private:
         size_t entriesPerSector = m_sectorSize / 4;
         size_t fatSectorNumber = sector / entriesPerSector;
         size_t fatSectorLocation = GetFATSectorLocation(fatSectorNumber);
-        return helper::ParseUint32(SectorOffsetToAddress(fatSectorLocation, sector % entriesPerSector * 4));
+        return helper::ParseUint32(SectorOffsetToAddress(fatSectorLocation, sector % entriesPerSector * 4, 4));
     }
 
     size_t GetNextMiniSector(size_t miniSector) const
     {
         size_t sector, offset;
         LocateFinalSector(m_hdr->firstMiniFATSectorLocation, miniSector * 4, &sector, &offset);
-        return helper::ParseUint32(SectorOffsetToAddress(sector, offset));
+        return helper::ParseUint32(SectorOffsetToAddress(sector, offset, 4));
     }
 
     // Get absolute address from sector and offset.
-    const unsigned char* SectorOffsetToAddress(size_t sector, size_t offset) const
+    // Reckless: all "width" bytes read there must lie in the buffer, not only the first.
+    const unsigned char* SectorOffsetToAddress(size_t sector, size_t offset, size_t width = 1) const
     {
         if (sector >= MAXREGSECT ||
             offset >= m_sectorSize ||
-            m_bufferLen <= static_cast<uint64_t>(m_sectorSize) * sector + m_sectorSize + offset)
+            m_bufferLen < static_cast<uint64_t>(m_sectorSize) * sector + m_sectorSize + offset + width)
         {
             throw FileCorrupted();
         }
@@ -557,10 +558,10 @@ private:
             while (fatSectorNumber >= entriesPerSector)
             {
                 fatSectorNumber -= entriesPerSector;
-                const unsigned char* addr = SectorOffsetToAddress(difatSectorLocation, m_sectorSize - 4);
+                const unsigned char* addr = SectorOffsetToAddress(difatSectorLocation, m_sectorSize - 4, 4);
                 difatSectorLocation = helper::ParseUint32(addr);
             }
-            return helper::ParseUint32(SectorOffsetToAddress(difatSectorLocation, fatSectorNumber * 4));
+            return helper::ParseUint32(SectorOffsetToAddress(difatSectorLocation, fatSectorNumber * 4, 4));
         }
     }
 

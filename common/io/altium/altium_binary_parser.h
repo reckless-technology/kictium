@@ -100,6 +100,13 @@ public:
 
     const CFB::CompoundFileReader& GetCompoundFileReader() const { return *m_reader; }
 
+    /**
+     * The length of a stream, by the part of its directory entry which counts.
+     *
+     * @throws CFB::FileCorrupted if it is more than the file holding the stream
+     */
+    size_t GetValidatedStreamSize( const CFB::COMPOUND_FILE_ENTRY* aEntry ) const;
+
     bool DecodeIntLibStream( const CFB::COMPOUND_FILE_ENTRY& cfe, ALTIUM_COMPOUND_FILE* aOutput );
 
     const CFB::COMPOUND_FILE_ENTRY* FindStream( const std::vector<std::string>& aStreamPath ) const;

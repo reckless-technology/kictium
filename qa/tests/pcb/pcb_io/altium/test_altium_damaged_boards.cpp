@@ -33,10 +33,13 @@
 #include <netinfo.h>
 #include <pcb_track.h>
 
+#include <compoundfilereader.h>
+
 #include <wx/filename.h>
 
 #include <algorithm>
 #include <cstdio>
+#include <cstring>
 #include <memory>
 #include <string>
 #include <vector>
@@ -101,6 +104,55 @@ std::unique_ptr<BOARD> load( const std::vector<uint8_t>& aBytes )
     return PCB_IO_ALTIUM_DESIGNER().LoadBoard( path, nullptr );
 }
 
+/// Empty if \a aBytes import or are refused with a message, else what came out of the import instead
+std::string outcome( const std::vector<uint8_t>& aBytes )
+{
+    try
+    {
+        load( aBytes );
+    }
+    catch( const IO_ERROR& )
+    {
+    }
+    catch( const std::exception& e )
+    {
+        return e.what()[0] ? e.what() : "an exception with no message";
+    }
+
+    return std::string();
+}
+
+
+uint32_t u32At( const std::vector<uint8_t>& aBytes, size_t aOffset )
+{
+    uint32_t value = 0;
+    std::memcpy( &value, &aBytes.at( aOffset ), sizeof( value ) );
+    return value;
+}
+
+
+/// The offsets of the directory entries of the streams of a compound file written with its directory in one run
+std::vector<size_t> streamEntries( const std::vector<uint8_t>& aBytes )
+{
+    constexpr size_t SECTOR = 512;
+    constexpr size_t ENTRY = 128;
+
+    std::vector<size_t> entries;
+
+    for( size_t at = ( u32At( aBytes, 48 ) + 1 ) * SECTOR; at + ENTRY <= aBytes.size(); at += ENTRY )
+    {
+        const uint8_t type = aBytes[at + 66];
+
+        if( type == 0 )
+            break;
+
+        if( type == 2 )
+            entries.push_back( at );
+    }
+
+    return entries;
+}
+
 } // namespace
 
 
@@ -141,6 +193,92 @@ BOOST_AUTO_TEST_CASE( StackupChainThatComesBackIsAnError )
     patch( bytes, "NEXT=32|", "NEXT=01|" );
 
     BOOST_CHECK_THROW( load( bytes ), IO_ERROR );
+}
+
+
+// A file cut at any point is read or refused
+BOOST_AUTO_TEST_CASE( ACutFileEndsInAMessage )
+{
+    const std::vector<uint8_t> whole = written( *smallBoard() );
+
+    for( size_t length = 0; length < whole.size(); length += 97 )
+    {
+        const std::string said = outcome( std::vector<uint8_t>( whole.begin(), whole.begin() + length ) );
+        BOOST_CHECK_MESSAGE( said.empty(), "cut at " << length << ": " << said );
+    }
+}
+
+
+// A directory entry which gives its stream a length the file cannot hold
+BOOST_AUTO_TEST_CASE( AStreamOfAWrongLengthEndsInAMessage )
+{
+    const std::vector<uint8_t> whole = written( *smallBoard() );
+    const std::vector<size_t>  entries = streamEntries( whole );
+
+    BOOST_REQUIRE_GT( entries.size(), 10 );
+
+    for( size_t entry : entries )
+    {
+        for( uint64_t size : { uint64_t( whole.size() ) * 2, uint64_t( 0x7FFFFFFF ), uint64_t( 1 ) << 62 } )
+        {
+            std::vector<uint8_t> bytes = whole;
+            std::memcpy( &bytes[entry + 120], &size, sizeof( size ) );
+
+            const std::string said = outcome( bytes );
+            BOOST_CHECK_MESSAGE( said.empty(), "entry at " << entry << ", length " << size << ": " << said );
+        }
+    }
+}
+
+
+// Garbage above a stream's 32 bits of length in a file of 512-byte sectors, which some programs leave there, is not
+// part of the length
+BOOST_AUTO_TEST_CASE( TheUnusedHalfOfALengthIsIgnored )
+{
+    std::vector<uint8_t> bytes = written( *smallBoard() );
+
+    for( size_t entry : streamEntries( bytes ) )
+    {
+        const uint32_t garbage = 0xFFFFFFFF;
+        std::memcpy( &bytes[entry + 124], &garbage, sizeof( garbage ) );
+    }
+
+    std::unique_ptr<BOARD> board = load( bytes );
+
+    BOOST_REQUIRE( board );
+    BOOST_CHECK_EQUAL( board->Tracks().size(), 1 );
+}
+
+
+// Every length inside a stream, one at a time, made longer than what follows it
+BOOST_AUTO_TEST_CASE( ARecordOfAWrongLengthEndsInAMessage )
+{
+    const std::vector<uint8_t> whole = written( *smallBoard() );
+
+    for( size_t at = 512; at + 4 <= whole.size(); at += 41 )
+    {
+        std::vector<uint8_t> bytes = whole;
+        const uint32_t       huge = 0x00FFFFF0;
+        std::memcpy( &bytes[at], &huge, sizeof( huge ) );
+
+        const std::string said = outcome( bytes );
+        BOOST_CHECK_MESSAGE( said.empty(), "at " << at << ": " << said );
+    }
+}
+
+
+// An entry of the directory has to lie in the file whole, not only its first byte
+BOOST_AUTO_TEST_CASE( ADirectoryEntryCutShortIsRefused )
+{
+    // A header, and the directory in the third sector, of which the file holds 64 bytes
+    std::vector<uint8_t> cut( 3 * 512 + 64, 0 );
+    const uint8_t        signature[] = { 0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1 };
+
+    std::copy( std::begin( signature ), std::end( signature ), cut.begin() );
+    cut[26] = 3; // major version
+    cut[48] = 2; // first sector of the directory
+
+    BOOST_CHECK_THROW( CFB::CompoundFileReader( cut.data(), cut.size() ), CFB::FileCorrupted );
 }
 
 
