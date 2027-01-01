@@ -34,7 +34,8 @@
 #include <set>
 
 
-ALTIUM_EXPORT_REPORT ExportBoardToAltium( BOARD& aBoard, const wxString& aDirectory, const wxString& aProjectName )
+ALTIUM_EXPORT_REPORT ExportBoardToAltium( BOARD& aBoard, const wxString& aDirectory, const wxString& aProjectName,
+                                          const ALTIUM_BOARD_LINKS& aLinks )
 {
     ALTIUM_EXPORT_REPORT report;
     report.m_directory = aDirectory;
@@ -44,6 +45,8 @@ ALTIUM_EXPORT_REPORT ExportBoardToAltium( BOARD& aBoard, const wxString& aDirect
     wxFileName projectFile( aDirectory, aProjectName, wxS( "PrjPcb" ) );
 
     ALTIUM_PCBDOC_WRITER boardWriter;
+    boardWriter.SetLinks( aLinks );
+
     // Two exports of one design are the same byte for byte, so the files are dated by the board they are of
     const wxFileName saved( aBoard.GetFileName() );
     const time_t     date = saved.FileExists() ? saved.GetModificationTime().GetTicks() : 0;

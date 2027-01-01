@@ -63,6 +63,7 @@ enum class ALTIUM_PCB_LOSS
     EMBEDDED_MODEL_FILE_MISSING,
     NET_BEYOND_FILE_LIMIT,
     FOOTPRINT_BEYOND_FILE_LIMIT,
+    FOOTPRINT_NOT_IN_SCHEMATIC,
     ZONE_PRIORITIES,
     GROUP,
     BOARD_OUTLINE_BEYOND_FIRST,
@@ -138,6 +139,8 @@ inline wxString AltiumPcbLossText( ALTIUM_PCB_LOSS aKind )
     case ALTIUM_PCB_LOSS::NET_BEYOND_FILE_LIMIT: return wxS( "net beyond the 65534 a file holds" );
     case ALTIUM_PCB_LOSS::FOOTPRINT_BEYOND_FILE_LIMIT:
         return wxS( "footprint beyond the 65534 components a file holds" );
+    case ALTIUM_PCB_LOSS::FOOTPRINT_NOT_IN_SCHEMATIC:
+        return wxS( "footprint whose part is not in the schematic (not tied to one)" );
     case ALTIUM_PCB_LOSS::ZONE_PRIORITIES: return wxS( "zone priorities (the lowest comes back as 0, the order kept)" );
     case ALTIUM_PCB_LOSS::GROUP: return wxS( "group" );
     case ALTIUM_PCB_LOSS::BOARD_OUTLINE_BEYOND_FIRST: return wxS( "board outline beyond the first" );

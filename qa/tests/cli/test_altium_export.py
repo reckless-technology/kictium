@@ -237,6 +237,95 @@ class TestAltiumExportHarnesses:
         assert ( exported / "alias.Harness" ).read_text().splitlines() == [ "I2C=SCL,SDA" ]
 
 
+def annotation_entries( path: Path ):
+    """The entries of an .Annotation file, each a dictionary of its keys without their numbers"""
+    entries = {}
+
+    for line in path.read_text().splitlines():
+        found = re.match( r"([A-Za-z]+)(\d+)=(.*)", line )
+
+        if found:
+            entries.setdefault( int( found.group( 2 ) ), {} )[found.group( 1 )] = found.group( 3 )
+
+    return [ entries[number] for number in sorted( entries ) ]
+
+
+def symbol_references( netlist: Path ):
+    return sorted( re.findall( r'<comp ref="([^"]*)"', netlist.read_text() ) )
+
+
+def component_ids( board: Path ) -> dict:
+    """The SOURCEUNIQUEID each component of a PcbDoc has, by its designator"""
+    return { designator.decode(): unique_id.decode() for designator, unique_id in re.findall(
+            rb"\|SOURCEDESIGNATOR=([^|\0]+)\|SOURCEUNIQUEID=([^|\0]+)", board.read_bytes() ) }
+
+
+class TestAltiumExportLinks:
+    def test_copies_of_a_sheet_keep_their_designators_and_ids( self, kitest: KiTestFixture ):
+        """A demo with a sheet used twice: the exported schematic and board name the same parts by the same ids, each
+        copy has its own designators, and the import reads them back"""
+        source = Path( __file__ ).resolve().parents[3] / "demos" / "complex_hierarchy" / "complex_hierarchy.kicad_pro"
+        project = kitest.copy_project_of( source ).parent
+        output = kitest.get_output_path( "cli/altium_export/links/" )
+        exported = output / "altium"
+
+        def export( directory ):
+            _, stderr, return_code = utils.run_and_capture(
+                    [ utils.kicad_cli(), "project", "export", "altium", "-o", str( directory ),
+                      str( project / "complex_hierarchy.kicad_pro" ) ] )
+            assert return_code == 0, stderr
+
+        # 2020-09-13 12:26:40 UTC, the date the exported files are to carry
+        os.utime( project / "complex_hierarchy.kicad_pcb", ( 1_600_000_000, 1_600_000_000 ) )
+        export( exported )
+
+        assert "DocumentPath=complex_hierarchy.Annotation" in ( exported / "complex_hierarchy.PrjPcb" ).read_text()
+        entries = annotation_entries( exported / "complex_hierarchy.Annotation" )
+        ids = { entry["PhysicalDesignator"]: entry["UniqueID"] for entry in entries }
+
+        original_netlist = output / "original.xml"
+        original = export_netlist( kitest, project / "complex_hierarchy.kicad_sch", original_netlist )
+        assert { entry["ChannelName"] for entry in entries } == { "ampli_ht_vertical", "ampli_ht_horizontal" }
+        assert { entry["DocumentName"] for entry in entries } == { "ampli_ht.SchDoc" }
+        assert set( ids ) <= set( symbol_references( original_netlist ) )
+
+        for unique_id in ids.values():
+            assert re.fullmatch( r"\\[A-Z]{8}\\[A-Z]{8}", unique_id ), unique_id
+
+        # the board names each part by the ids of the sheet symbols down to it and its own
+        board = ( exported / "complex_hierarchy.PcbDoc" ).read_bytes()
+        assert b"|DATE=13/9/2020|TIME=12:26:40|" in board
+        components = component_ids( exported / "complex_hierarchy.PcbDoc" )
+        assert set( components ) == set( symbol_references( original_netlist ) )
+
+        for designator, unique_id in ids.items():
+            if designator in components:
+                assert components[designator] == unique_id, designator
+
+        imported = output / "imported" / "round_trip.kicad_pro"
+        imported.parent.mkdir( parents = True, exist_ok = True )
+        _, stderr, return_code = utils.run_and_capture(
+                [ utils.kicad_cli(), "import", "-o", str( imported ), str( exported / "complex_hierarchy.PrjPcb" ) ] )
+        assert return_code == 0, stderr
+
+        imported_netlist = output / "imported.xml"
+        assert export_netlist( kitest, imported.with_suffix( ".kicad_sch" ), imported_netlist ) == original
+        assert symbol_references( imported_netlist ) == symbol_references( original_netlist )
+
+        # what was imported is exported with the same ids again
+        _, stderr, return_code = utils.run_and_capture(
+                [ utils.kicad_cli(), "project", "export", "altium", "-o", str( output / "back" ), str( imported ) ] )
+        assert return_code == 0, stderr
+        assert component_ids( output / "back" / "round_trip.PcbDoc" ) == components
+
+        # and the same design gives the same bytes
+        again = output / "again"
+        export( again )
+
+        for written in sorted( exported.iterdir() ):
+            assert ( again / written.name ).read_bytes() == written.read_bytes(), written.name
+
+
 class TestAltiumExportFailures:
     """A library that cannot be written is reported and fails the export, as it does for a single document"""
 

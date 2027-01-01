@@ -46,6 +46,7 @@
 #include <eeschema_settings.h>
 #include <footprint_filter.h>
 #include <sch_edit_frame.h>
+#include <sch_io/altium/altium_schematic_links.h>
 #include <libraries/symbol_library_adapter.h>
 #include <symbol_edit_frame.h>
 #include <symbol_viewer_frame.h>
@@ -130,6 +131,25 @@ bool generateSchematicNetlist( const wxString& aFilename, std::string& aNetlist,
 
     exporter.Format( &formatter, GNL_ALL | GNL_OPT_KICAD );
     aNetlist = formatter.GetString();
+
+    return true;
+}
+
+
+bool altiumBoardLinks( const wxString& aFilename, std::string& aLinks, KIWAY* aKiway )
+{
+    SCHEMATIC* schematic = EESCHEMA_HELPERS::LoadSchematic( aFilename, false, false, nullptr, false );
+
+    if( !schematic )
+        return false;
+
+    aLinks = AltiumBoardLinks( *schematic ).ToText();
+
+    // The loader hands out an open editor's own schematic where it has this project, which is not ours to delete
+    SCH_EDIT_FRAME* frame = static_cast<SCH_EDIT_FRAME*>( aKiway->Player( FRAME_SCH, false ) );
+
+    if( !frame || schematic != &frame->Schematic() )
+        delete schematic;
 
     return true;
 }
@@ -672,6 +692,9 @@ static struct IFACE : public KIFACE_BASE, public UNITS_PROVIDER
         {
         case KIFACE_NETLIST_SCHEMATIC:
             return KifaceServiceAddress<KIFACE_NETLIST_SCHEMATIC_SERVICE>( &generateSchematicNetlist );
+
+        case KIFACE_ALTIUM_BOARD_LINKS:
+            return KifaceServiceAddress<KIFACE_ALTIUM_BOARD_LINKS_SERVICE>( &altiumBoardLinks );
 
         case KIFACE_FILTER_FOOTPRINT_USERS:
             return KifaceServiceAddress<KIFACE_FILTER_FOOTPRINT_USERS_SERVICE>( &filterFootprintUsers );

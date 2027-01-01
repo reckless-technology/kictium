@@ -98,7 +98,12 @@ enum KIFACE_ADDR_ID : int
     /// Returns aFootprintId if its library is enabled and holds it; otherwise the full library
     /// identifier of the first enabled footprint library, in table order, that holds a footprint
     /// of its name; or an empty string when none does.
-    KIFACE_FIND_FOOTPRINT_LIB_ID
+    KIFACE_FIND_FOOTPRINT_LIB_ID,
+
+    /// Function pointer type: bool (*)( const wxString& aSchematic, std::string& aLinks, KIWAY* )
+    /// Reads the schematic and gives the name Altium knows each of its parts by, as the text of
+    /// ALTIUM_BOARD_LINKS. False where the schematic cannot be read.
+    KIFACE_ALTIUM_BOARD_LINKS
 };
 
 #endif // KIFACE_IDS

@@ -30,6 +30,7 @@
 
 #include <wx/string.h>
 
+#include <io/altium/altium_design_links.h>
 #include <io/altium/altium_project_file.h>
 
 class ALTIUM_HARNESS_TYPES;
@@ -107,21 +108,26 @@ public:
      */
     std::vector<uint8_t> Serialize( const SCH_SCREEN& aScreen, const SCH_SHEET_PATH& aPath, const SCHEMATIC& aSchematic,
                                     const std::map<const SCH_SCREEN*, wxString>& aSheetFiles, bool aIsFlat,
-                                    OMISSIONS*            aOmissions = nullptr,
-                                    ALTIUM_HARNESS_TYPES* aHarnessTypes = nullptr ) const;
+                                    OMISSIONS* aOmissions = nullptr, ALTIUM_HARNESS_TYPES* aHarnessTypes = nullptr,
+                                    const ALTIUM_UNIQUE_IDS* aIds = nullptr ) const;
 
     /**
      * Write \a aRootSheet and every sheet below it, each once: the root at \a aRootFile, the others beside it, and
      * the project file beside the root, named after it.
      *
+     * A design with sheets used more than once gets the .Annotation file of their copies' designators, listed too.
      * A design with group buses that cross sheets also gets the .Harness file of their types, listed in the project.
      *
      * @return the files written, the root first and the project last.
      * @throw IO_ERROR if a file cannot be written
      */
     std::vector<wxString> WriteHierarchy( const wxString& aRootFile, SCH_SHEET* aRootSheet, const SCHEMATIC& aSchematic,
-                                          OMISSIONS*            aOmissions = nullptr,
-                                          ALTIUM_HARNESS_TYPES* aHarnessTypes = nullptr ) const;
+                                          OMISSIONS*                            aOmissions = nullptr,
+                                          ALTIUM_HARNESS_TYPES*                 aHarnessTypes = nullptr,
+                                          std::vector<ALTIUM_ANNOTATION_ENTRY>* aAnnotations = nullptr ) const;
+
+    /// Write the project's .Annotation file
+    static void WriteAnnotationFile( const wxString& aPath, const std::vector<ALTIUM_ANNOTATION_ENTRY>& aEntries );
 
     /// Write the project's .Harness file
     static void WriteHarnessFile( const wxString& aPath, const ALTIUM_HARNESS_TYPES& aTypes );

@@ -69,6 +69,7 @@ set( EESCHEMA_SCH_IO
     sch_io/altium/altium_protel2_schlib.cpp
     sch_io/altium/altium_schdoc_writer.cpp
     sch_io/altium/altium_sheet_nets.cpp
+    sch_io/altium/altium_schematic_links.cpp
     sch_io/altium/altium_schlib_writer.cpp
     sch_io/altium/sch_io_altium.cpp
 

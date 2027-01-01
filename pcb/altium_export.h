@@ -20,6 +20,7 @@
 
 #include <vector>
 
+#include <io/altium/altium_design_links.h>
 #include <io/altium/altium_export_report.h>
 
 class BOARD;
@@ -30,9 +31,11 @@ class FOOTPRINT;
  * uses, named \a aProjectName, and list both in the project file (.PrjPcb) of that name, which is made if it is not
  * there.
  *
+ * @param aLinks names the part of the schematic that each footprint is, none where the board has no schematic.
  * @throw IO_ERROR if a file cannot be written.
  */
-ALTIUM_EXPORT_REPORT ExportBoardToAltium( BOARD& aBoard, const wxString& aDirectory, const wxString& aProjectName );
+ALTIUM_EXPORT_REPORT ExportBoardToAltium( BOARD& aBoard, const wxString& aDirectory, const wxString& aProjectName,
+                                          const ALTIUM_BOARD_LINKS& aLinks );
 
 /**
  * Write \a aFootprints as an Altium PCB library at \a aFilePath.

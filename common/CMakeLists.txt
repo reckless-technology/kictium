@@ -954,6 +954,7 @@ set( COMMON_IO_SRCS
     io/altium/altium_ascii_parser.cpp
     io/altium/altium_outjob.cpp
     io/altium/altium_parser_utils.cpp
+    io/altium/altium_design_links.cpp
     io/altium/altium_project_variants.cpp
     io/altium/altium_props_utils.cpp
 

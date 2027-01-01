@@ -93,7 +93,7 @@ ALTIUM_EXPORT_REPORT ExportSchematicToAltium( SCHEMATIC& aSchematic, const wxStr
         wxFileName name( document );
 
         if( name.GetExt().CmpNoCase( wxS( "SchDoc" ) ) != 0 && name.GetExt().CmpNoCase( wxS( "SchLib" ) ) != 0
-            && name.GetExt().CmpNoCase( wxS( "Harness" ) ) != 0 )
+            && name.GetExt().CmpNoCase( wxS( "Harness" ) ) != 0 && name.GetExt().CmpNoCase( wxS( "Annotation" ) ) != 0 )
             keptDocuments.push_back( document );
     }
 
@@ -118,8 +118,11 @@ ALTIUM_EXPORT_REPORT ExportSchematicToAltium( SCHEMATIC& aSchematic, const wxStr
 
     ALTIUM_SCHDOC_WRITER::OMISSIONS omissions;
     ALTIUM_HARNESS_TYPES            harnessTypes; // one file of them for the whole project
-    std::vector<wxString>           written = ALTIUM_SCHDOC_WRITER( options ).WriteHierarchy(
-            rootFile.GetFullPath(), root, aSchematic, &omissions, &harnessTypes );
+
+    std::vector<ALTIUM_ANNOTATION_ENTRY> annotations; // and one of these
+
+    std::vector<wxString> written = ALTIUM_SCHDOC_WRITER( options ).WriteHierarchy(
+            rootFile.GetFullPath(), root, aSchematic, &omissions, &harnessTypes, &annotations );
 
     // A project can have several top-level sheets: each is written with its own hierarchy beside the first. The
     // project file is the first sheet's, and lists them all below.
@@ -147,10 +150,11 @@ ALTIUM_EXPORT_REPORT ExportSchematicToAltium( SCHEMATIC& aSchematic, const wxStr
         otherProject.SetExt( wxS( "PrjPcb" ) );
 
         for( const wxString& file : ALTIUM_SCHDOC_WRITER( options ).WriteHierarchy(
-                     otherRoot.GetFullPath(), topLevel, aSchematic, &omissions, &harnessTypes ) )
+                     otherRoot.GetFullPath(), topLevel, aSchematic, &omissions, &harnessTypes, &annotations ) )
         {
-            // Nor its harness file, which is written for the whole project below
-            if( wxFileName( file ).GetExt().CmpNoCase( wxS( "Harness" ) ) == 0 )
+            // Nor its harness and annotation files, which are written for the whole project below
+            if( wxFileName( file ).GetExt().CmpNoCase( wxS( "Harness" ) ) == 0
+                || wxFileName( file ).GetExt().CmpNoCase( wxS( "Annotation" ) ) == 0 )
             {
                 wxRemoveFile( file );
                 continue;
@@ -178,6 +182,16 @@ ALTIUM_EXPORT_REPORT ExportSchematicToAltium( SCHEMATIC& aSchematic, const wxStr
 
         if( std::find( written.begin(), written.end(), harnessFile.GetFullPath() ) == written.end() )
             written.push_back( harnessFile.GetFullPath() );
+    }
+
+    if( !annotations.empty() )
+    {
+        wxFileName annotationFile( rootFile );
+        annotationFile.SetExt( wxS( "Annotation" ) );
+        ALTIUM_SCHDOC_WRITER::WriteAnnotationFile( annotationFile.GetFullPath(), annotations );
+
+        if( std::find( written.begin(), written.end(), annotationFile.GetFullPath() ) == written.end() )
+            written.push_back( annotationFile.GetFullPath() );
     }
 
     for( const wxString& file : written )

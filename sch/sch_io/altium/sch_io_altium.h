@@ -199,6 +199,15 @@ private:
     wxFileName ResolveSheetFileName( const wxString& aParentPath, const wxString& aSheetFileName ) const;
     void       NormalizeRepeatedSheetInstances();
 
+    /// The name the .Annotation file gives a symbol on one copy of its sheet, "\\SYMBOL\\PART"
+    wxString annotationKey( const SCH_SHEET_PATH& aSheet, const SCH_SYMBOL& aSymbol ) const;
+
+    /// True where the project's .Annotation file names every part of the sheet's copy
+    bool isAnnotatedSheet( const SCH_SHEET_PATH& aSheet ) const;
+
+    /// Give each copy of a sheet the designators the project's .Annotation file has for it
+    void ApplyAnnotation();
+
     /**
      * Give every symbol an instance, with its reference, on each sheet path of the loaded hierarchy.
      *
@@ -512,6 +521,15 @@ private:
 
     // How many symbols were made from each such name, so a unique id Altium repeats stays distinct
     std::map<wxString, int> m_symbolNameCounts;
+
+    /// Sheet symbol to the Altium id it was read with
+    std::map<const SCH_SHEET*, wxString> m_altiumSheetToUid;
+
+    /// The Altium ids which a sheet or symbol keeps in its KIID
+    std::set<wxString> m_usedAltiumIds;
+
+    /// The designators of the project's .Annotation file, by "\\SYMBOL\\PART"
+    std::map<wxString, wxString> m_annotation;
 
     // Special strings sheet text refers to, which Altium resolves to nothing when no value exists
     std::set<wxString> m_sheetSpecialStrings;

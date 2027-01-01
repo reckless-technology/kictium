@@ -37,6 +37,7 @@
 #include <altium_pcb_compound_file.h>
 #include <io/io_utils.h>
 #include <io/altium/altium_binary_parser.h>
+#include <io/altium/altium_design_links.h>
 #include <io/altium/altium_project_variants.h>
 #include <pcb_io/pcb_io.h>
 #include <reporter.h>
@@ -52,6 +53,7 @@ void ApplyAltiumProjectVariantsToBoard( BOARD* aBoard, const std::vector<ALTIUM_
 {
     std::map<wxString, FOOTPRINT*>          fpByRef;
     std::map<KIID, std::vector<FOOTPRINT*>> fpByUid;
+    std::map<KIID_PATH, FOOTPRINT*>         fpByPath;
 
     for( FOOTPRINT* fp : aBoard->Footprints() )
     {
@@ -61,8 +63,11 @@ void ApplyAltiumProjectVariantsToBoard( BOARD* aBoard, const std::vector<ALTIUM_
         // channels share one id across footprints, so collect all of them to detect ambiguity.
         const KIID_PATH& path = fp->GetPath();
 
-        if( path.size() >= 2 )
+        if( !path.empty() )
+        {
             fpByUid[path.back()].push_back( fp );
+            fpByPath[path] = fp;
+        }
     }
 
     for( const ALTIUM_PROJECT_VARIANT& pv : aVariants )
@@ -80,10 +85,20 @@ void ApplyAltiumProjectVariantsToBoard( BOARD* aBoard, const std::vector<ALTIUM_
             // shared id (repeated channels) is ambiguous, so fall back to the designator.
             if( !entry.uniqueId.empty() )
             {
-                auto it = fpByUid.find( AltiumUniqueIdToKiid( entry.uniqueId ) );
+                // An id made of Altium's ids is a whole path, which says which copy it is; one of another form is
+                // the last step of the footprint's
+                KIID_PATH path = AltiumFootprintPath( entry.uniqueId, wxEmptyString );
+                wxString  level = entry.uniqueId.StartsWith( wxS( "\\" ) ) ? entry.uniqueId.Mid( 1 ) : entry.uniqueId;
 
-                if( it != fpByUid.end() && it->second.size() == 1 )
+                if( auto found = fpByPath.find( path ); found != fpByPath.end() )
+                {
+                    target = found->second;
+                }
+                else if( auto it = fpByUid.find( AltiumUniqueIdToKiid( level ) );
+                         it != fpByUid.end() && it->second.size() == 1 )
+                {
                     target = it->second.front();
+                }
             }
 
             if( !target )
