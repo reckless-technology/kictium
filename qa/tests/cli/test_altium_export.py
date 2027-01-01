@@ -212,6 +212,31 @@ class TestAltiumExportRoundTrip:
         assert sorted( re.findall( r"DocumentPath=(.*)", first ) ) == sorted( re.findall( r"DocumentPath=(.*)", second ) )
 
 
+class TestAltiumExportHarnesses:
+    def test_bus_alias_is_expanded( self, kitest: KiTestFixture ):
+        """A group bus that names a bus alias is written as a harness of the alias's members"""
+        output = kitest.get_output_path( "cli/altium_export/alias/" )
+        project = output / "alias.kicad_pro"
+        project.write_text( '{ "meta": { "version": 3 }, '
+                            '"schematic": { "bus_aliases": { "I2C": [ "SCL", "SDA" ] } } }' )
+
+        # a bus with a port on it
+        schematic = output / "alias.kicad_sch"
+        schematic.write_text(
+                '(kicad_sch (version 20250114) (generator "eeschema") '
+                '(uuid "0f5c1f6e-1d0a-4f3e-9a59-2b9f5b1c7a10") (paper "A4") (lib_symbols)\n'
+                '(bus (pts (xy 50.8 50.8) (xy 76.2 50.8)) (uuid "5d1c6a52-6f0e-4b0b-8f55-6a1c1b9f3a11"))\n'
+                '(hierarchical_label "CAM{I2C}" (shape input) (at 50.8 50.8 180) '
+                '(effects (font (size 1.27 1.27)) (justify right)) (uuid "9a2f2f43-3a53-4b7d-a0d8-5a3f3a0f6b12"))\n'
+                ')\n' )
+
+        exported = output / "altium"
+        _, stderr, return_code = utils.run_and_capture(
+                [ utils.kicad_cli(), "project", "export", "altium", "-o", str( exported ), str( project ) ] )
+        assert return_code == 0, stderr
+        assert ( exported / "alias.Harness" ).read_text().splitlines() == [ "I2C=SCL,SDA" ]
+
+
 class TestAltiumExportFailures:
     """A library that cannot be written is reported and fails the export, as it does for a single document"""
 

@@ -29,6 +29,7 @@
 #include <qa_utils/wx_utils/unit_test_utils.h>
 
 #include <sch/sch_io/altium/altium_schdoc_writer.h>
+#include <sch/sch_io/altium/altium_sheet_nets.h>
 #include <sch/sch_io/altium/altium_writer_common.h>
 #include <sch/sch_io/altium/sch_io_altium.h>
 
@@ -53,6 +54,7 @@
 #include <sch_sheet.h>
 #include <sch_sheet_path.h>
 #include <sch_sheet_pin.h>
+#include <bus_alias.h>
 #include <sch_symbol.h>
 #include <sch_text.h>
 #include <sch_textbox.h>
@@ -94,6 +96,25 @@ struct SCH_COMPARISON
     std::map<std::string, int> m_differences;
 
     void Differ( const std::string& aKind, int aCount = 1 ) { m_differences[aKind] += aCount; }
+
+    /// Counts the differences of the kinds that begin with one of \a aKinds as a signal harness's own
+    void MarkAsHarness( const std::vector<std::string>& aKinds )
+    {
+        std::map<std::string, int> differences;
+
+        for( const auto& [kind, count] : m_differences )
+        {
+            bool isHarness = std::any_of( aKinds.begin(), aKinds.end(),
+                                          [&]( const std::string& aKind )
+                                          {
+                                              return kind.rfind( aKind, 0 ) == 0;
+                                          } );
+
+            differences[isHarness ? "harness." + kind : kind] += count;
+        }
+
+        m_differences = std::move( differences );
+    }
 
     int DifferenceCount() const
     {
@@ -515,6 +536,12 @@ const std::map<std::string, std::string> KNOWN_LOSSES = {
 
     // A project's documents are numbered by their order in the project, which the writer chooses
     { "sheet.pageNumber", "the importer numbers a project's top-level sheets by their place in the project" },
+
+    // A group bus is written as a signal harness, which the importer draws with buses, entries and labels of its own.
+    // Only a design with harnesses has these counted here, and its netlist is compared as any other
+    { "harness.bus", "the buses the importer draws for a signal harness" },
+    { "harness.busEntry", "the bus entries the importer draws for a signal harness" },
+    { "harness.label.local", "the labels the importer names a signal harness's buses with" },
 };
 
 /// The test data whose nets are named otherwise, and joined otherwise, once written: its signal harnesses are read as
@@ -830,6 +857,7 @@ struct SCHDOC_FIXTURE
             roots.push_back( sheet );
 
         std::vector<wxString> documents;
+        bool                  hasHarnesses = false;
 
         for( size_t i = 0; i < roots.size(); i++ )
         {
@@ -847,6 +875,8 @@ struct SCHDOC_FIXTURE
             {
                 if( !wxFileName( file ).GetExt().CmpNoCase( wxS( "SchDoc" ) ) )
                     documents.push_back( file );
+
+                hasHarnesses = hasHarnesses || !wxFileName( file ).GetExt().CmpNoCase( wxS( "Harness" ) );
             }
 
             // One project file for all roots: the first is kept and the others' documents added to it
@@ -893,6 +923,11 @@ struct SCHDOC_FIXTURE
         wxFileName::Rmdir( directory, wxPATH_RMDIR_RECURSIVE );
 
         compareSnapshots( before, after, result );
+
+        // A group bus comes back drawn as the importer draws a signal harness, not as it was drawn
+        if( hasHarnesses )
+            result.MarkAsHarness( { "bus.", "busEntry.", "label.local." } );
+
         return result;
     }
 
@@ -3463,6 +3498,22 @@ BOOST_AUTO_TEST_CASE( PortsJoinedByNameGetANetLabel )
         wire( at( 0, 14 ), at( 10, 14 ) );
         hierarchical( at( 0, 14 ), wxS( "LONELY" ) );
 
+        // a port and a sheet entry of one name are two nets to KiCad as well: nothing to add
+        wire( at( 0, 18 ), at( 10, 18 ) );
+        hierarchical( at( 0, 18 ), wxS( "ENTRY_PORT" ) );
+
+        for( SCH_ITEM* item : screen->Items().OfType( SCH_SHEET_T ) )
+        {
+            SCH_SHEET*     sheet = static_cast<SCH_SHEET*>( item );
+            const VECTOR2I entry( sheet->GetPosition().x + sheet->GetSize().x, sheet->GetPosition().y + 419100 );
+
+            SCH_SHEET_PIN* pin = new SCH_SHEET_PIN( sheet, entry, wxS( "ENTRY_PORT" ) );
+            pin->SetSide( SHEET_SIDE::RIGHT );
+            pin->SetPosition( entry );
+            sheet->AddPin( pin );
+            wire( entry, entry + VECTOR2I( 4 * MIL_100, 0 ) );
+        }
+
         // a sheet entry and a label apart are two nets to KiCad as well: nothing to add
         for( SCH_ITEM* item : screen->Items().OfType( SCH_SHEET_T ) )
         {
@@ -3505,13 +3556,15 @@ BOOST_AUTO_TEST_CASE( PortsJoinedByNameGetANetLabel )
         wxString text = valueOf( record, wxS( "TEXT" ) );
 
         if( text == wxS( "APART" ) || text == wxS( "TOGETHER" ) || text == wxS( "TWICE" ) || text == wxS( "BARE" )
-            || text == wxS( "LONELY" ) || text == wxS( "ENTRY" ) || text == wxS( "BOTH_KINDS" ) )
+            || text == wxS( "LONELY" ) || text == wxS( "ENTRY" ) || text == wxS( "BOTH_KINDS" )
+            || text == wxS( "ENTRY_PORT" ) )
         {
             labels.emplace( text, std::make_pair( numberOf( record, wxS( "LOCATION.X" ) ),
                                                   numberOf( record, wxS( "LOCATION.Y" ) ) ) );
         }
     }
 
+    BOOST_CHECK_EQUAL( labels.count( wxS( "ENTRY_PORT" ) ), 0u );
     BOOST_CHECK_EQUAL( labels.count( wxS( "APART" ) ), 2u );
     BOOST_CHECK_EQUAL( labels.count( wxS( "TOGETHER" ) ), 1u );
     BOOST_CHECK_EQUAL( labels.count( wxS( "TWICE" ) ), 2u );
@@ -3530,6 +3583,458 @@ BOOST_AUTO_TEST_CASE( PortsJoinedByNameGetANetLabel )
 
         BOOST_CHECK_EQUAL( heights.size(), 2u );
     }
+}
+
+
+namespace
+{
+
+void addLine( SCH_SCREEN* aScreen, const VECTOR2I& aStart, const VECTOR2I& aEnd, SCH_LAYER_ID aLayer )
+{
+    SCH_LINE* added = new SCH_LINE( aStart, aLayer );
+    added->SetEndPoint( aEnd );
+    aScreen->Append( added );
+}
+
+
+/**
+ * A member drawn off a bus: an entry, a wire with the net's name, and the first pin of a copy of R3 at its end. The
+ * name is a net label, or with \a aIsPort a hierarchical label.
+ */
+void addTap( SCHEMATIC& aSchematic, SCH_SCREEN* aScreen, const SCH_SHEET_PATH& aPath, const VECTOR2I& aOnBus,
+             const wxString& aNet, const wxString& aReference, bool aIsPort = false )
+{
+    constexpr int G = SYNTHETIC_DESIGN::GRID;
+
+    SCH_SHEET_PATH topPath;
+    topPath.push_back( aSchematic.GetTopLevelSheets()[0] );
+    SCH_SYMBOL* resistor = nullptr;
+
+    for( SCH_ITEM* item : aSchematic.GetTopLevelSheets()[0]->GetScreen()->Items().OfType( SCH_SYMBOL_T ) )
+    {
+        SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( item );
+
+        if( symbol->GetRef( &topPath, false ) == wxS( "R3" ) )
+            resistor = symbol;
+    }
+
+    BOOST_REQUIRE( resistor );
+    aScreen->Append( new SCH_BUS_WIRE_ENTRY( aOnBus, 1 ) );
+
+    const VECTOR2I start = aOnBus + VECTOR2I( 2 * G, -2 * G );
+    const VECTOR2I end = start + VECTOR2I( 20 * G, 0 );
+    addLine( aScreen, start, end, LAYER_WIRE );
+
+    if( aIsPort )
+        aScreen->Append( new SCH_HIERLABEL( start, aNet ) );
+    else
+        aScreen->Append( new SCH_LABEL( start, aNet ) );
+
+    SCH_SYMBOL* copy = new SCH_SYMBOL( *resistor );
+    const_cast<KIID&>( copy->m_Uuid ) = KIID();
+
+    for( const std::unique_ptr<SCH_PIN>& pin : copy->GetRawPins() )
+        const_cast<KIID&>( pin->m_Uuid ) = KIID();
+
+    copy->AddHierarchicalReference( aPath.Path(), aReference, 1 );
+    copy->GetField( FIELD_T::REFERENCE )->SetText( aReference );
+
+    for( SCH_PIN* pin : copy->GetPins( &aPath ) )
+    {
+        if( pin->GetNumber() == wxS( "1" ) )
+            copy->Move( end - pin->GetPosition() );
+    }
+
+    aScreen->Append( copy );
+}
+
+
+void addBusAlias( SCHEMATIC& aSchematic, const wxString& aName, const std::vector<wxString>& aMembers )
+{
+    std::shared_ptr<BUS_ALIAS> alias = std::make_shared<BUS_ALIAS>();
+    alias->SetName( aName );
+
+    for( const wxString& member : aMembers )
+        alias->AddMember( member );
+
+    aSchematic.AddBusAlias( alias );
+}
+
+
+/**
+ * A group bus of an alias through a sheet entry of "Sub", tapped on both sheets by a resistor on one net of it, and on
+ * "Sub" a group bus of listed members which stays there.
+ */
+void addGroupBuses( SCHEMATIC& aSchematic )
+{
+    constexpr int G = SYNTHETIC_DESIGN::GRID;
+
+    addBusAlias( aSchematic, wxS( "DPHY" ), { wxS( "CLK" ), wxS( "D0" ) } );
+
+    SCH_SHEET*  root = aSchematic.GetTopLevelSheets()[0];
+    SCH_SCREEN* top = root->GetScreen();
+    SCH_SHEET*  sub = nullptr;
+
+    for( SCH_ITEM* item : top->Items().OfType( SCH_SHEET_T ) )
+        sub = static_cast<SCH_SHEET*>( item );
+
+    BOOST_REQUIRE( sub );
+
+    SCH_SHEET_PATH topPath;
+    topPath.push_back( root );
+    SCH_SHEET_PATH subPath = topPath;
+    subPath.push_back( sub );
+
+    const VECTOR2I entry( 1778000, 1003300 );
+
+    SCH_SHEET_PIN* sheetPin = new SCH_SHEET_PIN( sub, entry, wxS( "DP0{DPHY}" ) );
+    sheetPin->SetSide( SHEET_SIDE::RIGHT );
+    sheetPin->SetPosition( entry );
+    sub->AddPin( sheetPin );
+    addLine( top, entry, entry + VECTOR2I( 30 * G, 0 ), LAYER_BUS );
+    addTap( aSchematic, top, topPath, entry + VECTOR2I( 20 * G, 0 ), wxS( "DP0.CLK" ), wxS( "R90" ) );
+
+    SCH_SCREEN*    child = sub->GetScreen();
+    const VECTOR2I port( 200 * G, 200 * G );
+
+    child->Append( new SCH_HIERLABEL( port, wxS( "DP0{DPHY}" ) ) );
+    addLine( child, port, port + VECTOR2I( 40 * G, 0 ), LAYER_BUS );
+    addTap( aSchematic, child, subPath, port + VECTOR2I( 10 * G, 0 ), wxS( "DP0.CLK" ), wxS( "R91" ) );
+
+    // a second group bus, drawn off the 50 mil grid
+    const VECTOR2I offGrid( 200 * G + 1778, 280 * G + 1778 );
+
+    child->Append( new SCH_HIERLABEL( offGrid, wxS( "DP1{DPHY}" ) ) );
+    addLine( child, offGrid, offGrid + VECTOR2I( 40 * G, 0 ), LAYER_BUS );
+    addTap( aSchematic, child, subPath, offGrid + VECTOR2I( 10 * G, 0 ), wxS( "DP1.CLK" ), wxS( "R92" ) );
+
+    const VECTOR2I local( 200 * G, 240 * G );
+    addLine( child, local, local + VECTOR2I( 40 * G, 0 ), LAYER_BUS );
+    child->Append( new SCH_LABEL( local, wxS( "SPI{SCK MOSI}" ) ) );
+
+    aSchematic.RebuildConnectivity();
+}
+
+
+/**
+ * One bus under several names: on the top sheet an alias's group joined to a sheet entry that lists the nets, on "Sub"
+ * the port, a bus label that lists them the other way round, and a member whose wire is named by a hierarchical label
+ * alone.
+ */
+void addRenamedGroupBus( SCHEMATIC& aSchematic )
+{
+    constexpr int G = SYNTHETIC_DESIGN::GRID;
+
+    addBusAlias( aSchematic, wxS( "I2C" ), { wxS( "SCL" ), wxS( "SDA" ) } );
+
+    SCH_SHEET*  root = aSchematic.GetTopLevelSheets()[0];
+    SCH_SCREEN* top = root->GetScreen();
+    SCH_SHEET*  sub = nullptr;
+
+    for( SCH_ITEM* item : top->Items().OfType( SCH_SHEET_T ) )
+        sub = static_cast<SCH_SHEET*>( item );
+
+    BOOST_REQUIRE( sub );
+
+    SCH_SHEET_PATH topPath;
+    topPath.push_back( root );
+    SCH_SHEET_PATH subPath = topPath;
+    subPath.push_back( sub );
+
+    const VECTOR2I entry( 1778000, 1003300 );
+
+    SCH_SHEET_PIN* sheetPin = new SCH_SHEET_PIN( sub, entry, wxS( "BUS{SCL SDA}" ) );
+    sheetPin->SetSide( SHEET_SIDE::RIGHT );
+    sheetPin->SetPosition( entry );
+    sub->AddPin( sheetPin );
+    addLine( top, entry, entry + VECTOR2I( 30 * G, 0 ), LAYER_BUS );
+    top->Append( new SCH_LABEL( entry + VECTOR2I( 30 * G, 0 ), wxS( "SENSOR{I2C}" ) ) );
+    addTap( aSchematic, top, topPath, entry + VECTOR2I( 20 * G, 0 ), wxS( "SENSOR.SDA" ), wxS( "R90" ) );
+
+    SCH_SCREEN*    child = sub->GetScreen();
+    const VECTOR2I port( 200 * G, 200 * G );
+
+    child->Append( new SCH_HIERLABEL( port, wxS( "BUS{SCL SDA}" ) ) );
+    addLine( child, port, port + VECTOR2I( 80 * G, 0 ), LAYER_BUS );
+    child->Append( new SCH_LABEL( port + VECTOR2I( 80 * G, 0 ), wxS( "BUS{SDA SCL}" ) ) );
+    addTap( aSchematic, child, subPath, port + VECTOR2I( 10 * G, 0 ), wxS( "BUS.SCL" ), wxS( "R91" ), true );
+    addTap( aSchematic, child, subPath, port + VECTOR2I( 40 * G, 0 ), wxS( "BUS.SDA" ), wxS( "R92" ) );
+
+    aSchematic.RebuildConnectivity();
+}
+
+
+/// A group bus whose members "Sub" uses only as a vector bus of the same names
+void addGroupBusUsedAsAVector( SCHEMATIC& aSchematic )
+{
+    constexpr int G = SYNTHETIC_DESIGN::GRID;
+
+    SCH_SHEET*  root = aSchematic.GetTopLevelSheets()[0];
+    SCH_SCREEN* top = root->GetScreen();
+    SCH_SHEET*  sub = nullptr;
+
+    for( SCH_ITEM* item : top->Items().OfType( SCH_SHEET_T ) )
+        sub = static_cast<SCH_SHEET*>( item );
+
+    BOOST_REQUIRE( sub );
+
+    const VECTOR2I entry( 1778000, 1003300 );
+
+    SCH_SHEET_PIN* sheetPin = new SCH_SHEET_PIN( sub, entry, wxS( "A{D0 D1}" ) );
+    sheetPin->SetSide( SHEET_SIDE::RIGHT );
+    sheetPin->SetPosition( entry );
+    sub->AddPin( sheetPin );
+    addLine( top, entry, entry + VECTOR2I( 30 * G, 0 ), LAYER_BUS );
+
+    SCH_SCREEN*    child = sub->GetScreen();
+    const VECTOR2I port( 200 * G, 200 * G );
+
+    child->Append( new SCH_HIERLABEL( port, wxS( "A{D0 D1}" ) ) );
+    addLine( child, port, port + VECTOR2I( 40 * G, 0 ), LAYER_BUS );
+
+    const VECTOR2I vector( 200 * G, 240 * G );
+    addLine( child, vector, vector + VECTOR2I( 40 * G, 0 ), LAYER_BUS );
+    child->Append( new SCH_LABEL( vector, wxS( "A.D[0..1]" ) ) );
+
+    aSchematic.RebuildConnectivity();
+}
+
+
+/// The records of the stream that holds a document's signal harnesses, the header first
+std::vector<SCHDOC_RECORD> harnessRecordsOf( const wxString& aFile )
+{
+    ALTIUM_COMPOUND_FILE            file( aFile );
+    const CFB::COMPOUND_FILE_ENTRY* entry = file.FindStream( { "Additional" } );
+    BOOST_REQUIRE( entry );
+
+    ALTIUM_BINARY_PARSER       reader( file, entry );
+    std::vector<SCHDOC_RECORD> records;
+
+    while( reader.GetRemainingBytes() > 0 )
+        records.push_back( reader.ReadProperties() );
+
+    return records;
+}
+
+} // namespace
+
+
+/// Altium carries a group of differently named nets from sheet to sheet as a signal harness: connectors, typed ports
+/// and sheet entries, harness lines and the project's file of the types (#1240)
+BOOST_AUTO_TEST_CASE( GroupBusesAreWrittenAsSignalHarnesses )
+{
+    WRITTEN_DESIGN written( {}, wxEmptyString, addGroupBuses );
+
+    wxString harnessFile = written.m_directory + wxS( "/synthetic.Harness" );
+    BOOST_REQUIRE( wxFileExists( harnessFile ) );
+
+    wxFFile  file( harnessFile, wxS( "rb" ) );
+    wxString text;
+    BOOST_REQUIRE( file.ReadAll( &text ) );
+    BOOST_CHECK_EQUAL( text, wxS( "DPHY=CLK,D0\r\n" ) );
+
+    wxFFile  project( written.m_directory + wxS( "/synthetic.PrjPcb" ), wxS( "rb" ) );
+    wxString listed;
+    BOOST_REQUIRE( project.ReadAll( &listed ) );
+    BOOST_CHECK( listed.Contains( wxS( "DocumentPath=synthetic.Harness\r\n" ) ) );
+
+    for( const wxString& name : { wxString( wxS( "synthetic.SchDoc" ) ), wxString( wxS( "sub.SchDoc" ) ) } )
+    {
+        BOOST_TEST_CONTEXT( name )
+        {
+            std::vector<SCHDOC_RECORD> harness = harnessRecordsOf( written.m_directory + wxS( "/" ) + name );
+
+            BOOST_CHECK_EQUAL( valueOf( harness[0], wxS( "WEIGHT" ) ),
+                               wxString::Format( wxS( "%zu" ), harness.size() - 1 ) );
+
+            std::vector<SCHDOC_RECORD> connectors = recordsOfKind( harness, 215 );
+            std::vector<SCHDOC_RECORD> entries = recordsOfKind( harness, 216 );
+            std::vector<SCHDOC_RECORD> types = recordsOfKind( harness, 217 );
+
+            const size_t buses = name == wxS( "sub.SchDoc" ) ? 2 : 1;
+
+            BOOST_REQUIRE_EQUAL( connectors.size(), buses );
+            BOOST_REQUIRE_EQUAL( entries.size(), 2 * buses );
+            BOOST_REQUIRE_EQUAL( types.size(), buses );
+
+            // a harness line turns at right angles, whatever grid its bus is drawn on
+            for( const SCHDOC_RECORD& bundle : recordsOfKind( harness, 218 ) )
+            {
+                long count = 0;
+                valueOf( bundle, wxS( "LOCATIONCOUNT" ) ).ToLong( &count );
+
+                for( long i = 1; i < count; i++ )
+                {
+                    const wxString here = wxString::Format( wxS( "%ld" ), i );
+                    const wxString next = wxString::Format( wxS( "%ld" ), i + 1 );
+
+                    BOOST_CHECK( ( valueOf( bundle, wxS( "X" ) + here ) == valueOf( bundle, wxS( "X" ) + next )
+                                   && valueOf( bundle, wxS( "X" ) + here + wxS( "_FRAC" ) )
+                                              == valueOf( bundle, wxS( "X" ) + next + wxS( "_FRAC" ) ) )
+                                 || ( valueOf( bundle, wxS( "Y" ) + here ) == valueOf( bundle, wxS( "Y" ) + next )
+                                      && valueOf( bundle, wxS( "Y" ) + here + wxS( "_FRAC" ) )
+                                                 == valueOf( bundle, wxS( "Y" ) + next + wxS( "_FRAC" ) ) ) );
+                }
+            }
+            BOOST_CHECK_GE( recordsOfKind( harness, 218 ).size(), 2u );
+            BOOST_CHECK_EQUAL( valueOf( connectors[0], wxS( "HARNESSCONNECTORSIDE" ) ), wxS( "1" ) );
+            BOOST_CHECK_EQUAL( valueOf( entries[0], wxS( "NAME" ) ), wxS( "CLK" ) );
+            BOOST_CHECK_EQUAL( valueOf( entries[1], wxS( "NAME" ) ), wxS( "D0" ) );
+            BOOST_CHECK_EQUAL( valueOf( entries[1], wxS( "DISTANCEFROMTOP" ) ), wxS( "2" ) );
+            BOOST_CHECK_EQUAL( valueOf( types[0], wxS( "TEXT" ) ), wxS( "DPHY" ) );
+
+            std::vector<SCHDOC_RECORD> records = written.Records( name );
+            std::set<wxString>         labels;
+
+            for( const SCHDOC_RECORD& label : recordsOfKind( records, 25 ) )
+                labels.insert( valueOf( label, wxS( "TEXT" ) ) );
+
+            // the entries' nets, the tapped wire's name, and the harness named after the bus
+            BOOST_CHECK( labels.count( wxS( "DP0.CLK" ) ) );
+            BOOST_CHECK( labels.count( wxS( "DP0.D0" ) ) );
+            BOOST_CHECK( labels.count( wxS( "DP0" ) ) );
+            BOOST_CHECK( !labels.count( wxS( "DP0{DPHY}" ) ) );
+        }
+    }
+
+    std::vector<SCHDOC_RECORD> entries = recordsOfKind( written.Records( wxS( "synthetic.SchDoc" ) ), 16 );
+    std::vector<SCHDOC_RECORD> ports = recordsOfKind( written.Records( wxS( "sub.SchDoc" ) ), 18 );
+    int                        typed = 0;
+
+    for( const std::vector<SCHDOC_RECORD>* records : { &entries, &ports } )
+    {
+        for( const SCHDOC_RECORD& record : *records )
+        {
+            if( valueOf( record, wxS( "NAME" ) ) == wxS( "DP0" ) )
+            {
+                BOOST_CHECK_EQUAL( valueOf( record, wxS( "HARNESSTYPE" ) ), wxS( "DPHY" ) );
+                typed++;
+            }
+        }
+    }
+
+    BOOST_CHECK_EQUAL( typed, 2 );
+
+    // on "Sub" the tap's entry is not drawn onto the harness, and the bus which stays on its sheet is drawn as before
+    std::vector<SCHDOC_RECORD> child = written.Records( wxS( "sub.SchDoc" ) );
+    BOOST_CHECK( recordsOfKind( child, 37 ).empty() );
+    BOOST_CHECK_EQUAL( recordsOfKind( child, 26 ).size(), 1u );
+}
+
+
+BOOST_AUTO_TEST_CASE( OneGroupBusUnderSeveralNamesIsOneHarnessType )
+{
+    WRITTEN_DESIGN written( {}, wxEmptyString, addRenamedGroupBus );
+
+    wxFFile  file( written.m_directory + wxS( "/synthetic.Harness" ), wxS( "rb" ) );
+    wxString text;
+    BOOST_REQUIRE( file.ReadAll( &text ) );
+
+    // one type, whichever name it was given first, and both the entry and the port are of it
+    BOOST_CHECK_EQUAL( text.Freq( '\n' ), 1 );
+    const wxString type = text.BeforeFirst( '=' );
+
+    std::vector<SCHDOC_RECORD> entries = recordsOfKind( written.Records( wxS( "synthetic.SchDoc" ) ), 16 );
+    std::vector<SCHDOC_RECORD> ports = recordsOfKind( written.Records( wxS( "sub.SchDoc" ) ), 18 );
+    int                        typed = 0;
+
+    for( const std::vector<SCHDOC_RECORD>* records : { &entries, &ports } )
+    {
+        for( const SCHDOC_RECORD& record : *records )
+        {
+            if( valueOf( record, wxS( "NAME" ) ) == wxS( "BUS" ) )
+            {
+                BOOST_CHECK_EQUAL( valueOf( record, wxS( "HARNESSTYPE" ) ), type );
+                typed++;
+            }
+        }
+    }
+
+    BOOST_CHECK_EQUAL( typed, 2 );
+
+    // the wire named by a hierarchical label alone has a net label of its own, besides that on the connector's entry
+    int labels = 0;
+
+    for( const SCHDOC_RECORD& label : recordsOfKind( written.Records( wxS( "sub.SchDoc" ) ), 25 ) )
+        labels += valueOf( label, wxS( "TEXT" ) ) == wxS( "BUS.SCL" );
+
+    BOOST_CHECK_EQUAL( labels, 2 );
+}
+
+
+BOOST_AUTO_TEST_CASE( OneGroupBusUnderSeveralNamesReadsBackWithItsNets )
+{
+    wxString directory = wxFileName::CreateTempFileName( wxS( "kictium_schdoc_renamed" ) );
+    wxRemoveFile( directory );
+    wxFileName::Mkdir( directory, wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL );
+
+    SETTINGS_MANAGER settings;
+    SYNTHETIC_DESIGN design( settings, directory );
+    addRenamedGroupBus( design.Schematic() );
+
+    SCH_COMPARISON result = roundTripBuilt( design.Schematic(), directory );
+    report( "renamed group bus", result );
+
+    BOOST_CHECK_GT( result.m_netsCompared, 4 );
+    BOOST_CHECK_EQUAL( result.m_netlistsDiffer, 0 );
+
+    wxFileName::Rmdir( directory, wxPATH_RMDIR_RECURSIVE );
+}
+
+
+BOOST_AUTO_TEST_CASE( GroupBusUsedAsAVectorBusIsBrokenOut )
+{
+    WRITTEN_DESIGN written( {}, wxEmptyString, addGroupBusUsedAsAVector );
+
+    // without the connector the vector bus has nothing to be joined to the harness by
+    std::vector<SCHDOC_RECORD> harness = harnessRecordsOf( written.m_directory + wxS( "/sub.SchDoc" ) );
+    BOOST_CHECK_EQUAL( recordsOfKind( harness, 215 ).size(), 1u );
+
+    std::set<wxString> labels;
+
+    for( const SCHDOC_RECORD& label : recordsOfKind( written.Records( wxS( "sub.SchDoc" ) ), 25 ) )
+        labels.insert( valueOf( label, wxS( "TEXT" ) ) );
+
+    BOOST_CHECK( labels.count( wxS( "A.D0" ) ) );
+    BOOST_CHECK( labels.count( wxS( "A.D1" ) ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( HarnessFileWritesOverbarsAsTheRecordsDo )
+{
+    ALTIUM_HARNESS_TYPES types;
+    types.Add( wxS( "SWD" ), { wxS( "~{RST}" ), wxS( "CLK" ) } );
+
+    const wxString path = wxFileName::CreateTempFileName( wxS( "kictium_harness_file" ) );
+    ALTIUM_SCHDOC_WRITER::WriteHarnessFile( path, types );
+
+    wxFFile  file( path, wxS( "rb" ) );
+    wxString text;
+    BOOST_REQUIRE( file.ReadAll( &text ) );
+    BOOST_CHECK_EQUAL( text, wxS( "SWD=R\\S\\T\\,CLK\r\n" ) );
+
+    file.Close();
+    wxRemoveFile( path );
+}
+
+
+BOOST_AUTO_TEST_CASE( GroupBusesReadBackWithTheirNets )
+{
+    wxString directory = wxFileName::CreateTempFileName( wxS( "kictium_schdoc_harness" ) );
+    wxRemoveFile( directory );
+    wxFileName::Mkdir( directory, wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL );
+
+    SETTINGS_MANAGER settings;
+    SYNTHETIC_DESIGN design( settings, directory );
+    addGroupBuses( design.Schematic() );
+
+    SCH_COMPARISON result = roundTripBuilt( design.Schematic(), directory );
+    report( "group buses", result );
+
+    BOOST_CHECK_GT( result.m_netsCompared, 4 );
+    BOOST_CHECK_EQUAL( result.m_netlistsDiffer, 0 );
+
+    wxFileName::Rmdir( directory, wxPATH_RMDIR_RECURSIVE );
 }
 
 
