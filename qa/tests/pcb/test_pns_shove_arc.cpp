@@ -20,7 +20,7 @@
  * @file test_pns_shove_arc.cpp
  *
  * A track which the shove pushes does not end inside the clearance of another net's arc (#1127): the arc is shoved
- * out of its way, or the move is refused.
+ * out of its way, or the move is refused.  A locked arc stays where it is, and the track goes round it (#1309).
  */
 
 #include <qa_utils/wx_utils/unit_test_utils.h>
@@ -39,11 +39,13 @@
 #include <router/pns_router.h>
 #include <router/pns_routing_settings.h>
 #include <router/pns_segment.h>
+#include <router/pns_utils.h>
 #include <settings/settings_manager.h>
 
 #include <wx/ffile.h>
 #include <wx/filename.h>
 
+#include <algorithm>
 #include <memory>
 #include <set>
 #include <vector>
@@ -64,10 +66,11 @@ constexpr double CLEARANCE_MM = 0.2;
 /**
  * Three nets, each from pad to pad.  The middle segment of net A's track, along y = 18, is dragged down.  Net B's
  * straight track along y = 19 is in its way, and below that the top of net C's track, an arc, reaches y = 20.
+ * With @a aIsArcLocked net C is the arc alone, locked, with both ends loose, so that net B has a way round it.
  */
 struct SHOVE_INTO_ARC_FIXTURE
 {
-    SHOVE_INTO_ARC_FIXTURE() :
+    explicit SHOVE_INTO_ARC_FIXTURE( bool aIsArcLocked = false, PNS::PNS_MODE aMode = PNS::RM_Shove ) :
             m_settings( nullptr, "" )
     {
         m_board.SetCopperLayerCount( 2 );
@@ -110,22 +113,28 @@ struct SHOVE_INTO_ARC_FIXTURE
         for( const VECTOR2I& position : { at( 8, 19 ), at( 32, 19 ) } )
             addPad( position, m_nets[1] );
 
-        addTrack( at( 8, 19 ), at( 32, 19 ), m_nets[1] );
+        m_middle = addTrack( at( 8, 19 ), at( 32, 19 ), m_nets[1] );
 
-        for( const VECTOR2I& position : { at( 12, 24 ), at( 28, 24 ) } )
-            addPad( position, m_nets[2] );
+        if( aIsArcLocked )
+        {
+            addLockedArc( at( 18, 21 ), at( 20, 20 ), at( 22, 21 ) );
+        }
+        else
+        {
+            PCB_ARC* arc = new PCB_ARC( &m_board );
+            arc->SetMid( at( 20, 20 ) );
+            place( arc, at( 18, 21 ), at( 22, 21 ), m_nets[2] );
 
-        addTrack( at( 12, 24 ), at( 18, 21 ), m_nets[2] );
+            for( const VECTOR2I& position : { at( 12, 24 ), at( 28, 24 ) } )
+                addPad( position, m_nets[2] );
 
-        PCB_ARC* arc = new PCB_ARC( &m_board );
-        arc->SetMid( at( 20, 20 ) );
-        place( arc, at( 18, 21 ), at( 22, 21 ), m_nets[2] );
-
-        addTrack( at( 22, 21 ), at( 28, 24 ), m_nets[2] );
+            addTrack( at( 12, 24 ), at( 18, 21 ), m_nets[2] );
+            addTrack( at( 22, 21 ), at( 28, 24 ), m_nets[2] );
+        }
 
         m_iface.SetBoard( &m_board );
         m_router.SetInterface( &m_iface );
-        m_settings.SetMode( PNS::RM_Shove );
+        m_settings.SetMode( aMode );
         m_router.LoadSettings( &m_settings );
         m_router.ClearWorld();
         m_router.SyncWorld();
@@ -163,6 +172,16 @@ struct SHOVE_INTO_ARC_FIXTURE
         m_board.Add( aTrack );
     }
 
+    /// A locked arc of net C
+    void addLockedArc( const VECTOR2I& aStart, const VECTOR2I& aMid, const VECTOR2I& aEnd )
+    {
+        PCB_ARC* arc = new PCB_ARC( &m_board );
+        arc->SetMid( aMid );
+        place( arc, aStart, aEnd, m_nets[2] );
+        arc->SetLocked( true );
+        m_lockedArcs.push_back( arc );
+    }
+
     PCB_TRACK* addTrack( const VECTOR2I& aStart, const VECTOR2I& aEnd, NETINFO_ITEM* aNet )
     {
         PCB_TRACK* track = new PCB_TRACK( &m_board );
@@ -171,14 +190,17 @@ struct SHOVE_INTO_ARC_FIXTURE
     }
 
     /// Drags net A's middle segment down to a height and puts it there; false if the router refused
-    bool dragTo( double aY )
+    bool dragTo( double aY ) { return dragTo( m_dragged, 18, aY ); }
+
+    /// Drags a horizontal track, taken hold of at x = 20, down to a height
+    bool dragTo( const PCB_TRACK* aTrack, double aFromY, double aY )
     {
-        PNS::ITEM* segment = m_router.GetWorld()->FindItemByParent( m_dragged );
+        PNS::ITEM* segment = m_router.GetWorld()->FindItemByParent( aTrack );
         BOOST_REQUIRE( segment );
 
         PNS::ITEM_SET items;
         items.Add( segment );
-        BOOST_REQUIRE( m_router.StartDragging( at( 20, 18 ), items, PNS::DM_ANY ) );
+        BOOST_REQUIRE( m_router.StartDragging( at( 20, aFromY ), items, PNS::DM_ANY ) );
 
         bool moved = m_router.Move( at( 20, aY ), nullptr );
 
@@ -187,6 +209,35 @@ struct SHOVE_INTO_ARC_FIXTURE
 
         m_router.StopRouting();
         return moved;
+    }
+
+    /// Whether the locked arcs are all that net C has, where they were laid
+    bool areLockedArcsInPlace() const
+    {
+        std::set<PNS::ITEM*> found;
+        m_router.GetWorld()->AllItemsInNet( m_nets[2], found, PNS::ITEM::SEGMENT_T | PNS::ITEM::ARC_T );
+
+        if( found.size() != m_lockedArcs.size() )
+            return false;
+
+        return std::ranges::all_of( m_lockedArcs,
+                                    [&]( const PCB_ARC* aArc )
+                                    {
+                                        return std::ranges::any_of(
+                                                found,
+                                                [&]( const PNS::ITEM* aItem )
+                                                {
+                                                    if( aItem->Kind() != PNS::ITEM::ARC_T )
+                                                        return false;
+
+                                                    const SHAPE_ARC& arc =
+                                                            static_cast<const PNS::ARC*>( aItem )->CArc();
+
+                                                    return arc.GetP0() == aArc->GetStart()
+                                                           && arc.GetArcMid() == aArc->GetMid()
+                                                           && arc.GetP1() == aArc->GetEnd();
+                                                } );
+                                    } );
     }
 
     /// Tracks of different nets closer than the clearance, in the router's world
@@ -225,7 +276,9 @@ struct SHOVE_INTO_ARC_FIXTURE
 
     BOARD                      m_board;
     std::vector<NETINFO_ITEM*> m_nets;
-    PCB_TRACK*                 m_dragged = nullptr;
+    PCB_TRACK*                 m_dragged = nullptr; ///< net A's middle segment
+    PCB_TRACK*                 m_middle = nullptr;  ///< net B's track
+    std::vector<PCB_ARC*>      m_lockedArcs;
     wxFileName                 m_rulesFile;
     PNS_KICAD_IFACE_BASE       m_iface;
     PNS::ROUTING_SETTINGS      m_settings;
@@ -248,6 +301,82 @@ BOOST_AUTO_TEST_CASE( APushedTrackDoesNotEndInsideAnArcsClearance )
 
             BOOST_CHECK( fixture.dragTo( y ) );
             BOOST_CHECK_EQUAL( fixture.violations(), 0 );
+        }
+    }
+}
+
+
+/// The walk takes a line round this hull and then asks for the true clearance, so the hull must not cut inside it
+BOOST_AUTO_TEST_CASE( AnArcsHullKeepsTheClearanceOnBothSides )
+{
+    const int width = pcbIUScale.mmToIU( TRACK_WIDTH_MM );
+    const int clearance = pcbIUScale.mmToIU( CLEARANCE_MM );
+    const int required = clearance + width; // between the center lines of two tracks of this width
+
+    for( double radius : { 0.5, 2.5, 10.0, 50.0 } )
+    {
+        for( double angle : { 30.0, 90.0, 106.0, 170.0, 270.0 } )
+        {
+            BOOST_TEST_CONTEXT( "radius " << radius << " mm, " << angle << " degrees" )
+            {
+                const SHAPE_ARC arc( at( 20, 20 ), at( 20 + radius, 20 ), EDA_ANGLE( angle, DEGREES_T ), width );
+
+                // Curled until the caps of its two ends meet, an arc gets a hull which crosses itself: not this test's
+                if( arc.GetChord().Length() < 2 * required )
+                    continue;
+
+                const SHAPE_LINE_CHAIN hull = PNS::ArcHull( arc, clearance, width );
+                double                 nearest = required;
+
+                for( int i = 0; i < hull.SegmentCount(); i++ )
+                {
+                    const SEG edge = hull.CSegment( i );
+
+                    for( int step = 0; step <= 100; step++ )
+                    {
+                        const VECTOR2I point = edge.A + ( edge.B - edge.A ) * step / 100;
+
+                        nearest = std::min( nearest, ( point - arc.NearestPoint( point ) ).EuclideanNorm() * 1.0 );
+                    }
+                }
+
+                // A few nanometers of rounding are what the walk's collision search allows
+                BOOST_CHECK_GE( nearest, required - 5 );
+            }
+        }
+    }
+}
+
+
+BOOST_AUTO_TEST_CASE( APushedTrackGoesRoundALockedArc )
+{
+    for( double y : { 19.2, 19.4, 19.6, 19.8, 20.2, 20.4, 20.6, 20.8 } )
+    {
+        BOOST_TEST_CONTEXT( "dragged to y = " << y )
+        {
+            SHOVE_INTO_ARC_FIXTURE fixture( true );
+            BOOST_REQUIRE_EQUAL( fixture.violations(), 0 );
+
+            BOOST_CHECK( fixture.dragTo( y ) );
+            BOOST_CHECK_EQUAL( fixture.violations(), 0 );
+            BOOST_CHECK( fixture.areLockedArcsInPlace() );
+        }
+    }
+}
+
+
+BOOST_AUTO_TEST_CASE( ADraggedTrackWalksRoundALockedArc )
+{
+    for( double y : { 19.8, 20.0, 20.2 } )
+    {
+        BOOST_TEST_CONTEXT( "dragged to y = " << y )
+        {
+            SHOVE_INTO_ARC_FIXTURE fixture( true, PNS::RM_Walkaround );
+            BOOST_REQUIRE_EQUAL( fixture.violations(), 0 );
+
+            BOOST_CHECK( fixture.dragTo( fixture.m_middle, 19, y ) );
+            BOOST_CHECK_EQUAL( fixture.violations(), 0 );
+            BOOST_CHECK( fixture.areLockedArcsInPlace() );
         }
     }
 }
