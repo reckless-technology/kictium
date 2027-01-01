@@ -197,6 +197,9 @@ std::string ALTIUM_BOARD_LINKS::ToText() const
     for( const auto& [path, part] : m_parts )
         text += std::string( path.utf8_str() ) + "\t" + std::string( part.utf8_str() ) + "\n";
 
+    for( const auto& [net, written] : m_netNames )
+        text += "net\t" + std::string( net.utf8_str() ) + "\t" + std::string( written.utf8_str() ) + "\n";
+
     return text;
 }
 
@@ -206,7 +209,16 @@ ALTIUM_BOARD_LINKS ALTIUM_BOARD_LINKS::FromText( const std::string& aText )
     ALTIUM_BOARD_LINKS links;
 
     for( const wxString& line : wxStringTokenize( wxString::FromUTF8( aText.c_str() ), wxS( "\n" ) ) )
-        links.m_parts[line.BeforeFirst( '\t' )] = line.AfterFirst( '\t' );
+    {
+        const wxString first = line.BeforeFirst( '\t' );
+        const wxString rest = line.AfterFirst( '\t' );
+
+        // a footprint's path begins with a slash
+        if( first == wxS( "net" ) )
+            links.m_netNames[rest.BeforeFirst( '\t' )] = rest.AfterFirst( '\t' );
+        else
+            links.m_parts[first] = rest;
+    }
 
     return links;
 }

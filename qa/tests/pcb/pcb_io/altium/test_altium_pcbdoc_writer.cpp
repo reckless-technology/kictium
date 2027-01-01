@@ -2432,6 +2432,38 @@ BOOST_AUTO_TEST_CASE( UnconnectedPinsHaveNoNet )
 }
 
 
+/// A net which the schematic's export writes under another name has that name on the board too (#1349)
+BOOST_AUTO_TEST_CASE( NetsTakeTheNamesOfTheSchematicsExport )
+{
+    std::unique_ptr<BOARD> board = std::make_unique<BOARD>();
+    board->SetCopperLayerCount( 2 );
+    addRectangleOutline( *board );
+
+    NETINFO_ITEM* first = addNet( *board, wxS( "/LOC" ) );
+    NETINFO_ITEM* second = addNet( *board, wxS( "/Loc" ) );
+
+    FOOTPRINT* footprint = addFootprint( *board, wxS( "J1" ), wxS( "Jack" ), VECTOR2I( 10 * MM, 10 * MM ) );
+    addPad( *footprint, wxS( "1" ), VECTOR2I( 10 * MM, 10 * MM ), PAD_ATTRIB::PTH, PAD_SHAPE::CIRCLE,
+            VECTOR2I( 1600000, 1600000 ), first );
+    addPad( *footprint, wxS( "2" ), VECTOR2I( 14 * MM, 10 * MM ), PAD_ATTRIB::PTH, PAD_SHAPE::CIRCLE,
+            VECTOR2I( 1600000, 1600000 ), second );
+
+    ALTIUM_BOARD_LINKS links;
+    links.m_netNames[wxS( "/Loc" )] = wxS( "/Loc_2" );
+
+    ALTIUM_PCBDOC_WRITER writer;
+    writer.SetLinks( links );
+
+    const std::vector<uint8_t> bytes = writer.Serialize( *board );
+    ALTIUM_PCB_COMPOUND_FILE   file( bytes.data(), bytes.size() );
+    const std::vector<uint8_t> nets = streamBytes( file, "Nets6", "Data" );
+    const std::string          table( nets.begin(), nets.end() );
+
+    BOOST_CHECK( table.find( "NAME=/LOC" ) != std::string::npos );
+    BOOST_CHECK( table.find( "NAME=/Loc_2" ) != std::string::npos );
+}
+
+
 /// A net's and a pad's name are saved with some characters escaped, and Altium takes what the file says for the name:
 /// the board and the schematic must name a net alike (#1227)
 BOOST_AUTO_TEST_CASE( EscapedNamesAreWrittenAsTheyRead )

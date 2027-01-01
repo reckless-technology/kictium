@@ -70,6 +70,7 @@ set( EESCHEMA_SCH_IO
     sch_io/altium/altium_schdoc_writer.cpp
     sch_io/altium/altium_sheet_nets.cpp
     sch_io/altium/altium_cut_nets.cpp
+    sch_io/altium/altium_case_names.cpp
     sch_io/altium/altium_sheet_links.cpp
     sch_io/altium/altium_schematic_links.cpp
     sch_io/altium/altium_schlib_writer.cpp
