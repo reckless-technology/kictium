@@ -20,8 +20,9 @@
 The checks test-in-container.sh holds the installed Linux packages to, beside an unmodified KiCad where they need one.
 Each prints what it found, a line starting "FAIL: " for every fault, and exits 1 if there is one.
 
-  round-trip <demo> <work>      Kictium opens a project KiCad wrote, saves its board and schematic, and KiCad reads the
-                                saved files and exports the same positions, netlist and drill data from them
+  round-trip <demo> <work>      Kictium opens a project KiCad wrote, saves its board and every sheet of its schematic,
+                                and KiCad reads the saved files and exports the same positions, netlist and drill data
+                                from them
   bom <project> <work>          Kictium exports the project's netlist as XML and xsltproc, which the package
                                 recommends, makes a bill of materials of it that names every component
   kicad-starts <project> <work> KiCad's board and schematic editors start and show the project's files
@@ -45,6 +46,7 @@ sys.path.insert( 0, os.path.join( os.path.dirname( os.path.abspath( __file__ ) )
 import check_kictium_install as install
 
 PROJECT = 'pic_programmer'
+SUB_SHEETS = ( 'pic_sockets.kicad_sch', )
 
 
 # -- KiCad -------------------------------------------------------------------------------------------------------------
@@ -98,7 +100,8 @@ def round_trip( demo, work ):
     project = os.path.join( work, 'round-trip' )
     shutil.copytree( demo, project )
     files = [ os.path.join( project, PROJECT + extension ) for extension in ( '.kicad_pcb', '.kicad_sch' ) ]
-    written_by_kicad = [ file_version( path ) for path in files ]
+    saved_files = files + [ os.path.join( project, sheet ) for sheet in SUB_SHEETS ]
+    written_by_kicad = [ file_version( path ) for path in saved_files ]
     before, failures = kicad_exports( project, os.path.join( work, 'before' ) )
 
     if failures:
@@ -112,7 +115,8 @@ def round_trip( demo, work ):
                              os.path.basename( path ), result.returncode,
                              result.stdout.decode( errors = 'replace' )[-400:] ) )
 
-    for path, original in zip( files, written_by_kicad ):
+    # The sub-sheets are saved with the root, which is the one schematic given (#1316)
+    for path, original in zip( saved_files, written_by_kicad ):
         saved = file_version( path )
         print( '%s: KiCad wrote version %s by %s %s, Kictium saved version %s by %s %s' % (
                ( os.path.basename( path ), ) + ( original or ( '?', '?', '?' ) ) + ( saved or ( '?', '?', '?' ) ) ) )
