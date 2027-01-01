@@ -24,6 +24,7 @@
 #include <fstream>
 #include <map>
 #include <memory>
+#include <set>
 #include <sstream>
 
 #include <cli/exit_codes.h>
@@ -193,4 +194,78 @@ BOOST_AUTO_TEST_CASE( ExportGencadKeepsRenumberedFootprintsApart )
 
     BOOST_CHECK_EQUAL( nearPin[componentShape["\"U1\""]], "\"1\"" );
     BOOST_CHECK_EQUAL( nearPin[componentShape["\"U2\""]], "\"2\"" );
+}
+
+
+// A board of footprints of one pad each, of the references given, exported with a shape for each footprint
+static std::string exportIndividualShapes( const std::vector<wxString>& aReferences )
+{
+    BOARD board;
+    int   y = 0;
+
+    for( const wxString& reference : aReferences )
+    {
+        FOOTPRINT* footprint = new FOOTPRINT( &board );
+        footprint->SetFPID( LIB_ID( wxS( "library" ), wxS( "one_pad" ) ) );
+        footprint->SetReference( reference );
+        footprint->SetPosition( VECTOR2I( 0, pcbIUScale.mmToIU( y += 10 ) ) );
+
+        PAD* pad = new PAD( footprint );
+        pad->SetNumber( wxS( "1" ) );
+        pad->SetAttribute( PAD_ATTRIB::SMD );
+        pad->SetLayerSet( LSET( { F_Cu, F_Mask } ) );
+        pad->SetSize( PADSTACK::ALL_LAYERS, VECTOR2I( pcbIUScale.mmToIU( 1 ), pcbIUScale.mmToIU( 1 ) ) );
+        pad->SetPosition( footprint->GetPosition() );
+        footprint->Add( pad );
+        board.Add( footprint, ADD_MODE::APPEND );
+    }
+
+    KI_TEST::SCOPED_TEMP_DIR    directory( wxS( "gencad_individual" ) );
+    const std::filesystem::path path = directory.Path() / "individual.cad";
+
+    GENCAD_EXPORTER exporter( &board );
+    exporter.UseIndividualShapes( true );
+    BOOST_REQUIRE( exporter.WriteFile( KI_TEST::ToWxPath( path ) ) );
+
+    std::ifstream     in( path );
+    std::stringstream text;
+    text << in.rdbuf();
+    return text.str();
+}
+
+
+/// The names which follow aKeyword at the start of a line between aSection's start and end
+static std::vector<std::string> sectionNames( const std::string& aText, const std::string& aSection,
+                                              const std::string& aKeyword )
+{
+    std::istringstream       lines( aText );
+    std::string              line;
+    std::vector<std::string> names;
+    bool                     isInside = false;
+
+    while( std::getline( lines, line ) )
+    {
+        if( line == "$" + aSection )
+            isInside = true;
+        else if( line == "$END" + aSection )
+            isInside = false;
+        else if( isInside && line.starts_with( aKeyword + " \"" ) )
+            names.push_back(
+                    line.substr( aKeyword.size() + 2, line.find( '"', aKeyword.size() + 2 ) - aKeyword.size() - 2 ) );
+    }
+
+    return names;
+}
+
+
+// Every component's device is defined, also with a shape for each footprint (#1284)
+BOOST_AUTO_TEST_CASE( ExportGencadDefinesTheDevicesOfIndividualShapes )
+{
+    const std::string text = exportIndividualShapes( { wxS( "R1" ), wxS( "R2" ) } );
+
+    std::vector<std::string> devices = sectionNames( text, "DEVICES", "DEVICE" );
+    std::vector<std::string> used = sectionNames( text, "COMPONENTS", "DEVICE" );
+
+    BOOST_CHECK_EQUAL( used.size(), 2 );
+    BOOST_CHECK( devices == used );
 }

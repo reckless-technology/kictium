@@ -129,9 +129,6 @@ const wxString GENCAD_EXPORTER::getShapeName( FOOTPRINT* aFootprint )
 {
     static const wxString invalid( "invalid" );
 
-    if( m_useIndividualShapes )
-        return aFootprint->GetReference();
-
     auto itShape = componentShapes.find( aFootprint );
     wxCHECK( itShape != componentShapes.end(), invalid );
 
@@ -790,7 +787,11 @@ void GENCAD_EXPORTER::createShapesSection()
         }
         else // individual shape for each component
         {
-            footprintWriteShape( footprint, footprint->GetReference() );
+            // Recorded like a shared shape, for the components and the devices to name it
+            const int shapeIndex = static_cast<int>( componentShapes.size() );
+            componentShapes[footprint] = shapeIndex;
+            shapeNames[shapeIndex] = footprint->GetReference();
+            footprintWriteShape( footprint, shapeNames[shapeIndex] );
         }
 
         // set of already emitted pins to check for duplicates
