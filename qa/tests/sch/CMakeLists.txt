@@ -330,6 +330,7 @@ set( QA_EESCHEMA_SRCS
     test_saveas_copy_subsheets.cpp
     test_update_items_connectivity.cpp
     test_design_block_duplicate.cpp
+    test_symbol_editor_settings.cpp
     test_symbol_library.cpp
     test_symbol_library_parse_error.cpp
     test_symbol_embedded_files.cpp
