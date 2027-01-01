@@ -3520,7 +3520,7 @@ const wxChar* FOOTPRINT::StringLibNameInvalidChars( bool aUserReadable )
     // Filename rules are a superset of LIB_ID rules; the machine-readable list is the shared
     // source of truth, while the human-readable spelling stays local.
     static const wxString invalidChars = GetLibFilenameForbiddenChars();
-    static const wxChar   invalidCharsReadable[] = wxT( "% $ < > 'tab' 'return' 'line feed' \\ \" / :" );
+    static const wxChar   invalidCharsReadable[] = wxT( "% $ < > 'tab' 'return' 'line feed' \\ \" / : ? * |" );
 
     if( aUserReadable )
         return invalidCharsReadable;

@@ -40,8 +40,8 @@ const wxString& GetLibIdForbiddenChars()
 const wxString& GetLibFilenameForbiddenChars()
 {
     // Filenames additionally forbid these path and format characters, which a LIB_ID name
-    // is allowed to contain.
-    static const wxString chars = GetLibIdForbiddenChars() + wxS( "%$/" );
+    // is allowed to contain.  '?', '*' and '|' are refused by Windows, and are replaced when a file is written.
+    static const wxString chars = GetLibIdForbiddenChars() + wxS( "%$/?*|" );
     return chars;
 }
 

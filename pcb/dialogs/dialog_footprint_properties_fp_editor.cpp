@@ -334,6 +334,11 @@ bool DIALOG_FOOTPRINT_PROPERTIES_FP_EDITOR::TransferDataToWindow()
     if( !m_PanelGeneral->TransferDataToWindow() )
         return false;
 
+    // The validator would refuse OK on a footprint which already has such a name; checkFootprintName() still refuses
+    // a new one
+    if( !FOOTPRINT::IsLibNameValid( m_footprint->GetFPID().GetLibItemName().wx_str() ) )
+        m_FootprintNameCtrl->SetValidator( wxDefaultValidator );
+
     LIB_ID   fpID = m_footprint->GetFPID();
     wxString footprintName = fpID.GetLibItemName();
 
@@ -522,7 +527,9 @@ bool DIALOG_FOOTPRINT_PROPERTIES_FP_EDITOR::checkFootprintName( const wxString& 
         m_delayedErrorMessage = _( "Footprint must have a name." );
         return false;
     }
-    else if( !FOOTPRINT::IsLibNameValid( aFootprintName ) )
+    // A name the footprint already has is kept as it is
+    else if( aFootprintName != m_footprint->GetFPID().GetLibItemName().wx_str()
+             && !FOOTPRINT::IsLibNameValid( aFootprintName ) )
     {
         m_delayedErrorMessage.Printf( _( "Footprint name may not contain '%s'." ),
                                       FOOTPRINT::StringLibNameInvalidChars( true ) );

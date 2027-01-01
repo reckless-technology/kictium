@@ -39,6 +39,9 @@
 #include <project/net_settings.h>
 #include <settings/settings_manager.h>
 #include <board_stackup_manager/board_stackup.h>
+#include <qa_utils/file_utils.h>
+#include <fstream>
+#include <sstream>
 #include <map>
 #include <set>
 
@@ -2161,6 +2164,42 @@ BOOST_AUTO_TEST_CASE( Issue26036_TestPointViaKept )
                                       } );
 
     BOOST_CHECK_EQUAL( vias, 3 );
+}
+
+
+/**
+ * A decal name holding characters no file name can hold is cleaned, so that the footprint on the board and the one a
+ * library file would give have the same name.
+ */
+BOOST_AUTO_TEST_CASE( DecalNameWithPathCharactersIsCleaned )
+{
+    std::ifstream     source( KI_TEST::GetPcbnewTestDataDir() + "plugins/pads/synthetic_mask_paste.asc" );
+    std::stringstream content;
+    content << source.rdbuf();
+
+    std::string text = content.str();
+    size_t      found = 0;
+
+    for( size_t at = text.find( "SMD_NO_MASK" ); at != std::string::npos; at = text.find( "SMD_NO_MASK", at ) )
+    {
+        text.replace( at, 11, "SMD/NO?MASK" );
+        ++found;
+    }
+
+    BOOST_REQUIRE_EQUAL( found, 2 );
+
+    KI_TEST::SCOPED_TEMP_DIR directory( wxS( "qa_pads_name" ) );
+    const wxString           fileName = directory.ChildPathStr( wxS( "name.asc" ) );
+    std::ofstream( fileName.ToStdString() ) << text;
+
+    PCB_IO_PADS            plugin;
+    std::unique_ptr<BOARD> board( plugin.LoadBoard( fileName, nullptr, nullptr ) );
+
+    BOOST_REQUIRE( board );
+    const FOOTPRINT* footprint = board->FindFootprintByReference( wxS( "U3" ) );
+
+    BOOST_REQUIRE( footprint );
+    BOOST_CHECK_EQUAL( footprint->GetFPID().GetUniStringLibItemName(), wxString( wxS( "SMD_NO_MASK" ) ) );
 }
 
 

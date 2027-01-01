@@ -312,8 +312,12 @@ void PCB_IO_PADS::loadFootprints()
             decal_name = actual_decal_name;
         }
 
+        // The name a library file of it will have, so that the board and an exported library agree
+        wxString itemName = PADS_COMMON::ConvertText( decal_name );
+        ReplaceIllegalFileNameChars( itemName, '_' );
+
         LIB_ID fpid;
-        fpid.SetLibItemName( PADS_COMMON::ConvertText( decal_name ) );
+        fpid.SetLibItemName( itemName );
         footprint->SetFPID( fpid );
 
         footprint->SetValue( pads_part.decal );
