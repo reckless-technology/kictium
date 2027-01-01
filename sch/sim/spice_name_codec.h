@@ -1,0 +1,44 @@
+/*
+ * This program source code file is part of Kictium, a free EDA CAD application derived from KiCad.
+ *
+ * Copyright Reckless Technology.
+ *
+ * This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
+ * License as published by the Free Software Foundation, version 3 of the License.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
+ * warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+ * details.
+ *
+ * You should have received a copy of the GNU General Public License along with this program.  If not, see
+ * <https://www.gnu.org/licenses/>.
+ *
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+
+
+#ifndef SPICE_NAME_CODEC_H
+#define SPICE_NAME_CODEC_H
+
+#include <string>
+
+/**
+ * Names for ngspice in ASCII (#1297).  ngspice turns every byte above 127 of a node or device name into an underscore,
+ * so that different names become one node, and under a character set which is not UTF-8 it changes the case of single
+ * bytes and then refuses the whole circuit.  Each such character goes to ngspice as "__u<hexadecimal code point>_" and
+ * comes back as itself.  All text is UTF-8.
+ */
+namespace SPICE_NAME_CODEC
+{
+std::string Encode( const std::string& aText );
+
+std::string Decode( const std::string& aText );
+
+/// One line of a circuit: file names, which ngspice opens as they are written, are left alone
+std::string EncodeCircuitLine( const std::string& aLine );
+
+/// A command for ngspice: one which takes a file name is left alone
+std::string EncodeCommand( const std::string& aCommand );
+} // namespace SPICE_NAME_CODEC
+
+#endif // SPICE_NAME_CODEC_H

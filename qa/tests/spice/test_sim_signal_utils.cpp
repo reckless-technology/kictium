@@ -90,6 +90,18 @@ BOOST_AUTO_TEST_CASE( ExpandDeviceVoltagesSinglePass )
 }
 
 
+BOOST_AUTO_TEST_CASE( QuoteNetNamesTakesLettersBeyondAscii )
+{
+    const wxString omega = wxString( wxUniChar( 0x3A9 ) );
+    const wxString longer = wxS( "OUT" ) + omega;
+
+    BOOST_CHECK( QuoteNetNames( wxS( "V(" ) + longer + wxS( ")" ), { wxS( "OUT" ) } )
+                 == wxS( "V(" ) + longer + wxS( ")" ) );
+    BOOST_CHECK( QuoteNetNames( wxS( "V(" ) + longer + wxS( "-1)" ), { longer + wxS( "-1" ) } )
+                 == wxS( "V(\"" ) + longer + wxS( "-1\")" ) );
+}
+
+
 BOOST_AUTO_TEST_CASE( QuoteNetNamesIgnoresCase )
 {
     std::vector<wxString> nets = { wxS( "OUT-1" ), wxS( "IN" ) };

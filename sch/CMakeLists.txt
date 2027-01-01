@@ -334,6 +334,7 @@ set( EESCHEMA_SIM_SRCS
     sim/sim_signal_utils.cpp
     sim/sim_tab.cpp
     sim/spice_simulator.cpp
+    sim/spice_name_codec.cpp
     sim/spice_value.cpp
     sim/toolbars_simulator_frame.cpp
 

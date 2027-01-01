@@ -271,6 +271,10 @@ wxString QuoteNetNames( const wxString& aExpression, const std::vector<wxString>
         if( ( value >= '0' && value <= '9' ) || ( value >= 'A' && value <= 'Z' ) || ( value >= 'a' && value <= 'z' ) )
             return true;
 
+        // A name beyond ASCII is a name too: net "OUT" is not the whole of "OUT" followed by such a letter
+        if( value >= 128 )
+            return true;
+
         switch( value )
         {
         case '_':
@@ -494,7 +498,7 @@ wxString DeviceVoltageExpression( const std::vector<std::string>& aModelPins,
         if( index >= aPinNetNames.size() )
             return wxEmptyString;
 
-        nets[ii] = wxString( aPinNetNames[index] );
+        nets[ii] = wxString::FromUTF8( aPinNetNames[index] );
     }
 
     const wxString& netA = nets[0];

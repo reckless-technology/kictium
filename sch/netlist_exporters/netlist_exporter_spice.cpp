@@ -257,7 +257,7 @@ void NETLIST_EXPORTER_SPICE::ConvertToSpiceMarkup( wxString* aNetName )
 {
     const bool literalSlash = UnescapeString( aNetName->AfterLast( '/' ) ).Contains( '/' );
     *aNetName = UnescapeString( *aNetName );
-    MARKUP::MARKUP_PARSER         markupParser( aNetName->ToStdString() );
+    MARKUP::MARKUP_PARSER         markupParser( aNetName->utf8_string() );
     std::unique_ptr<MARKUP::NODE> root = markupParser.Parse();
 
     std::function<void( const std::unique_ptr<MARKUP::NODE>& )> convertMarkup =
@@ -278,7 +278,7 @@ void NETLIST_EXPORTER_SPICE::ConvertToSpiceMarkup( wxString* aNetName )
                 }
 
                 if( aNode->has_content() )
-                    *aNetName += aNode->string();
+                    *aNetName += wxString::FromUTF8( aNode->string() );
             }
 
             for( const std::unique_ptr<MARKUP::NODE>& child : aNode->children )
@@ -320,7 +320,7 @@ void NETLIST_EXPORTER_SPICE::ConvertToSpiceMarkup( wxString* aNetName )
 wxString NETLIST_EXPORTER_SPICE::GetItemName( const wxString& aRefName ) const
 {
     if( const SPICE_ITEM* item = FindItem( aRefName ) )
-        return item->model->SpiceGenerator().ItemName( *item );
+        return wxString::FromUTF8( item->model->SpiceGenerator().ItemName( *item ) );
 
     return wxEmptyString;
 }
@@ -328,7 +328,7 @@ wxString NETLIST_EXPORTER_SPICE::GetItemName( const wxString& aRefName ) const
 
 const SPICE_ITEM* NETLIST_EXPORTER_SPICE::FindItem( const wxString& aRefName ) const
 {
-    const std::string            refName = aRefName.ToStdString();
+    const std::string            refName = aRefName.utf8_string();
     const std::list<SPICE_ITEM>& spiceItems = GetItems();
 
     auto it = std::find_if( spiceItems.begin(), spiceItems.end(),
@@ -621,7 +621,7 @@ SIM_DECOMPOSITION NETLIST_EXPORTER_SPICE::getDecomposition( SCH_SYMBOL& aSymbol,
 void NETLIST_EXPORTER_SPICE::readRefName( SCH_SHEET_PATH& aSheet, SCH_SYMBOL& aSymbol, SPICE_ITEM& aItem,
                                           std::set<std::string>& aRefNames )
 {
-    aItem.refName = aSymbol.GetRef( &aSheet );
+    aItem.refName = aSymbol.GetRef( &aSheet ).utf8_string();
 
     [[maybe_unused]] bool inserted = aRefNames.insert( aItem.refName ).second;
     wxASSERT_MSG( inserted, wxT( "Duplicate refdes encountered; what happened to ReadyToNetlist()?" ) );
@@ -708,7 +708,7 @@ void NETLIST_EXPORTER_SPICE::readPinNetNames( SCH_SYMBOL& aSymbol [[maybe_unused
     {
         wxString netName = GenerateItemPinNetName( pinInfo.netName, aNcCounter );
 
-        aItem.pinNetNames.push_back( netName.ToStdString() );
+        aItem.pinNetNames.push_back( netName.utf8_string() );
         m_nets.insert( netName );
     }
 }

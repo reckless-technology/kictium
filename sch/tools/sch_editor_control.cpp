@@ -848,7 +848,7 @@ int SCH_EDITOR_CONTROL::SimProbe( const TOOL_EVENT& aEvent )
                             THROW_IO_ERROR( reporter.GetMessages() );
 
                         SPICE_ITEM spiceItem;
-                        spiceItem.refName = symbol->GetRef( &sheet ).ToStdString();
+                        spiceItem.refName = symbol->GetRef( &sheet ).utf8_string();
                         std::vector<std::string> currentNames = model.SpiceGenerator().CurrentNames( spiceItem );
 
                         if( currentNames.size() == 0 )
@@ -858,7 +858,7 @@ int SCH_EDITOR_CONTROL::SimProbe( const TOOL_EVENT& aEvent )
                         else if( currentNames.size() == 1 )
                         {
                             if( simFrame )
-                                simFrame->AddCurrentTrace( currentNames.at( 0 ) );
+                                simFrame->AddCurrentTrace( wxString::FromUTF8( currentNames.at( 0 ) ) );
 
                             return true;
                         }
@@ -867,7 +867,7 @@ int SCH_EDITOR_CONTROL::SimProbe( const TOOL_EVENT& aEvent )
 
                         if( modelPinIndex != SIM_MODEL_PIN::NOT_CONNECTED )
                         {
-                            wxString name = currentNames.at( modelPinIndex );
+                            wxString name = wxString::FromUTF8( currentNames.at( modelPinIndex ) );
 
                             if( simFrame )
                                 simFrame->AddCurrentTrace( name );

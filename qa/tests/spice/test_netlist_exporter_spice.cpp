@@ -20,6 +20,7 @@
 #include <qa_utils/wx_utils/unit_test_utils.h>
 #include <boost/test/results_collector.hpp> // To check if the current test failed (to be moved?).
 #include <test_netlist_exporter_spice.h>
+#include <qa_utils/wx_utils/latin1_locale.h>
 #include <netlist_exporter_spice.h>
 #include <mock_pgm_base.h>
 #include <locale_io.h>
@@ -185,6 +186,32 @@ BOOST_AUTO_TEST_CASE( Potentiometers )
     TestOpPoint( 0.5, "V(/out1)" );
     TestOpPoint( 0.7, "V(/out2)" );
     TestOpPoint( 0.9, "V(/out3)" );
+}
+
+
+// The potentiometers' circuit, with net names and a reference designator that Latin-1 cannot hold (#1297).  The two
+// Greek names are as many bytes each in UTF-8: ngspice turns every byte of a name above 127 into an underscore.
+BOOST_AUTO_TEST_CASE( NamesBeyondTheCharacterSet )
+{
+    LOCALE_IO                     dummy;
+    KI_TEST::SCOPED_LATIN1_LOCALE latin1;
+
+    TestNetlist( "unicode_names" );
+
+    TestOpPoint( 0.5, "V(/\xce\xa9_1)" );
+    TestOpPoint( 0.7, "V(/\xce\xa8_1)" );
+    TestOpPoint( 0.9, "V(/out3)" );
+
+    NGSPICE* ngspice = static_cast<NGSPICE*>( m_simulator.get() );
+
+    // The signals a plot is offered, by their names
+    const std::vector<std::string> vectors = ngspice->AllVectors();
+
+    for( const char* name : { "/\xce\xa9_1", "/\xce\xa8_1" } )
+    {
+        BOOST_CHECK_MESSAGE( std::find( vectors.begin(), vectors.end(), name ) != vectors.end(),
+                             "no signal is named " << name );
+    }
 }
 
 

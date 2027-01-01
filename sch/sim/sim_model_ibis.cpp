@@ -252,7 +252,7 @@ std::vector<wxString> SIM_MODEL_IBIS::GetSpiceIncludes( const SPICE_ITEM& aItem,
     wxFileName cacheFn;
     cacheFn.AssignDir( PATHS::GetUserCachePath() );
     cacheFn.AppendDir( wxT( "ibis" ) );
-    cacheFn.SetFullName( aItem.refName + ".cache" );
+    cacheFn.SetFullName( wxString::FromUTF8( aItem.refName ) + wxS( ".cache" ) );
 
     wxFile cacheFile( cacheFn.GetFullPath(), wxFile::write );
 

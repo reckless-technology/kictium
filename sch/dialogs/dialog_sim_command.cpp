@@ -123,7 +123,7 @@ DIALOG_SIM_COMMAND::DIALOG_SIM_COMMAND( SIMULATOR_FRAME* aParent, std::shared_pt
     for( const SPICE_ITEM& item : m_circuitModel->GetItems() )
     {
         if( item.model->GetDeviceType() == SIM_MODEL::DEVICE_T::V )
-            m_noiseSrc->Append( item.refName );
+            m_noiseSrc->Append( wxString::FromUTF8( item.refName ) );
     }
 
     m_simOptionCtrls = { { "reltol", m_optReltol }, { "abstol", m_optAbstol }, { "vntol", m_optVntol },
@@ -672,7 +672,7 @@ void DIALOG_SIM_COMMAND::updateDCSources( wxChar aType, wxChoice* aSource )
                 || ( aType == 'V' && item.model->GetDeviceType() == SIM_MODEL::DEVICE_T::V )
                 || ( aType == 'I' && item.model->GetDeviceType() == SIM_MODEL::DEVICE_T::I ) )
             {
-                sourcesList.insert( item.refName );
+                sourcesList.insert( wxString::FromUTF8( item.refName ) );
             }
         }
 
