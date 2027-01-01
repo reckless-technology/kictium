@@ -2993,4 +2993,33 @@ BOOST_AUTO_TEST_CASE( ViaPadTakesOneSolderMaskExpansion )
                          reporter.GetMessages().ToStdString() );
 }
 
+
+/// A text frame holds its text at the top, middle or bottom as Altium's does. The frames of this board were saved by
+/// Altium: four aligned to the middle, two to the bottom (#1338)
+BOOST_AUTO_TEST_CASE( TextFramesKeepTheirVerticalAlignment )
+{
+    const std::string pcbDoc =
+            KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/issue24456/Fastino_Ground_Isolator.PcbDoc";
+
+    std::unique_ptr<BOARD>   board = m_altiumPlugin.LoadBoard( pcbDoc, nullptr, nullptr );
+    std::map<int, int>       found;
+    std::vector<BOARD_ITEM*> items( board->Drawings().begin(), board->Drawings().end() );
+
+    for( FOOTPRINT* footprint : board->Footprints() )
+    {
+        for( BOARD_ITEM* item : footprint->GraphicalItems() )
+            items.push_back( item );
+    }
+
+    for( const BOARD_ITEM* item : items )
+    {
+        if( item->Type() == PCB_TEXTBOX_T )
+            found[static_cast<const PCB_TEXTBOX*>( item )->GetVertJustify()]++;
+    }
+
+    BOOST_CHECK_EQUAL( found[GR_TEXT_V_ALIGN_TOP], 0 );
+    BOOST_CHECK_EQUAL( found[GR_TEXT_V_ALIGN_CENTER], 4 );
+    BOOST_CHECK_EQUAL( found[GR_TEXT_V_ALIGN_BOTTOM], 2 );
+}
+
 BOOST_AUTO_TEST_SUITE_END()

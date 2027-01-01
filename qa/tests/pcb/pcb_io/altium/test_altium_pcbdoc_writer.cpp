@@ -6737,4 +6737,55 @@ BOOST_AUTO_TEST_CASE( LiteralSpecialStringIsReported )
 }
 
 
+/// A text box comes back aligned as it was written, in all nine ways (#1338)
+BOOST_AUTO_TEST_CASE( TextBoxesKeepTheirAlignment )
+{
+    BOARD board;
+    board.SetCopperLayerCount( 2 );
+    std::map<wxString, std::pair<GR_TEXT_H_ALIGN_T, GR_TEXT_V_ALIGN_T>> written;
+    int                                                                 index = 0;
+
+    for( GR_TEXT_H_ALIGN_T across : { GR_TEXT_H_ALIGN_LEFT, GR_TEXT_H_ALIGN_CENTER, GR_TEXT_H_ALIGN_RIGHT } )
+    {
+        for( GR_TEXT_V_ALIGN_T up : { GR_TEXT_V_ALIGN_TOP, GR_TEXT_V_ALIGN_CENTER, GR_TEXT_V_ALIGN_BOTTOM } )
+        {
+            const wxString name = wxString::Format( wxS( "BOX%d" ), index );
+            PCB_TEXTBOX*   box = new PCB_TEXTBOX( &board );
+            box->SetLayer( F_SilkS );
+            box->SetStart( VECTOR2I( 10 * MM, ( 10 + 8 * index ) * MM ) );
+            box->SetEnd( VECTOR2I( 22 * MM, ( 16 + 8 * index ) * MM ) );
+            box->SetTextSize( VECTOR2I( MM, MM ) );
+            box->SetText( name );
+            box->SetHorizJustify( across );
+            box->SetVertJustify( up );
+            box->SetBorderEnabled( false );
+            board.Add( box );
+            written[name] = { across, up };
+            index++;
+        }
+    }
+
+    std::unique_ptr<BOARD> back;
+    roundTripBoard( board, wxS( "kictium_pcbdoc_box_alignment" ), nullptr, &back );
+    int count = 0;
+
+    for( const BOARD_ITEM* item : back->Drawings() )
+    {
+        const PCB_TEXTBOX* box = dynamic_cast<const PCB_TEXTBOX*>( item );
+
+        if( !box || !written.count( box->GetText() ) )
+            continue;
+
+        count++;
+
+        BOOST_TEST_CONTEXT( box->GetText() )
+        {
+            BOOST_CHECK_EQUAL( box->GetHorizJustify(), written[box->GetText()].first );
+            BOOST_CHECK_EQUAL( box->GetVertJustify(), written[box->GetText()].second );
+        }
+    }
+
+    BOOST_CHECK_EQUAL( count, 9 );
+}
+
 BOOST_AUTO_TEST_SUITE_END()
