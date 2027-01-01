@@ -64,6 +64,7 @@
 
 #include <wx/log.h>
 
+#include <algorithm>
 #include <memory>
 #include <unordered_map>
 #include <unordered_set>
@@ -2742,6 +2743,79 @@ bool PNS_KICAD_IFACE::IsItemVisible( const PNS::ITEM* aItem ) const
 }
 
 
+namespace
+{
+/**
+ * Whether aFirst goes into the router's world before aSecond. The router takes the item made first where two are
+ * equally good, so the world is filled in an order that is a function of the tracks themselves and not of the order
+ * the board happens to hold them in. The order is total: net, layer, kind, UUID and, as a damaged or merged board
+ * can hold a UUID twice, what the item is like.
+ *
+ * Nets go by net code, which is how boards with numbered nets were saved, so that those route as they did before.
+ * The code of a net that has no pad depends on the order of its tracks: such nets go after the others, by name.
+ */
+bool isBeforeInWorld( const PCB_TRACK* aFirst, const PCB_TRACK* aSecond, const std::unordered_set<int>& aPadNets )
+{
+    if( aFirst->GetNetCode() != aSecond->GetNetCode() )
+    {
+        auto isPadless = [&]( const PCB_TRACK* aTrack )
+        {
+            return aTrack->GetNetCode() > 0 && !aPadNets.contains( aTrack->GetNetCode() );
+        };
+
+        const bool isFirstPadless = isPadless( aFirst );
+
+        if( isFirstPadless != isPadless( aSecond ) )
+            return !isFirstPadless;
+
+        if( !isFirstPadless )
+            return aFirst->GetNetCode() < aSecond->GetNetCode();
+
+        return aFirst->GetNetname() < aSecond->GetNetname();
+    }
+
+    if( aFirst->GetLayer() != aSecond->GetLayer() )
+        return aFirst->GetLayer() < aSecond->GetLayer();
+
+    if( aFirst->Type() != aSecond->Type() )
+        return aFirst->Type() < aSecond->Type();
+
+    if( aFirst->m_Uuid != aSecond->m_Uuid )
+        return aFirst->m_Uuid < aSecond->m_Uuid;
+
+    auto shape = []( const PCB_TRACK* aTrack )
+    {
+        const VECTOR2I start = aTrack->GetStart();
+        const VECTOR2I end = aTrack->GetEnd();
+        VECTOR2I       mid;
+        int            width = 0;
+        int            drill = 0;
+        int            bottomLayer = 0;
+
+        if( aTrack->Type() == PCB_VIA_T )
+        {
+            const PCB_VIA* via = static_cast<const PCB_VIA*>( aTrack );
+            width = via->GetFrontWidth();
+            drill = via->GetDrillValue();
+            bottomLayer = via->BottomLayer();
+        }
+        else
+        {
+            width = aTrack->GetWidth();
+
+            if( aTrack->Type() == PCB_ARC_T )
+                mid = static_cast<const PCB_ARC*>( aTrack )->GetMid();
+        }
+
+        return std::make_tuple( start.x, start.y, end.x, end.y, mid.x, mid.y, width, drill, bottomLayer,
+                                aTrack->IsLocked() );
+    };
+
+    return shape( aFirst ) < shape( aSecond );
+}
+} // namespace
+
+
 void PNS_KICAD_IFACE_BASE::SyncWorld( PNS::NODE* aWorld )
 {
     if( !m_board )
@@ -2794,10 +2868,14 @@ void PNS_KICAD_IFACE_BASE::SyncWorld( PNS::NODE* aWorld )
         syncZone( aWorld, zone, boardOutline );
     }
 
+    std::unordered_set<int> padNets;
+
     for( FOOTPRINT* footprint : m_board->Footprints() )
     {
         for( PAD* pad : footprint->Pads() )
         {
+            padNets.insert( pad->GetNetCode() );
+
             std::vector<std::unique_ptr<PNS::SOLID>> solids = syncPad( pad );
 
             for( std::unique_ptr<PNS::SOLID>& solid : solids )
@@ -2852,7 +2930,15 @@ void PNS_KICAD_IFACE_BASE::SyncWorld( PNS::NODE* aWorld )
         }
     }
 
-    for( PCB_TRACK* t : m_board->Tracks() )
+    std::vector<PCB_TRACK*> tracks( m_board->Tracks().begin(), m_board->Tracks().end() );
+
+    std::sort( tracks.begin(), tracks.end(),
+               [&]( const PCB_TRACK* aFirst, const PCB_TRACK* aSecond )
+               {
+                   return isBeforeInWorld( aFirst, aSecond, padNets );
+               } );
+
+    for( PCB_TRACK* t : tracks )
     {
         KICAD_T type = t->Type();
 

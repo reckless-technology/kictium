@@ -251,6 +251,7 @@ set( QA_PCBNEW_SRCS
     test_pns_multi_drag_connectivity.cpp
     test_pns_component_drag.cpp
     test_pns_virtual_vias.cpp
+    test_pns_track_order.cpp
     test_live_highlight_ramp.cpp
     test_board_insight_hover.cpp
     test_net_color_override.cpp
