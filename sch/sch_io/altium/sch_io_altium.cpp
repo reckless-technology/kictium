@@ -249,7 +249,8 @@ SCH_IO_ALTIUM::SCH_IO_ALTIUM() :
         SCH_IO( wxS( "Altium" ) )
 {
     m_isIntLib = false;
-    m_hasPortsOrSheetEntries = false;
+    m_hasPorts = false;
+    m_hasSheetEntries = false;
     m_rootSheet = nullptr;
     m_schematic = nullptr;
     m_harnessOwnerIndexOffset = 0;
@@ -587,7 +588,8 @@ SCH_SHEET* SCH_IO_ALTIUM::LoadSchematicFile( const wxString& aFileName, SCHEMATI
     m_sheetSpecialStrings.clear();
     m_unsetSheetParams.clear();
     m_sheets.clear();
-    m_hasPortsOrSheetEntries = false;
+    m_hasPorts = false;
+    m_hasSheetEntries = false;
     m_sheetPath = SCH_SHEET_PATH();
     m_rootFilepath.clear();
     m_altiumSymbolToUid.clear();
@@ -722,37 +724,14 @@ SCH_SHEET* SCH_IO_ALTIUM::LoadSchematicFile( const wxString& aFileName, SCHEMATI
         if( !topLevelSheets.empty() )
             aSchematic->SetTopLevelSheets( topLevelSheets );
 
-        // Convert hierarchical labels to global labels on top-level sheets.
-        // Top-level sheets have no parent, so hierarchical labels don't make sense.
-        for( SCH_SHEET* sheet : topLevelSheets )
-        {
-            SCH_SCREEN* screen = sheet->GetScreen();
-
-            if( !screen )
-                continue;
-
-            std::vector<SCH_HIERLABEL*> hierLabels;
-
-            for( SCH_ITEM* item : screen->Items().OfType( SCH_HIER_LABEL_T ) )
-                hierLabels.push_back( static_cast<SCH_HIERLABEL*>( item ) );
-
-            for( SCH_HIERLABEL* hierLabel : hierLabels )
-            {
-                SCH_GLOBALLABEL* globalLabel = new SCH_GLOBALLABEL( hierLabel->GetPosition(), hierLabel->GetText() );
-                globalLabel->SetShape( hierLabel->GetShape() );
-                globalLabel->SetSpinStyle( hierLabel->GetSpinStyle() );
-                globalLabel->GetField( FIELD_T::INTERSHEET_REFS )->SetVisible( false );
-
-                screen->Remove( hierLabel );
-                screen->Append( globalLabel );
-                delete hierLabel;
-            }
-        }
-
         m_rootSheet = &aSchematic->Root();
 
+        wxString projectFile;
+
         if( aProperties->count( "project_file" ) )
-            JoinNetLabelsAcrossSheets( aProperties->at( "project_file" ) );
+            projectFile = aProperties->at( "project_file" );
+
+        ApplyNetScope( projectFile, topLevelSheets );
     }
 
     if( !aAppendToMe )
@@ -2436,20 +2415,108 @@ void SCH_IO_ALTIUM::StyleLibraryText( EDA_TEXT* aText, TEXT_KIND aKind, const VE
 }
 
 
-void SCH_IO_ALTIUM::JoinNetLabelsAcrossSheets( const wxString& aProjectFile )
+// A sheet's ports as global labels, which join by name across the design, or as net labels, which keep to the sheet
+static void replaceHierLabels( SCH_SCREEN* aScreen, bool aAreGlobal )
 {
-    // Altium's Net Identifier Scope. Net labels reach other sheets in Global, and in Automatic, the default, when
-    // the project has neither sheet entries nor ports. Flat (1), Hierarchical (2) and Strict Hierarchical (4)
-    // keep them on their sheet
-    static constexpr long SCOPE_AUTOMATIC = 0;
-    static constexpr long SCOPE_GLOBAL = 3;
+    std::vector<SCH_HIERLABEL*> hierLabels;
 
-    wxFileConfig config( wxEmptyString, wxEmptyString, wxEmptyString, aProjectFile, wxCONFIG_USE_NO_ESCAPE_CHARACTERS );
-    const long   scope = config.ReadLong( wxS( "Design/HierarchyMode" ), SCOPE_AUTOMATIC );
+    for( SCH_ITEM* item : aScreen->Items().OfType( SCH_HIER_LABEL_T ) )
+        hierLabels.push_back( static_cast<SCH_HIERLABEL*>( item ) );
 
-    if( scope != SCOPE_GLOBAL && ( scope != SCOPE_AUTOMATIC || m_hasPortsOrSheetEntries ) )
+    for( SCH_HIERLABEL* hierLabel : hierLabels )
+    {
+        SCH_LABEL_BASE* label;
+
+        if( aAreGlobal )
+        {
+            SCH_GLOBALLABEL* globalLabel = new SCH_GLOBALLABEL( hierLabel->GetPosition(), hierLabel->GetText() );
+            globalLabel->GetField( FIELD_T::INTERSHEET_REFS )->SetVisible( false );
+            globalLabel->SetShape( hierLabel->GetShape() );
+            label = globalLabel;
+        }
+        else
+        {
+            label = new SCH_LABEL( hierLabel->GetPosition(), hierLabel->GetText() );
+        }
+
+        label->SetSpinStyle( hierLabel->GetSpinStyle() );
+
+        aScreen->Remove( hierLabel );
+        aScreen->Append( label );
+        delete hierLabel;
+    }
+}
+
+
+void SCH_IO_ALTIUM::ApplyNetScope( const wxString& aProjectFile, const std::vector<SCH_SHEET*>& aTopLevelSheets )
+{
+    // Altium's Net Identifier Scope, which the project keeps as HierarchyMode
+    enum NET_SCOPE
+    {
+        AUTOMATIC = 0,
+        FLAT = 1,
+        HIERARCHICAL = 2,
+        GLOBAL = 3,
+        STRICT_HIERARCHICAL = 4
+    };
+
+    long scope = AUTOMATIC;
+
+    if( !aProjectFile.IsEmpty() )
+    {
+        wxFileConfig config( wxEmptyString, wxEmptyString, wxEmptyString, aProjectFile,
+                             wxCONFIG_USE_NO_ESCAPE_CHARACTERS );
+        scope = config.ReadLong( wxS( "Design/HierarchyMode" ), AUTOMATIC );
+    }
+
+    if( scope == AUTOMATIC )
+        scope = m_hasSheetEntries ? HIERARCHICAL : m_hasPorts ? FLAT : GLOBAL;
+
+    // A top-level sheet has no parent, so its hierarchical labels cannot stay
+    for( SCH_SHEET* sheet : aTopLevelSheets )
+    {
+        if( SCH_SCREEN* screen = sheet->GetScreen() )
+            replaceHierLabels( screen, true );
+    }
+
+    // The scope is the project's, so a caller without a project file has none to follow
+    if( aProjectFile.IsEmpty() )
         return;
 
+    // In the Flat and Global scopes the ports of every sheet join by name.  A sheet placed more than once is one
+    // sheet to Altium in these scopes; its copies here keep their ports apart, on their sheet entries
+    if( scope == FLAT || scope == GLOBAL )
+    {
+        std::map<SCH_SCREEN*, int> placed;
+
+        for( const SCH_SHEET_PATH& path : m_schematic->Hierarchy() )
+            placed[path.LastScreen()]++;
+
+        for( const auto& [screen, count] : placed )
+        {
+            if( screen && count == 1 )
+            {
+                replaceHierLabels( screen, true );
+            }
+            else if( screen )
+            {
+                m_errorMessages.emplace(
+                        wxString::Format( _( "Sheet file '%s' is used more than once.  Altium loads it once in a "
+                                             "Flat or Global net scope; here each use is a sheet of its own, and its "
+                                             "ports join only their sheet entries." ),
+                                          wxFileName( screen->GetFileName() ).GetName() ),
+                        RPT_SEVERITY_WARNING );
+            }
+        }
+    }
+
+    if( scope == GLOBAL )
+        JoinNetLabelsAcrossSheets();
+}
+
+
+void SCH_IO_ALTIUM::JoinNetLabelsAcrossSheets()
+{
     SCH_SCREENS                               screens( m_rootSheet );
     std::map<wxString, std::set<SCH_SCREEN*>> labelScreens;
     std::set<wxString>                        powerNets;
@@ -3214,7 +3281,7 @@ void SCH_IO_ALTIUM::ParseRecord( int index, std::map<wxString, wxString>& proper
     case ALTIUM_SCH_RECORD::SHEET_SYMBOL: ParseSheetSymbol( index, properties ); break;
 
     case ALTIUM_SCH_RECORD::SHEET_ENTRY:
-        m_hasPortsOrSheetEntries = true;
+        m_hasSheetEntries = true;
         ParseSheetEntry( properties );
         break;
 
@@ -3223,7 +3290,7 @@ void SCH_IO_ALTIUM::ParseRecord( int index, std::map<wxString, wxString>& proper
     case ALTIUM_SCH_RECORD::PORT:
         // Ports are parsed after the sheet was parsed
         // This is required because we need all electrical connection points before placing.
-        m_hasPortsOrSheetEntries = true;
+        m_hasPorts = true;
         m_altiumPortsCurrentSheet.emplace_back( properties );
         break;
 

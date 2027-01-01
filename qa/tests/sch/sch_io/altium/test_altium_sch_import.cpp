@@ -2053,7 +2053,8 @@ private:
 
 // Import a project of the given sheets, all listed as its documents, and give the net of each part's pin
 static std::map<wxString, wxString> importedPinNets( SETTINGS_MANAGER& aSettings, int aHierarchyMode,
-                                                     const std::map<wxString, ALTIUM_TEXT_SHEET>& aSheets )
+                                                     const std::map<wxString, ALTIUM_TEXT_SHEET>& aSheets,
+                                                     REPORTER*                                    aReporter = nullptr )
 {
     KI_TEST::SCOPED_TEMP_DIR    directory( "altium-scope-project" );
     const wxString              root = directory.PathStr() + wxS( "/" );
@@ -2075,6 +2076,10 @@ static std::map<wxString, wxString> importedPinNets( SETTINGS_MANAGER& aSettings
     schematic.Reset();
 
     SCH_IO_ALTIUM plugin;
+
+    if( aReporter )
+        plugin.SetReporter( aReporter );
+
     BOOST_REQUIRE( plugin.LoadSchematicFile( wxEmptyString, &schematic, nullptr, &properties ) );
     schematic.RefreshHierarchy();
 
@@ -2102,6 +2107,36 @@ static std::map<wxString, wxString> importedPinNets( SETTINGS_MANAGER& aSettings
 
     schematic.Reset();
     return nets;
+}
+
+
+// With the Global and Flat scopes ports join by name across sheets, also across the sheets below sheet symbols, and
+// Automatic is Flat where there are ports but no sheet entry (#1220)
+BOOST_AUTO_TEST_CASE( AltiumPortsJoinAcrossSubsheetsWhereTheScopeSaysSo )
+{
+    std::map<wxString, ALTIUM_TEXT_SHEET> sheets;
+    sheets[wxS( "top.SchDoc" )].Sheet( wxS( "a.SchDoc" ), 200, 600 );
+    sheets[wxS( "top.SchDoc" )].Sheet( wxS( "b.SchDoc" ), 500, 600 );
+
+    for( const auto& [file, reference] :
+         { std::make_pair( wxS( "a.SchDoc" ), wxS( "R1" ) ), std::make_pair( wxS( "b.SchDoc" ), wxS( "R2" ) ) } )
+    {
+        sheets[file].Part( reference, 200, 400 );
+        sheets[file].Wire( 100, 400, 200, 400 );
+        sheets[file].Port( wxS( "SIG" ), 50, 400 );
+    }
+
+    for( int mode : { 0, 1, 3 } )
+    {
+        std::map<wxString, wxString> nets = importedPinNets( m_settingsManager, mode, sheets );
+        BOOST_TEST_CONTEXT( "HierarchyMode " << mode )
+        {
+            BOOST_CHECK_EQUAL( nets[wxS( "R1" )], nets[wxS( "R2" )] );
+        }
+    }
+
+    std::map<wxString, wxString> nets = importedPinNets( m_settingsManager, 2, sheets );
+    BOOST_CHECK_NE( nets[wxS( "R1" )], nets[wxS( "R2" )] );
 }
 
 
@@ -2188,6 +2223,30 @@ BOOST_AUTO_TEST_CASE( AltiumSourceLibraryDoesNotReplaceAPlacedPart )
 
     BOOST_CHECK_GT( holes, 0 );
     manager.LoadProjectTables( m_settingsManager.Prj().GetProjectDirectory() );
+}
+
+
+// A sheet used twice is one sheet to Altium in the Flat and Global scopes; the report says how it came in (#1220)
+BOOST_AUTO_TEST_CASE( AltiumRepeatedSheetInAFlatScopeIsReportedOnce )
+{
+    std::map<wxString, ALTIUM_TEXT_SHEET> sheets;
+    sheets[wxS( "top.SchDoc" )].Sheet( wxS( "twice.SchDoc" ), 200, 600 );
+    sheets[wxS( "top.SchDoc" )].Sheet( wxS( "twice.SchDoc" ), 500, 600 );
+    sheets[wxS( "twice.SchDoc" )].Part( wxS( "R1" ), 200, 400 );
+    sheets[wxS( "twice.SchDoc" )].Wire( 100, 400, 200, 400 );
+    sheets[wxS( "twice.SchDoc" )].Port( wxS( "SIG" ), 50, 400 );
+
+    for( const auto& [mode, reports] : { std::make_pair( 1, 1 ), std::make_pair( 3, 1 ), std::make_pair( 2, 0 ) } )
+    {
+        WX_STRING_REPORTER reporter;
+        importedPinNets( m_settingsManager, mode, sheets, &reporter );
+
+        wxString text = reporter.GetMessages();
+        BOOST_TEST_CONTEXT( "HierarchyMode " << mode )
+        {
+            BOOST_CHECK_EQUAL( text.Replace( wxS( "'twice' is used more than once" ), wxEmptyString ), reports );
+        }
+    }
 }
 
 

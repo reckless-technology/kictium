@@ -314,16 +314,22 @@ private:
                            const std::map<wxString, wxString>& aProperties ) const;
 
     /**
-     * Join net labels across sheets where the project's net identifier scope does.
+     * Make ports, net labels and power symbols reach as far as the project's Net Identifier Scope says.
      *
-     * With Altium's Global scope, and with its Automatic scope, the default, in a project with
-     * neither sheet entries nor ports, same-named net labels connect across sheets, and a net label
-     * named like a power port joins that power net. KiCad joins only global labels across sheets, so
-     * those labels become global labels; the rest stay local.
+     * A hierarchical label joins only the sheet pin of its name above it, as Altium's ports do in the Hierarchical
+     * scopes.  In the Flat and Global scopes ports join by name, so they become global labels, and on top-level
+     * sheets, which have no parent, they always do.
      *
-     * @param aProjectFile is the Altium project (.PrjPcb) the sheets were imported from.
+     * @param aProjectFile is the Altium project (.PrjPcb) the sheets were imported from, or empty.
+     * @param aTopLevelSheets are the sheets no sheet symbol places.
      */
-    void JoinNetLabelsAcrossSheets( const wxString& aProjectFile );
+    void ApplyNetScope( const wxString& aProjectFile, const std::vector<SCH_SHEET*>& aTopLevelSheets );
+
+    /**
+     * Net labels reach other sheets in Altium's Global scope, which KiCad's global labels do: those naming a net of
+     * several sheets, or of a power symbol, become global labels, and the rest stay local.
+     */
+    void JoinNetLabelsAcrossSheets();
 
     void AddTextBox( const ASCH_TEXT_FRAME* aElem );
     void AddLibTextBox( const ASCH_TEXT_FRAME* aElem, std::vector<LIB_SYMBOL*>& aSymbol = nullsym,
@@ -470,11 +476,12 @@ private:
     wxString           m_rootFilepath; // The file path of the root sheet being imported
     SCH_SHEET*         m_rootSheet;    // The root sheet of the schematic being loaded..
     SCH_SHEET_PATH     m_sheetPath;
-    std::set<wxString> m_unsetSheetParams;       // Sheet parameters Altium leaves as "*"
-    SCHEMATIC*         m_schematic;              // Passed to Load(), the schematic object being loaded
-    wxString           m_libName;                // Library name to save symbols
-    bool               m_isIntLib;               // Flag to indicate Integrated Library
-    bool               m_hasPortsOrSheetEntries; // Any port or sheet entry in the sheets imported
+    std::set<wxString> m_unsetSheetParams; // Sheet parameters Altium leaves as "*"
+    SCHEMATIC*         m_schematic;        // Passed to Load(), the schematic object being loaded
+    wxString           m_libName;          // Library name to save symbols
+    bool               m_isIntLib;         // Flag to indicate Integrated Library
+    bool               m_hasPorts;         // Any port in the sheets imported
+    bool               m_hasSheetEntries;  // Any sheet entry in the sheets imported
 
     std::unique_ptr<TITLE_BLOCK> m_currentTitleBlock; // Will be assigned at the end of parsing
                                                       //   a sheet
