@@ -32,6 +32,7 @@
 #include <sch_sheet_path.h>
 #include <sch_symbol.h>
 #include <schematic.h>
+#include <sch_io/altium/altium_case_names.h>
 #include <sch_io/altium/altium_schdoc_writer.h>
 #include <sch_io/altium/altium_schlib_writer.h>
 #include <sch_io/altium/altium_sheet_nets.h>
@@ -82,6 +83,12 @@ ALTIUM_EXPORT_REPORT ExportSchematicToAltium( SCHEMATIC& aSchematic, const wxStr
 
     if( !root || !root->GetScreen() )
         THROW_IO_ERROR( _( "The schematic has no root sheet" ) );
+
+    // Nets which Altium would join for their names have names of their own while the documents are written
+    const ALTIUM_CASE_NAMES caseNames( aSchematic );
+
+    for( const wxString& line : caseNames.Report() )
+        report.AddLosses( std::map<wxString, int>{ { line, 1 } }, wxS( "SchDoc" ) );
 
     wxFileName rootFile( aDirectory, aProjectName, wxS( "SchDoc" ) );
     wxFileName projectFile( rootFile );

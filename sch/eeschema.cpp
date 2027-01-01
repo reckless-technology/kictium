@@ -46,6 +46,7 @@
 #include <eeschema_settings.h>
 #include <footprint_filter.h>
 #include <sch_edit_frame.h>
+#include <sch_io/altium/altium_case_names.h>
 #include <sch_io/altium/altium_schematic_links.h>
 #include <libraries/symbol_library_adapter.h>
 #include <symbol_edit_frame.h>
@@ -138,12 +139,14 @@ bool generateSchematicNetlist( const wxString& aFilename, std::string& aNetlist,
 
 bool altiumBoardLinks( const wxString& aFilename, std::string& aLinks, KIWAY* aKiway )
 {
-    SCHEMATIC* schematic = EESCHEMA_HELPERS::LoadSchematic( aFilename, false, false, nullptr, false );
+    SCHEMATIC* schematic = EESCHEMA_HELPERS::LoadSchematic( aFilename, false, false, nullptr, true );
 
     if( !schematic )
         return false;
 
-    aLinks = AltiumBoardLinks( *schematic ).ToText();
+    ALTIUM_BOARD_LINKS links = AltiumBoardLinks( *schematic );
+    links.m_netNames = ALTIUM_CASE_NAMES( *schematic ).NetNames();
+    aLinks = links.ToText();
 
     // The loader hands out an open editor's own schematic where it has this project, which is not ours to delete
     SCH_EDIT_FRAME* frame = static_cast<SCH_EDIT_FRAME*>( aKiway->Player( FRAME_SCH, false ) );

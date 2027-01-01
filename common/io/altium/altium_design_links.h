@@ -92,6 +92,9 @@ struct ALTIUM_BOARD_LINKS
     /// A footprint's path, whichever unit of the part it names, to the part's SOURCEUNIQUEID
     std::map<wxString, wxString> m_parts;
 
+    /// The nets which the schematic's export writes under other names, from the board's name to that (#1349)
+    std::map<wxString, wxString> m_netNames;
+
     /// As text, to pass from the schematic's half of the program to the board's
     std::string ToText() const;
 

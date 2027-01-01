@@ -290,6 +290,14 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
 
     auto writtenName = [&]( const wxString& aSaved )
     {
+        // the schematic's export gave this one another name, which the board has to have too
+        if( auto renamed = m_links.m_netNames.find( aSaved ); renamed != m_links.m_netNames.end() )
+        {
+            const wxString other = UnescapeString( renamed->second );
+            writtenNames.insert( other );
+            return other;
+        }
+
         wxString plain = UnescapeString( aSaved );
 
         if( plain != aSaved && ( savedNames.count( plain ) || writtenNames.count( plain ) ) )

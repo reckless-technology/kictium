@@ -31,6 +31,7 @@
 #include <settings/settings_manager.h>
 
 #include <sch/altium_export.h>
+#include <sch/sch_io/altium/altium_case_names.h>
 #include <sch/sch_io/altium/altium_schdoc_writer.h>
 #include <sch/sch_io/altium/altium_schematic_links.h>
 #include <sch/sch_io/altium/altium_sheet_nets.h>
@@ -5922,6 +5923,86 @@ BOOST_AUTO_TEST_CASE( TheAddedBusSortsAfterTheNetNamesAndTheReportSaysWhichItCan
 
     // names that end in no number can be no bus's members
     BOOST_CHECK( written->Reports( wxS( "net names ALPHA, BETA (Altium may name these nets after the bus" ) ) );
+}
+
+
+// Altium ignores case in net names: nets which differ in that alone, and would meet, are written under names of their
+// own, as a board of the design is to be told (#1349)
+BOOST_AUTO_TEST_CASE( NetsWhichDifferInCaseAloneKeepApart )
+{
+    const EXPORTED_PROJECT exported( wxS( "case_names" ), wxS( "case_names" ) );
+
+    // the names as a document writes them on its net labels, ports, sheet entries and power objects
+    const auto namesOf = [&]( const wxString& aDocument )
+    {
+        std::set<wxString> names;
+
+        for( const SCHDOC_RECORD& record : recordsOf( exported.m_directory + wxS( "/" ) + aDocument ) )
+        {
+            for( const auto& [kind, key] :
+                 { std::make_pair( 25, wxS( "TEXT" ) ), std::make_pair( 17, wxS( "TEXT" ) ),
+                   std::make_pair( 18, wxS( "NAME" ) ), std::make_pair( 16, wxS( "NAME" ) ) } )
+            {
+                if( !recordsOfKind( { record }, kind ).empty() )
+                    names.insert( valueOf( record, key ) );
+            }
+        }
+
+        return names;
+    };
+
+    const std::set<wxString> top = namesOf( wxS( "case_names.SchDoc" ) );
+
+    // the power object's before the port's, that before the global label's and the net label's, then the first in order
+    for( const wxString& name :
+         { wxS( "LOC" ), wxS( "Loc_2" ), wxS( "GBL" ), wxS( "Gbl_2" ), wxS( "PWR" ), wxS( "Pwr_2" ), wxS( "SIG" ),
+           wxS( "Sig_2" ), wxS( "D0" ), wxS( "d_2_0" ), wxS( "D[0..1]" ), wxS( "d_2_[0..1]" ) } )
+    {
+        BOOST_CHECK_MESSAGE( top.count( name ), name );
+    }
+
+    for( const wxString& name :
+         { wxS( "Loc" ), wxS( "Gbl" ), wxS( "Pwr" ), wxS( "Sig" ), wxS( "d0" ), wxS( "d[0..1]" ) } )
+    {
+        BOOST_CHECK_MESSAGE( !top.count( name ), name );
+    }
+
+    // a net label of another sheet meets none of them
+    BOOST_CHECK( namesOf( wxS( "kid.SchDoc" ) ).count( wxS( "loc" ) ) );
+
+    for( const wxString& net : { wxS( "/Loc" ), wxS( "Gbl" ), wxS( "Pwr" ), wxS( "/Sig" ), wxS( "/d0" ) } )
+    {
+        BOOST_CHECK_MESSAGE( std::ranges::any_of( exported.m_report.m_losses,
+                                                  [&]( const auto& aLoss )
+                                                  {
+                                                      return aLoss.first.StartsWith( wxS( "net " ) + net
+                                                                                     + wxS( " (written as " ) );
+                                                  } ),
+                             net );
+    }
+
+    // the design is as it was, and the board is told the names under its own
+    const std::map<wxString, wxString> expected = { { wxS( "/Loc" ), wxS( "/Loc_2" ) },
+                                                    { wxS( "Gbl" ), wxS( "Gbl_2" ) },
+                                                    { wxS( "Pwr" ), wxS( "Pwr_2" ) },
+                                                    { wxS( "/Sig" ), wxS( "/Sig_2" ) },
+                                                    { wxS( "/d0" ), wxS( "/d_2_0" ) } };
+
+    for( int turn = 0; turn < 2; turn++ )
+    {
+        const ALTIUM_CASE_NAMES names( *exported.m_source );
+
+        BOOST_CHECK( names.NetNames() == expected );
+    }
+
+    ALTIUM_BOARD_LINKS links;
+    links.m_netNames = expected;
+    links.m_parts[wxS( "/a/b" )] = wxS( "\\PART" );
+
+    const ALTIUM_BOARD_LINKS back = ALTIUM_BOARD_LINKS::FromText( links.ToText() );
+
+    BOOST_CHECK( back.m_netNames == expected );
+    BOOST_CHECK( back.m_parts == links.m_parts );
 }
 
 
