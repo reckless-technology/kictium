@@ -17,7 +17,6 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#include <clocale>
 #include <fstream>
 #include <memory>
 #include <vector>
@@ -40,6 +39,7 @@
 #include <libraries/library_manager.h>
 #include <pgm_base.h>
 #include <qa_utils/file_utils.h>
+#include <qa_utils/wx_utils/latin1_locale.h>
 #include <pcb_group.h>
 #include <pcb_marker.h>
 #include <pcb_shape.h>
@@ -1031,10 +1031,12 @@ BOOST_AUTO_TEST_CASE( ReloadLibraryOfANameOutsideAscii )
 
     API_HANDLER_FP_LIBRARIES handler;
 
-    const std::string locale = setlocale( LC_CTYPE, nullptr );
-    setlocale( LC_CTYPE, "C" );
-    API_RESULT result = sendCommand( handler, command );
-    setlocale( LC_CTYPE, locale.c_str() );
+    // A guard, so that the locale is put back whatever the command throws
+    const API_RESULT result = [&]()
+    {
+        KI_TEST::SCOPED_LATIN1_LOCALE latin1;
+        return sendCommand( handler, command );
+    }();
 
     BOOST_REQUIRE( result.has_value() );
 

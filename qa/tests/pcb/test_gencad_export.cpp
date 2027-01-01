@@ -19,8 +19,8 @@
 
 #include <boost/test/unit_test.hpp>
 #include <qa_utils/file_utils.h>
+#include <qa_utils/wx_utils/latin1_locale.h>
 
-#include <clocale>
 #include <filesystem>
 #include <fstream>
 #include <map>
@@ -37,6 +37,7 @@
 #include <footprint.h>
 #include <netinfo.h>
 #include <pad.h>
+#include <reporter.h>
 
 #include <wx/string.h>
 
@@ -91,8 +92,12 @@ BOOST_AUTO_TEST_CASE( ExportGencadKeepsPadsOnOppositeSidesApart )
     KI_TEST::SCOPED_TEMP_DIR    directory( wxS( "gencad_sides" ) );
     const std::filesystem::path path = directory.Path() / "sides.cad";
 
-    GENCAD_EXPORTER exporter( &board );
-    BOOST_REQUIRE( exporter.WriteFile( KI_TEST::ToWxPath( path ) ) );
+    GENCAD_EXPORTER    exporter( &board );
+    WX_STRING_REPORTER reporter;
+    exporter.SetReporter( &reporter );
+
+    const bool isWritten = exporter.WriteFile( KI_TEST::ToWxPath( path ) );
+    BOOST_REQUIRE_MESSAGE( isWritten, reporter.GetMessages().utf8_string() );
 
     std::ifstream     in( path );
     std::stringstream text;
@@ -329,8 +334,12 @@ static std::string exportSharedShapes( const std::vector<GENCAD_PART>& aParts )
     KI_TEST::SCOPED_TEMP_DIR    directory( wxS( "gencad_shared" ) );
     const std::filesystem::path path = directory.Path() / "shared.cad";
 
-    GENCAD_EXPORTER exporter( &board );
-    BOOST_REQUIRE( exporter.WriteFile( KI_TEST::ToWxPath( path ) ) );
+    GENCAD_EXPORTER    exporter( &board );
+    WX_STRING_REPORTER reporter;
+    exporter.SetReporter( &reporter );
+
+    const bool isWritten = exporter.WriteFile( KI_TEST::ToWxPath( path ) );
+    BOOST_REQUIRE_MESSAGE( isWritten, reporter.GetMessages().utf8_string() );
 
     std::ifstream     in( path );
     std::stringstream text;
@@ -419,6 +428,23 @@ BOOST_AUTO_TEST_CASE( ExportGencadNamesEachComponentApart )
 }
 
 
+// A failed export says why (#1304)
+BOOST_AUTO_TEST_CASE( ExportGencadSaysWhyItFailed )
+{
+    BOARD                       board;
+    KI_TEST::SCOPED_TEMP_DIR    directory( wxS( "gencad_failed" ) );
+    const std::filesystem::path path = directory.Path() / "no_such_directory" / "failed.cad";
+
+    GENCAD_EXPORTER    exporter( &board );
+    WX_STRING_REPORTER reporter;
+    exporter.SetReporter( &reporter );
+
+    BOOST_CHECK( !exporter.WriteFile( KI_TEST::ToWxPath( path ) ) );
+    BOOST_CHECK_MESSAGE( reporter.GetMessages().Contains( wxS( "GenCAD export failed." ) ),
+                         reporter.GetMessages().utf8_string() );
+}
+
+
 // Letters beyond ASCII are kept and numbered under any character set (#1293); this can only fail on macOS
 BOOST_AUTO_TEST_CASE( ExportGencadKeepsLettersBeyondAscii )
 {
@@ -428,13 +454,16 @@ BOOST_AUTO_TEST_CASE( ExportGencadKeepsLettersBeyondAscii )
                                    "F";
     const std::string megaOhm = "1 M\xce\xa9";
     const wxString    ohm = wxString::FromUTF8( "\xce\xa9" );
-    const std::string locale = setlocale( LC_CTYPE, nullptr );
+    std::string       text;
 
-    setlocale( LC_CTYPE, "C" );
-    const std::string text = exportSharedShapes( { { ohm, wxString::FromUTF8( kiloOhm ), wxS( "library" ) },
-                                                   { ohm, wxString::FromUTF8( microFarad ), wxS( "library" ) },
-                                                   { ohm, wxString::FromUTF8( megaOhm ), wxS( "library" ) } } );
-    setlocale( LC_CTYPE, locale.c_str() );
+    {
+        // The guard puts the locale back even when the export fails, so that no later test runs in "C"
+        KI_TEST::SCOPED_LATIN1_LOCALE latin1;
+
+        text = exportSharedShapes( { { ohm, wxString::FromUTF8( kiloOhm ), wxS( "library" ) },
+                                     { ohm, wxString::FromUTF8( microFarad ), wxS( "library" ) },
+                                     { ohm, wxString::FromUTF8( megaOhm ), wxS( "library" ) } } );
+    }
 
     std::vector<std::string>           components = sectionNames( text, "COMPONENTS", "COMPONENT" );
     std::vector<std::string>           used = sectionNames( text, "COMPONENTS", "DEVICE" );
