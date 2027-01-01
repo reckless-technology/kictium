@@ -22,7 +22,11 @@
 
 #include <memory>
 #include <math/vector2d.h>
+#include <map>
+
 #include <wx/string.h>
+
+#include <geometry/shape_line_chain.h>
 
 class BOARD;
 class EXTRUDED_3D_BODY;
@@ -82,6 +86,12 @@ private:
     REPORTER*           m_reporter = nullptr;
 
     std::unique_ptr<JOB_EXPORT_PCB_IDF> m_defaultSettings;
+
+    /**
+     * Each extruded library entry's outline as drawn with its footprint unturned, which footprints of one shape have
+     * in common at any angle; the written outline of a curve depends on the angle it was first drawn at.
+     */
+    mutable std::map<const IDF3_COMP_OUTLINE*, SHAPE_LINE_CHAIN> m_entryShapes;
 };
 
 #endif // EXPORT_IDF_H
