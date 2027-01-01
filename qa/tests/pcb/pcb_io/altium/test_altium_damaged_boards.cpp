@@ -25,10 +25,12 @@
 
 #include <qa_utils/wx_utils/unit_test_utils.h>
 
+#include <pcb/pcb_io/altium/altium_parser_pcb.h>
 #include <pcb/pcb_io/altium/altium_pcbdoc_writer.h>
 #include <pcb/pcb_io/altium/pcb_io_altium_designer.h>
 
 #include <board.h>
+#include <io/altium/altium_binary_parser.h>
 #include <ki_exception.h>
 #include <netinfo.h>
 #include <pcb_track.h>
@@ -103,6 +105,67 @@ std::unique_ptr<BOARD> load( const std::vector<uint8_t>& aBytes )
 
     return PCB_IO_ALTIUM_DESIGNER().LoadBoard( path, nullptr );
 }
+
+/// Little-endian bytes of one record, for the parsers of single records
+class RECORD
+{
+public:
+    template <typename T>
+    RECORD& Put( T aValue )
+    {
+        const char* bytes = reinterpret_cast<const char*>( &aValue );
+        m_bytes.insert( m_bytes.end(), bytes, bytes + sizeof( T ) );
+        return *this;
+    }
+
+    RECORD& Zeros( size_t aCount )
+    {
+        m_bytes.insert( m_bytes.end(), aCount, 0 );
+        return *this;
+    }
+
+    RECORD& Properties( const std::string& aText )
+    {
+        Put<uint32_t>( static_cast<uint32_t>( aText.size() + 1 ) );
+        m_bytes.insert( m_bytes.end(), aText.begin(), aText.end() );
+        return Zeros( 1 );
+    }
+
+    ALTIUM_BINARY_PARSER Parser() const
+    {
+        std::unique_ptr<char[]> content = std::make_unique<char[]>( m_bytes.size() );
+        std::copy( m_bytes.begin(), m_bytes.end(), content.get() );
+        return ALTIUM_BINARY_PARSER( content, m_bytes.size() );
+    }
+
+private:
+    std::vector<char> m_bytes;
+};
+
+
+/// A region's record up to its outline, with \a aHoles holes
+RECORD region( uint16_t aHoles )
+{
+    RECORD body;
+    body.Zeros( 3 ).Put<uint16_t>( 0 ).Put<uint16_t>( 0 ).Put<uint16_t>( 0 ).Zeros( 5 ).Put( aHoles ).Zeros( 2 );
+    body.Properties( "|KIND=0" );
+    return body;
+}
+
+
+/// \a aBody as a record of type \a aType
+RECORD framed( ALTIUM_RECORD aType, RECORD aBody )
+{
+    ALTIUM_BINARY_PARSER parser = aBody.Parser();
+    RECORD               record;
+    record.Put( static_cast<uint8_t>( aType ) ).Put( static_cast<uint32_t>( parser.GetRemainingBytes() ) );
+
+    while( parser.GetRemainingBytes() > 0 )
+        record.Put( parser.Read<uint8_t>() );
+
+    return record;
+}
+
 
 /// Empty if \a aBytes import or are refused with a message, else what came out of the import instead
 std::string outcome( const std::vector<uint8_t>& aBytes )
@@ -263,6 +326,32 @@ BOOST_AUTO_TEST_CASE( ARecordOfAWrongLengthEndsInAMessage )
 
         const std::string said = outcome( bytes );
         BOOST_CHECK_MESSAGE( said.empty(), "at " << at << ": " << said );
+    }
+}
+
+
+// A count of corners, of holes' corners or of reference points which the record cannot hold
+BOOST_AUTO_TEST_CASE( ACountOfAWrongSizeIsRefused )
+{
+    {
+        RECORD body = region( 0 );
+        body.Put<uint32_t>( 0xFFFFFFF0 ).Zeros( 32 );
+        ALTIUM_BINARY_PARSER reader = framed( ALTIUM_RECORD::REGION, body ).Parser();
+        BOOST_CHECK_THROW( AREGION6 element( reader, false ), IO_ERROR );
+    }
+
+    {
+        RECORD body = region( 1 );
+        body.Put<uint32_t>( 0 ).Put<uint32_t>( 0xFFFFFFF0 ).Zeros( 32 );
+        ALTIUM_BINARY_PARSER reader = framed( ALTIUM_RECORD::REGION, body ).Parser();
+        BOOST_CHECK_THROW( AREGION6 element( reader, false ), IO_ERROR );
+    }
+
+    {
+        RECORD record;
+        record.Zeros( 2 ).Properties( "|LAYER=MECHANICAL1|REFERENCES_COUNT=2000000000" );
+        ALTIUM_BINARY_PARSER reader = record.Parser();
+        BOOST_CHECK_THROW( ADIMENSION6 element( reader ), IO_ERROR );
     }
 }
 

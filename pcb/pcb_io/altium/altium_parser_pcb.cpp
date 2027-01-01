@@ -786,6 +786,10 @@ ADIMENSION6::ADIMENSION6( ALTIUM_BINARY_PARSER& aReader )
 
     int refcount = ALTIUM_PROPS_UTILS::ReadInt( props, wxT( "REFERENCES_COUNT" ), 0 );
 
+    // Each reference point takes two properties
+    if( refcount > static_cast<int>( props.size() / 2 ) )
+        THROW_IO_ERROR( wxT( "Dimensions6 stream has more reference points than its record holds" ) );
+
     for( int i = 0; i < refcount; i++ )
     {
         const std::string refi = "REFERENCE" + std::to_string( i ) + "POINT";
@@ -1804,6 +1808,13 @@ AREGION6::AREGION6( ALTIUM_BINARY_PARSER& aReader, bool aExtendedVertices )
 
     uint32_t num_outline_vertices = aReader.Read<uint32_t>();
 
+    // A count the record has no room for would be read as that many corners of zeros, until memory ran out
+    const size_t vertexSize = aExtendedVertices ? 37 : 2 * sizeof( double );
+
+    if( num_outline_vertices
+        > std::min( aReader.GetRemainingBytes(), aReader.GetRemainingSubrecordBytes() ) / vertexSize )
+        THROW_IO_ERROR( wxT( "Regions6 stream has an outline longer than its record" ) );
+
     if( aExtendedVertices )
         num_outline_vertices++; // Has a closing vertex
 
@@ -1832,6 +1843,13 @@ AREGION6::AREGION6( ALTIUM_BINARY_PARSER& aReader, bool aExtendedVertices )
     for( uint16_t k = 0; k < holecount; k++ )
     {
         uint32_t num_hole_vertices = aReader.Read<uint32_t>();
+
+        if( num_hole_vertices
+            > std::min( aReader.GetRemainingBytes(), aReader.GetRemainingSubrecordBytes() ) / ( 2 * sizeof( double ) ) )
+        {
+            THROW_IO_ERROR( wxT( "Regions6 stream has a hole longer than its record" ) );
+        }
+
         holes.at( k ).reserve( num_hole_vertices );
 
         for( uint32_t i = 0; i < num_hole_vertices; i++ )
