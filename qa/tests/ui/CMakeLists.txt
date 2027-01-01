@@ -196,6 +196,7 @@ kicad_add_ui_test( ui_sch_lost_work_group_keeps_wires case_sch_lost_work.py --sc
 kicad_add_ui_test( ui_sch_lost_work_escape_undoes_increment case_sch_lost_work.py --scenario escape_undoes_increment )
 kicad_add_ui_test( ui_sch_lost_work_delete_does_not_drop case_sch_lost_work.py --scenario delete_does_not_drop )
 kicad_add_ui_test( ui_sch_lost_work_undo_restores_trim case_sch_lost_work.py --scenario undo_restores_trim )
+kicad_add_ui_test( ui_sch_lost_work_drag_drops_into_sheet case_sch_lost_work.py --scenario drag_drops_into_sheet )
 kicad_add_ui_test( ui_sch_connections_mirror_joins case_sch_connections.py --scenario mirror_joins )
 kicad_add_ui_test( ui_sch_connections_turn_trims case_sch_connections.py --scenario turn_trims )
 kicad_add_ui_test( ui_sch_connections_turn_trims_mirrored case_sch_connections.py --scenario turn_trims_mirrored )
