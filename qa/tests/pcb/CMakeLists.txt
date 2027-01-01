@@ -67,6 +67,7 @@ set( QA_PCBNEW_SRCS
     test_via_validation.cpp
     test_convert_tool.cpp
     test_from_to_cache.cpp
+    test_ratsnest_order.cpp
     test_generator_load_save.cpp
     test_glb_utils.cpp
     test_block_drag_capability.cpp

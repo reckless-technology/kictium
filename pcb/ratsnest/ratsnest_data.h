@@ -41,14 +41,27 @@ class BOARD_ITEM;
 class BOARD_CONNECTED_ITEM;
 class CN_CLUSTER;
 
+/**
+ * Orders anchors by position.  Anchors on one point are ordered by their item, and a zone's by layer, so that which
+ * of them a missing connection is drawn to does not follow the order the connectivity search met them in.
+ */
 struct CN_PTR_CMP
 {
     bool operator()( const std::shared_ptr<CN_ANCHOR>& aItem, const std::shared_ptr<CN_ANCHOR>& bItem ) const
     {
-        if( aItem->Pos().x == bItem->Pos().x )
-            return aItem->Pos().y < bItem->Pos().y;
-        else
+        if( aItem->Pos().x != bItem->Pos().x )
             return aItem->Pos().x < bItem->Pos().x;
+
+        if( aItem->Pos().y != bItem->Pos().y )
+            return aItem->Pos().y < bItem->Pos().y;
+
+        const KIID& first = aItem->Parent()->m_Uuid;
+        const KIID& second = bItem->Parent()->m_Uuid;
+
+        if( first != second )
+            return first < second;
+
+        return aItem->Item()->StartLayer() < bItem->Item()->StartLayer();
     }
 };
 
