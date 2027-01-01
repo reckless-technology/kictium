@@ -142,8 +142,24 @@ wxString ALTIUM_PROPS_UTILS::ReadUnicodeString( const std::map<wxString, wxStrin
             wxArrayString arr = wxSplit( unicodeValue->second, ',', '\0' );
             wxString      out;
 
-            for( wxString part : arr )
-                out += wxString( wchar_t( wxAtoi( part ) ) );
+            // the numbers are UTF-16 units: a character beyond the basic plane takes two
+            for( size_t i = 0; i < arr.size(); i++ )
+            {
+                uint32_t code = static_cast<uint32_t>( wxAtoi( arr[i] ) );
+
+                if( code >= 0xD800 && code < 0xDC00 && i + 1 < arr.size() )
+                {
+                    const uint32_t low = static_cast<uint32_t>( wxAtoi( arr[i + 1] ) );
+
+                    if( low >= 0xDC00 && low < 0xE000 )
+                    {
+                        code = 0x10000 + ( ( code - 0xD800 ) << 10 ) + ( low - 0xDC00 );
+                        i++;
+                    }
+                }
+
+                out += wxUniChar( code );
+            }
 
             return out;
         }

@@ -89,25 +89,6 @@ using namespace ALTIUM_PCB_WRITING;
 namespace
 {
 
-/// A property the reader reads as a Unicode string: the Latin-1 text, and the character codes if it needs more
-std::string unicodeProperty( const std::string& aKey, const wxString& aValue, bool& aHasUnicode )
-{
-    std::string text = "|" + aKey + "=" + toShortLatin1( aValue );
-
-    if( !isLatin1( aValue ) )
-    {
-        std::string codes;
-
-        for( wxUniChar character : aValue )
-            codes += ( codes.empty() ? "" : "," ) + std::to_string( character.GetValue() );
-
-        text += "|UNICODE__" + aKey + "=" + codes;
-        aHasUnicode = true;
-    }
-
-    return text;
-}
-
 /// The parameters of a component's part: the groups Altium writes, and their number
 uint32_t addParameters( BYTES& aStream, const std::string& aUniqueId, uint16_t aIndex, const ALTIUM_PART_SOURCE& aPart )
 {

@@ -62,6 +62,7 @@
 #include <compoundfilereader.h>
 #include <embedded_files.h>
 #include <io/altium/altium_design_links.h>
+#include <io/altium/altium_props_utils.h>
 #include <io/altium/altium_writer_primitives.h>
 #include <ki_exception.h>
 #include <layer_ids.h>
@@ -6945,6 +6946,87 @@ BOOST_AUTO_TEST_CASE( ALinkedPartHasWhatTheSchematicSaysOfIt )
     BOOST_CHECK( records[3].count( "UNICODE__VALUE" ) == 0 ); // Latin-1 holds it
     BOOST_CHECK_EQUAL( records[4].at( "VALUE" ), "two lines" );
     BOOST_CHECK_EQUAL( records[5].at( "NAME" ), "Empty" );
+}
+
+
+// Altium shows UNICODE__VALUE only when it has as many characters as VALUE has after Altium trimmed it, and saves
+// VALUE alone otherwise; VALUE may be longer than a binary record's 255 characters
+BOOST_AUTO_TEST_CASE( LongParameterWithUnicodeHasAValueAsLongAsItsCodes )
+{
+    std::unique_ptr<BOARD> board = std::make_unique<BOARD>();
+    addRectangleOutline( *board );
+
+    FOOTPRINT* footprint = new FOOTPRINT( board.get() );
+    footprint->SetReference( wxS( "U1" ) );
+
+    KIID_PATH path;
+    path.push_back( KIID() );
+    footprint->SetPath( path );
+    board->Add( footprint );
+
+    ALTIUM_BOARD_LINKS links;
+    links.m_parts[path.AsString()] = wxS( "\\ABCDEFGH" );
+
+    const wxString quoted = wxString( wxUniChar( 0x201C ) ) + wxString( 'x', 271 ) + wxString( wxUniChar( 0x201D ) );
+    const wxString spaced = wxString( wxUniChar( 0x201C ) ) + wxS( "ends in spaces  " );
+    const wxString beyond = wxString( wxS( "clef " ) ) + wxString( wxUniChar( 0x1D11E ) );
+    const wxString plain = wxString( 'y', 600 );
+
+    links.m_sources[wxS( "\\ABCDEFGH" )].m_parameters = { { wxS( "Quoted" ), quoted },
+                                                          { wxS( "Spaced" ), wxS( " " ) + spaced },
+                                                          { wxS( "Beyond" ), beyond },
+                                                          { wxS( "Plain" ), plain } };
+
+    ALTIUM_PCBDOC_WRITER writer;
+    writer.SetLinks( links );
+
+    const std::vector<uint8_t> bytes = writer.Serialize( *board );
+    ALTIUM_PCB_COMPOUND_FILE   file( bytes.data(), bytes.size() );
+    const std::vector<uint8_t> data = streamBytes( file, "PrimitiveParameters", "Data" );
+
+    std::vector<std::map<std::string, std::string>> records;
+
+    for( size_t at = 0; at + 4 <= data.size(); )
+    {
+        const uint32_t length = u32At( data, at ) & 0x00FFFFFF;
+        records.push_back( propertiesAt( data, at + 4, length ) );
+        at += 4 + length;
+    }
+
+    BOOST_REQUIRE_EQUAL( records.size(), 7u );
+
+    const auto readBack = [&]( const std::map<std::string, std::string>& aRecord )
+    {
+        std::map<wxString, wxString> properties;
+
+        for( const auto& [key, value] : aRecord )
+            properties[wxString( key )] = wxString( value.c_str(), wxConvISO8859_1 );
+
+        return ALTIUM_PROPS_UTILS::ReadUnicodeString( properties, wxS( "VALUE" ), wxEmptyString );
+    };
+
+    const auto codeCount = []( const std::string& aCodes )
+    {
+        return static_cast<size_t>( std::count( aCodes.begin(), aCodes.end(), ',' ) + 1 );
+    };
+
+    for( int i = 3; i < 6; i++ )
+        BOOST_CHECK_EQUAL( records[i].at( "VALUE" ).size(), codeCount( records[i].at( "UNICODE__VALUE" ) ) );
+
+    BOOST_CHECK_EQUAL( records[3].at( "VALUE" ).size(), 273u );
+    BOOST_CHECK( readBack( records[3] ) == quoted );
+
+    // both are trimmed, as Altium trims VALUE before it counts
+    wxString trimmed = spaced;
+    trimmed.Trim();
+    BOOST_CHECK( readBack( records[4] ) == trimmed );
+
+    // two units of UTF-16, and a VALUE of two characters for them
+    BOOST_CHECK_EQUAL( records[5].at( "UNICODE__VALUE" ), "99,108,101,102,32,55348,56606" );
+    BOOST_CHECK( readBack( records[5] ) == beyond );
+
+    BOOST_CHECK( records[6].at( "VALUE" ) == std::string( 600, 'y' ) );
+    BOOST_CHECK( records[6].count( "UNICODE__VALUE" ) == 0 );
 }
 
 
