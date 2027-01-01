@@ -19,6 +19,7 @@
 #ifndef ALTIUM_SHEET_NETS_H_
 #define ALTIUM_SHEET_NETS_H_
 
+#include <optional>
 #include <map>
 #include <set>
 #include <vector>
@@ -83,6 +84,9 @@ struct ALTIUM_JOIN_LABEL
 
     /// The port it is added for, whose text it takes its size from
     const SCH_ITEM* m_port = nullptr;
+
+    /// Where a port or sheet entry has no bus to be labelled, a short one from here to the label is drawn for it
+    std::optional<VECTOR2I> m_busStart;
 };
 
 
@@ -104,7 +108,8 @@ wxString AltiumBusName( const wxString& aText );
  */
 std::vector<ALTIUM_JOIN_LABEL> AltiumJoinLabels( const SCH_SCREEN&                   aScreen,
                                                  const std::vector<const SCH_ITEM*>& aPortLabels,
-                                                 const std::set<const SCH_ITEM*>&    aMemberNamers = {} );
+                                                 const std::set<const SCH_ITEM*>&    aMemberNamers = {},
+                                                 std::vector<wxString>*              aUntied = nullptr );
 
 /**
  * The harness types of a project, Altium's name for a kind of bundle and the nets it holds: its ".Harness" file.
