@@ -26,6 +26,7 @@
 
 class BOARD;
 class EXTRUDED_3D_BODY;
+class PCB_3D_BODY;
 class IDF3_BOARD;
 class IDF3_COMP_OUTLINE;
 class JOB_EXPORT_PCB_IDF;
@@ -61,9 +62,16 @@ private:
      */
     bool exportFootprintIdfModels( FOOTPRINT* aFootprint, IDF3_BOARD& aIDFBoard ) const;
 
-    /// Generates an IDF component outline from a footprint extruded 3D body, if possible
+    /**
+     * Generate an IDF component outline from a footprint's extruded 3D body, if possible
+     *
+     * @param aBodyItem gives the outline; null takes the footprint's courtyard, layers or pads
+     * @param aBody gives the height and transform
+     * @param aNameSuffix sets the geometry name of a further body apart from the footprint's first
+     */
     IDF3_COMP_OUTLINE* createOutlineFromExtrudedBody( const FOOTPRINT* aFootprint, IDF3_BOARD& aIDFBoard,
-                                                      const EXTRUDED_3D_BODY& aBody ) const;
+                                                      const PCB_3D_BODY* aBodyItem, const EXTRUDED_3D_BODY& aBody,
+                                                      const std::string& aNameSuffix ) const;
 
     /// Returns the largest extent in Z of the footprint's visible 3D models, in IU
     int getMaxModelHeight( FOOTPRINT* aFootprint ) const;

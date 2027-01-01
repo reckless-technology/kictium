@@ -44,6 +44,7 @@
 #include <board.h>
 #include <filename_resolver.h>
 #include <footprint.h>
+#include <pcb_3d_body.h>
 #include <geometry/eda_angle.h>
 #include <jobs/job_export_pcb_idf.h>
 #include <pcb_shape.h>
@@ -240,6 +241,102 @@ BOOST_AUTO_TEST_CASE( RotatedPolygonCutoutIsExported )
         corners.push_back( chain.CPoint( ii ) );
 
     CheckLoopContainsPoints( loops.at( 1 ), corners );
+}
+
+
+// A footprint's bodies each get an outline of their own in the library, placed under the one component (#656)
+BOOST_AUTO_TEST_CASE( EveryBodyOfAFootprintIsExported )
+{
+    BOARD board;
+
+    PCB_SHAPE* edge = new PCB_SHAPE( &board, SHAPE_T::RECTANGLE );
+    edge->SetLayer( Edge_Cuts );
+    edge->SetStart( VECTOR2I( 0, 0 ) );
+    edge->SetEnd( VECTOR2I( pcbIUScale.mmToIU( 50 ), pcbIUScale.mmToIU( 50 ) ) );
+    board.Add( edge );
+
+    FOOTPRINT* footprint = new FOOTPRINT( &board );
+    footprint->SetReference( wxS( "U7" ) );
+    footprint->SetFPID( LIB_ID( wxS( "parts" ), wxS( "two_bodies" ) ) );
+    footprint->SetAttributes( FP_SMD );
+    footprint->SetPosition( VECTOR2I( pcbIUScale.mmToIU( 20 ), pcbIUScale.mmToIU( 20 ) ) );
+    board.Add( footprint );
+
+    for( int side : { 2, 4 } )
+    {
+        SHAPE_POLY_SET outline;
+        const VECTOR2I corner = footprint->GetPosition() + VECTOR2I( pcbIUScale.mmToIU( side ), 0 );
+
+        outline.NewOutline();
+        outline.Append( corner );
+        outline.Append( corner + VECTOR2I( pcbIUScale.mmToIU( side ), 0 ) );
+        outline.Append( corner + VECTOR2I( pcbIUScale.mmToIU( side ), pcbIUScale.mmToIU( side ) ) );
+        outline.Append( corner + VECTOR2I( 0, pcbIUScale.mmToIU( side ) ) );
+
+        PCB_3D_BODY* body = new PCB_3D_BODY( footprint );
+        body->MutableExtruded()->m_height = pcbIUScale.mmToIU( side + 1 );
+        body->MutableExtruded()->m_standoff = pcbIUScale.mmToIU( side / 10.0 );
+        body->SetBoardOutline( outline );
+        footprint->Add( body, ADD_MODE::APPEND );
+    }
+
+    KI_TEST::SCOPED_TEMP_DIR outDir( wxS( "kicad_idf_bodies_test" ) );
+
+    const std::filesystem::path emnPath = outDir.Path() / "bodies.emn";
+    std::filesystem::path       empPath = emnPath;
+    empPath.replace_extension( ".emp" );
+
+    JOB_EXPORT_PCB_IDF job;
+    job.m_originMode = IDF_SETTINGS::COORD_ORIGIN::USER;
+    FILENAME_RESOLVER  resolver;
+    WX_STRING_REPORTER reporter;
+
+    IDF_EXPORTER exporter( &board, &resolver, &job, &reporter );
+
+    BOOST_REQUIRE_MESSAGE( exporter.Export( KI_TEST::ToWxPath( emnPath ) ), reporter.GetMessages() );
+
+    // The header line of each outline of the library, and the first line of each placement of the board
+    std::vector<std::string> outlines;
+    std::vector<std::string> placements;
+    std::vector<std::string> offsets;
+
+    std::ifstream library( empPath );
+    std::string   line;
+
+    while( std::getline( library, line ) )
+    {
+        if( line.rfind( ".ELECTRICAL", 0 ) == 0 && std::getline( library, line ) )
+            outlines.push_back( line );
+    }
+
+    std::ifstream boardFile( emnPath );
+    bool          isPlacement = false;
+
+    while( std::getline( boardFile, line ) )
+    {
+        if( line.rfind( ".PLACEMENT", 0 ) == 0 )
+            isPlacement = true;
+        else if( line.rfind( ".END_PLACEMENT", 0 ) == 0 )
+            isPlacement = false;
+        else if( isPlacement && line.find( "U7" ) != std::string::npos && std::getline( boardFile, line ) )
+            offsets.push_back( line );
+    }
+
+    BOOST_REQUIRE_EQUAL( outlines.size(), 2u );
+    BOOST_REQUIRE_EQUAL( offsets.size(), 2u );
+
+    std::sort( outlines.begin(), outlines.end() );
+    std::sort( offsets.begin(), offsets.end() );
+
+    auto contains = []( const std::string& aLine, const char* aText )
+    {
+        return aLine.find( aText ) != std::string::npos;
+    };
+
+    BOOST_CHECK_MESSAGE( contains( outlines[0], "two_bodies\"" ) && contains( outlines[0], "3.000" ), outlines[0] );
+    BOOST_CHECK_MESSAGE( contains( outlines[1], "two_bodies#2\"" ) && contains( outlines[1], "5.000" ), outlines[1] );
+    BOOST_CHECK_MESSAGE( contains( offsets[0], " 0.200" ), offsets[0] );
+    BOOST_CHECK_MESSAGE( contains( offsets[1], " 0.400" ), offsets[1] );
 }
 
 
