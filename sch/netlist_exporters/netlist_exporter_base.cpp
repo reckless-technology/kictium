@@ -441,10 +441,13 @@ std::vector<wxString> NETLIST_EXPORTER_BASE::resolvePadNumbers( const SCH_PIN*  
                     SCH_PIN::PAD_RESOLUTION state = SCH_PIN::PAD_RESOLUTION::MAPPED;
                     wxString pad = aPin->GetEffectivePadNumber( aSheetPath, m_exportVariant, fpId, &pads, &state );
 
-                    if( state == SCH_PIN::PAD_RESOLUTION::UNMAPPED )
-                        return {};
+                    // Only a pin map can say that a pin has no pad.  Without one a footprint which lacks the
+                    // pad is a fault of the design: the pin stays, so that the board update reports it (#1242).
+                    if( state != SCH_PIN::PAD_RESOLUTION::UNMAPPED )
+                        return ExpandStackedPinNotation( pad );
 
-                    return ExpandStackedPinNotation( pad );
+                    if( aPin->HasPinMap( aSheetPath, m_exportVariant, fpId ) )
+                        return {};
                 }
             }
         }
