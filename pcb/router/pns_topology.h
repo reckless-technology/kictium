@@ -118,6 +118,12 @@ public:
                                    NET_HANDLE aExcludedNet = nullptr, int aOverrideClearance = 0 );
 
 private:
+    /**
+     * The items joined to @a aItem which make one obstacle with it: the virtual vias and locked arcs at the ends of a
+     * locked arc, and the locked arcs at a virtual via.  Empty for anything else.
+     */
+    std::vector<ITEM*> lockedNeighbors( const ITEM* aItem ) const;
+
     struct PATH_RESULT
     {
         ITEM_SET     m_items;
