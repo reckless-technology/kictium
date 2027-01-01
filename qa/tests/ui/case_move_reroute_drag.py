@@ -139,7 +139,7 @@ def left_drag( session, toggles, name ):
         stretch( FIRST_STRETCH )
 
         for _ in range( toggles ):
-            session._run( [ 'xdotool', 'key', '--window', str( session.window_id ), '--clearmodifiers', 'shift+r' ] )
+            session._run( [ 'xdotool', 'key', '--window', str( session.window_id ), 'shift+r' ] )
             session.wait_input_handled()
             stretch( ( where[0][0] + 1, where[0][1] ) )
             stretch( where[0] )

@@ -85,7 +85,7 @@ class HandledMotions:
 
 def shift_r( session ):
     """Shift+R, with the button still held."""
-    session._run( [ 'xdotool', 'key', '--window', str( session.window_id ), '--clearmodifiers', 'shift+r' ] )
+    session._run( [ 'xdotool', 'key', '--window', str( session.window_id ), 'shift+r' ] )
     session.wait_input_handled()
     session.wait_editor_quiet()
 

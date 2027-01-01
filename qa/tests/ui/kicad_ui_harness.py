@@ -1826,7 +1826,35 @@ gtk-xft-dpi=98304
         if refocus:
             self.focus( window )
 
-        self._run( [ 'xdotool', 'key', '--clearmodifiers', '--delay', str( delay_ms ) ] + list( keys ) )
+        # Not while a button is held: --clearmodifiers releases it, which ends the drag the key is pressed in (#1189)
+        clear = [] if self.is_button_held() else [ '--clearmodifiers' ]
+        self._run( [ 'xdotool', 'key' ] + clear + [ '--delay', str( delay_ms ) ] + list( keys ) )
+
+    def is_button_held( self ):
+        """Whether the X server has any of the pointer's buttons 1 to 5 down, whoever pressed it."""
+        x11 = ctypes.CDLL( ctypes.util.find_library( 'X11' ) )
+        x11.XOpenDisplay.restype = ctypes.c_void_p
+        x11.XDefaultRootWindow.restype = ctypes.c_ulong
+        x11.XDefaultRootWindow.argtypes = [ ctypes.c_void_p ]
+        x11.XCloseDisplay.argtypes = [ ctypes.c_void_p ]
+        x11.XQueryPointer.argtypes = [ ctypes.c_void_p, ctypes.c_ulong ] + [ ctypes.c_void_p ] * 7
+        connection = x11.XOpenDisplay( self.display.encode() )
+
+        if not connection:
+            raise CaseFailure( 'cannot open the display %s to read the buttons' % self.display )
+
+        try:
+            root, child = ctypes.c_ulong(), ctypes.c_ulong()
+            positions = [ ctypes.c_int() for _ in range( 4 ) ]
+            mask = ctypes.c_uint()
+            x11.XQueryPointer( connection, x11.XDefaultRootWindow( connection ), ctypes.byref( root ),
+                               ctypes.byref( child ), *[ ctypes.byref( value ) for value in positions ],
+                               ctypes.byref( mask ) )
+        finally:
+            x11.XCloseDisplay( connection )
+
+        # Button1Mask to Button5Mask
+        return bool( mask.value & 0x1f00 )
 
     def key_holding( self, modifiers, key, hold_ms = 400, window = None ):
         """

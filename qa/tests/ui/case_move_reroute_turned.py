@@ -70,7 +70,7 @@ def turned_drag( session, keys, name ):
     stretch( FIRST_STRETCH )
 
     for key in keys:
-        command.extend( [ 'key', '--window', str( session.window_id ), '--clearmodifiers', key, 'sleep', '2' ] )
+        command.extend( [ 'key', '--window', str( session.window_id ), key, 'sleep', '2' ] )
         stretch( ( where[0][0] + 1, where[0][1] ) )
         stretch( where[0] )
 
