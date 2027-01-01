@@ -37,6 +37,7 @@
 #include <sch_symbol.h>
 #include <string_utils.h>
 #include <trigo.h>
+#include <wx/crt.h>
 #include <wx/regex.h>
 
 #include <algorithm>
