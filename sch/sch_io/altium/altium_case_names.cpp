@@ -46,7 +46,7 @@ namespace
 /// Which of the nets that meet keeps its name, the first of these that one of them is named by
 enum RANK
 {
-    BUS_MEMBER, ///< named after its bus, which is renamed or not as a whole
+    FIXED, ///< not renamed: a member of a vector bus, which goes with its bus, or a part's hidden power pin
     POWER,
     PORT,
     GLOBAL,
@@ -270,8 +270,8 @@ std::vector<NAMED> namedPlaces( const SCH_SHEET_LIST& aHierarchy )
                     SCH_FIELD*     value = symbol->IsPower() ? symbol->GetField( FIELD_T::VALUE ) : nullptr;
                     const wxString name = value ? value->GetText() : pin->GetShownName();
 
-                    places.push_back(
-                            { item, value, path, name, netNameOf( *pin, path ), POWER, pin->IsGlobalPower() } );
+                    places.push_back( { item, value, path, name, netNameOf( *pin, path ), value ? POWER : FIXED,
+                                        pin->IsGlobalPower() } );
                 }
 
                 break;
@@ -371,6 +371,7 @@ ALTIUM_CASE_NAMES::ALTIUM_CASE_NAMES( SCHEMATIC& aSchematic ) :
             continue;
 
         claims.push_back( { ii, stem, stem, places[ii].m_rank } );
+        taken.insert( stem.Upper() );
 
         for( const wxString& member : listed )
             members.try_emplace( { places[ii].m_sheet.PathAsString(), member }, stem, ii );
@@ -383,7 +384,7 @@ ALTIUM_CASE_NAMES::ALTIUM_CASE_NAMES( SCHEMATIC& aSchematic ) :
         if( member == members.end() )
             continue;
 
-        places[ii].m_rank = BUS_MEMBER;
+        places[ii].m_rank = FIXED;
         claims.push_back( { ii, member->second.first, member->second.first, places[member->second.second].m_rank } );
     }
 
@@ -433,7 +434,6 @@ ALTIUM_CASE_NAMES::ALTIUM_CASE_NAMES( SCHEMATIC& aSchematic ) :
 
     // the members of group buses which have another name, by sheet
     std::map<std::pair<wxString, wxString>, wxString> renamed;
-    std::map<wxString, wxString>                      renamedAnywhere;
 
     for( size_t ii = 0; ii < claims.size(); ii++ )
     {
@@ -443,14 +443,11 @@ ALTIUM_CASE_NAMES::ALTIUM_CASE_NAMES( SCHEMATIC& aSchematic ) :
             continue;
 
         renamed[{ places[place].m_sheet.PathAsString(), names[place] }] = given[ii];
-        renamedAnywhere[names[place]] = given[ii];
         names[place] += given[ii];
     }
 
     // A group bus names its members in its own text, or in that of a bus alias
-    const std::vector<std::shared_ptr<BUS_ALIAS>>& aliases = m_schematic.GetAllBusAliases();
-    std::vector<std::shared_ptr<BUS_ALIAS>>        changed;
-    bool                                           isAliasChanged = false;
+    std::map<wxString, std::map<wxString, wxString>> aliasWords; // what each alias's words are to have after them
 
     for( size_t ii = 0; ii < places.size(); ii++ )
     {
@@ -459,6 +456,26 @@ ALTIUM_CASE_NAMES::ALTIUM_CASE_NAMES( SCHEMATIC& aSchematic ) :
 
         if( !NET_SETTINGS::ParseBusGroup( places[ii].m_name, &prefix, &listed ) )
             continue;
+
+        const auto suffixOf = [&]( const wxString& aWord )
+        {
+            const wxString full = prefix.IsEmpty() ? aWord : prefix + wxS( "." ) + aWord;
+            const auto     found = renamed.find( { places[ii].m_sheet.PathAsString(), full } );
+
+            return found == renamed.end() ? wxString() : found->second;
+        };
+
+        for( const wxString& word : listed )
+        {
+            if( const std::shared_ptr<BUS_ALIAS> alias = m_schematic.GetBusAlias( word ) )
+            {
+                for( const wxString& member : alias->Members() )
+                {
+                    if( const wxString suffix = suffixOf( member ); !suffix.IsEmpty() )
+                        aliasWords[alias->GetName()][member] = suffix;
+                }
+            }
+        }
 
         const wxString text = names[ii];
         const int      open = text.Find( '{' );
@@ -470,12 +487,13 @@ ALTIUM_CASE_NAMES::ALTIUM_CASE_NAMES( SCHEMATIC& aSchematic ) :
                     + renameWords( text.Mid( open + 1, text.length() - open - 2 ),
                                    [&]( const wxString& aWord )
                                    {
-                                       const wxString full = prefix.IsEmpty() ? aWord : prefix + wxS( "." ) + aWord;
-                                       auto found = renamed.find( { places[ii].m_sheet.PathAsString(), full } );
-                                       return found == renamed.end() ? aWord : aWord + found->second;
+                                       return aWord + suffixOf( aWord );
                                    } )
                     + wxS( "}" );
     }
+
+    const std::vector<std::shared_ptr<BUS_ALIAS>>& aliases = m_schematic.GetAllBusAliases();
+    std::vector<std::shared_ptr<BUS_ALIAS>>        changed;
 
     for( const std::shared_ptr<BUS_ALIAS>& alias : aliases )
     {
@@ -483,13 +501,7 @@ ALTIUM_CASE_NAMES::ALTIUM_CASE_NAMES( SCHEMATIC& aSchematic ) :
         std::vector<wxString>      words = alias->Members();
 
         for( wxString& word : words )
-        {
-            if( auto found = renamedAnywhere.find( word ); found != renamedAnywhere.end() )
-            {
-                word += found->second;
-                isAliasChanged = true;
-            }
-        }
+            word += aliasWords[alias->GetName()][word];
 
         other->SetMembers( words );
         changed.push_back( other );
@@ -513,7 +525,11 @@ ALTIUM_CASE_NAMES::ALTIUM_CASE_NAMES( SCHEMATIC& aSchematic ) :
         places[ii].m_text->SetText( names[ii] );
     }
 
-    if( isAliasChanged )
+    if( std::ranges::any_of( aliasWords,
+                             []( const auto& aWords )
+                             {
+                                 return !aWords.second.empty();
+                             } ) )
     {
         for( const std::shared_ptr<BUS_ALIAS>& alias : aliases )
             m_aliases.push_back( alias->Clone() );
@@ -521,7 +537,7 @@ ALTIUM_CASE_NAMES::ALTIUM_CASE_NAMES( SCHEMATIC& aSchematic ) :
         m_schematic.SetBusAliases( changed );
     }
 
-    if( m_texts.empty() )
+    if( m_texts.empty() && m_aliases.empty() )
         return;
 
     recalculate();
@@ -560,7 +576,7 @@ ALTIUM_CASE_NAMES::ALTIUM_CASE_NAMES( SCHEMATIC& aSchematic ) :
 
 ALTIUM_CASE_NAMES::~ALTIUM_CASE_NAMES()
 {
-    if( m_texts.empty() )
+    if( m_texts.empty() && m_aliases.empty() )
         return;
 
     for( auto& [text, was] : m_texts )
