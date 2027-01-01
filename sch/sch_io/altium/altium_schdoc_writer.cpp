@@ -75,6 +75,10 @@ constexpr int RECORD_SHEET_NAME = 32;
 constexpr int RECORD_FILE_NAME = 33;
 constexpr int RECORD_BUS_ENTRY = 37;
 constexpr int RECORD_TEMPLATE = 39;
+constexpr int RECORD_HARNESS_CONNECTOR = 215;
+constexpr int RECORD_HARNESS_ENTRY = 216;
+constexpr int RECORD_HARNESS_TYPE = 217;
+constexpr int RECORD_SIGNAL_HARNESS = 218;
 
 constexpr int WIRE_COLOR = 0x800000; // Altium's dark blue, the importer's default for a wire
 
@@ -244,7 +248,8 @@ public:
     SHEET_BUILDER( const SCH_SCREEN& aScreen, const SCH_SHEET_PATH& aPath, const SCHEMATIC& aSchematic,
                    const std::map<const SCH_SCREEN*, wxString>& aSheetFiles, const wxString& aFontFace,
                    ALTIUM_SCHDOC_WRITER::OMISSIONS& aOmissions, bool aIsShared, bool aIsFlat,
-                   bool aDoesWriteDrawingSheet, bool aIsGridVisible, int aSheetColor, int aHotSpotGridSize ) :
+                   bool aDoesWriteDrawingSheet, bool aIsGridVisible, int aSheetColor, int aHotSpotGridSize,
+                   ALTIUM_HARNESS_TYPES& aHarnessTypes ) :
             m_screen( aScreen ),
             m_path( aPath ),
             m_schematic( aSchematic ),
@@ -256,7 +261,8 @@ public:
             m_doesWriteDrawingSheet( aDoesWriteDrawingSheet ),
             m_isGridVisible( aIsGridVisible ),
             m_sheetColor( aSheetColor ),
-            m_hotSpotGridSize( aHotSpotGridSize )
+            m_hotSpotGridSize( aHotSpotGridSize ),
+            m_harnessTypes( &aHarnessTypes )
     {
         // The importer puts Altium's origin at the page's bottom edge, to a step of the connection grid
         int gridPitch = std::max( 1, aSchematic.Settings().m_ConnectionGridSize );
@@ -285,6 +291,11 @@ public:
 
     std::vector<uint8_t> Build()
     {
+        m_harnesses = AltiumSheetHarnesses( m_screen, m_schematic, portLabels(), *m_harnessTypes );
+
+        for( const auto& [name, count] : m_harnesses.m_notKept )
+            omit( std::string( name.utf8_str() ), count );
+
         addSheet();
         addDrawingSheet();
         addTitleBlock();
@@ -297,6 +308,7 @@ public:
         addJoinLabels();
         addSymbols();
         addSheetSymbols();
+        addHarnesses();
         addTexts();
         addGraphics();
         addOmissions();
@@ -306,10 +318,41 @@ public:
 
     size_t RecordCount() const { return m_recordCount; }
 
+    /// The records of the "Additional" stream, which holds the signal harnesses, after its header
+    const std::vector<uint8_t>& AdditionalData() const { return m_additionalData; }
+
+    size_t AdditionalCount() const { return m_additionalCount; }
+
     const FONT_TABLE& Fonts() const { return m_fonts; }
 
 private:
     void omit( const std::string& aKind, int aCount = 1 ) { m_omissions[aKind] += aCount; }
+
+    /// Adds the record to the "Additional" stream and returns its index there
+    int addAdditional( const TEXT_RECORD& aRecord )
+    {
+        std::vector<uint8_t> block = aRecord.ToBlock();
+        m_additionalData.insert( m_additionalData.end(), block.begin(), block.end() );
+        return static_cast<int>( m_additionalCount++ );
+    }
+
+    /// The labels of the sheet which are written as ports
+    std::vector<const SCH_ITEM*> portLabels() const
+    {
+        std::vector<const SCH_ITEM*> ports;
+
+        for( const SCH_ITEM* item : m_screen.Items().OfType( SCH_HIER_LABEL_T ) )
+            ports.push_back( item );
+
+        // Where nothing but labels joins the sheets, global labels are net labels, else ports
+        if( !m_isFlat )
+        {
+            for( const SCH_ITEM* item : m_screen.Items().OfType( SCH_GLOBAL_LABEL_T ) )
+                ports.push_back( item );
+        }
+
+        return ports;
+    }
 
     /// Adds the record and returns its index
     int addRecord( const TEXT_RECORD& aRecord )
@@ -891,7 +934,7 @@ private:
         {
             const SCH_LINE* line = static_cast<const SCH_LINE*>( item );
 
-            if( !line->IsBus() )
+            if( !line->IsBus() || m_harnesses.m_lines.count( line ) )
                 continue;
 
             TEXT_RECORD record( RECORD_BUS );
@@ -912,6 +955,13 @@ private:
         for( const SCH_ITEM* item : m_screen.Items().OfType( SCH_BUS_WIRE_ENTRY_T ) )
         {
             const SCH_BUS_WIRE_ENTRY* entry = static_cast<const SCH_BUS_WIRE_ENTRY*>( item );
+
+            // a harness has no entries of this kind: the members are joined by name at a connector
+            if( m_harnesses.m_busEntries.count( entry ) )
+            {
+                omit( "harness.busEntry" );
+                continue;
+            }
 
             TEXT_RECORD record( RECORD_BUS_ENTRY );
             record.AddInt( "OwnerPartId", -1 );
@@ -1000,23 +1050,15 @@ private:
         }
     }
 
-    /// Net labels where a port or sheet entry is joined to others by its name alone, which Altium does not do
+    /// Net labels where a port is joined to others by its name alone, which Altium does not do
     void addJoinLabels()
     {
-        std::vector<const SCH_ITEM*> ports;
-
-        for( const SCH_ITEM* item : m_screen.Items().OfType( SCH_HIER_LABEL_T ) )
-            ports.push_back( item );
-
-        // where nothing but labels joins the sheets, global labels are net labels, else ports
-        if( !m_isFlat )
+        for( const ALTIUM_JOIN_LABEL& label : AltiumJoinLabels( m_screen, portLabels(), m_harnesses.m_memberNamers ) )
         {
-            for( const SCH_ITEM* item : m_screen.Items().OfType( SCH_GLOBAL_LABEL_T ) )
-                ports.push_back( item );
-        }
+            // a harness is joined by its connectors
+            if( m_harnesses.m_names.count( label.m_port ) )
+                continue;
 
-        for( const ALTIUM_JOIN_LABEL& label : AltiumJoinLabels( m_screen, ports ) )
-        {
             const EDA_TEXT* port = dynamic_cast<const EDA_TEXT*>( label.m_port );
 
             TEXT_RECORD record( RECORD_NET_LABEL );
@@ -1036,6 +1078,16 @@ private:
     void addNetLabel( const SCH_LABEL_BASE& aLabel )
     {
         ALTIUM_TEXT_STYLE style = styleOf( aLabel, m_fonts.DefaultFace() );
+        wxString          text = UnescapeString( aLabel.GetText() );
+
+        // on a harness the label names the bundle, not the group it holds
+        if( auto found = m_harnesses.m_names.find( &aLabel ); found != m_harnesses.m_names.end() )
+        {
+            if( found->second.m_name.IsEmpty() )
+                return;
+
+            text = UnescapeString( found->second.m_name );
+        }
 
         TEXT_RECORD record( RECORD_NET_LABEL );
         record.AddInt( "OwnerPartId", -1 );
@@ -1054,7 +1106,7 @@ private:
 
         record.AddInt( "Color", colorToAltium( aLabel.GetTextColor() ) );
         record.AddInt( "FontID", m_fonts.IdFor( style ) );
-        record.AddSpecialText( "Text", overbarToAltium( UnescapeString( aLabel.GetText() ) ) );
+        record.AddSpecialText( "Text", overbarToAltium( text ) );
         addRecord( record );
     }
 
@@ -1077,7 +1129,16 @@ private:
         default: break;
         }
 
-        int width = portWidthFor( UnescapeString( aLabel.GetText() ) );
+        wxString name = UnescapeString( aLabel.GetText() );
+        wxString harnessType;
+
+        if( auto found = m_harnesses.m_names.find( &aLabel ); found != m_harnesses.m_names.end() )
+        {
+            name = UnescapeString( found->second.m_name );
+            harnessType = found->second.m_type;
+        }
+
+        int width = portWidthFor( name );
 
         for( int extra = 0; extra <= 40; extra++ )
         {
@@ -1121,7 +1182,11 @@ private:
         record.AddInt( "AreaColor", PORT_FILL_COLOR );
         record.AddInt( "TextColor", colorToAltium( aLabel.GetTextColor() ) );
         record.AddInt( "FontID", m_fonts.IdFor( style ) );
-        record.AddString( "Name", overbarToAltium( UnescapeString( aLabel.GetText() ) ) );
+        record.AddString( "Name", overbarToAltium( name ) );
+
+        if( !harnessType.IsEmpty() )
+            record.AddString( "HarnessType", harnessType );
+
         addRecord( record );
     }
 
@@ -1399,8 +1464,128 @@ private:
         record.AddRaw( "ArrowKind", "Block & Triangle" );
         record.AddInt( "TextColor", colorToAltium( aPin.GetTextColor() ) );
         record.AddInt( "TextFontID", m_fonts.IdFor( style ) );
-        record.AddString( "Name", overbarToAltium( UnescapeString( aPin.GetText() ) ) );
+
+        if( auto found = m_harnesses.m_names.find( &aPin ); found != m_harnesses.m_names.end() )
+        {
+            record.AddString( "Name", overbarToAltium( UnescapeString( found->second.m_name ) ) );
+            record.AddString( "HarnessType", found->second.m_type );
+        }
+        else
+        {
+            record.AddString( "Name", overbarToAltium( UnescapeString( aPin.GetText() ) ) );
+        }
+
         addRecord( record );
+    }
+
+    void addHarnessLine( const std::vector<VECTOR2I>& aPoints )
+    {
+        TEXT_RECORD record( RECORD_SIGNAL_HARNESS );
+        record.AddInt( "OwnerPartId", -1 );
+        record.AddInt( "LineWidth", 1 );
+        record.AddInt( "Color", 15187117 );
+        addVertices( record, aPoints );
+        addAdditional( record );
+    }
+
+    void addHarnesses()
+    {
+        for( const SCH_ITEM* item : m_screen.Items().OfType( SCH_LINE_T ) )
+        {
+            const SCH_LINE* line = static_cast<const SCH_LINE*>( item );
+
+            if( m_harnesses.m_lines.count( line ) )
+                addHarnessLine( { line->GetStartPoint(), line->GetEndPoint() } );
+        }
+
+        const int font = m_fonts.IdFor(
+                ALTIUM_TEXT_STYLE{ m_fonts.DefaultFace(), 2 * schIUScale.MilsToIU( 50 ), false, false } );
+
+        for( const ALTIUM_HARNESS_CONNECTOR& connector : m_harnesses.m_connectors )
+        {
+            const int pitch = schIUScale.MilsToIU( 100 );
+
+            TEXT_RECORD box( RECORD_HARNESS_CONNECTOR );
+            box.AddInt( "OwnerPartId", -1 );
+            addPoint( box, "Location.X", "Location.Y", connector.m_position );
+            box.AddCoordinate( "XSize", connector.m_size.x );
+            box.AddCoordinate( "YSize", connector.m_size.y );
+            box.AddInt( "LineWidth", 1 );
+            box.AddInt( "Color", 13213327 );
+            box.AddInt( "AreaColor", 16511725 );
+            box.AddInt( "PrimaryConnectionPosition", 10 );
+            box.AddInt( "HarnessConnectorSide", 1 );
+            const int owner = addAdditional( box );
+
+            auto owned = [&]( int aRecordId, int aIndexInSheet )
+            {
+                TEXT_RECORD record( aRecordId );
+                record.AddRaw( "OwnerIndexAdditionalList", "T" );
+
+                if( owner )
+                    record.AddInt( "OwnerIndex", owner );
+
+                if( aIndexInSheet )
+                    record.AddInt( "IndexInSheet", aIndexInSheet );
+
+                record.AddInt( "OwnerPartId", -1 );
+                return record;
+            };
+
+            for( size_t i = 0; i < connector.m_entries.size(); i++ )
+            {
+                TEXT_RECORD entry = owned( RECORD_HARNESS_ENTRY, static_cast<int>( i ) );
+                entry.AddInt( "DistanceFromTop", static_cast<int>( i ) + 1 );
+                entry.AddInt( "Color", 7354880 );
+                entry.AddInt( "AreaColor", 8454143 );
+                entry.AddInt( "TextColor", 7354880 );
+                entry.AddInt( "TextFontID", font );
+                entry.AddRaw( "TextStyle", "Full" );
+                entry.AddString( "Name", overbarToAltium( connector.m_entries[i] ) );
+                addAdditional( entry );
+
+                // the wire and net label that put the entry on its net
+                const VECTOR2I end = connector.m_position + VECTOR2I( 0, static_cast<int>( i + 1 ) * pitch );
+                const VECTOR2I start = end - VECTOR2I( connector.m_stubLength, 0 );
+
+                TEXT_RECORD wire( RECORD_WIRE );
+                wire.AddInt( "IndexInSheet", -1 );
+                wire.AddInt( "OwnerPartId", -1 );
+                wire.AddInt( "LineWidth", 1 );
+                wire.AddInt( "Color", WIRE_COLOR );
+                addVertices( wire, { start, end } );
+                addRecord( wire );
+
+                TEXT_RECORD label( RECORD_NET_LABEL );
+                label.AddInt( "OwnerPartId", -1 );
+                addPoint( label, "Location.X", "Location.Y", start );
+                label.AddInt( "Color", WIRE_COLOR );
+                label.AddInt( "FontID", font );
+                label.AddSpecialText( "Text", overbarToAltium( connector.m_netNames[i] ) );
+                addRecord( label );
+            }
+
+            TEXT_RECORD type = owned( RECORD_HARNESS_TYPE, -1 );
+            addPoint( type, "Location.X", "Location.Y", connector.m_position );
+            type.AddInt( "Color", 8388608 );
+            type.AddInt( "FontID", font );
+            type.AddString( "Text", connector.m_type );
+            type.AddRaw( "NotAutoPosition", "T" );
+            addAdditional( type );
+
+            addHarnessLine( connector.m_line );
+
+            if( !connector.m_busName.IsEmpty() )
+            {
+                TEXT_RECORD label( RECORD_NET_LABEL );
+                label.AddInt( "OwnerPartId", -1 );
+                addPoint( label, "Location.X", "Location.Y", connector.m_line.front() );
+                label.AddInt( "Color", WIRE_COLOR );
+                label.AddInt( "FontID", font );
+                label.AddSpecialText( "Text", overbarToAltium( UnescapeString( connector.m_busName ) ) );
+                addRecord( label );
+            }
+        }
     }
 
     void addTexts()
@@ -1588,6 +1773,11 @@ private:
     int                  m_sheetHeight = 0;
     size_t               m_recordCount = 0;
     std::vector<uint8_t> m_data;
+
+    ALTIUM_HARNESS_TYPES*  m_harnessTypes;
+    ALTIUM_SHEET_HARNESSES m_harnesses;
+    size_t                 m_additionalCount = 0;
+    std::vector<uint8_t>   m_additionalData;
 };
 
 
@@ -1597,8 +1787,12 @@ private:
 std::vector<uint8_t> ALTIUM_SCHDOC_WRITER::Serialize( const SCH_SCREEN& aScreen, const SCH_SHEET_PATH& aPath,
                                                       const SCHEMATIC&                             aSchematic,
                                                       const std::map<const SCH_SCREEN*, wxString>& aSheetFiles,
-                                                      bool aIsFlat, OMISSIONS* aOmissions ) const
+                                                      bool aIsFlat, OMISSIONS* aOmissions,
+                                                      ALTIUM_HARNESS_TYPES* aHarnessTypes ) const
 {
+    ALTIUM_HARNESS_TYPES  localTypes;
+    ALTIUM_HARNESS_TYPES& harnessTypes = aHarnessTypes ? *aHarnessTypes : localTypes;
+
     OMISSIONS  localOmissions;
     OMISSIONS& omissions = aOmissions ? *aOmissions : localOmissions;
 
@@ -1612,7 +1806,7 @@ std::vector<uint8_t> ALTIUM_SCHDOC_WRITER::Serialize( const SCH_SCREEN& aScreen,
 
     SHEET_BUILDER        builder( aScreen, aPath, aSchematic, aSheetFiles, m_options.m_fontFace, omissions, sharing > 1,
                                   aIsFlat, m_options.m_isDrawingSheetWritten, m_options.m_isGridVisible,
-                                  m_options.m_sheetColor, m_options.m_hotSpotGridSize );
+                                  m_options.m_sheetColor, m_options.m_hotSpotGridSize, harnessTypes );
     std::vector<uint8_t> records = builder.Finish();
 
     TEXT_RECORD header( 0 );
@@ -1626,7 +1820,10 @@ std::vector<uint8_t> ALTIUM_SCHDOC_WRITER::Serialize( const SCH_SCREEN& aScreen,
 
     TEXT_RECORD additional( 0 );
     additional.AddRaw( "HEADER", "Protel for Windows - Schematic Capture Binary File Version 5.0" );
-    additional.AddInt( "Weight", 0 );
+    additional.AddInt( "Weight", static_cast<int>( builder.AdditionalCount() ) );
+
+    std::vector<uint8_t> harnesses = additional.ToBlock();
+    harnesses.insert( harnesses.end(), builder.AdditionalData().begin(), builder.AdditionalData().end() );
 
     TEXT_RECORD storage( 0 );
     storage.AddRaw( "HEADER", "Icon storage" );
@@ -1637,7 +1834,7 @@ std::vector<uint8_t> ALTIUM_SCHDOC_WRITER::Serialize( const SCH_SCREEN& aScreen,
     {
         file.AddStream( "FileHeader", stream );
         file.AddStream( "Storage", storage.ToBlock() );
-        file.AddStream( "Additional", additional.ToBlock() );
+        file.AddStream( "Additional", harnesses );
         return file.ToBuffer();
     }
     catch( const std::invalid_argument& error )
@@ -1684,9 +1881,29 @@ std::string ALTIUM_SCHDOC_WRITER::ProjectText( const std::vector<wxString>&     
 }
 
 
-std::vector<wxString> ALTIUM_SCHDOC_WRITER::WriteHierarchy( const wxString& aRootFile, SCH_SHEET* aRootSheet,
-                                                            const SCHEMATIC& aSchematic, OMISSIONS* aOmissions ) const
+void ALTIUM_SCHDOC_WRITER::WriteHarnessFile( const wxString& aPath, const ALTIUM_HARNESS_TYPES& aTypes )
 {
+    // an overbar is written as the entries' own records write it
+    const std::string lines( overbarToAltium( wxString::FromUTF8( aTypes.Text() ) ).utf8_str() );
+    FILE*             output = wxFopen( aPath, wxS( "wb" ) );
+
+    if( !output )
+        THROW_IO_ERROR( wxString::Format( wxS( "Cannot write %s" ), aPath ) );
+
+    size_t count = fwrite( lines.data(), 1, lines.size(), output );
+
+    if( fclose( output ) != 0 || count != lines.size() )
+        THROW_IO_ERROR( wxString::Format( wxS( "Cannot write %s" ), aPath ) );
+}
+
+
+std::vector<wxString> ALTIUM_SCHDOC_WRITER::WriteHierarchy( const wxString& aRootFile, SCH_SHEET* aRootSheet,
+                                                            const SCHEMATIC& aSchematic, OMISSIONS* aOmissions,
+                                                            ALTIUM_HARNESS_TYPES* aHarnessTypes ) const
+{
+    ALTIUM_HARNESS_TYPES  localTypes;
+    ALTIUM_HARNESS_TYPES& harnessTypes = aHarnessTypes ? *aHarnessTypes : localTypes;
+
     wxFileName root( aRootFile );
     root.SetExt( wxS( "SchDoc" ) );
 
@@ -1759,7 +1976,8 @@ std::vector<wxString> ALTIUM_SCHDOC_WRITER::WriteHierarchy( const wxString& aRoo
     {
         const SCH_SCREEN*    screen = path->LastScreen();
         const wxString&      name = fileOfScreen.at( screen );
-        std::vector<uint8_t> bytes = Serialize( *screen, *path, aSchematic, fileOfScreen, isFlat, aOmissions );
+        std::vector<uint8_t> bytes =
+                Serialize( *screen, *path, aSchematic, fileOfScreen, isFlat, aOmissions, &harnessTypes );
 
         wxFileName target( root );
         target.SetFullName( name );
@@ -1776,6 +1994,18 @@ std::vector<wxString> ALTIUM_SCHDOC_WRITER::WriteHierarchy( const wxString& aRoo
 
         written.push_back( target.GetFullPath() );
         documentNames.push_back( name );
+    }
+
+    // Without the file that says what each type holds, Altium reports a fatal error
+    if( !harnessTypes.IsEmpty() )
+    {
+        wxFileName harnessFile( root );
+        harnessFile.SetExt( wxS( "Harness" ) );
+
+        WriteHarnessFile( harnessFile.GetFullPath(), harnessTypes );
+
+        written.push_back( harnessFile.GetFullPath() );
+        documentNames.push_back( harnessFile.GetFullName() );
     }
 
     wxFileName project( root );

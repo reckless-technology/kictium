@@ -20,14 +20,19 @@
 #define ALTIUM_SHEET_NETS_H_
 
 #include <map>
+#include <set>
 #include <vector>
+
+#include <string>
 
 #include <wx/string.h>
 
 #include <math/vector2d.h>
 
+class SCH_BUS_WIRE_ENTRY;
 class SCH_ITEM;
 class SCH_LINE;
+class SCHEMATIC;
 class SCH_SCREEN;
 
 
@@ -87,8 +92,79 @@ struct ALTIUM_JOIN_LABEL
  * its own wire, or at its connection point where it has no wire.
  *
  * @param aPortLabels are the labels of the screen which are written as ports.
+ * @param aMemberNamers are ports and sheet entries that name a member of a signal harness, whose wire gets a net label
+ *                      whatever else bears the name.
  */
 std::vector<ALTIUM_JOIN_LABEL> AltiumJoinLabels( const SCH_SCREEN&                   aScreen,
-                                                 const std::vector<const SCH_ITEM*>& aPortLabels );
+                                                 const std::vector<const SCH_ITEM*>& aPortLabels,
+                                                 const std::set<const SCH_ITEM*>&    aMemberNamers = {} );
+
+/**
+ * The harness types of a project, Altium's name for a kind of bundle and the nets it holds: its ".Harness" file.
+ * A group bus is written as a signal harness of such a type, buses that hold the same members sharing one.
+ */
+class ALTIUM_HARNESS_TYPES
+{
+public:
+    /**
+     * The name of the type that holds the nets \a aEntries: that of a type which has them already, in whatever order,
+     * else \a aName, with a number where other nets have taken that.
+     */
+    wxString Add( const wxString& aName, const std::vector<wxString>& aEntries );
+
+    bool IsEmpty() const { return m_types.empty(); }
+
+    /// The text of the .Harness file: a line for each type, its name and its entries
+    std::string Text() const;
+
+private:
+    std::vector<std::pair<wxString, std::vector<wxString>>> m_types;
+};
+
+
+/// A harness connector, with a wire and a net label at each entry that joins the entry to the net of its name
+struct ALTIUM_HARNESS_CONNECTOR
+{
+    VECTOR2I              m_position; ///< its top left
+    VECTOR2I              m_size;
+    int                   m_stubLength = 0;
+    wxString              m_type;
+    std::vector<wxString> m_entries;
+    std::vector<wxString> m_netNames; ///< the net of each entry
+    std::vector<VECTOR2I> m_line;     ///< the harness line from the connector to its bus
+    wxString              m_busName;  ///< a net label on the line, empty for none
+};
+
+
+/// The name and harness type a port, sheet entry or net label on a group bus is written with
+struct ALTIUM_BUS_NAME
+{
+    wxString m_name; ///< empty for a net label which is not written
+    wxString m_type;
+};
+
+
+/// What of a sheet is written as signal harness, which is how Altium carries a group of differently named nets
+struct ALTIUM_SHEET_HARNESSES
+{
+    std::set<const SCH_LINE*>                  m_lines;      ///< buses written as harness lines
+    std::set<const SCH_BUS_WIRE_ENTRY*>        m_busEntries; ///< of those, not written
+    std::map<const SCH_ITEM*, ALTIUM_BUS_NAME> m_names;
+    std::vector<ALTIUM_HARNESS_CONNECTOR>      m_connectors;
+    std::map<wxString, int>                    m_notKept;      ///< what a harness cannot hold, by name
+    std::set<const SCH_ITEM*>                  m_memberNamers; ///< ports and sheet entries that name a member's wire
+};
+
+
+/**
+ * The signal harnesses of a sheet: each group bus that leaves or enters it through a port or sheet entry, with a
+ * connector where its members are used on the sheet, placed where there is room.
+ *
+ * @param aPortLabels are the labels of the screen which are written as ports.
+ * @param aTypes collects the types the sheet uses.
+ */
+ALTIUM_SHEET_HARNESSES AltiumSheetHarnesses( const SCH_SCREEN& aScreen, const SCHEMATIC& aSchematic,
+                                             const std::vector<const SCH_ITEM*>& aPortLabels,
+                                             ALTIUM_HARNESS_TYPES&               aTypes );
 
 #endif // ALTIUM_SHEET_NETS_H_

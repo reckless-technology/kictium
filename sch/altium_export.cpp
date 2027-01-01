@@ -34,6 +34,7 @@
 #include <schematic.h>
 #include <sch_io/altium/altium_schdoc_writer.h>
 #include <sch_io/altium/altium_schlib_writer.h>
+#include <sch_io/altium/altium_sheet_nets.h>
 
 #include <wx/filefn.h>
 #include <wx/filename.h>
@@ -59,6 +60,8 @@ static wxString omissionName( const std::string& aKind )
                              "pin)" ) },
         { "drawingSheet.image", wxS( "drawing sheet images, such as a logo (not written)" ) },
         { "drawingSheet.shape", wxS( "drawing sheet shapes (not written)" ) },
+        { "harness.busEntry", wxS( "bus entries of group buses (not drawn: their nets are joined by name at a "
+                                   "signal harness connector)" ) },
         { "symbol.withoutLibrarySymbol", wxS( "symbols with no library symbol (not written)" ) },
     };
 
@@ -89,7 +92,8 @@ ALTIUM_EXPORT_REPORT ExportSchematicToAltium( SCHEMATIC& aSchematic, const wxStr
     {
         wxFileName name( document );
 
-        if( name.GetExt().CmpNoCase( wxS( "SchDoc" ) ) != 0 && name.GetExt().CmpNoCase( wxS( "SchLib" ) ) != 0 )
+        if( name.GetExt().CmpNoCase( wxS( "SchDoc" ) ) != 0 && name.GetExt().CmpNoCase( wxS( "SchLib" ) ) != 0
+            && name.GetExt().CmpNoCase( wxS( "Harness" ) ) != 0 )
             keptDocuments.push_back( document );
     }
 
@@ -113,8 +117,9 @@ ALTIUM_EXPORT_REPORT ExportSchematicToAltium( SCHEMATIC& aSchematic, const wxStr
         options.m_isGridVisible = settings->m_Window.grid.show;
 
     ALTIUM_SCHDOC_WRITER::OMISSIONS omissions;
-    std::vector<wxString>           written =
-            ALTIUM_SCHDOC_WRITER( options ).WriteHierarchy( rootFile.GetFullPath(), root, aSchematic, &omissions );
+    ALTIUM_HARNESS_TYPES            harnessTypes; // one file of them for the whole project
+    std::vector<wxString>           written = ALTIUM_SCHDOC_WRITER( options ).WriteHierarchy(
+            rootFile.GetFullPath(), root, aSchematic, &omissions, &harnessTypes );
 
     // A project can have several top-level sheets: each is written with its own hierarchy beside the first. The
     // project file is the first sheet's, and lists them all below.
@@ -141,9 +146,16 @@ ALTIUM_EXPORT_REPORT ExportSchematicToAltium( SCHEMATIC& aSchematic, const wxStr
         wxFileName otherProject( otherRoot );
         otherProject.SetExt( wxS( "PrjPcb" ) );
 
-        for( const wxString& file : ALTIUM_SCHDOC_WRITER( options ).WriteHierarchy( otherRoot.GetFullPath(), topLevel,
-                                                                                    aSchematic, &omissions ) )
+        for( const wxString& file : ALTIUM_SCHDOC_WRITER( options ).WriteHierarchy(
+                     otherRoot.GetFullPath(), topLevel, aSchematic, &omissions, &harnessTypes ) )
         {
+            // Nor its harness file, which is written for the whole project below
+            if( wxFileName( file ).GetExt().CmpNoCase( wxS( "Harness" ) ) == 0 )
+            {
+                wxRemoveFile( file );
+                continue;
+            }
+
             // Its project file is not wanted: the one project lists every document
             if( wxFileName( file ).GetExt().CmpNoCase( wxS( "PrjPcb" ) ) == 0 )
             {
@@ -156,6 +168,16 @@ ALTIUM_EXPORT_REPORT ExportSchematicToAltium( SCHEMATIC& aSchematic, const wxStr
             if( std::find( written.begin(), written.end(), file ) == written.end() )
                 written.push_back( file );
         }
+    }
+
+    if( !harnessTypes.IsEmpty() )
+    {
+        wxFileName harnessFile( rootFile );
+        harnessFile.SetExt( wxS( "Harness" ) );
+        ALTIUM_SCHDOC_WRITER::WriteHarnessFile( harnessFile.GetFullPath(), harnessTypes );
+
+        if( std::find( written.begin(), written.end(), harnessFile.GetFullPath() ) == written.end() )
+            written.push_back( harnessFile.GetFullPath() );
     }
 
     for( const wxString& file : written )

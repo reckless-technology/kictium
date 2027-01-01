@@ -32,6 +32,7 @@
 
 #include <io/altium/altium_project_file.h>
 
+class ALTIUM_HARNESS_TYPES;
 class SCH_SCREEN;
 class SCH_SHEET;
 class SCH_SHEET_PATH;
@@ -101,21 +102,29 @@ public:
      * @param aIsFlat is true for a design in which only labels join the sheets: its global labels are then written as
      *                net labels, which Altium makes global by name, and not as ports.
      * @param aOmissions collects what the sheet holds that is not written.
+     * @param aHarnessTypes collects the harness types of the sheet's group buses, for the project's .Harness file.
      * @throw IO_ERROR for a sheet that cannot be written.
      */
     std::vector<uint8_t> Serialize( const SCH_SCREEN& aScreen, const SCH_SHEET_PATH& aPath, const SCHEMATIC& aSchematic,
                                     const std::map<const SCH_SCREEN*, wxString>& aSheetFiles, bool aIsFlat,
-                                    OMISSIONS* aOmissions = nullptr ) const;
+                                    OMISSIONS*            aOmissions = nullptr,
+                                    ALTIUM_HARNESS_TYPES* aHarnessTypes = nullptr ) const;
 
     /**
      * Write \a aRootSheet and every sheet below it, each once: the root at \a aRootFile, the others beside it, and
      * the project file beside the root, named after it.
      *
+     * A design with group buses that cross sheets also gets the .Harness file of their types, listed in the project.
+     *
      * @return the files written, the root first and the project last.
      * @throw IO_ERROR if a file cannot be written
      */
     std::vector<wxString> WriteHierarchy( const wxString& aRootFile, SCH_SHEET* aRootSheet, const SCHEMATIC& aSchematic,
-                                          OMISSIONS* aOmissions = nullptr ) const;
+                                          OMISSIONS*            aOmissions = nullptr,
+                                          ALTIUM_HARNESS_TYPES* aHarnessTypes = nullptr ) const;
+
+    /// Write the project's .Harness file
+    static void WriteHarnessFile( const wxString& aPath, const ALTIUM_HARNESS_TYPES& aTypes );
 
     /// The text of the project (.PrjPcb) that lists \a aDocuments, the names of the .SchDoc files
     static std::string
