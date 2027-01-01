@@ -102,7 +102,7 @@ def left_drag( session, toggles, name ):
     move (the first, 5 px, is inside the 8 px drag threshold), and a press held still for the long-press time is a
     long press, which opens the clarification menu for the part, its reference text and the track under it. The menu
     takes the pointer for the rest of the gesture and the release chooses an entry, so the part is not moved (#905).
-    The case lifts the long-press time to its maximum (DisambiguationTime, 10 s), as the harness does the router's
+    The harness lifts the long-press time to its maximum (DisambiguationTime, 10 s), as it does the router's
     wall-clock limits.
     """
     session.wait_editor_quiet()
@@ -179,8 +179,6 @@ def check_moved( session, unmoved, name, message ):
 def case( session, arguments ):
     session.env['KICAD_ENABLE_WXTRACE'] = '1'
     session.env['WXTRACE'] = 'KICAD_INPUT_TIMES'
-    # A press the editor holds still for longer than this is a long press, whatever the case meant (left_drag; #905)
-    session.advanced_settings['DisambiguationTime'] = 10000
     session.start_editor( 'pcb' )
     before = session.capture( 'before', PART_REGION )
     pads_before = capture_pads( session, 'before' )

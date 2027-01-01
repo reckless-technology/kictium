@@ -125,6 +125,11 @@ TIME_SCALE = float( os.environ.get( 'KICAD_UI_TIME_SCALE', '1' ) or 1 )
 # machine takes a while over a dialog or a window, which is not a defect of the editor.
 MINIMUM_WAIT = 60.0
 
+# The longest long-press time the editors take. A left press starts it, and a drag whose first move is not handled
+# within the editor's own 500 ms is a long press: drag() waits for a quiet editor between the two, which on a loaded
+# machine takes longer, and the press then selected what lay under it before the drag began (#1223)
+LONG_PRESS_MILLISECONDS = 10000
+
 # The router's time budget for one move, in milliseconds, with its limit lifted (write_settings)
 ROUTER_TIME_LIMIT_MS = 1000000
 
@@ -1122,6 +1127,7 @@ gtk-xft-dpi=98304
 
         with open( os.path.join( version_directory, 'kicad_advanced' ), 'w' ) as handle:
             handle.write( 'PNSProcessClusterTimeout=10000\nFollowBranchTimeoutMs=5000\n' )
+            handle.write( 'DisambiguationTime=%d\n' % LONG_PRESS_MILLISECONDS )
 
             if self.is_history_text_checked:
                 handle.write( 'HistoryTextCheckEachEdit=1\n' )

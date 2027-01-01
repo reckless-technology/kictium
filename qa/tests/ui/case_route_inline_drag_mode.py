@@ -151,8 +151,6 @@ def held_drag( session, name, is_pulled, is_pressed ):
 def case( session, arguments ):
     session.env['KICAD_ENABLE_WXTRACE'] = '1'
     session.env['WXTRACE'] = 'KICAD_INPUT_TIMES'
-    # A press held still for longer than this is a long press, which opens the clarification menu (#905)
-    session.advanced_settings['DisambiguationTime'] = 10000
     session.start_editor( 'pcb', project_file = 'route_keys_two.kicad_pcb' )
     session.move( 800, 500 )
     untouched = session.capture( 'untouched', BOARD_REGION )

@@ -328,8 +328,6 @@ def unselected_case( session ):
 
 
 def case( session, arguments ):
-    # A press held still for longer than this is a long press, which opens the clarification menu (#905)
-    session.advanced_settings['DisambiguationTime'] = 10000
     extra_common = None
     extra_editor = None
 
