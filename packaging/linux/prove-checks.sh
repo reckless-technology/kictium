@@ -104,7 +104,7 @@ chmod 0755 /tmp/scripted/DEBIAN/postinst
 dpkg-deb --root-owner-group -Zzstd -z1 --build /tmp/scripted /tmp/scripted.deb > /dev/null
 apt-get remove -y -qq kictium > /tmp/apt-again.log 2>&1
 python3 $checks snapshot /tmp/before.json
-apt-get install -y -qq /tmp/scripted.deb >> /tmp/apt-again.log 2>&1
+apt-get install -y -qq --no-install-recommends /tmp/scripted.deb >> /tmp/apt-again.log 2>&1
 python3 $checks snapshot /tmp/after.json
 python3 $checks changed /tmp/before.json /tmp/after.json /tmp/files-kictium > /tmp/proof.log 2>&1 &&
     echo "NOT CAUGHT: an install that writes elsewhere passed" && proof_failures=$((proof_failures + 1))

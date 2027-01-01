@@ -300,7 +300,9 @@ stage_end "the programs"
 if [ -n "${deb_of[kictium]:-}" ]; then
     apt-get remove -y -qq kictium > /tmp/apt-again.log 2>&1 || fail "apt cannot remove kictium"
     python3 $checks snapshot /tmp/before.json
-    apt-get install -y -qq "${deb_of[kictium]}" >> /tmp/apt-again.log 2>&1 || fail "apt cannot install kictium again"
+    # without Recommends: what those bring in is the distribution's, not the package's
+    apt-get install -y -qq --no-install-recommends "${deb_of[kictium]}" >> /tmp/apt-again.log 2>&1 ||
+        fail "apt cannot install kictium again"
     python3 $checks snapshot /tmp/after.json
     python3 $checks changed /tmp/before.json /tmp/after.json /tmp/files-kictium || fail "installing kictium"
     stage_end "installing changes nothing else"
