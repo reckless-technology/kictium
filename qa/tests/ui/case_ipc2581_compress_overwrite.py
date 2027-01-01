@@ -56,9 +56,7 @@ def case( session, arguments ):
         with open( archive, 'rb' ) as handle:
             return handle.read() == OTHER_ARCHIVE
 
-    for point in ( FILE_MENU, FABRICATION_OUTPUTS, IPC_2581 ):
-        session.click( *point )
-        session.wait_idle()
+    session.click_menu_path( FILE_MENU, FABRICATION_OUTPUTS, IPC_2581 )
 
     dialog = session.wait_for_window( DIALOG_TITLE )
     session.wait_idle()

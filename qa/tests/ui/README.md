@@ -184,6 +184,11 @@ Each process the harness starts permits the harness and its descendants to trace
 privileges.
 `ui_quiet_timeout_stacks` checks this with a process of its own in the editor's place.
 
+Two traps when sending input, both handled by the harness. A menu entry below a submenu is reached with
+`click_menu_path`, which points at the submenu's entry and waits for its window: on a loaded machine a click on that
+entry can leave the submenu closed for good. A key is sent with `key()`, which leaves out `--clearmodifiers` while a
+mouse button is held, because the option releases the button and ends a drag (`ui_key_during_drag` checks this).
+
 ## The cases
 
 | Test | What it checks |
