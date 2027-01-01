@@ -258,6 +258,26 @@ bool NETLIST_EXPORTER_SPICE::ReadSchematicAndLibraries( unsigned aNetlistOptions
 
 void NETLIST_EXPORTER_SPICE::nameNodes( REPORTER& aReporter )
 {
+    // "//" opens a comment, so a root sheet's label "/x" goes to ngspice as "/root/x".  Where another net has that
+    // name, it stays "//x", which NetNames() writes with its second slash encoded.
+    std::set<std::string> renamed;
+
+    for( auto net = m_nets.begin(); net != m_nets.end(); )
+    {
+        if( net->StartsWith( wxS( "//" ) ) && !m_nets.contains( wxS( "/root/" ) + net->Mid( 2 ) ) )
+        {
+            renamed.insert( net->utf8_string() );
+            net = m_nets.erase( net );
+        }
+        else
+        {
+            ++net;
+        }
+    }
+
+    for( const std::string& name : renamed )
+        m_nets.insert( wxS( "/root/" ) + wxString::FromUTF8( name.substr( 2 ) ) );
+
     std::set<std::string> names;
 
     for( const wxString& net : m_nets )
@@ -270,6 +290,9 @@ void NETLIST_EXPORTER_SPICE::nameNodes( REPORTER& aReporter )
     {
         for( std::string& pinNetName : item->pinNetNames )
         {
+            if( renamed.contains( pinNetName ) )
+                pinNetName = "/root/" + pinNetName.substr( 2 );
+
             if( auto it = spiceNames.find( pinNetName ); it != spiceNames.end() )
                 pinNetName = it->second;
         }
@@ -756,6 +779,10 @@ void NETLIST_EXPORTER_SPICE::readPinNetNames( SCH_SYMBOL& aSymbol [[maybe_unused
     for( const PIN_INFO& pinInfo : aPins )
     {
         wxString netName = GenerateItemPinNetName( pinInfo.netName, aNcCounter );
+
+        // A root sheet's label "/x" keeps its own name, "//x", until it is known whether "/root/x" is taken
+        if( UnescapeString( pinInfo.netName ).StartsWith( wxS( "//" ) ) && netName.StartsWith( wxS( "/root/" ) ) )
+            netName = wxS( "//" ) + netName.Mid( 6 );
 
         aItem.pinNetNames.push_back( netName.utf8_string() );
         m_nets.insert( netName );
