@@ -31,6 +31,7 @@
 #include <settings/settings_manager.h>
 
 #include <sch/sch_io/altium/altium_schdoc_writer.h>
+#include <sch/sch_io/altium/altium_schematic_links.h>
 #include <sch/sch_io/altium/altium_sheet_nets.h>
 #include <sch/sch_io/altium/altium_writer_common.h>
 #include <sch/sch_io/altium/sch_io_altium.h>
@@ -5625,6 +5626,59 @@ BOOST_AUTO_TEST_CASE( PartsKeptOffTheBoardKeepBothMarks )
     }
 
     BOOST_CHECK_EQUAL( found, 3 );
+}
+
+
+// Altium drops the spaces at the ends of a parameter on its board when it next saves it, so neither document holds any
+BOOST_AUTO_TEST_CASE( ParametersHaveNoSpacesAtTheirEnds )
+{
+    constexpr int GRID = SYNTHETIC_DESIGN::GRID;
+
+    std::unique_ptr<LIB_SYMBOL> part = std::make_unique<LIB_SYMBOL>( wxS( "Padded" ) );
+    part->GetReferenceField().SetText( wxS( "R" ) );
+
+    ALTIUM_BOARD_LINKS links;
+
+    WRITTEN_DESIGN written( {}, wxEmptyString,
+                            [&]( SCHEMATIC& aSchematic )
+                            {
+                                SCH_SYMBOL* symbol = placeOnePinSymbol( aSchematic, *part, wxS( "R93" ),
+                                                                        VECTOR2I( 60 * GRID, 180 * GRID ) );
+
+                                SCH_FIELD field( symbol, FIELD_T::USER, wxS( "Note" ) );
+                                field.SetText( wxS( "  padded\ttext \n" ) );
+                                symbol->AddField( field );
+
+                                aSchematic.RefreshHierarchy();
+                                links = AltiumBoardLinks( aSchematic );
+                            } );
+
+    std::vector<wxString> values;
+
+    for( const SCHDOC_RECORD& record : recordsOfKind( written.Records( wxS( "synthetic.SchDoc" ) ), 41 ) )
+    {
+        if( valueOf( record, wxS( "NAME" ) ) == wxS( "Note" ) )
+            values.push_back( valueOf( record, wxS( "TEXT" ) ) );
+    }
+
+    BOOST_REQUIRE_EQUAL( values.size(), 1u );
+    BOOST_CHECK_EQUAL( values[0], wxS( "padded\ttext" ) );
+
+    int found = 0;
+
+    for( const auto& [id, source] : links.m_sources )
+    {
+        for( const auto& [name, value] : source.m_parameters )
+        {
+            if( name == wxS( "Note" ) )
+            {
+                found++;
+                BOOST_CHECK_EQUAL( value, wxS( "padded\ttext" ) );
+            }
+        }
+    }
+
+    BOOST_CHECK_EQUAL( found, 1 );
 }
 
 
