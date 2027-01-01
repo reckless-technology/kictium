@@ -52,6 +52,8 @@ enum class ALTIUM_PCB_LOSS
     TEXTBOX_MARGINS_DIFFER,
     TEXTBOX_NEGATIVE_MARGINS,
     TEXTBOX_KNOCKOUT,
+    TEXT_VARIABLE_NOT_SUBSTITUTED,
+    TEXT_VARIABLE_NEEDS_PARAMETER,
     HIDDEN_REFERENCE_OR_VALUE,
     FOOTPRINT_ZONE,
     TRACK_ON_UNMAPPED_LAYER,
@@ -135,6 +137,10 @@ inline wxString AltiumPcbLossText( ALTIUM_PCB_LOSS aKind )
     case ALTIUM_PCB_LOSS::TEXTBOX_MARGINS_DIFFER:
         return wxS( "text box with margins that differ (the largest is written)" );
     case ALTIUM_PCB_LOSS::TEXTBOX_NEGATIVE_MARGINS: return wxS( "text box with negative margins (written as none)" );
+    case ALTIUM_PCB_LOSS::TEXT_VARIABLE_NOT_SUBSTITUTED:
+        return wxS( "text variable Altium has no special string for (shown as written)" );
+    case ALTIUM_PCB_LOSS::TEXT_VARIABLE_NEEDS_PARAMETER:
+        return wxS( "text variable Altium fills in only if its project has a parameter of that name" );
     case ALTIUM_PCB_LOSS::TEXTBOX_KNOCKOUT: return wxS( "knockout text box written without knockout" );
     case ALTIUM_PCB_LOSS::HIDDEN_REFERENCE_OR_VALUE: return wxS( "hidden reference or value" );
     case ALTIUM_PCB_LOSS::FOOTPRINT_ZONE: return wxS( "copper or other zone" );

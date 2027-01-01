@@ -37,6 +37,7 @@
 #include <pcb/pcb_io/altium/altium_design_rules.h>
 #include <pcb/pcb_io/altium/altium_parser_pcb.h>
 #include <pcb/pcb_io/altium/altium_pcb_compound_file.h>
+#include <common/io/altium/altium_parser_utils.h>
 #include <pcb/pcb_io/altium/altium_pcb_losses.h>
 #include <pcb/pcb_io/altium/altium_pcbdoc_writer.h>
 #include <pcb/pcb_io/altium/pcb_io_altium_designer.h>
@@ -6081,6 +6082,61 @@ BOOST_AUTO_TEST_CASE( TextBoxNegativeMarginsAreReported )
     roundTripBoard( board, wxS( "kictium_pcbdoc_negative_margins" ), &losses );
 
     BOOST_CHECK_EQUAL( losses[AltiumPcbLossText( ALTIUM_PCB_LOSS::TEXTBOX_NEGATIVE_MARGINS )], 1 );
+}
+
+
+/// A text variable is written as Altium's special string, so that Altium substitutes it too, and it keeps its
+/// width when the board defines it as nothing, as an import does for Altium's .Legend (#1259)
+BOOST_AUTO_TEST_CASE( TextVariablesAreSpecialStrings )
+{
+    BOARD board;
+    board.SetCopperLayerCount( 2 );
+    board.SetProperties( { { wxS( "LEGEND" ), wxEmptyString } } );
+
+    for( const wxString& content : { wxString( wxS( "${LEGEND}" ) ), wxString( wxS( "REV ${REVISION} ${LAYER}" ) ) } )
+    {
+        PCB_TEXT* text = new PCB_TEXT( &board );
+        text->SetLayer( Dwgs_User );
+        text->SetText( content );
+        text->SetTextSize( VECTOR2I( 1733718, 1524000 ) );
+        text->SetTextThickness( 254000 );
+        text->SetHorizJustify( GR_TEXT_H_ALIGN_LEFT );
+        text->SetVertJustify( GR_TEXT_V_ALIGN_BOTTOM );
+        text->SetTextPos( VECTOR2I( 10 * MM, 10 * MM ) );
+        board.Add( text );
+    }
+
+    std::map<wxString, int> losses;
+    std::unique_ptr<BOARD>  back;
+    roundTripBoard( board, wxS( "kictium_pcbdoc_variables" ), &losses, &back );
+    BOOST_REQUIRE( back );
+
+    // .LEGEND and .Layer_Name are Altium's own; .REVISION only a parameter of its project would fill in
+    BOOST_CHECK_EQUAL( losses[AltiumPcbLossText( ALTIUM_PCB_LOSS::TEXT_VARIABLE_NEEDS_PARAMETER )], 1 );
+    BOOST_CHECK_EQUAL( losses.count( AltiumPcbLossText( ALTIUM_PCB_LOSS::TEXT_VARIABLE_NOT_SUBSTITUTED ) ), 0u );
+
+    std::set<wxString> texts;
+
+    for( const BOARD_ITEM* item : back->Drawings() )
+    {
+        if( const PCB_TEXT* read = dynamic_cast<const PCB_TEXT*>( item ) )
+        {
+            texts.insert( read->GetText() );
+
+            if( read->GetText() == wxS( "${LEGEND}" ) )
+                BOOST_CHECK_CLOSE( static_cast<double>( read->GetTextWidth() ), 1733718.0, 1.0 );
+        }
+    }
+
+    BOOST_CHECK_EQUAL( texts.count( wxS( "${LEGEND}" ) ), 1u );
+    BOOST_CHECK_EQUAL( texts.count( wxS( "REV ${REVISION} ${LAYER}" ) ), 1u );
+
+    // Altium's spelling of them, which only a read of the file's strings can tell
+    BOOST_CHECK_EQUAL( AltiumPcbKiCadStringsToSpecialStrings( wxS( "${LEGEND}" ) ), wxString( wxS( ".LEGEND" ) ) );
+    BOOST_CHECK_EQUAL( AltiumPcbKiCadStringsToSpecialStrings( wxS( "REV ${REVISION} ${LAYER}" ) ),
+                       wxString( wxS( "REV '.REVISION' '.Layer_Name'" ) ) );
+    BOOST_CHECK_EQUAL( AltiumPcbKiCadStringsToSpecialStrings( wxS( "${U1:VALUE} ${Rev}" ) ),
+                       wxString( wxS( "${U1:VALUE} ${Rev}" ) ) );
 }
 
 

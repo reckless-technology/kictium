@@ -192,6 +192,125 @@ wxString AltiumSchSpecialStringsToKiCadVariables( const wxString&               
 }
 
 
+wxString AltiumPcbKiCadStringsToSpecialStrings( const wxString& aString, std::set<wxString>* aNeedParameter )
+{
+    // Altium's predefined PCB special strings, from "Working with Text Objects",
+    // https://www.altium.com/documentation/altium-designer/pcb/text-objects (read 2027-01-01). In capitals, as they
+    // are compared: Altium's names have no case
+    static const std::set<wxString> builtIns = { "ARC_COUNT",
+                                                 "APPLICATION_BUILDNUMBER",
+                                                 "BLINDVIA_COUNT",
+                                                 "BOARD_HEIGHT",
+                                                 "BOARD_WIDTH",
+                                                 "BURIEDVIA_COUNT",
+                                                 "COMMENT",
+                                                 "COMPONENTMIXED_COUNT",
+                                                 "COMPONENTSMD_COUNT",
+                                                 "COMPONENTTHRU_COUNT",
+                                                 "COMPONENT_COUNT",
+                                                 "COMPUTERNAME",
+                                                 "COPPERINNER_WEIGHT_MAX",
+                                                 "COPPEROUTER_WEIGHT_MAX",
+                                                 "DESIGNATOR",
+                                                 "FILL_COUNT",
+                                                 "HOLE_COUNT",
+                                                 "HOLE_SIZE_MIN",
+                                                 "HOLE_SIZE_NUM",
+                                                 "ITEM",
+                                                 "ITEMANDREVISION",
+                                                 "ITEMREVISION",
+                                                 "ITEMREVISIONBASE",
+                                                 "ITEMREVISIONLEVEL1",
+                                                 "ITEMREVISIONLEVEL1ANDBASE",
+                                                 "ITEMREVISIONLEVEL2",
+                                                 "ITEMREVISIONLEVEL2ANDLEVEL1",
+                                                 "LAYER_COUNT",
+                                                 "LAYER_NAME",
+                                                 "LEGEND",
+                                                 "MICROVIA_COUNT",
+                                                 "MODIFIEDDATE",
+                                                 "MODIFIEDTIME",
+                                                 "NET_COUNT",
+                                                 "NET_NAMES_ON_LAYER",
+                                                 "PADSMD_COUNT",
+                                                 "PADTHRU_COUNT",
+                                                 "PAD_COUNT",
+                                                 "PATTERN",
+                                                 "PCBCONFIGURATIONNAME",
+                                                 "PCB_FILE_NAME",
+                                                 "PCB_FILE_NAME_NO_PATH",
+                                                 "PLOT_FILE_NAME",
+                                                 "POLY_COUNT",
+                                                 "PRINTOUT_NAME",
+                                                 "PRINT_DATE",
+                                                 "PRINT_SCALE",
+                                                 "PRINT_TIME",
+                                                 "SLOTHOLE_COUNT",
+                                                 "SOLDERMASK_BOTTOM",
+                                                 "SOLDERMASK_TOP",
+                                                 "SQUAREHOLE_COUNT",
+                                                 "STACKEDVIA_COUNT",
+                                                 "STRING_COUNT",
+                                                 "THRU_VIA_COUNT",
+                                                 "TOTAL_THICKNESS",
+                                                 "TRACK_COUNT",
+                                                 "VARIANTNAME",
+                                                 "VERSIONCONTROL_PRJFOLDERREVNUMBER",
+                                                 "VERSIONCONTROL_PROJFOLDERREVNUMBER",
+                                                 "VERSIONCONTROL_PROJFOLDERREVNUMBERSHORT",
+                                                 "VERSIONCONTROL_REVNUMBER",
+                                                 "VERSIONCONTROL_REVNUMBERSHORT",
+                                                 "VIA_COUNT" };
+
+    // The variables Altium names otherwise; the reader maps them back
+    static const std::map<wxString, wxString> names = {
+        { "LAYER", "Layer_Name" },
+        { "CURRENT_DATE", "Print_Date" },
+        { "CURRENT_TIME_LOCALE", "Print_Time" },
+        { "FILENAME", "PCB_File_Name_No_Path" },
+        { "REFERENCE", "Designator" },
+        { "VALUE", "Comment" },
+    };
+    static const wxString nameCharacters( "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_" );
+
+    wxString result;
+    size_t   done = 0;
+
+    for( size_t start = aString.find( "${" ); start != wxString::npos; start = aString.find( "${", done ) )
+    {
+        const size_t end = aString.find( '}', start );
+
+        if( end == wxString::npos )
+            break;
+
+        wxString   name = aString.substr( start + 2, end - start - 2 );
+        const bool isName = !name.empty() && name.find_first_not_of( nameCharacters ) == wxString::npos;
+
+        result += aString.substr( done, start - done );
+        done = end + 1;
+
+        if( !isName )
+        {
+            result += aString.substr( start, done - start );
+            continue;
+        }
+
+        if( auto it = names.find( name ); it != names.end() )
+            name = it->second;
+
+        if( aNeedParameter && !builtIns.count( name.Upper() ) )
+            aNeedParameter->insert( name );
+
+        if( start == 0 && done == aString.length() )
+            result << "." << name;
+        else
+            result << "'." << name << "'";
+    }
+
+    return result + aString.substr( done );
+}
+
+
 // https://www.altium.com/documentation/altium-designer/text-objects-pcb
 wxString AltiumPcbSpecialStringsToKiCadStrings( const wxString& aString, const std::map<wxString, wxString>& aOverrides,
                                                 std::set<wxString>* aUnmapped )

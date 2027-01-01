@@ -26,6 +26,7 @@
 
 #include "altium_pcb_writing.h"
 #include "altium_pcb_losses.h"
+#include <io/altium/altium_parser_utils.h>
 
 #include <algorithm>
 #include <array>
@@ -1324,6 +1325,21 @@ void WRITER::writeShape( const PCB_SHAPE& aShape )
 }
 
 
+wxString WRITER::specialStrings( const wxString& aText )
+{
+    std::set<wxString> needParameter;
+    const wxString     text = AltiumPcbKiCadStringsToSpecialStrings( aText, &needParameter );
+
+    if( !needParameter.empty() )
+        loss( ALTIUM_PCB_LOSS::TEXT_VARIABLE_NEEDS_PARAMETER );
+
+    if( text.Contains( wxS( "${" ) ) )
+        loss( ALTIUM_PCB_LOSS::TEXT_VARIABLE_NOT_SUBSTITUTED );
+
+    return text;
+}
+
+
 void WRITER::writeText( const BOARD_ITEM& aItem, const EDA_TEXT& aText, int aLayer, bool aIsDesignator,
                         bool aIsComment )
 {
@@ -1336,12 +1352,8 @@ void WRITER::writeText( const BOARD_ITEM& aItem, const EDA_TEXT& aText, int aLay
         text = wxS( ".Comment" );
     else if( aIsDesignator || aIsComment )
         text = aText.GetText();
-    else if( text == wxS( "${VALUE}" ) )
-        text = wxS( ".Comment" );
-    else if( text == wxS( "${REFERENCE}" ) )
-        text = wxS( ".Designator" );
-    else if( text == wxS( "${LAYER}" ) )
-        text = wxS( ".Layer_Name" );
+    else
+        text = specialStrings( text );
 
     const bool     isMirrored = aText.IsMirrored();
     const VECTOR2I size = aText.GetTextSize();
@@ -1387,6 +1399,15 @@ void WRITER::writeText( const BOARD_ITEM& aItem, const EDA_TEXT& aText, int aLay
     else
     {
         measure->SetFont( nullptr );
+    }
+
+    // A variable the board defines as nothing, as an import does Altium's .Legend, is measured by its name, which is
+    // what the reader fits the width to
+    if( measure->GetShownText( FOR_CANVAS ).IsEmpty() )
+    {
+        wxString literal = aText.GetText();
+        literal.Replace( wxS( "${" ), wxS( "\\${" ) );
+        measure->SetText( literal );
     }
 
     // Measured as the reader will hold it, which changes where a bold string's glyphs start
@@ -1711,7 +1732,7 @@ void WRITER::writeTextBox( const PCB_TEXTBOX& aTextBox, int aLayer )
             loss( ALTIUM_PCB_LOSS::DASHED_LINE_AS_SOLID );
     }
 
-    wxString text = aTextBox.GetText();
+    const wxString text = specialStrings( aTextBox.GetText() );
 
     if( text.IsEmpty() || corners.size() != 4 )
         return;

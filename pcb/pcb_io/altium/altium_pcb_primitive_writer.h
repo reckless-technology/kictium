@@ -165,6 +165,9 @@ private:
         bool     isInverted = false;  ///< a knockout
     };
 
+    /// A text with its variables as Altium's special strings, and what Altium cannot fill in reported
+    wxString specialStrings( const wxString& aText );
+
     void emitText( const EDA_TEXT& aText, wxString aString, int aLayer, const TEXT_PLACE& aPlace, int aHeight,
                    int aStrokeWidth, bool aIsDesignator, bool aIsComment );
 
