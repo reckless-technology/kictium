@@ -432,6 +432,10 @@ private:
 };
 
 
+/// Altium's ComponentKind of a part which is not in the bill of materials and which it compares with no board
+constexpr int COMPONENT_KIND_GRAPHICAL = 2;
+
+
 /// KiCad's "~{OE}" is Altium's "O\E\": every character struck over is followed by a backslash
 inline wxString overbarToAltium( const wxString& aName )
 {
@@ -892,6 +896,14 @@ private:
             aRecord.AddInt( "OwnerPartDisplayMode", aMode );
     }
 
+    /// Altium's ComponentKind, in the three fields its versions read it from
+    static void addComponentKind( TEXT_RECORD& aRecord, int aKind )
+    {
+        aRecord.AddInt( "ComponentKind", aKind );
+        aRecord.AddInt( "ComponentKindVersion2", aKind );
+        aRecord.AddInt( "ComponentKindVersion3", aKind );
+    }
+
     void addComponent()
     {
         int unitCount = std::max( 1, m_symbol.GetUnitCount() );
@@ -937,6 +949,11 @@ private:
                 record.AddInt( "DisplayMode", symbol->GetBodyStyle() - 1 );
 
             record.AddRaw( "UniqueID", m_placement->m_uniqueId );
+
+            // A power flag is there for the rule check alone, and the board has no part for it. As a graphical part
+            // Altium compares no component, pin or net of it with the board, and reports no net undriven for it
+            if( symbol->IsPower() )
+                addComponentKind( record, COMPONENT_KIND_GRAPHICAL );
         }
         else
         {

@@ -3219,6 +3219,7 @@ void SCH_IO_ALTIUM::ParseFileHeader( const ALTIUM_COMPOUND_FILE& aAltiumSchFile 
         fixupSymbolPinNameNumbers( libSymbolIt->second );
         useNormalBodyStyleWhenEmpty( symbol.second, libSymbolIt->second );
 
+        restorePowerFlag( symbol.first, *symbol.second, *libSymbolIt->second );
         symbol.second->SetLibSymbol( libSymbolIt->second );
     }
 
@@ -3333,6 +3334,7 @@ void SCH_IO_ALTIUM::ParseASCIISchematic( const wxString& aFileName )
         fixupSymbolPinNameNumbers( libSymbolIt->second );
         useNormalBodyStyleWhenEmpty( symbol.second, libSymbolIt->second );
 
+        restorePowerFlag( symbol.first, *symbol.second, *libSymbolIt->second );
         symbol.second->SetLibSymbol( libSymbolIt->second );
     }
 
@@ -7324,6 +7326,28 @@ void SCH_IO_ALTIUM::ParseFileName( const std::map<wxString, wxString>& aProperti
         }
 
         filenameField->SetPosition( position );
+    }
+}
+
+
+void SCH_IO_ALTIUM::restorePowerFlag( int aIndex, const SCH_SYMBOL& aSymbol, LIB_SYMBOL& aLibSymbol )
+{
+    // We write a power flag as a graphical part named #FLG..: Altium's own designators do not begin so
+    auto component = m_altiumComponents.find( aIndex );
+
+    if( component == m_altiumComponents.end() || component->second.componentkind != 2
+        || !aSymbol.GetRef( &m_sheetPath, false ).StartsWith( wxS( "#FLG" ) ) )
+    {
+        return;
+    }
+
+    aLibSymbol.SetGlobalPower();
+
+    // Altium has no type for a power output, and the export writes it as an output
+    for( SCH_PIN* pin : aLibSymbol.GetGraphicalPins( 0, 0 ) )
+    {
+        if( pin->GetType() == ELECTRICAL_PINTYPE::PT_OUTPUT )
+            pin->SetType( ELECTRICAL_PINTYPE::PT_POWER_OUT );
     }
 }
 
