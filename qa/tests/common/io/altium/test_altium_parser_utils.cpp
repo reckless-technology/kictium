@@ -198,6 +198,7 @@ static const std::vector<SPECIAL_STRINGS_TO_KICAD> pcb_special_string_to_kicad_p
     { ".A ", "${A }", {} },
     { " .A", " .A", {} },
     { "...", "${..}", {} },
+    { ".", ".", {} }, // a lone point names no special string
 };
 
 

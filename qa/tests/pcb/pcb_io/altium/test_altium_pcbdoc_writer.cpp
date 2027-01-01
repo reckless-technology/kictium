@@ -5994,11 +5994,11 @@ BOOST_AUTO_TEST_CASE( BoldTextKeepsItsPenWidth )
 }
 
 
-/// A string whose glyphs are no wider than their pen is drawn where it was
+/// A string whose glyphs are no wider than their pen is drawn where it was, and a lone point is no special string
 /// (#1259)
 BOOST_AUTO_TEST_CASE( ThinTextsStayInPlace )
 {
-    for( const wxString& content : { wxString( wxS( "I" ) ), wxString( wxS( "|" ) ) } )
+    for( const wxString& content : { wxString( wxS( "I" ) ), wxString( wxS( "." ) ), wxString( wxS( "|" ) ) } )
     {
         for( bool isMirrored : { false, true } )
         {
