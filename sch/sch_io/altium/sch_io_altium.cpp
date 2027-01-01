@@ -1337,6 +1337,97 @@ wxString AltiumDeriveSheetName( const wxString& aFilename, const std::set<wxStri
 }
 
 
+/**
+ * A signal harness which only passes through a sheet has no connector on it, so its type is told by the port or sheet
+ * entry at its end alone.  A net label on such a harness names the harness, and takes the type from them.
+ */
+void SCH_IO_ALTIUM::NameHarnessLabels()
+{
+    SCH_SCREEN* screen = getCurrentScreen();
+    wxCHECK( screen, /* void */ );
+
+    // The type of a harness's port or sheet entry, as "{type}", read from the end of its text
+    auto typeOf = []( const wxString& aText )
+    {
+        return aText.EndsWith( wxS( "}" ) ) && aText.Find( '{' ) > 0 ? aText.Mid( aText.Find( '{' ) ) : wxString();
+    };
+
+    std::vector<std::pair<VECTOR2I, wxString>> typed;
+
+    for( SCH_ITEM* item : screen->Items().OfType( SCH_HIER_LABEL_T ) )
+    {
+        SCH_HIERLABEL* port = static_cast<SCH_HIERLABEL*>( item );
+
+        if( wxString type = typeOf( port->GetText() ); !type.IsEmpty() )
+            typed.emplace_back( port->GetPosition(), type );
+    }
+
+    for( SCH_ITEM* item : screen->Items().OfType( SCH_SHEET_T ) )
+    {
+        for( SCH_SHEET_PIN* pin : static_cast<SCH_SHEET*>( item )->GetPins() )
+        {
+            if( wxString type = typeOf( pin->GetText() ); !type.IsEmpty() )
+                typed.emplace_back( pin->GetPosition(), type );
+        }
+    }
+
+    // Two segments of one harness meet where either ends on the other
+    auto touch = []( const SCH_LINE* aFirst, const SCH_LINE* aSecond )
+    {
+        return aFirst->HitTest( aSecond->GetStartPoint() ) || aFirst->HitTest( aSecond->GetEndPoint() )
+               || aSecond->HitTest( aFirst->GetStartPoint() ) || aSecond->HitTest( aFirst->GetEndPoint() );
+    };
+
+    std::set<SCH_LINE*> visited;
+
+    for( SCH_LINE* first : m_signalHarnessLines )
+    {
+        if( !visited.insert( first ).second )
+            continue;
+
+        std::vector<SCH_LINE*> harness = { first };
+
+        for( size_t ii = 0; ii < harness.size(); ++ii )
+        {
+            for( SCH_LINE* line : m_signalHarnessLines )
+            {
+                if( !visited.count( line ) && touch( harness[ii], line ) )
+                {
+                    visited.insert( line );
+                    harness.push_back( line );
+                }
+            }
+        }
+
+        auto isOnHarness = [&]( const VECTOR2I& aPosition )
+        {
+            return std::any_of( harness.begin(), harness.end(),
+                                [&]( const SCH_LINE* aLine )
+                                {
+                                    return aLine->HitTest( aPosition );
+                                } );
+        };
+
+        auto end = std::find_if( typed.begin(), typed.end(),
+                                 [&]( const std::pair<VECTOR2I, wxString>& aEnd )
+                                 {
+                                     return isOnHarness( aEnd.first );
+                                 } );
+
+        if( end == typed.end() )
+            continue;
+
+        for( SCH_ITEM* item : screen->Items().OfType( SCH_LABEL_T ) )
+        {
+            SCH_LABEL* label = static_cast<SCH_LABEL*>( item );
+
+            if( !SCH_CONNECTION::IsBusLabel( label->GetText() ) && isOnHarness( label->GetPosition() ) )
+                label->SetText( label->GetText() + end->second );
+        }
+    }
+}
+
+
 void SCH_IO_ALTIUM::PostProcessBusLabels()
 {
     SCH_SCREEN* screen = getCurrentScreen();
@@ -2759,6 +2850,7 @@ void SCH_IO_ALTIUM::ParseAdditional( const ALTIUM_COMPOUND_FILE& aAltiumSchFile 
         ParseHarnessPort( port );
 
     CreateAliases();
+    NameHarnessLabels();
 
     // Wrap any remaining net labels sitting on bus lines in curly braces
     PostProcessBusLabels();
@@ -2770,6 +2862,7 @@ void SCH_IO_ALTIUM::ParseAdditional( const ALTIUM_COMPOUND_FILE& aAltiumSchFile 
         THROW_IO_ERROR( "stream is not fully parsed" );
 
     m_altiumHarnesses.clear();
+    m_signalHarnessLines.clear();
     m_altiumHarnessPortsCurrentSheet.clear();
 }
 
@@ -2965,6 +3058,7 @@ void SCH_IO_ALTIUM::ParseASCIISchematic( const wxString& aFileName )
 
     // Add the aliases used for harnesses
     CreateAliases();
+    NameHarnessLabels();
 
     // Wrap net labels sitting on bus lines in curly braces so KiCad recognizes them
     PostProcessBusLabels();
@@ -2973,6 +3067,7 @@ void SCH_IO_ALTIUM::ParseASCIISchematic( const wxString& aFileName )
     EnsureSheetSymbolNames();
 
     m_altiumHarnesses.clear();
+    m_signalHarnessLines.clear();
     m_altiumPortsCurrentSheet.clear();
     m_altiumComponents.clear();
     m_altiumTemplates.clear();
@@ -5072,6 +5167,7 @@ void SCH_IO_ALTIUM::ParseSignalHarness( const std::map<wxString, wxString>& aPro
 
             line->SetFlags( IS_NEW );
             screen->Append( line );
+            m_signalHarnessLines.push_back( line );
         }
     }
     else
