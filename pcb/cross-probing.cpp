@@ -869,6 +869,19 @@ void PCB_EDIT_FRAME::KiwayMailIn( KIWAY_MAIL_EVENT& mail )
         RenameNetsInDesignRulesFile( wxFileName( GetBoard()->GetDesignRulesPath() ), result.m_nets.m_renames,
                                      WXLOG_REPORTER::GetInstance() );
 
+        // The log is not shown after an import, so the nets which differ are listed with the board's load warnings
+        wxString differing;
+
+        for( const wxString& net : result.m_nets.m_differing )
+        {
+            differing += wxString::Format( _( "Board net '%s' differs from the schematic and keeps its name." ),
+                                           UnescapeString( net ) )
+                         + wxS( "\n" );
+        }
+
+        if( KISTATUSBAR* statusBar = dynamic_cast<KISTATUSBAR*>( GetStatusBar() ); statusBar && !differing.IsEmpty() )
+            statusBar->AddWarningMessages( "netnames", differing );
+
         if( result.BoardChanged() )
         {
             OnModify();

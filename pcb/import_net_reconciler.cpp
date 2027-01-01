@@ -37,9 +37,8 @@
 
 namespace
 {
-using PIN_SET = std::set<std::pair<wxString, wxString>>;
-
-constexpr int MAX_REPORTED = 5;
+using PIN = std::pair<FOOTPRINT*, wxString>;
+using PIN_SET = std::set<PIN>;
 
 
 // a reference used twice, or not yet assigned, names no single footprint
@@ -61,6 +60,75 @@ std::map<wxString, FOOTPRINT*> uniqueFootprints( BOARD& aBoard )
         footprints.erase( ref );
 
     return footprints;
+}
+
+
+// the footprint of each schematic part whose path one footprint carries: a path tells the channels of a repeated
+// sheet apart, whatever their references
+std::map<const COMPONENT*, FOOTPRINT*> footprintsByPath( BOARD& aBoard, NETLIST& aNetlist )
+{
+    std::map<KIID_PATH, FOOTPRINT*> paths;
+    std::set<KIID_PATH>             repeated;
+
+    for( FOOTPRINT* footprint : aBoard.Footprints() )
+    {
+        if( !footprint->GetPath().empty() && !paths.emplace( footprint->GetPath(), footprint ).second )
+            repeated.insert( footprint->GetPath() );
+    }
+
+    for( const KIID_PATH& path : repeated )
+        paths.erase( path );
+
+    std::map<const COMPONENT*, FOOTPRINT*> matches;
+
+    for( unsigned i = 0; i < aNetlist.GetCount(); i++ )
+    {
+        const COMPONENT* component = aNetlist.GetComponent( i );
+
+        // a part of several units is placed under any one of their ids
+        for( const KIID& unit : component->GetKIIDs() )
+        {
+            KIID_PATH path = component->GetPath();
+            path.push_back( unit );
+
+            if( auto found = paths.find( path ); found != paths.end() )
+            {
+                matches.emplace( component, found->second );
+                break;
+            }
+        }
+    }
+
+    return matches;
+}
+
+
+// the footprint of each schematic part: by its path, else by a reference which names one part and one footprint
+std::map<const COMPONENT*, FOOTPRINT*> matchFootprints( BOARD& aBoard, NETLIST& aNetlist )
+{
+    std::map<const COMPONENT*, FOOTPRINT*> matches = footprintsByPath( aBoard, aNetlist );
+    std::map<wxString, FOOTPRINT*>         byReference = uniqueFootprints( aBoard );
+    std::map<wxString, int>                parts;
+    std::set<FOOTPRINT*>                   taken;
+
+    for( const auto& [component, footprint] : matches )
+        taken.insert( footprint );
+
+    for( unsigned i = 0; i < aNetlist.GetCount(); i++ )
+        parts[aNetlist.GetComponent( i )->GetReference()]++;
+
+    for( unsigned i = 0; i < aNetlist.GetCount(); i++ )
+    {
+        const COMPONENT* component = aNetlist.GetComponent( i );
+        auto             found = byReference.find( component->GetReference() );
+
+        if( found != byReference.end() && parts.at( component->GetReference() ) == 1 && !taken.count( found->second ) )
+        {
+            matches.emplace( component, found->second );
+        }
+    }
+
+    return matches;
 }
 } // namespace
 
@@ -137,28 +205,41 @@ NET_RECONCILE_RESULT ReconcileImportedNetNames( BOARD& aBoard, NETLIST& aNetlist
 {
     NET_RECONCILE_RESULT result;
 
-    std::map<wxString, FOOTPRINT*> footprints = uniqueFootprints( aBoard );
+    std::map<const COMPONENT*, FOOTPRINT*> footprints = matchFootprints( aBoard, aNetlist );
+    std::set<FOOTPRINT*>                   shared;
+    PIN_SET                                boardPins;
 
-    // the pins of every schematic net, on the footprints the board has
+    for( const auto& [component, footprint] : footprints )
+    {
+        shared.insert( footprint );
+
+        for( PAD* pad : footprint->Pads() )
+            boardPins.emplace( footprint, pad->GetNumber() );
+    }
+
+    // the pins of every schematic net which have a pad, and every such pin: a pin or a pad which only one of the two
+    // documents has says nothing about how they divide the nets
     std::map<wxString, PIN_SET> schematicNets;
-    std::set<wxString>          shared;
+    PIN_SET                     schematicPins;
 
     for( unsigned i = 0; i < aNetlist.GetCount(); i++ )
     {
-        COMPONENT* component = aNetlist.GetComponent( i );
-        wxString   ref = component->GetReference();
+        const COMPONENT* component = aNetlist.GetComponent( i );
+        auto             found = footprints.find( component );
 
-        if( !footprints.count( ref ) )
+        if( found == footprints.end() )
             continue;
-
-        shared.insert( ref );
 
         for( unsigned j = 0; j < component->GetNetCount(); j++ )
         {
             const COMPONENT_NET& pin = component->GetNet( j );
+            const PIN            key( found->second, pin.GetPinName() );
 
-            if( !pin.GetNetName().IsEmpty() )
-                schematicNets[pin.GetNetName()].emplace( ref, pin.GetPinName() );
+            if( pin.GetNetName().IsEmpty() || !boardPins.count( key ) )
+                continue;
+
+            schematicNets[pin.GetNetName()].insert( key );
+            schematicPins.insert( key );
         }
     }
 
@@ -168,14 +249,17 @@ NET_RECONCILE_RESULT ReconcileImportedNetNames( BOARD& aBoard, NETLIST& aNetlist
         schematicNameByPins.emplace( pins, name );
 
     // the pads of every board net, and the pads without one
-    std::map<wxString, PIN_SET>                                boardNets;
-    std::map<std::pair<wxString, wxString>, std::vector<PAD*>> bareJoins;
+    std::map<wxString, PIN_SET>      boardNets;
+    std::map<PIN, std::vector<PAD*>> bareJoins;
 
-    for( const wxString& ref : shared )
+    for( FOOTPRINT* footprint : shared )
     {
-        for( PAD* pad : footprints.at( ref )->Pads() )
+        for( PAD* pad : footprint->Pads() )
         {
-            std::pair<wxString, wxString> key( ref, pad->GetNumber() );
+            PIN key( footprint, pad->GetNumber() );
+
+            if( !schematicPins.count( key ) )
+                continue;
 
             if( pad->GetNetCode() > 0 )
                 boardNets[pad->GetNetname()].insert( key );
@@ -192,15 +276,10 @@ NET_RECONCILE_RESULT ReconcileImportedNetNames( BOARD& aBoard, NETLIST& aNetlist
 
         if( match == schematicNameByPins.end() )
         {
-            result.m_conflicting++;
-
-            if( result.m_conflicting <= MAX_REPORTED )
-            {
-                aReporter.Report(
-                        wxString::Format( _( "Board net '%s' does not match a single schematic net.\n" ), boardName ),
-                        RPT_SEVERITY_INFO );
-            }
-
+            result.m_differing.push_back( boardName );
+            aReporter.Report(
+                    wxString::Format( _( "Board net '%s' does not match a single schematic net.\n" ), boardName ),
+                    RPT_SEVERITY_INFO );
             continue;
         }
 
@@ -220,7 +299,11 @@ NET_RECONCILE_RESULT ReconcileImportedNetNames( BOARD& aBoard, NETLIST& aNetlist
         {
             if( aBoard.FindNet( it->second ) && !renames.count( it->second ) )
             {
-                result.m_conflicting++;
+                result.m_differing.push_back( it->first );
+                aReporter.Report( wxString::Format( _( "Board net '%s' keeps its name: the schematic's name for it, "
+                                                       "'%s', is another board net's.\n" ),
+                                                    it->first, it->second ),
+                                  RPT_SEVERITY_INFO );
                 it = renames.erase( it );
                 removed = true;
             }
@@ -256,6 +339,8 @@ NET_RECONCILE_RESULT ReconcileImportedNetNames( BOARD& aBoard, NETLIST& aNetlist
 
         result.m_unconnectedAssigned++;
     }
+
+    result.m_conflicting = static_cast<int>( result.m_differing.size() );
 
     aReporter.Report( wxString::Format( _( "Named %d board nets after the schematic, %d already matched, %d differ "
                                            "and %d unconnected pads named.\n" ),
@@ -341,7 +426,16 @@ IMPORT_RECONCILE_RESULT ReconcileImportedBoard( BOARD& aBoard, NETLIST& aNetlist
 
     // the importers give symbols and footprints unrelated ids, so the board is linked to the
     // schematic by reference, as Update PCB from Schematic would link it
+    // a footprint which already has a part's path keeps it: channels may share or trade references
+    std::map<FOOTPRINT*, KIID_PATH> paths;
+
+    for( const auto& [component, footprint] : footprintsByPath( aBoard, aNetlist ) )
+        paths.emplace( footprint, footprint->GetPath() );
+
     result.m_footprintsLinked = aNetlist.LinkFootprintsByReference( aBoard.Footprints() );
+
+    for( const auto& [footprint, path] : paths )
+        footprint->SetPath( path );
 
     result.m_nets = ReconcileImportedNetNames( aBoard, aNetlist, aReporter );
     result.m_footprintsFilled = FillImportedFootprintFields( aBoard, aNetlist );
