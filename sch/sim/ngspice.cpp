@@ -159,7 +159,7 @@ std::vector<COMPLEX> NGSPICE::GetComplexVector( const std::string& aName, int aM
     if( aMaxLen == 0 )
         return data;
 
-    if( vector_info* vi = m_ngGet_Vec_Info( (char*) SPICE_NAME_CODEC::EncodeVectorName( aName ).c_str() ) )
+    if( vector_info* vi = m_ngGet_Vec_Info( (char*) SPICE_NAME_CODEC::EncodeVectorName( aName, m_netNames ).c_str() ) )
     {
         int length = aMaxLen < 0 ? vi->v_length : std::min( aMaxLen, vi->v_length );
         data.reserve( length );
@@ -189,7 +189,7 @@ std::vector<double> NGSPICE::GetRealVector( const std::string& aName, int aMaxLe
     if( aMaxLen == 0 )
         return data;
 
-    if( vector_info* vi = m_ngGet_Vec_Info( (char*) SPICE_NAME_CODEC::EncodeVectorName( aName ).c_str() ) )
+    if( vector_info* vi = m_ngGet_Vec_Info( (char*) SPICE_NAME_CODEC::EncodeVectorName( aName, m_netNames ).c_str() ) )
     {
         int length = aMaxLen < 0 ? vi->v_length : std::min( aMaxLen, vi->v_length );
         data.reserve( length );
@@ -219,7 +219,7 @@ std::vector<double> NGSPICE::GetImaginaryVector( const std::string& aName, int a
     if( aMaxLen == 0 )
         return data;
 
-    if( vector_info* vi = m_ngGet_Vec_Info( (char*) SPICE_NAME_CODEC::EncodeVectorName( aName ).c_str() ) )
+    if( vector_info* vi = m_ngGet_Vec_Info( (char*) SPICE_NAME_CODEC::EncodeVectorName( aName, m_netNames ).c_str() ) )
     {
         int length = aMaxLen < 0 ? vi->v_length : std::min( aMaxLen, vi->v_length );
         data.reserve( length );
@@ -244,7 +244,7 @@ std::vector<double> NGSPICE::GetGainVector( const std::string& aName, int aMaxLe
     if( aMaxLen == 0 )
         return data;
 
-    if( vector_info* vi = m_ngGet_Vec_Info( (char*) SPICE_NAME_CODEC::EncodeVectorName( aName ).c_str() ) )
+    if( vector_info* vi = m_ngGet_Vec_Info( (char*) SPICE_NAME_CODEC::EncodeVectorName( aName, m_netNames ).c_str() ) )
     {
         int length = aMaxLen < 0 ? vi->v_length : std::min( aMaxLen, vi->v_length );
         data.reserve( length );
@@ -274,7 +274,7 @@ std::vector<double> NGSPICE::GetPhaseVector( const std::string& aName, int aMaxL
     if( aMaxLen == 0 )
         return data;
 
-    if( vector_info* vi = m_ngGet_Vec_Info( (char*) SPICE_NAME_CODEC::EncodeVectorName( aName ).c_str() ) )
+    if( vector_info* vi = m_ngGet_Vec_Info( (char*) SPICE_NAME_CODEC::EncodeVectorName( aName, m_netNames ).c_str() ) )
     {
         int length = aMaxLen < 0 ? vi->v_length : std::min( aMaxLen, vi->v_length );
         data.reserve( length );
@@ -350,8 +350,11 @@ bool NGSPICE::LoadNetlist( const std::string& aNetlist )
     std::vector<std::string> ownedLines;
     std::string              netlist;
 
+    m_netNames.clear();
+
     for( std::string line; std::getline( ss, line ); )
     {
+        SPICE_NAME_CODEC::CapitalNames( line, m_netNames );
         netlist += line;
         netlist += '\n';
         // The text kept for display is the user's; ngspice gets names in ASCII

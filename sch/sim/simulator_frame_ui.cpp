@@ -55,7 +55,6 @@
 #include <sim/simulator_frame.h>
 #include <sim/sim_plot_tab.h>
 #include <sim/sim_signal_utils.h>
-#include <sim/spice_name_codec.h>
 #include <sim/spice_simulator.h>
 #include <dialogs/dialog_text_entry.h>
 #include <dialogs/dialog_sim_format_value.h>
@@ -2657,8 +2656,9 @@ void SIMULATOR_FRAME_UI::rebuildMeasurementsTree( const std::map<wxString, wxStr
         if( signal.IsEmpty() ) // a measurement we can't parse; file it under its own text
             signal = measurements[ii].first;
 
-        // ngspice ignores case, so "MAX v(d1)" joins the V(D1) group under its first spelling.
-        wxString key = signal.Lower();
+        // ngspice ignores case, so "MAX v(d1)" joins the V(D1) group under its first spelling.  Nets whose names
+        // differ only in case keep their own groups.
+        wxString key = SIM_SIGNAL::EncodeNetReferences( signal, m_netnames ).Lower();
 
         if( bySignal.find( key ) == bySignal.end() )
             order.push_back( signal );
@@ -2672,7 +2672,7 @@ void SIMULATOR_FRAME_UI::rebuildMeasurementsTree( const std::map<wxString, wxStr
     {
         SIM_TREE_MODEL::GROUP group;
         group.name = signal;
-        group.entries = bySignal[signal.Lower()];
+        group.entries = bySignal[SIM_SIGNAL::EncodeNetReferences( signal, m_netnames ).Lower()];
         groups.push_back( group );
     }
 
@@ -3748,7 +3748,7 @@ void SIMULATOR_FRAME_UI::updateTrace( const wxString& aVectorName, int aTraceTyp
     if( !SIM_TAB::IsPlottable( simType ) )
     {
         // There is no plot to be shown
-        simulator()->Command( "print " + SPICE_NAME_CODEC::EncodeVectorName( aVectorName.utf8_string() ) );
+        simulator()->Command( "print " + SIM_SIGNAL::EncodeNetReferences( aVectorName, m_netnames ).utf8_string() );
 
         return;
     }

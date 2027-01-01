@@ -21,6 +21,7 @@
 #define SIM_SIGNAL_UTILS_H
 
 #include <map>
+#include <set>
 #include <string>
 #include <vector>
 #include <wx/arrstr.h> // wxbase exports std::vector<wxString>, so MSVC needs this to avoid LNK2005
@@ -81,9 +82,12 @@ wxString ExpandDeviceVoltages( const wxString& aExpression, const std::map<wxStr
 /**
  * Give the references to nets in a signal, a command or a directive the names which ngspice knows them by (#1305).  A
  * reference is the whole of the text, an argument in parentheses, as in V(a,b), or a node of a ".pz" line.  Text which
- * refers to no net whose name has characters ngspice reads as its own is returned as it is.
+ * refers to no net which ngspice knows by another name is returned as it is.  Of nets whose names differ only in case,
+ * a reference is to the one spelled so, and a spelling which is none of theirs goes where ngspice takes it: such are
+ * added to @p aAmbiguous.
  */
-wxString EncodeNetReferences( const wxString& aText, const std::vector<wxString>& aNetnames );
+wxString EncodeNetReferences( const wxString& aText, const std::vector<wxString>& aNetnames,
+                              std::set<wxString>* aAmbiguous = nullptr );
 
 /**
  * Quote every whole occurrence of a net name that ngspice would otherwise parse as an expression.

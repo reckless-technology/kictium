@@ -236,6 +236,9 @@ private:
 
     std::string m_netlist; ///< Current netlist
 
+    /// The nets of the netlist whose capitals are encoded, by their own names
+    std::map<std::string, std::string> m_netNames;
+
     static std::atomic<bool> s_crashed;         ///< Set by signal handler when ngspice crashes.
     static std::atomic<int>  s_crashSignal;     ///< Signal that caused the crash.
     static NGSPICE*          s_currentInstance; ///< Instance that is currently running ngspice.

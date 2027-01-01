@@ -41,7 +41,7 @@ BOOST_AUTO_TEST_CASE( NamesGoInAsciiAndComeBack )
     BOOST_CHECK_EQUAL( SPICE_NAME_CODEC::Decode( encoded ), name );
 
     // ngspice's own names, and one which only looks like an encoded one, are left as they are
-    BOOST_CHECK_EQUAL( SPICE_NAME_CODEC::Decode( "__u41_ __u3a9 __u" ), "__u41_ __u3a9 __u" );
+    BOOST_CHECK_EQUAL( SPICE_NAME_CODEC::Decode( "__u31_ __u3a9 __u" ), "__u31_ __u3a9 __u" );
 }
 
 
@@ -168,5 +168,52 @@ BOOST_AUTO_TEST_CASE( NetNamesWithPunctuation )
     // "/x__u3b_y" and "/x__U3B_y" are one node to ngspice before and after
     BOOST_CHECK_EQUAL( encoded.size(), names.size() - 1 );
 }
+
+/// No two nets are one to ngspice, which ignores case, and each comes back as itself (#1325)
+BOOST_AUTO_TEST_CASE( NetNamesWhichDifferOnlyInCase )
+{
+    // Names which no other meets are as they are alone, and the names of ground are one net
+    for( const auto& [name, spiceName] :
+         SPICE_NAME_CODEC::NetNames( { "/Out", "/a;B", "gnd", "GND", "Net-_R1-Pad1_" } ) )
+        BOOST_CHECK_EQUAL( spiceName, SPICE_NAME_CODEC::EncodeNetName( name ) );
+
+    // All names of some pieces, among them what an encoded capital reads as
+    const std::vector<std::string> pieces = { "a", "A", "_", "u", "41", "{", "__u41_" };
+    std::set<std::string>          names = { "" };
+
+    for( int length = 1; length <= 4; ++length )
+    {
+        const std::set<std::string> shorter = names;
+
+        for( const std::string& start : shorter )
+        {
+            for( const std::string& piece : pieces )
+                names.insert( start + piece );
+        }
+    }
+
+    names.erase( "" );
+
+    std::set<std::string> nodes;
+    int                   failures = 0;
+
+    for( const auto& [name, spiceName] : SPICE_NAME_CODEC::NetNames( names ) )
+    {
+        const std::string node = SPICE_NAME_CODEC::FoldCase( spiceName );
+
+        nodes.insert( node );
+
+        // ngspice gives back what it holds, and a name written as it would be alone comes back in lower case
+        if( SPICE_NAME_CODEC::FoldCase( SPICE_NAME_CODEC::Decode( node ) ) != SPICE_NAME_CODEC::FoldCase( name )
+            || ( spiceName != SPICE_NAME_CODEC::EncodeNetName( name ) && SPICE_NAME_CODEC::Decode( node ) != name ) )
+        {
+            ++failures;
+        }
+    }
+
+    BOOST_CHECK_EQUAL( failures, 0 );
+    BOOST_CHECK_EQUAL( nodes.size(), names.size() );
+}
+
 
 BOOST_AUTO_TEST_SUITE_END()

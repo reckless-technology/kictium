@@ -136,7 +136,10 @@ public:
     const std::vector<wxString>& GetDirectives() { return m_directives; }
 
 protected:
-    void         ReadDirectives( unsigned aNetlistOptions );
+    void ReadDirectives( unsigned aNetlistOptions );
+
+    /// Give the items' pins the names of their nets which ngspice is to have, once every net has been read
+    void         nameNodes( REPORTER& aReporter );
     virtual void WriteDirectives( const wxString& aSimCommand, unsigned aSimOptions, OUTPUTFORMATTER& candidate ) const;
 
     virtual wxString GenerateItemPinNetName( const wxString& aNetName, int& aNcCounter ) const;

@@ -259,19 +259,54 @@ wxString ExpandDeviceVoltages( const wxString& aExpression, const std::map<wxStr
 }
 
 
-wxString EncodeNetReferences( const wxString& aText, const std::vector<wxString>& aNetnames )
+wxString EncodeNetReferences( const wxString& aText, const std::vector<wxString>& aNetnames,
+                              std::set<wxString>* aAmbiguous )
 {
-    // ngspice ignores case
-    std::map<wxString, wxString> encoded;
+    std::set<std::string> names;
 
     for( const wxString& netname : aNetnames )
-    {
-        const std::string name = netname.utf8_string();
-        const std::string spiceName = SPICE_NAME_CODEC::EncodeNetName( name );
+        names.insert( netname.utf8_string() );
 
-        if( spiceName != name )
-            encoded.emplace( netname.Lower(), wxString::FromUTF8( spiceName ) );
+    const std::map<std::string, std::string> spiceNames = SPICE_NAME_CODEC::NetNames( names );
+    std::map<std::string, int>               spellings; // how many names are one to ngspice
+
+    for( const auto& [name, spiceName] : spiceNames )
+        ++spellings[SPICE_NAME_CODEC::FoldCase( name )];
+
+    // By the exact spelling, and by any other: ngspice ignores case
+    std::map<wxString, wxString> exact;
+    std::map<wxString, wxString> encoded;
+
+    for( const auto& [name, spiceName] : spiceNames )
+    {
+        const std::string folded = SPICE_NAME_CODEC::FoldCase( name );
+
+        if( spiceName == name && spellings[folded] == 1 )
+            continue;
+
+        exact.emplace( wxString::FromUTF8( name ), wxString::FromUTF8( spiceName ) );
+
+        // The name which is written as it would be alone takes every other spelling
+        if( spiceName == SPICE_NAME_CODEC::EncodeNetName( name ) )
+            encoded[wxString::FromUTF8( folded )] = wxString::FromUTF8( spiceName );
     }
+
+    auto find = [&]( const wxString& aName ) -> const wxString*
+    {
+        if( auto it = exact.find( aName ); it != exact.end() )
+            return &it->second;
+
+        const std::string folded = SPICE_NAME_CODEC::FoldCase( aName.utf8_string() );
+        auto              it = encoded.find( wxString::FromUTF8( folded ) );
+
+        if( it == encoded.end() )
+            return nullptr;
+
+        if( aAmbiguous && spellings[folded] > 1 )
+            aAmbiguous->insert( aName );
+
+        return &it->second;
+    };
 
     if( encoded.empty() )
         return aText;
@@ -301,18 +336,17 @@ wxString EncodeNetReferences( const wxString& aText, const std::vector<wxString>
 
         if( isArgument && !name.IsEmpty() )
         {
-            auto it = encoded.find( name.Lower() );
+            const wxString* spiceName = find( name );
 
             // A quoted name keeps its quotes
-            if( it == encoded.end() && name.length() > 2 && name.StartsWith( wxS( "\"" ) )
-                && name.EndsWith( wxS( "\"" ) ) )
+            if( !spiceName && name.length() > 2 && name.StartsWith( wxS( "\"" ) ) && name.EndsWith( wxS( "\"" ) ) )
             {
                 name = name.Mid( 1, name.length() - 2 );
-                it = encoded.find( name.Lower() );
+                spiceName = find( name );
             }
 
-            if( it != encoded.end() )
-                part.Replace( name, it->second, false );
+            if( spiceName )
+                part.Replace( name, *spiceName, false );
         }
 
         result << part;
@@ -333,10 +367,14 @@ wxString EncodeNetReferences( const wxString& aText, const std::vector<wxString>
 wxString QuoteNetNames( const wxString& aSignal, const std::vector<wxString>& aNets )
 {
     const wxString        aExpression = EncodeNetReferences( aSignal, aNets );
+    std::set<std::string> names;
     std::vector<wxString> aNetnames;
 
     for( const wxString& net : aNets )
-        aNetnames.push_back( wxString::FromUTF8( SPICE_NAME_CODEC::EncodeNetName( net.utf8_string() ) ) );
+        names.insert( net.utf8_string() );
+
+    for( const auto& [name, spiceName] : SPICE_NAME_CODEC::NetNames( names ) )
+        aNetnames.push_back( wxString::FromUTF8( spiceName ) );
 
     size_t            len = aExpression.length();
     std::vector<bool> mask( len, false );

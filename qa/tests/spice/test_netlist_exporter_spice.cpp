@@ -24,6 +24,7 @@
 #include <netlist_exporter_spice.h>
 #include <sim/sim_signal_utils.h>
 #include <mock_pgm_base.h>
+#include <richio.h>
 #include <locale_io.h>
 
 #include <schematic.h>
@@ -867,6 +868,75 @@ BOOST_AUTO_TEST_CASE( NamesWithPunctuation )
 
     BOOST_REQUIRE_EQUAL( sum.size(), 1 );
     BOOST_CHECK_CLOSE( sum[0], 5.0 * ( 2.0 / 3 + 5.0 / 6 + 1.0 / 2 ), 0.1 );
+}
+
+
+// Nets whose names differ only in case, as ngspice ignores it, each in a divider of its own (#1325)
+BOOST_AUTO_TEST_CASE( NamesWhichDifferOnlyInCase )
+{
+    LOCALE_IO dummy;
+
+    TestNetlist( "case_names" );
+
+    // In the order of the dividers.  The last two of the pairs are "b c" and "B_C" on the schematic.
+    const std::vector<std::string> names = { "/a", "/A", "/Ab", "/aB", "/b_c", "/B_C", "/out" };
+
+    NGSPICE*                       ngspice = static_cast<NGSPICE*>( m_simulator.get() );
+    const std::vector<std::string> vectors = ngspice->AllVectors();
+
+    for( size_t ii = 0; ii < names.size(); ++ii )
+    {
+        BOOST_TEST_CONTEXT( names[ii] )
+        {
+            TestOpPoint( 5.0 * ( ii + 1 ) / ( ii + 2 ), "V(" + names[ii] + ")" );
+        }
+    }
+
+    // An element of the user's own, which reads two of them by V()
+    TestOpPoint( 10.0 / 3 + 10 * 3.75, "V(copy)" );
+
+    // A signal of the user's own
+    const std::vector<wxString> nets = { wxS( "/a" ), wxS( "/A" ) };
+
+    ngspice->Command( "let user0 = " + SIM_SIGNAL::QuoteNetNames( wxS( "V(/A) - V(/a)" ), nets ).utf8_string() );
+
+    const std::vector<double> difference = ngspice->GetRealVector( "user0" );
+
+    BOOST_REQUIRE_EQUAL( difference.size(), 1 );
+    BOOST_CHECK_CLOSE( difference[0], 10.0 / 3 - 2.5, 0.1 );
+
+    // The voltages which the schematic shows
+    m_schematic->ClearOperatingPoints();
+
+    for( const std::string& vector : vectors )
+    {
+        const std::vector<double> value = ngspice->GetRealVector( vector, 1 );
+
+        BOOST_REQUIRE( !value.empty() );
+        m_schematic->SetOperatingPoint( wxString::FromUTF8( vector ), value[0] );
+    }
+
+    BOOST_CHECK_EQUAL( m_schematic->GetOperatingPoint( wxS( "/a" ), 3, wxS( "V" ) ), wxS( "2.50V" ) );
+    BOOST_CHECK_EQUAL( m_schematic->GetOperatingPoint( wxS( "/A" ), 3, wxS( "V" ) ), wxS( "3.33V" ) );
+    BOOST_CHECK_EQUAL( m_schematic->GetOperatingPoint( wxS( "/B_C" ), 3, wxS( "V" ) ), wxS( "4.29V" ) );
+}
+
+
+/// "v(/AB)" in a directive is neither "/Ab" nor "/aB" as spelled, and the user is told so
+BOOST_AUTO_TEST_CASE( AmbiguousSpellingInDirective )
+{
+    LOCALE_IO dummy;
+
+    LoadSchematic( SchematicQAPath( wxS( "case_ambiguous" ) ) );
+
+    NETLIST_EXPORTER_SPICE exporter( m_schematic.get(), nullptr );
+    WX_STRING_REPORTER     reporter;
+    STRING_FORMATTER       formatter;
+
+    BOOST_CHECK( exporter.DoWriteNetlist( wxEmptyString, 0, formatter, reporter ) );
+
+    BOOST_CHECK_MESSAGE( reporter.GetMessages().Contains( wxS( "'/AB'" ) ), reporter.GetMessages() );
+    BOOST_CHECK_MESSAGE( !reporter.GetMessages().Contains( wxS( "'/Ab'" ) ), reporter.GetMessages() );
 }
 
 
