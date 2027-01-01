@@ -176,4 +176,91 @@ BOOST_AUTO_TEST_CASE( ArcPlottedWithItsSymbolKeepsItsEndings )
 }
 
 
+// An arc is filled over its wedge, and a curve and an elliptical arc over the body closed by a straight line
+BOOST_AUTO_TEST_CASE( HatchedArcsAndCurvesAreDrawnPlottedAndSaved )
+{
+    for( SHAPE_T type : { SHAPE_T::ARC, SHAPE_T::BEZIER, SHAPE_T::ELLIPSE_ARC } )
+    {
+        for( FILL_T fill : { FILL_T::HATCH, FILL_T::REVERSE_HATCH, FILL_T::CROSS_HATCH } )
+        {
+            BOOST_TEST_CONTEXT( "shape " << static_cast<int>( type ) << " fill " << static_cast<int>( fill ) )
+            {
+                std::unique_ptr<SCH_SHAPE> shape = makeArc();
+
+                if( type != SHAPE_T::ARC )
+                    shape = std::make_unique<SCH_SHAPE>( type, LAYER_DEVICE );
+
+                if( type == SHAPE_T::BEZIER )
+                {
+                    shape->SetStart( VECTOR2I( 0, 0 ) );
+                    shape->SetBezierC1( VECTOR2I( 0, RADIUS ) );
+                    shape->SetBezierC2( VECTOR2I( RADIUS, RADIUS ) );
+                    shape->SetEnd( VECTOR2I( RADIUS, 0 ) );
+                    shape->RebuildBezierToSegmentsPointsList( schIUScale.mmToIU( 0.01 ) );
+                }
+                else if( type == SHAPE_T::ELLIPSE_ARC )
+                {
+                    shape->SetEllipseMajorRadius( RADIUS );
+                    shape->SetEllipseMinorRadius( RADIUS / 2 );
+                    shape->SetEllipseStartAngle( ANGLE_0 );
+                    shape->SetEllipseEndAngle( ANGLE_180 );
+                }
+
+                shape->SetStroke( STROKE_PARAMS( schIUScale.mmToIU( 0.25 ), LINE_STYLE::SOLID ) );
+                shape->SetFillMode( fill );
+
+                KIGFX::GAL_DISPLAY_OPTIONS options;
+                KI_TEST::DRAWING_GAL       gal( options );
+                KIGFX::SCH_PAINTER         painter( &gal );
+
+                // The canvas draws a fill with the background of the shape's layer
+                painter.Draw( shape.get(), LAYER_DEVICE_BACKGROUND );
+
+                BOOST_CHECK( !gal.m_lines.empty() );
+                BOOST_CHECK( !plot( *shape, TRANSFORM( 1, 0, 0, 1 ), true ).empty() );
+
+                const std::unique_ptr<SCH_SHAPE> loaded = savedAndLoaded( *shape );
+
+                BOOST_CHECK( loaded->GetFillMode() == fill );
+                BOOST_CHECK( !loaded->GetHatchLines().empty() );
+            }
+        }
+    }
+}
+
+
+// The hatching follows the shape when a control point or the angle of an arc is set
+BOOST_AUTO_TEST_CASE( HatchingFollowsTheShape )
+{
+    std::unique_ptr<SCH_SHAPE> arc = makeArc();
+    arc->SetFillMode( FILL_T::HATCH );
+
+    const size_t quarter = arc->GetHatchLines().size();
+    arc->SetArcAngleAndEnd( ANGLE_270 );
+
+    BOOST_CHECK_NE( arc->GetHatchLines().size(), quarter );
+
+    SCH_SHAPE curve( SHAPE_T::BEZIER, LAYER_DEVICE );
+    curve.SetStart( VECTOR2I( 0, 0 ) );
+    curve.SetBezierC1( VECTOR2I( 0, RADIUS ) );
+    curve.SetBezierC2( VECTOR2I( RADIUS, RADIUS ) );
+    curve.SetEnd( VECTOR2I( RADIUS, 0 ) );
+    curve.SetFillMode( FILL_T::HATCH );
+
+    const size_t bulging = curve.GetHatchLines().size();
+
+    curve.SetBezierC1( VECTOR2I( 0, RADIUS / 4 ) );
+    curve.SetBezierC2( VECTOR2I( RADIUS, RADIUS / 4 ) );
+
+    BOOST_CHECK_LT( curve.GetHatchLines().size(), bulging );
+
+    // A curve pulled flat encloses nothing
+    curve.SetBezierC1( VECTOR2I( 0, 0 ) );
+    curve.SetBezierC2( VECTOR2I( RADIUS, 0 ) );
+
+    BOOST_CHECK( curve.GetHatchLines().empty() );
+    BOOST_CHECK_EQUAL( curve.GetHatching().OutlineCount(), 0 );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
