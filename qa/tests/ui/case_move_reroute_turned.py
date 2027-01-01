@@ -30,6 +30,7 @@ import time
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
 import kicad_ui_harness as harness
+from ui_common.paced_drag import PacedDrag, trace_input
 from ui_common.reroute import ( ALIGNED_AT, AXES_BOX, BOARD_REGION, CARRIED_TO, FIRST_STRETCH, PART_POINT, PART_REGION,
                                 SECOND_STRETCH, STATUS_REGION, settle_at, toggle_reroute, undo_and_compare )
 
@@ -41,11 +42,10 @@ REROUTE = { 'on': False }
 def turned_drag( session, keys, name ):
     """
     Press on the part, drag, send `keys` (xdotool key names) to the window with the button down, drag on and release.
-    The picture of the board after the release is returned. One xdotool process, as in case_move_reroute_drag.
-    A move that starts on the router's drag is first given back to the plain move, so `keys` always begin in one.
+    The picture of the board after the release is returned. The gesture is paced by the editor (ui_common.paced_drag),
+    as in case_move_reroute_drag. A move that starts on the router's drag is first given back to the plain move, so
+    `keys` always begin in one.
     """
-    session.wait_editor_quiet()
-
     if REROUTE['on'] and keys and keys[0] != 'shift+r':
         keys = [ 'shift+r' ] + list( keys )
 
@@ -53,31 +53,16 @@ def turned_drag( session, keys, name ):
         if key == 'shift+r':
             REROUTE['on'] = not REROUTE['on']
 
-    command = [ 'xdotool', 'mousemove', str( PART_POINT[0] ), str( PART_POINT[1] ) ]
-    where = [ PART_POINT ]
+    with PacedDrag( session ) as drag:
+        drag.press_at( PART_POINT )
+        drag.stretch( FIRST_STRETCH )
 
-    def stretch( target ):
-        start = where[0]
+        for key in keys:
+            drag.key( key )
 
-        for step in range( 1, 5 ):
-            x = start[0] + ( target[0] - start[0] ) * step // 4
-            y = start[1] + ( target[1] - start[1] ) * step // 4
-            command.extend( [ 'mousemove', str( x ), str( y ), 'sleep', '0.25' ] )
+        drag.stretch( SECOND_STRETCH )
+        drag.release()
 
-        where[0] = target
-
-    command.extend( [ 'sleep', '0.3', 'mousedown', '1' ] )
-    stretch( FIRST_STRETCH )
-
-    for key in keys:
-        command.extend( [ 'key', '--window', str( session.window_id ), key, 'sleep', '2' ] )
-        stretch( ( where[0][0] + 1, where[0][1] ) )
-        stretch( where[0] )
-
-    stretch( SECOND_STRETCH )
-    command.extend( [ 'sleep', '0.5', 'mouseup', '1' ] )
-    session.focus()
-    session._run( command, timeout = 120 )
     session.wait_editor_quiet()
     session.move( 800, 500 )
     session.wait_idle( BOARD_REGION )
@@ -101,6 +86,7 @@ def saved_pose( session ):
 
 
 def case( session, arguments ):
+    trace_input( session )
     session.start_editor( 'pcb' )
     before = session.capture( 'before', PART_REGION )
 

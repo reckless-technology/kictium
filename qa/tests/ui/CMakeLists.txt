@@ -247,6 +247,8 @@ kicad_add_ui_test( ui_move_modes               case_move_modes.py )
 kicad_add_ui_test( ui_move_reroute            case_move_reroute.py )
 kicad_add_ui_test( ui_move_reroute_drag       case_move_reroute_drag.py )
 kicad_add_ui_test( ui_move_reroute_turned     case_move_reroute_turned.py )
+# seven drags, each compared and undone, every step waiting for the editor: 214 s on a loaded machine
+set_tests_properties( ui_move_reroute_turned PROPERTIES TIMEOUT ${KICAD_QA_TIMEOUT_600} )
 kicad_add_ui_test( ui_kictium_isolation      case_kictium_isolation.py )
 kicad_add_ui_test( ui_change_order_forward     case_change_order_forward.py )
 kicad_add_ui_test( ui_change_order_back        case_change_order_back.py )

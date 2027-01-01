@@ -27,11 +27,8 @@ import sys
 
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
-import re
-import time
-
 import kicad_ui_harness as harness
-from ui_common.motion_sampling import Pointer
+from ui_common.paced_drag import PacedDrag, trace_input
 from ui_common.reroute import BOARD_REGION, FIRST_STRETCH, PART_POINT, PART_REGION, SECOND_STRETCH, undo_and_compare
 
 # the heads-up display, 20 px taller than ui_common.reroute.HUD_REGION
@@ -44,110 +41,28 @@ PADS_AT_START_MASK = ( 13, 0, 47, 13 )
 # how many of the pads' 338 unmasked pixels a drop must change from each: a moved part changes 259 from the part not
 # selected and 266 from it selected, and one left in place 1 or none from the one it looks like
 PADS_MOVED_PIXELS = 169
-MOTION_WAIT_SECONDS = 3
-MOTION = re.compile( r'input-motion \d+ (-?\d+) (-?\d+)' )
-
-
-class HandledMotions:
-    """
-    The pointer moves the editor has handled, from its trace (WXTRACE=KICAD_INPUT_TIMES): the point the pointer was at
-    when each was handled.
-    """
-
-    def __init__( self, path ):
-        self.trace = harness.TraceFollower( path )
-        self.points = []
-
-    def mark( self ):
-        self.poll()
-        return len( self.points )
-
-    def poll( self ):
-        for line in self.trace.new_lines():
-            found = MOTION.search( line )
-
-            if found:
-                self.points.append( ( int( found.group( 1 ) ), int( found.group( 2 ) ) ) )
-
-    def wait( self, is_done, seconds ):
-        """Wait until is_done() is true of the motions handled, for at most the seconds; whether it became true."""
-        give_up = time.monotonic() + seconds * harness.TIME_SCALE
-
-        while True:
-            self.poll()
-
-            if is_done():
-                return True
-
-            if time.monotonic() >= give_up:
-                return False
-
-            time.sleep( 0.001 )
 
 
 def left_drag( session, toggles, name ):
     """
     Press on the part, drag, press Shift+R `toggles` times with the button down, drag on, release. The picture of the
-    board after the release is returned.
+    board after the release is returned. The gesture is paced by the editor (ui_common.paced_drag).
 
-    The pointer is one XTest connection that stays open for the whole gesture (a pointer moved by a later xdotool
-    process while the button is held is not delivered to the editor), and it goes on only when the editor has taken in
-    what it was sent, not when a clock says it should have: a move waits for its line in the editor's trace, and each
-    move and each Shift+R waits until nothing is unread and no thread of the editor is running or waiting for a
-    processor, which is when the move tool or the other loop has started and primed itself. A gesture sent on a clock,
-    as one process with fixed sleeps, ran ahead of an editor that a neighbor's job had starved: a move sent while the
-    move tool started was lost, and the shove the router makes depends on the path it was given.
-
-    Pacing the gesture by the editor makes the press last as long as the editor takes: the drag starts at the second
-    move (the first, 5 px, is inside the 8 px drag threshold), and a press held still for the long-press time is a
-    long press, which opens the clarification menu for the part, its reference text and the track under it. The menu
-    takes the pointer for the rest of the gesture and the release chooses an entry, so the part is not moved (#905).
-    The harness lifts the long-press time to its maximum (DisambiguationTime, 10 s), as it does the router's
-    wall-clock limits.
+    Pacing makes the press last as long as the editor takes: the drag starts at the second move (the first, 5 px, is
+    inside the 8 px drag threshold), and a press held still for the long-press time is a long press, which opens the
+    clarification menu for the part, its reference text and the track under it. The menu takes the pointer for the rest
+    of the gesture and the release chooses an entry, so the part is not moved (#905). The harness lifts the long-press
+    time to its maximum (DisambiguationTime, 10 s), as it does the router's wall-clock limits.
     """
-    session.wait_editor_quiet()
-    session.focus()
-    pointer = Pointer( session.display )
-    motions = HandledMotions( session.editor_log )
-    where = [ None ]
-
-    def move_to( point ):
-        mark = motions.mark()
-        pointer.move( *point )
-
-        if point != where[0]:
-            # a move to the point the pointer is on is not an event, so only a move to another point is waited for
-            motions.wait( lambda: point in motions.points[mark:], MOTION_WAIT_SECONDS )
-
-        where[0] = point
-
-    def stretch( target ):
-        start = where[0]
-
-        for step in range( 1, 5 ):
-            x = start[0] + ( target[0] - start[0] ) * step // 4
-            y = start[1] + ( target[1] - start[1] ) * step // 4
-            move_to( ( x, y ) )
-            session.wait_input_handled()
-
-    try:
-        move_to( PART_POINT )
-        session.wait_input_handled()
-        pointer.press()
-        session.wait_input_handled()
-        where[0] = PART_POINT
-        stretch( FIRST_STRETCH )
+    with PacedDrag( session ) as drag:
+        drag.press_at( PART_POINT )
+        drag.stretch( FIRST_STRETCH )
 
         for _ in range( toggles ):
-            session._run( [ 'xdotool', 'key', '--window', str( session.window_id ), 'shift+r' ] )
-            session.wait_input_handled()
-            stretch( ( where[0][0] + 1, where[0][1] ) )
-            stretch( where[0] )
+            drag.key( 'shift+r' )
 
-        stretch( SECOND_STRETCH )
-        pointer.release()
-    finally:
-        pointer.close()
+        drag.stretch( SECOND_STRETCH )
+        drag.release()
 
     session.wait_editor_quiet()
     session.move( 800, 500 )
@@ -177,8 +92,7 @@ def check_moved( session, unmoved, name, message ):
 
 
 def case( session, arguments ):
-    session.env['KICAD_ENABLE_WXTRACE'] = '1'
-    session.env['WXTRACE'] = 'KICAD_INPUT_TIMES'
+    trace_input( session )
     session.start_editor( 'pcb' )
     before = session.capture( 'before', PART_REGION )
     pads_before = capture_pads( session, 'before' )
