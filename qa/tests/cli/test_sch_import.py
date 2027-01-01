@@ -301,3 +301,29 @@ class TestSchImportLibraryReconciliation:
 
         # every placed symbol points at the registered cache, none at a dangling nickname
         assert sch_lib_nicknames( output_path ) == { nickname }
+
+
+class TestSchImportAltiumChannels:
+
+    def test_repeated_channels_keep_their_own_references( self, kitest: KiTestFixture ):
+        """A sheet placed three times gives three sets of references, in the file as `sch import` leaves it (#1272)"""
+        source = ( Path( __file__ ).resolve().parents[2] / "data" / "sch" / "plugins" / "altium" / "issue24861"
+                   / "Repeated_Schematic.SchDoc" )
+        output = get_output_path( kitest, "altium_channels", "channels.kicad_sch" )
+        netlist = get_output_path( kitest, "altium_channels", "channels.xml" )
+        # a project file of an earlier run would hold the setting this one has to write
+        get_output_path( kitest, "altium_channels", "channels.kicad_pro" )
+        output.parent.mkdir( parents=True, exist_ok=True )
+
+        _, stderr, return_code = utils.run_and_capture(
+                [ utils.kicad_cli(), "sch", "import", "-o", str( output ), str( source ) ] )
+        assert return_code == 0, stderr
+
+        _, stderr, return_code = utils.run_and_capture(
+                [ utils.kicad_cli(), "sch", "export", "netlist", "--format", "kicadxml", "-o", str( netlist ),
+                  str( output ) ] )
+        assert return_code == 0, stderr
+        assert "annotation errors" not in stderr
+
+        references = re.findall( r'<comp ref="([^"]*)"', netlist.read_text() )
+        assert sorted( references ) == [ "CON1", "LED1_CH1", "LED1_CH2", "LED1_CH3", "R1_CH1", "R1_CH2", "R1_CH3" ]

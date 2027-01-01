@@ -3042,6 +3042,30 @@ int EESCHEMA_JOBS_HANDLER::JobImport( JOB* aJob )
             project.GetProjectFile().GetTopLevelSheets() = std::move( topLevelSheets );
     }
 
+    // An importer which tells a repeated sheet's parts apart by a suffix says so in the schematic's settings, which
+    // only a project file holds: without one every channel's parts would carry the same reference
+    if( createdTransientProject && schematic->Settings().m_AnnotateReusedSheetSuffixes )
+    {
+        wxFileName projectFn = outputFn;
+        projectFn.SetExt( FILEEXT::ProjectFileExtension );
+
+        if( !projectFn.FileExists() && mgr.SaveProjectCopy( projectFn.GetFullPath(), projectPtr ) )
+        {
+            m_reporter->Report( wxString::Format( _( "Wrote '%s', which tells the parts of the repeated sheets "
+                                                     "apart\n" ),
+                                                  projectFn.GetFullName() ),
+                                RPT_SEVERITY_INFO );
+        }
+        else
+        {
+            m_reporter->Report( wxString::Format( _( "The parts of the repeated sheets carry the same references: "
+                                                     "'%s' was not written, and only a project file can say to add "
+                                                     "the sheets' suffixes. Use 'kicad-cli import' instead\n" ),
+                                                  projectFn.GetFullName() ),
+                                RPT_SEVERITY_WARNING );
+        }
+    }
+
     // Extra top-level sheets need a project file to remain reachable.
     if( createdTransientProject && schematic->GetTopLevelSheets().size() > 1 )
     {
