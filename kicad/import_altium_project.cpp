@@ -108,6 +108,9 @@ ALTIUM_PROJECT_FILES ReadAltiumProjectFiles( const wxFileName& aProjectFile )
         if( !fname.GetExt().CmpNoCase( "SCHLIB" ) )
             files.m_symbolLibraries.insert( fname.GetFullPath() );
 
+        if( !fname.GetExt().CmpNoCase( "ANNOTATION" ) && fname.FileExists() )
+            files.m_annotation = fname.GetFullPath();
+
         if( !fname.GetExt().CmpNoCase( "OUTJOB" ) && fname.FileExists() )
             files.m_outputJobs.push_back( fname.GetFullPath() );
     }
@@ -151,6 +154,9 @@ std::map<std::string, UTF8> AltiumProjectImportProperties( const ALTIUM_PROJECT_
     properties[IMPORT_PROJ_PROPS::SOURCE_SYM_LIBS] = joinLibraryNicknames( aFiles.m_symbolLibraries );
 
     properties["project_file"] = aProjectFile.GetFullPath();
+
+    if( !aFiles.m_annotation.IsEmpty() )
+        properties["annotation_file"] = aFiles.m_annotation;
 
     int ii = 0;
 

@@ -29,6 +29,7 @@
 #include <io/altium/altium_binary_parser.h>
 #include <io/altium/altium_ascii_parser.h>
 #include <io/altium/altium_parser_utils.h>
+#include <io/altium/altium_design_links.h>
 #include <io/altium/altium_project_variants.h>
 #include <sch_io/altium/sch_io_altium.h>
 
@@ -77,6 +78,7 @@
 #include <wx/dir.h>
 #include <wx/mstream.h>
 #include <wx/zstream.h>
+#include <wx/convauto.h>
 #include <wx/ffile.h>
 #include <wx/wfstream.h>
 #include <magic_enum.hpp>
@@ -588,6 +590,23 @@ SCH_SHEET* SCH_IO_ALTIUM::LoadSchematicFile( const wxString& aFileName, SCHEMATI
     m_hasPortsOrSheetEntries = false;
     m_sheetPath = SCH_SHEET_PATH();
     m_rootFilepath.clear();
+    m_altiumSymbolToUid.clear();
+    m_altiumSheetToUid.clear();
+    m_usedAltiumIds.clear();
+    m_annotation.clear();
+
+    // The designators of each copy of a sheet used more than once, where the project keeps them
+    if( aProperties && aProperties->count( "annotation_file" ) )
+    {
+        wxFFile  file( aProperties->at( "annotation_file" ).wx_str(), wxS( "rb" ) );
+        wxString text;
+
+        if( file.IsOpened() && file.ReadAll( &text, wxConvAuto() ) )
+        {
+            for( const ALTIUM_ANNOTATION_ENTRY& entry : ParseAltiumAnnotation( text ) )
+                m_annotation[entry.m_uniqueId] = entry.m_physicalDesignator;
+        }
+    }
 
     // The root, or the first sheet of a project, is saved as the project's schematic
     if( !m_schematic->Project().GetProjectName().IsEmpty() )
@@ -740,6 +759,7 @@ SCH_SHEET* SCH_IO_ALTIUM::LoadSchematicFile( const wxString& aFileName, SCHEMATI
     {
         NormalizeRepeatedSheetInstances();
         EnsureSymbolInstancesOnHierarchy();
+        ApplyAnnotation();
     }
 
     if( m_reporter )
@@ -1566,6 +1586,66 @@ wxFileName SCH_IO_ALTIUM::ResolveSheetFileName( const wxString& aParentPath, con
 }
 
 
+wxString SCH_IO_ALTIUM::annotationKey( const SCH_SHEET_PATH& aSheet, const SCH_SYMBOL& aSymbol ) const
+{
+    auto symbol = m_altiumSymbolToUid.find( &aSymbol );
+
+    if( symbol == m_altiumSymbolToUid.end() )
+        return wxEmptyString;
+
+    wxString key;
+
+    // the top sheets have no sheet symbol, and so no id
+    for( size_t level = 0; level < aSheet.size(); level++ )
+    {
+        if( auto sheet = m_altiumSheetToUid.find( aSheet.at( level ) ); sheet != m_altiumSheetToUid.end() )
+            key << '\\' << sheet->second;
+    }
+
+    return key << '\\' << symbol->second;
+}
+
+
+bool SCH_IO_ALTIUM::isAnnotatedSheet( const SCH_SHEET_PATH& aSheet ) const
+{
+    for( const SCH_ITEM* item : aSheet.LastScreen()->Items().OfType( SCH_SYMBOL_T ) )
+    {
+        const SCH_SYMBOL* symbol = static_cast<const SCH_SYMBOL*>( item );
+
+        if( !symbol->GetField( FIELD_T::REFERENCE )->GetText().StartsWith( wxT( "#" ) )
+            && !m_annotation.count( annotationKey( aSheet, *symbol ) ) )
+        {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+
+void SCH_IO_ALTIUM::ApplyAnnotation()
+{
+    wxCHECK( m_schematic, /* void */ );
+
+    if( m_annotation.empty() )
+        return;
+
+    for( SCH_SHEET_PATH& sheetPath : m_schematic->Hierarchy() )
+    {
+        if( !sheetPath.LastScreen() )
+            continue;
+
+        for( SCH_ITEM* item : sheetPath.LastScreen()->Items().OfType( SCH_SYMBOL_T ) )
+        {
+            SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( item );
+
+            if( auto found = m_annotation.find( annotationKey( sheetPath, *symbol ) ); found != m_annotation.end() )
+                symbol->SetRef( &sheetPath, found->second );
+        }
+    }
+}
+
+
 void SCH_IO_ALTIUM::NormalizeRepeatedSheetInstances()
 {
     wxCHECK( m_schematic, /* void */ );
@@ -1631,12 +1711,22 @@ void SCH_IO_ALTIUM::NormalizeRepeatedSheetInstances()
         if( basePage == 0 )
             basePage = 1;
 
+        // Copies whose parts the project names one by one need no suffix to tell them apart
+        const bool isAnnotated = std::all_of( sheetPaths.begin(), sheetPaths.end(),
+                                              [&]( const SCH_SHEET_PATH& aSheet )
+                                              {
+                                                  return isAnnotatedSheet( aSheet );
+                                              } );
+
         for( size_t ii = 0; ii < sheetPaths.size(); ++ii )
         {
             SCH_SHEET_PATH& sheetPath = sheetPaths[ii];
             SCH_SHEET*      sheet = sheetPath.Last();
 
             sheetPath.SetPageNumber( wxString::Format( wxT( "%ld" ), basePage + (long) ii ) );
+
+            if( isAnnotated )
+                continue;
 
             // Altium names a channel's parts after its sheet, as R1_CH2, so the channels share one base
             wxString channel = wxT( "_" ) + sheet->GetName();
@@ -3168,6 +3258,11 @@ void SCH_IO_ALTIUM::ParseComponent( int aIndex, const std::map<wxString, wxStrin
             symbolKey << wxS( "#" ) << repeat;
 
         const_cast<KIID&>( symbol->m_Uuid ) = KIID::FromDeterministicString( wxS( "altium-symbol/" ) + symbolKey );
+
+        // The Altium id is kept in the KIID, where no other has it: the board names its part by it, and an export
+        // writes it again
+        if( IsAltiumId( elem.uniqueid ) && m_usedAltiumIds.insert( elem.uniqueid ).second )
+            const_cast<KIID&>( symbol->m_Uuid ) = AltiumIdToKiid( elem.uniqueid );
     }
 
     screen->Append( symbol );
@@ -5183,6 +5278,13 @@ void SCH_IO_ALTIUM::ParseSheetSymbol( int aIndex, const std::map<wxString, wxStr
         sheet->SetBackgroundColor( GetColorFromInt( elem.areacolor ) );
 
     sheet->SetFlags( IS_NEW );
+
+    // as for a symbol: before anything refers to the sheet by its KIID
+    if( IsAltiumId( elem.uniqueid ) && m_usedAltiumIds.insert( elem.uniqueid ).second )
+        const_cast<KIID&>( sheet->m_Uuid ) = AltiumIdToKiid( elem.uniqueid );
+
+    if( !elem.uniqueid.IsEmpty() )
+        m_altiumSheetToUid[sheet] = elem.uniqueid;
 
     SCH_SCREEN* currentScreen = getCurrentScreen();
     wxCHECK( currentScreen, /* void */ );

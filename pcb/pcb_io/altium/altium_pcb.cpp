@@ -28,6 +28,7 @@
 #include <io/altium/altium_parser_utils.h>
 #include <io/altium/altium_props_utils.h>
 #include <io/io_utils.h>
+#include <io/altium/altium_design_links.h>
 #include <io/altium/altium_project_variants.h>
 
 #include <board.h>
@@ -2969,11 +2970,7 @@ void ALTIUM_PCB::ParseComponents6Data( const ALTIUM_PCB_COMPOUND_FILE& aAltiumPc
 
         footprint->SetReference( reference );
 
-        KIID      id = AltiumUniqueIdToKiid( elem.sourceUniqueID );
-        KIID      pathid( elem.sourceHierachicalPath );
-        KIID_PATH path;
-        path.push_back( pathid );
-        path.push_back( id );
+        KIID_PATH path = AltiumFootprintPath( elem.sourceUniqueID, elem.sourceHierachicalPath );
 
         footprint->SetPath( path );
         footprint->SetSheetname( elem.sourceHierachicalPath );

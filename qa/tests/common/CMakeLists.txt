@@ -222,6 +222,7 @@ set( QA_COMMON_SRCS
     io/altium/test_altium_parser.cpp
     io/altium/test_altium_outjob.cpp
     io/altium/test_altium_parser_utils.cpp
+    io/altium/test_altium_design_links.cpp
     io/altium/test_altium_project_variants.cpp
     io/altium/test_altium_project_file.cpp
     io/altium/test_compound_file_writer.cpp

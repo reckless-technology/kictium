@@ -52,6 +52,7 @@
 #include <title_block.h>
 
 #include "altium_parser_sch.h"
+#include "altium_schematic_links.h"
 #include "altium_sheet_nets.h"
 #include "altium_writer_common.h"
 
@@ -233,6 +234,18 @@ std::vector<wxString> specialStringNames( const wxString& aText )
 }
 
 
+/// True for a power symbol that names a net, which is written as a power port and not as a part
+static bool isPowerPort( const SCH_SYMBOL& aSymbol )
+{
+    if( !aSymbol.IsPower() || !aSymbol.GetLibSymbolRef() )
+        return false;
+
+    // A power flag is a power symbol too, but names no net
+    std::vector<SCH_PIN*> pins = aSymbol.GetLibPins();
+    return pins.size() == 1 && pins[0]->GetType() == ELECTRICAL_PINTYPE::PT_POWER_IN;
+}
+
+
 /// Builds the records of one sheet in the order the importer reads them: its index is the owner others name
 class SHEET_BUILDER
 {
@@ -241,7 +254,7 @@ public:
                    const std::map<const SCH_SCREEN*, wxString>& aSheetFiles, const wxString& aFontFace,
                    ALTIUM_SCHDOC_WRITER::OMISSIONS& aOmissions, bool aIsShared, bool aIsFlat,
                    bool aDoesWriteDrawingSheet, bool aIsGridVisible, int aSheetColor, int aHotSpotGridSize,
-                   ALTIUM_HARNESS_TYPES& aHarnessTypes ) :
+                   ALTIUM_HARNESS_TYPES& aHarnessTypes, const ALTIUM_UNIQUE_IDS& aIds ) :
             m_screen( aScreen ),
             m_path( aPath ),
             m_schematic( aSchematic ),
@@ -254,7 +267,8 @@ public:
             m_isGridVisible( aIsGridVisible ),
             m_sheetColor( aSheetColor ),
             m_hotSpotGridSize( aHotSpotGridSize ),
-            m_harnessTypes( &aHarnessTypes )
+            m_harnessTypes( &aHarnessTypes ),
+            m_ids( aIds )
     {
         // The importer puts Altium's origin at the page's bottom edge, to a step of the connection grid
         int gridPitch = std::max( 1, aSchematic.Settings().m_ConnectionGridSize );
@@ -1156,15 +1170,6 @@ private:
         addRecord( record );
     }
 
-    static bool isPowerPort( const SCH_SYMBOL& aSymbol )
-    {
-        if( !aSymbol.IsPower() || !aSymbol.GetLibSymbolRef() )
-            return false;
-
-        // A power flag is a power symbol too, but names no net
-        std::vector<SCH_PIN*> pins = aSymbol.GetLibPins();
-        return pins.size() == 1 && pins[0]->GetType() == ELECTRICAL_PINTYPE::PT_POWER_IN;
-    }
 
     /// The style a power symbol's library name asks for ("VCC_BAR"), else one chosen by what the net looks like
     static int powerStyleOf( const SCH_SYMBOL& aSymbol, const wxString& aNet )
@@ -1297,6 +1302,7 @@ private:
 
             PLACEMENT placement;
             placement.m_symbol = &symbol;
+            placement.m_uniqueId = m_ids.IdOf( symbol.m_Uuid );
             // A sheet shared by several sheet symbols has a designator for each; the importer makes those from
             // the one the file has, so it is the sheet's own text that is written
             placement.m_reference =
@@ -1340,6 +1346,9 @@ private:
                 record.AddInt( "AreaColor", colorToAltium( sheet.GetBackgroundColor() ) );
                 record.AddRaw( "IsSolid", "T" );
             }
+
+            // the board and the annotation file name a part through the ids of the sheet symbols above it
+            record.AddRaw( "UniqueID", m_ids.IdOf( sheet.m_Uuid ) );
 
             int symbolIndex = addRecord( record );
 
@@ -1740,10 +1749,11 @@ private:
     size_t               m_recordCount = 0;
     std::vector<uint8_t> m_data;
 
-    ALTIUM_HARNESS_TYPES*  m_harnessTypes;
-    ALTIUM_SHEET_HARNESSES m_harnesses;
-    size_t                 m_additionalCount = 0;
-    std::vector<uint8_t>   m_additionalData;
+    ALTIUM_HARNESS_TYPES*    m_harnessTypes;
+    const ALTIUM_UNIQUE_IDS& m_ids;
+    ALTIUM_SHEET_HARNESSES   m_harnesses;
+    size_t                   m_additionalCount = 0;
+    std::vector<uint8_t>     m_additionalData;
 };
 
 
@@ -1754,8 +1764,11 @@ std::vector<uint8_t> ALTIUM_SCHDOC_WRITER::Serialize( const SCH_SCREEN& aScreen,
                                                       const SCHEMATIC&                             aSchematic,
                                                       const std::map<const SCH_SCREEN*, wxString>& aSheetFiles,
                                                       bool aIsFlat, OMISSIONS* aOmissions,
-                                                      ALTIUM_HARNESS_TYPES* aHarnessTypes ) const
+                                                      ALTIUM_HARNESS_TYPES*    aHarnessTypes,
+                                                      const ALTIUM_UNIQUE_IDS* aIds ) const
 {
+    const ALTIUM_UNIQUE_IDS localIds = aIds ? ALTIUM_UNIQUE_IDS() : AltiumSchematicIds( aSchematic );
+
     ALTIUM_HARNESS_TYPES  localTypes;
     ALTIUM_HARNESS_TYPES& harnessTypes = aHarnessTypes ? *aHarnessTypes : localTypes;
 
@@ -1770,9 +1783,9 @@ std::vector<uint8_t> ALTIUM_SCHDOC_WRITER::Serialize( const SCH_SCREEN& aScreen,
             sharing++;
     }
 
-    SHEET_BUILDER        builder( aScreen, aPath, aSchematic, aSheetFiles, m_options.m_fontFace, omissions, sharing > 1,
-                                  aIsFlat, m_options.m_isDrawingSheetWritten, m_options.m_isGridVisible,
-                                  m_options.m_sheetColor, m_options.m_hotSpotGridSize, harnessTypes );
+    SHEET_BUILDER builder( aScreen, aPath, aSchematic, aSheetFiles, m_options.m_fontFace, omissions, sharing > 1,
+                           aIsFlat, m_options.m_isDrawingSheetWritten, m_options.m_isGridVisible,
+                           m_options.m_sheetColor, m_options.m_hotSpotGridSize, harnessTypes, aIds ? *aIds : localIds );
     std::vector<uint8_t> records = builder.Finish();
 
     TEXT_RECORD header( 0 );
@@ -1809,6 +1822,58 @@ std::vector<uint8_t> ALTIUM_SCHDOC_WRITER::Serialize( const SCH_SCREEN& aScreen,
     }
 
     return {};
+}
+
+
+/// The entries of the .Annotation file: every part, and every unit of one, on each copy of a sheet used more than once
+static std::vector<ALTIUM_ANNOTATION_ENTRY> annotationsOf( const SCH_SHEET_LIST&                        aHierarchy,
+                                                           const SCHEMATIC&                             aSchematic,
+                                                           const std::map<const SCH_SCREEN*, wxString>& aSheetFiles,
+                                                           const ALTIUM_UNIQUE_IDS&                     aIds )
+{
+    std::map<const SCH_SCREEN*, int> uses;
+
+    for( const SCH_SHEET_PATH& path : aSchematic.Hierarchy() )
+        uses[path.LastScreen()]++;
+
+    std::vector<ALTIUM_ANNOTATION_ENTRY> entries;
+
+    for( const SCH_SHEET_PATH& path : aHierarchy )
+    {
+        const SCH_SCREEN* screen = path.LastScreen();
+
+        if( uses[screen] < 2 )
+            continue;
+
+        const size_t first = entries.size();
+
+        for( const SCH_ITEM* item : screen->Items().OfType( SCH_SYMBOL_T ) )
+        {
+            const SCH_SYMBOL& symbol = static_cast<const SCH_SYMBOL&>( *item );
+
+            // a power port has no designator
+            if( !symbol.GetLibSymbolRef() || isPowerPort( symbol ) )
+                continue;
+
+            ALTIUM_ANNOTATION_ENTRY entry;
+            entry.m_logicalDesignator = symbol.GetField( FIELD_T::REFERENCE )->GetText();
+            entry.m_unit = symbol.GetUnitSelection( &path );
+            entry.m_documentName = aSheetFiles.at( screen );
+            entry.m_channelName = path.Last()->GetName();
+            entry.m_uniqueId = AltiumPathOf( path, symbol.m_Uuid, aIds );
+            entry.m_physicalDesignator = symbol.GetRef( &path, false );
+            entries.push_back( entry );
+        }
+
+        // the screen keeps its symbols in no order that an export could rely on
+        std::sort( entries.begin() + first, entries.end(),
+                   []( const ALTIUM_ANNOTATION_ENTRY& aFirst, const ALTIUM_ANNOTATION_ENTRY& aSecond )
+                   {
+                       return aFirst.m_uniqueId < aSecond.m_uniqueId;
+                   } );
+    }
+
+    return entries;
 }
 
 
@@ -1863,9 +1928,26 @@ void ALTIUM_SCHDOC_WRITER::WriteHarnessFile( const wxString& aPath, const ALTIUM
 }
 
 
+void ALTIUM_SCHDOC_WRITER::WriteAnnotationFile( const wxString&                             aPath,
+                                                const std::vector<ALTIUM_ANNOTATION_ENTRY>& aEntries )
+{
+    const std::string text = AltiumAnnotationText( aEntries );
+    FILE*             output = wxFopen( aPath, wxS( "wb" ) );
+
+    if( !output )
+        THROW_IO_ERROR( wxString::Format( wxS( "Cannot write %s" ), aPath ) );
+
+    size_t count = fwrite( text.data(), 1, text.size(), output );
+
+    if( fclose( output ) != 0 || count != text.size() )
+        THROW_IO_ERROR( wxString::Format( wxS( "Cannot write %s" ), aPath ) );
+}
+
+
 std::vector<wxString> ALTIUM_SCHDOC_WRITER::WriteHierarchy( const wxString& aRootFile, SCH_SHEET* aRootSheet,
                                                             const SCHEMATIC& aSchematic, OMISSIONS* aOmissions,
-                                                            ALTIUM_HARNESS_TYPES* aHarnessTypes ) const
+                                                            ALTIUM_HARNESS_TYPES*                 aHarnessTypes,
+                                                            std::vector<ALTIUM_ANNOTATION_ENTRY>* aAnnotations ) const
 {
     ALTIUM_HARNESS_TYPES  localTypes;
     ALTIUM_HARNESS_TYPES& harnessTypes = aHarnessTypes ? *aHarnessTypes : localTypes;
@@ -1938,12 +2020,14 @@ std::vector<wxString> ALTIUM_SCHDOC_WRITER::WriteHierarchy( const wxString& aRoo
     std::vector<wxString> written;
     std::vector<wxString> documentNames;
 
+    const ALTIUM_UNIQUE_IDS ids = AltiumSchematicIds( aSchematic );
+
     for( const SCH_SHEET_PATH* path : paths )
     {
         const SCH_SCREEN*    screen = path->LastScreen();
         const wxString&      name = fileOfScreen.at( screen );
         std::vector<uint8_t> bytes =
-                Serialize( *screen, *path, aSchematic, fileOfScreen, isFlat, aOmissions, &harnessTypes );
+                Serialize( *screen, *path, aSchematic, fileOfScreen, isFlat, aOmissions, &harnessTypes, &ids );
 
         wxFileName target( root );
         target.SetFullName( name );
@@ -1972,6 +2056,23 @@ std::vector<wxString> ALTIUM_SCHDOC_WRITER::WriteHierarchy( const wxString& aRoo
 
         written.push_back( harnessFile.GetFullPath() );
         documentNames.push_back( harnessFile.GetFullName() );
+    }
+
+    // Each copy of a sheet used more than once has designators of its own, which the sheet's one document cannot hold
+    std::vector<ALTIUM_ANNOTATION_ENTRY> annotations = annotationsOf( hierarchy, aSchematic, fileOfScreen, ids );
+
+    if( !annotations.empty() )
+    {
+        wxFileName annotationFile( root );
+        annotationFile.SetExt( wxS( "Annotation" ) );
+
+        WriteAnnotationFile( annotationFile.GetFullPath(), annotations );
+
+        written.push_back( annotationFile.GetFullPath() );
+        documentNames.push_back( annotationFile.GetFullName() );
+
+        if( aAnnotations )
+            aAnnotations->insert( aAnnotations->end(), annotations.begin(), annotations.end() );
     }
 
     wxFileName project( root );

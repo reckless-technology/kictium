@@ -627,6 +627,7 @@ struct PLACEMENT
     int               m_sheetHeight = 0;    ///< the importer's sheet offset: Altium's y is this much above KiCad's
     wxString          m_libraryNickname;
     wxString          m_libraryReference;
+    std::string       m_uniqueId; ///< the part's id, empty for one made from the symbol's own
 };
 
 
@@ -891,7 +892,7 @@ private:
             if( m_symbol.GetBodyStyleCount() > 1 && symbol->GetBodyStyle() > 1 )
                 record.AddInt( "DisplayMode", symbol->GetBodyStyle() - 1 );
 
-            record.AddRaw( "UniqueID", uniqueIdFor( std::string( symbol->m_Uuid.AsString().utf8_str() ) ) );
+            record.AddRaw( "UniqueID", m_placement->m_uniqueId );
         }
         else
         {

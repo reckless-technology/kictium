@@ -282,6 +282,15 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
         properties += "|HEIGHT=" + milText( footprint->GetHeight() );
         properties += textProperty( "SOURCEDESIGNATOR", footprint->GetReference() );
 
+        // A footprint with no path is a part of the board only, and one the schematic does not have is said to be
+        if( !footprint->GetPath().empty() && !m_links.m_parts.empty() )
+        {
+            if( auto part = m_links.m_parts.find( footprint->GetPath().AsString() ); part != m_links.m_parts.end() )
+                properties += textProperty( "SOURCEUNIQUEID", part->second );
+            else
+                m_losses[AltiumPcbLossText( ALTIUM_PCB_LOSS::FOOTPRINT_NOT_IN_SCHEMATIC )]++;
+        }
+
         const wxString library = footprint->GetFPID().GetLibNickname().wx_str();
 
         if( !library.IsEmpty() )

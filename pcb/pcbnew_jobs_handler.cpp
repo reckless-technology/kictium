@@ -2176,9 +2176,32 @@ int PCBNEW_JOBS_HANDLER::JobExportAltium( JOB* aJob )
 
     wxString projectName = job->m_projectName.IsEmpty() ? wxFileName( job->m_filename ).GetName() : job->m_projectName;
 
+    // The schematic names each part the board has, so that Altium knows the two documents as one design
+    ALTIUM_BOARD_LINKS links;
+    wxFileName         schematicPath( job->m_filename );
+    schematicPath.MakeAbsolute();
+    schematicPath.SetExt( FILEEXT::KiCadSchematicFileExtension );
+
+    if( schematicPath.FileExists() )
+    {
+        KIFACE_ALTIUM_BOARD_LINKS_SERVICE::Type linker =
+                GetKifaceService<KIFACE_ALTIUM_BOARD_LINKS_SERVICE>( m_kiway->KiFACE( KIWAY::FACE_SCH ) );
+        std::string text;
+
+        if( linker && ( *linker )( schematicPath.GetFullPath(), text, m_kiway ) )
+        {
+            links = ALTIUM_BOARD_LINKS::FromText( text );
+        }
+        else
+        {
+            m_reporter->Report( _( "The schematic could not be read: the board is not tied to it.\n" ),
+                                RPT_SEVERITY_WARNING );
+        }
+    }
+
     try
     {
-        job->m_report = ExportBoardToAltium( *board, directory, projectName );
+        job->m_report = ExportBoardToAltium( *board, directory, projectName, links );
     }
     catch( const IO_ERROR& ioe )
     {

@@ -41,6 +41,7 @@ struct ALTIUM_PROJECT_FILES
     std::set<wxString>    m_symbolLibraries;    ///< the project's own .SchLib files
     std::set<wxString>    m_footprintLibraries; ///< the project's own .PcbLib files
     std::vector<wxString> m_outputJobs;         ///< the .OutJob files that exist
+    wxString              m_annotation;         ///< the .Annotation file, if the project lists one that exists
 };
 
 /**
