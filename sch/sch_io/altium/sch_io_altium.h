@@ -22,6 +22,7 @@
 #define _SCH_IO_ALTIUM_H_
 
 #include <io/altium/altium_net_spelling.h>
+#include <kiid.h>
 #include <memory>
 #include <set>
 #include <tuple>
@@ -35,6 +36,7 @@
 
 #include "altium_parser_sch.h"
 
+class BUS_ALIAS;
 class SYMBOL;
 class SCH_SYMBOL;
 class SCH_SHEET;
@@ -346,12 +348,18 @@ private:
      * Give each net one spelling of its name where Altium, which ignores case, has one net.  Names of one sheet are one
      * net there, and so are those which join across sheets and those of a sheet entry and the port below it.
      *
-     * @param aAppendedTo the sheet the import was appended to, if any; only the sheets read are then changed.
+     * @param aAppendedTo the sheet the import was appended to, if any; what the schematic had before keeps its names.
      */
     void unifyNetNameCase( const SCH_SHEET* aAppendedTo );
 
     /// The same for the names of harness types and their entries
     void unifyHarnessNameCase( const std::vector<SCH_SCREEN*>& aScreens );
+
+    /// Keep what the schematic has before an import is appended to it, whose names stay as they are
+    void noteHostNames( SCHEMATIC& aSchematic );
+
+    /// Carry what unifyNetNameCase() knows of an item which another replaces
+    void noteReplaced( const SCH_ITEM& aOld, const SCH_ITEM& aNew, ALTIUM_NET_SPELLING::RANK aRank );
 
     void AddTextBox( const ASCH_TEXT_FRAME* aElem );
     void AddLibTextBox( const ASCH_TEXT_FRAME* aElem, std::vector<LIB_SYMBOL*>& aSymbol = nullsym,
@@ -504,8 +512,10 @@ private:
     bool               m_isIntLib;         // Flag to indicate Integrated Library
     bool               m_hasPorts;         // Any port in the sheets imported
     /// For unifyNetNameCase(), the items whose kind here is not the one they have in Altium
-    std::map<const SCH_ITEM*, ALTIUM_NET_SPELLING::RANK> m_netNameRanks;
-    bool                                                 m_hasSheetEntries; // Any sheet entry in the sheets imported
+    std::map<KIID, ALTIUM_NET_SPELLING::RANK> m_netNameRanks;
+    std::set<KIID>                            m_hostItems;       ///< see noteHostNames()
+    std::vector<std::shared_ptr<BUS_ALIAS>>   m_hostAliases;     ///< see noteHostNames()
+    bool                                      m_hasSheetEntries; // Any sheet entry in the sheets imported
 
     std::unique_ptr<TITLE_BLOCK> m_currentTitleBlock; // Will be assigned at the end of parsing
                                                       //   a sheet

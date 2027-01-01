@@ -18,6 +18,7 @@
 
 #pragma once
 
+#include <algorithm>
 #include <map>
 
 #include <wx/string.h>
@@ -61,6 +62,8 @@ public:
 
         return best == m_spellings.end() ? wxString() : best->first;
     }
+
+    bool IsEmpty() const { return m_spellings.empty(); }
 
     bool HasSeveral() const { return m_spellings.size() > 1; }
 
