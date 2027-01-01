@@ -525,6 +525,93 @@ BOOST_AUTO_TEST_CASE( GridItems )
 }
 
 
+// Each body of a footprint is an item of its own, with its own outline in the coordinates of the other items (#656)
+BOOST_AUTO_TEST_CASE( FootprintBodiesKeepTheirOutlines )
+{
+    BOARD     board;
+    FOOTPRINT source( &board );
+
+    source.SetPosition( VECTOR2I( pcbIUScale.mmToIU( 20 ), pcbIUScale.mmToIU( 30 ) ) );
+    source.SetOrientation( EDA_ANGLE( 90.0, DEGREES_T ) );
+
+    auto square = [&]( int aCorner, int aSide )
+    {
+        const VECTOR2I start = source.GetPosition() + VECTOR2I( aCorner, aCorner );
+        SHAPE_POLY_SET outline;
+
+        outline.NewOutline();
+        outline.Append( start );
+        outline.Append( start + VECTOR2I( aSide, 0 ) );
+        outline.Append( start + VECTOR2I( aSide, 2 * aSide ) );
+        outline.Append( start + VECTOR2I( 0, aSide ) );
+        return outline;
+    };
+
+    const SHAPE_POLY_SET outlines[] = { square( pcbIUScale.mmToIU( 1 ), pcbIUScale.mmToIU( 2 ) ),
+                                        square( pcbIUScale.mmToIU( -5 ), pcbIUScale.mmToIU( 3 ) ) };
+
+    for( const SHAPE_POLY_SET& outline : outlines )
+    {
+        PCB_3D_BODY* body = new PCB_3D_BODY( &source );
+
+        body->MutableExtruded()->m_height = pcbIUScale.mmToIU( 2 );
+        body->SetBoardOutline( outline );
+        source.Add( body, ADD_MODE::APPEND );
+    }
+
+    auto checkBodies = [&]( const FOOTPRINT& aFootprint )
+    {
+        BOOST_REQUIRE_EQUAL( aFootprint.Bodies().size(), 2u );
+
+        for( size_t i = 0; i < 2; i++ )
+        {
+            const PCB_3D_BODY& body = *aFootprint.Bodies()[i];
+
+            BOOST_CHECK( EXTRUDED_3D_BODY::SameOutline( body.GetBoardOutline(), outlines[i] ) );
+            BOOST_CHECK( EXTRUDED_3D_BODY::SameOutline( body.GetExtruded()->m_outline,
+                                                        source.Bodies()[i]->GetExtruded()->m_outline ) );
+        }
+    };
+
+    // Written and read back
+    google::protobuf::Any any;
+    source.Serialize( any );
+
+    FOOTPRINT received( &board );
+    BOOST_REQUIRE( received.Deserialize( any ) );
+    checkBodies( received );
+
+    // A client which gives the outlines itself: taken from the message, and a body without one has none
+    kiapi::board::types::FootprintInstance message;
+    BOOST_REQUIRE( any.UnpackTo( &message ) );
+
+    int bodies = 0;
+
+    for( google::protobuf::Any& item : *message.mutable_definition()->mutable_items() )
+    {
+        kiapi::board::types::Body3D body;
+
+        if( !item.UnpackTo( &body ) )
+            continue;
+
+        BOOST_REQUIRE_EQUAL( body.extruded().outline().polygons_size(), 1 );
+
+        if( ++bodies == 2 )
+        {
+            body.mutable_extruded()->clear_outline();
+            BOOST_REQUIRE( item.PackFrom( body ) );
+        }
+    }
+
+    BOOST_REQUIRE_EQUAL( bodies, 2 );
+    BOOST_REQUIRE( any.PackFrom( message ) );
+    BOOST_REQUIRE( received.Deserialize( any ) );
+    BOOST_REQUIRE_EQUAL( received.Bodies().size(), 2u );
+    BOOST_CHECK( EXTRUDED_3D_BODY::SameOutline( received.Bodies()[0]->GetBoardOutline(), outlines[0] ) );
+    BOOST_CHECK( !received.Bodies()[1]->GetExtruded()->HasOwnOutline() );
+}
+
+
 BOOST_AUTO_TEST_CASE( Body3D )
 {
     const auto makeBody = []()

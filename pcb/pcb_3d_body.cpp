@@ -207,6 +207,9 @@ void PCB_3D_BODY::Serialize( kiapi::board::types::Body3D& aOutput ) const
 
     if( m_extruded.m_color != KIGFX::COLOR4D::UNSPECIFIED )
         kiapi::common::PackColor( *extruded->mutable_color(), m_extruded.m_color );
+
+    if( m_extruded.HasOwnOutline() )
+        kiapi::common::PackPolySet( *extruded->mutable_outline(), GetBoardOutline() );
 }
 
 
@@ -253,6 +256,8 @@ bool PCB_3D_BODY::Deserialize( const kiapi::board::types::Body3D& aInput )
         m_extruded.m_color = kiapi::common::UnpackColor( extruded.color() );
     else
         m_extruded.m_color = KIGFX::COLOR4D::UNSPECIFIED;
+
+    SetBoardOutline( kiapi::common::UnpackPolySet( extruded.outline() ) );
 
     return true;
 }
