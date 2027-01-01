@@ -1311,6 +1311,86 @@ BOOST_AUTO_TEST_CASE( InvertedTrueTypeTextImportsAsKnockout )
 }
 
 
+// A free string justified to its center or its right end stands there by the box Altium stored for it, as Altium drew
+// the string. The glyphs KiCad draws of another font, or of the string before its variables are replaced, are not
+// those, and a string placed by their width lands off to one side
+BOOST_AUTO_TEST_CASE( JustifiedFreeStringStandsByAltiumsBox )
+{
+    constexpr uint32_t      subrecordSize = 40;
+    constexpr size_t        recordSize = 1 + sizeof( subrecordSize ) + subrecordSize;
+    std::unique_ptr<char[]> content = std::make_unique<char[]>( recordSize );
+    std::memset( content.get(), 0, recordSize );
+    content[0] = static_cast<char>( ALTIUM_RECORD::TEXT );
+    std::memcpy( content.get() + 1, &subrecordSize, sizeof( subrecordSize ) );
+
+    ALTIUM_BINARY_PARSER         reader( content, recordSize );
+    std::map<uint32_t, wxString> stringTable;
+    ATEXT6                       element( reader, stringTable );
+
+    element.height = pcbIUScale.mmToIU( 1.0 );
+    element.strokewidth = pcbIUScale.mmToIU( 0.1 );
+    element.position = VECTOR2I( pcbIUScale.mmToIU( 100.0 ), pcbIUScale.mmToIU( 50.0 ) );
+    element.textbox_rect_width = pcbIUScale.mmToIU( 7.0 );
+    element.isJustificationValid = true;
+
+    struct PLACEMENT
+    {
+        ALTIUM_TEXT_POSITION justification;
+        bool                 isMirrored;
+        double               expectedMm; ///< from the position along the string, to the anchor
+    };
+
+    // A TrueType string's box is the width of the string. A stroke one's is wider by the stroke on both sides, and only
+    // strings of several lines are placed by justification
+    struct FONT_CASE
+    {
+        const wxChar*    text;
+        ALTIUM_TEXT_TYPE font;
+        double           widthMm;
+    };
+
+    for( const FONT_CASE& font : { FONT_CASE{ wxT( "REF**" ), ALTIUM_TEXT_TYPE::TRUETYPE, 7.0 },
+                                   FONT_CASE{ wxT( "TWO\nLINES" ), ALTIUM_TEXT_TYPE::STROKE, 6.8 } } )
+    {
+        element.text = font.text;
+        element.fonttype = font.font;
+        element.fontname = wxS( "Arial" );
+
+        const PLACEMENT placements[] = {
+            { ALTIUM_TEXT_POSITION::CENTER_BOTTOM, false, font.widthMm / 2 },
+            { ALTIUM_TEXT_POSITION::RIGHT_BOTTOM, false, font.widthMm },
+            { ALTIUM_TEXT_POSITION::CENTER_CENTER, true, -font.widthMm / 2 },
+        };
+
+        for( const PLACEMENT& placement : placements )
+        {
+            BOOST_TEST_CONTEXT( std::string( font.text == wxString( wxT( "REF**" ) ) ? "TrueType" : "stroke" )
+                                << ", justification " << static_cast<int>( placement.justification ) )
+            {
+                element.textbox_rect_justification = placement.justification;
+                element.isMirrored = placement.isMirrored;
+
+                BOARD                 board;
+                LAYER_MAPPING_HANDLER layerMappingHandler;
+                ALTIUM_PCB            importer( &board, nullptr, layerMappingHandler );
+                FOOTPRINT             footprint( &board );
+
+                convertFootprintText( importer, footprint, element );
+
+                BOOST_REQUIRE_EQUAL( footprint.GraphicalItems().size(), 1 );
+                BOOST_REQUIRE_EQUAL( footprint.GraphicalItems().front()->Type(), PCB_TEXT_T );
+
+                PCB_TEXT* text = static_cast<PCB_TEXT*>( footprint.GraphicalItems().front() );
+
+                BOOST_CHECK_LE( std::abs( text->GetTextPos().x - element.position.x
+                                          - pcbIUScale.mmToIU( placement.expectedMm ) ),
+                                10 );
+            }
+        }
+    }
+}
+
+
 // A frame stands on its position, its lower left corner before it is turned about it, at the angle of its record,
 // whatever the angle of its footprint. It used to be swung by the footprint's angle as well
 BOOST_AUTO_TEST_CASE( FramedTextStaysInPlaceInATurnedFootprint )

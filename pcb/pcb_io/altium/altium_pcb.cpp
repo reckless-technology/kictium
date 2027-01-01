@@ -7608,19 +7608,23 @@ void ALTIUM_PCB::HelperSetTextAlignmentAndPos( const ATEXT6& aElem, EDA_TEXT* aT
         rectHeight = static_cast<int>( aElem.textbox_rect_height ) - margin * 2;
     }
 
-    // Altium auto-sizes the bounding box of a free string (non-frame text) from its own glyph
-    // rasterizer, and stores a slightly different width for otherwise identical strings placed on
-    // different layers (e.g. the copper and soldermask copies of the same label, which Altium may
-    // also give different stroke widths).  Anchoring the KiCad text to that per-record width drives
-    // the two copies apart.  Center the text on its bare glyph run instead, measured from the
-    // already-populated EDA_TEXT with the pen inflation removed, so copies that share a glyph run
-    // stay coincident regardless of stroke width.
+    // A free string is justified in the box Altium stored, as Altium drew it, in its own font and with its variables
+    // replaced; a stroke font's box is wider than the string by the stroke on every side
     if( !aElem.isFrame )
     {
-        rectWidth = aText->GetTextBox( nullptr ).GetWidth();
+        rectWidth = static_cast<int>( aElem.textbox_rect_width );
 
-        if( KIFONT::FONT* font = aText->GetFont(); !font || font->IsStroke() )
-            rectWidth -= 3 * aText->GetEffectiveTextPenWidth();
+        if( aElem.fonttype == ALTIUM_TEXT_TYPE::STROKE )
+            rectWidth -= aElem.strokewidth * 2;
+
+        // A record with no box leaves the width KiCad draws the string at
+        if( aElem.textbox_rect_width == 0 )
+        {
+            rectWidth = aText->GetTextBox( nullptr ).GetWidth();
+
+            if( KIFONT::FONT* font = aText->GetFont(); !font || font->IsStroke() )
+                rectWidth -= 3 * aText->GetEffectiveTextPenWidth();
+        }
     }
 
     if( aElem.isMirrored )
