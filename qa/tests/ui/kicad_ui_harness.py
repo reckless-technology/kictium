@@ -53,6 +53,12 @@ SCREEN_WIDTH = 1600
 SCREEN_HEIGHT = 1000
 SCREEN_DEPTH = 24
 
+# GTK's double-click time and distance in the settings the cases' editors read. Its own 400 ms is too short for a loaded
+# machine: the two presses of a double click arrived further apart and were taken as two single ones (#1223). The
+# harness waits this long out before a press which is to be a click of its own (see _wait_out_double_click)
+DOUBLE_CLICK_MILLISECONDS = 1500
+DOUBLE_CLICK_PIXELS = 5
+
 HERE = os.path.dirname( os.path.abspath( __file__ ) )
 REFERENCE_DIR = os.path.join( HERE, 'references' )
 
@@ -662,6 +668,7 @@ class UiSession:
         self.work_dir_lock = None
         self.log_dir = None
         self.env = None
+        self.last_presses = []  # the last two button presses the harness made: ( button, x, y, time.monotonic() )
         self.captures = []
         self.stack_records = 0  # how many of this case's expired waits have recorded the editor's threads
         self.picture_failures = []
@@ -922,12 +929,14 @@ gtk-cursor-theme-size=24
 gtk-application-prefer-dark-theme=false
 gtk-enable-animations=false
 gtk-cursor-blink=false
+gtk-double-click-time=%d
+gtk-double-click-distance=%d
 gtk-xft-antialias=1
 gtk-xft-hinting=1
 gtk-xft-hintstyle=hintslight
 gtk-xft-rgba=none
 gtk-xft-dpi=98304
-'''
+''' % ( DOUBLE_CLICK_MILLISECONDS, DOUBLE_CLICK_PIXELS )
 
     def _write_font_and_toolkit_configuration( self, home, cache_home ):
         """
@@ -1914,7 +1923,9 @@ gtk-xft-dpi=98304
             self._run( [ 'xdotool', 'keydown', modifier ] )
 
         try:
+            self._wait_out_double_click( button, x, y )
             self._run( [ 'xdotool', 'click', str( button ) ] )
+            self._record_press( button, x, y )
             self.wait_editor_quiet()
         finally:
             if modifier:
@@ -1923,7 +1934,29 @@ gtk-xft-dpi=98304
     def double_click( self, x, y, button = 1 ):
         """Double-click at a screen position (two presses 80 ms apart)."""
         self.move( x, y )
+        self._wait_out_double_click( button, x, y )
         self._run( [ 'xdotool', 'click', '--repeat', '2', '--delay', '80', str( button ) ] )
+        self._record_press( button, x, y )
+        self._record_press( button, x, y )
+
+    def _record_press( self, button, x, y ):
+        self.last_presses = self.last_presses[-1:] + [ ( button, x, y, time.monotonic() ) ]
+
+    def _wait_out_double_click( self, button, x, y ):
+        """
+        Wait, before a press at ( x, y ), until GTK can no longer count it with the presses before it: it makes a
+        double click of a press within the double-click time of the last one at that place, and a triple click of one
+        within twice that time of the one before. So two click() calls on one place stay two clicks, and a click after
+        a double click is no third one, however fast the machine is.
+        """
+        ready = 0.0
+
+        for age, ( pressed_button, pressed_x, pressed_y, pressed_at ) in enumerate( reversed( self.last_presses ), 1 ):
+            if ( pressed_button == button and abs( pressed_x - x ) <= DOUBLE_CLICK_PIXELS
+                 and abs( pressed_y - y ) <= DOUBLE_CLICK_PIXELS ):
+                ready = max( ready, pressed_at + age * DOUBLE_CLICK_MILLISECONDS / 1000.0 + 0.05 )
+
+        time.sleep( max( 0.0, ready - time.monotonic() ) )
 
     def drag( self, x0, y0, x1, y1, button = 1, steps = 8, modifier = None ):
         """Press at ( x0, y0 ), move to ( x1, y1 ) in steps, and release. A modifier key, such as 'shift', is held."""
@@ -1934,7 +1967,9 @@ gtk-xft-dpi=98304
             self._run( [ 'xdotool', 'keydown', modifier ] )
 
         try:
+            self._wait_out_double_click( button, x0, y0 )
             self._run( [ 'xdotool', 'mousedown', str( button ) ] )
+            self._record_press( button, x0, y0 )
             self.wait_editor_quiet()
 
             for step in range( 1, steps + 1 ):

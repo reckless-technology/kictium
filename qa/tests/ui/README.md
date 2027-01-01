@@ -43,6 +43,10 @@ CI sets `KICAD_UI_NO_SKIP=1`, which turns a skip into a failure: on the gate, a 
   and the subpixel order. GTK reads a `settings.ini` under the scratch `XDG_CONFIG_HOME` that pins the Adwaita theme
   and icons, the interface font (Noto Serif 10), the Xft settings and the DPI, and turns off animations and the text
   cursor's blink, so the menu bar, the combo boxes and the menus draw the same pixels on any machine.
+  It also sets GTK's double-click time to 1.5 s (#1223): under load the two presses of a double click arrived more than
+  its own 400 ms apart. So that two clicks on one place stay two clicks, `click`, `double_click` and `drag` first wait
+  that time out when the press before was at the same place (twice it after a double click, for a triple one). A case
+  which sends its own presses through `xdotool` must see to that itself.
 - **A copy of a demo project**, never the original: `demos/pic_programmer`. The fixed view comes from zoom-to-fit
   (the toolbar button, since Home pans to the cursor) after the "older version" bar is closed, so a
   click at a fixed position lands on the same object every time.
