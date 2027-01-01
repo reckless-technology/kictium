@@ -1383,16 +1383,16 @@ ALTIUM_SHEET_LINKS::ALTIUM_SHEET_LINKS( const SCH_SHEET_LIST& aHierarchy )
                                                    std::make_pair( VECTOR2I( 0, 1 ), SPIN_STYLE::BOTTOM ) } )
                 {
                     const VECTOR2I portAt = object.m_at + way * ( 2 * STEP );
-                    const VECTOR2I far = portAt + way * length;
+                    const VECTOR2I farEnd = portAt + way * length;
                     const VECTOR2I half( std::abs( way.y ) * STEP / 2, std::abs( way.x ) * STEP / 2 );
 
-                    BOX2I area( portAt - half, far + half - ( portAt - half ) );
+                    BOX2I area( portAt - half, farEnd + half - ( portAt - half ) );
                     area.Normalize();
                     area.Inflate( -schIUScale.MilsToIU( 10 ) );
 
-                    if( far.x < 0 || far.y < 0 || far.x > page.x || far.y > page.y
+                    if( farEnd.x < 0 || farEnd.y < 0 || farEnd.x > page.x || farEnd.y > page.y
                         || !isFree( sheetDrawing, area, object.m_symbol )
-                        || isTouched( sheetDrawing, object.m_at + way * ( STEP / 2 ), far, object.m_symbol ) )
+                        || isTouched( sheetDrawing, object.m_at + way * ( STEP / 2 ), farEnd, object.m_symbol ) )
                     {
                         continue;
                     }
