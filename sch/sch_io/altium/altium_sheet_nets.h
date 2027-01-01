@@ -177,17 +177,17 @@ private:
 };
 
 
-/// A harness connector, with a wire and a net label at each entry that joins the entry to the net of its name
+/// A harness connector, with a wire at each entry and on it a net label for each name of the entry's net
 struct ALTIUM_HARNESS_CONNECTOR
 {
-    VECTOR2I              m_position; ///< its top left
-    VECTOR2I              m_size;
-    int                   m_stubLength = 0;
-    wxString              m_type;
-    std::vector<wxString> m_entries;
-    std::vector<wxString> m_netNames; ///< the net of each entry
-    std::vector<VECTOR2I> m_line;     ///< the harness line from the connector to its bus
-    wxString              m_busName;  ///< a net label on the line, empty for none
+    VECTOR2I                           m_position; ///< its top left
+    VECTOR2I                           m_size;
+    int                                m_stubLength = 0;
+    wxString                           m_type;
+    std::vector<wxString>              m_entries;
+    std::vector<std::vector<wxString>> m_netNames; ///< the names of the net of each entry, its own first
+    std::vector<VECTOR2I>              m_line;     ///< the harness line from the connector to its bus
+    wxString                           m_busName;  ///< a net label on the line, empty for none
 };
 
 

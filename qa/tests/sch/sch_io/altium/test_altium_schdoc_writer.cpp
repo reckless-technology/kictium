@@ -5139,6 +5139,20 @@ BOOST_AUTO_TEST_CASE( ABusWithNoRoomForAnEntryIsJoinedMemberByMember )
 }
 
 
+BOOST_AUTO_TEST_CASE( AHarnessEntryIsWiredWithEveryNameOfItsNet )
+{
+    // one bus under the names {SCL SDA} and G{SCL SDA}, with wires of its nets under both
+    const auto written = exportedFallback( wxS( "harness_two_names" ) );
+
+    // a net label on the wire the design has, and one on the connector's
+    for( const wxString net : { wxS( "SCL" ), wxS( "SDA" ), wxS( "G.SCL" ), wxS( "G.SDA" ) } )
+        BOOST_CHECK_EQUAL( written->Count( wxS( "harness_two_names" ), wxS( "25" ), net ), 2u );
+
+    BOOST_CHECK( !written->Reports( wxS( "does not join" ) ) );
+    BOOST_CHECK( !written->Reports( wxS( "are not joined" ) ) );
+}
+
+
 /**
  * The project's scope is hierarchical: what KiCad joins across sheets without an entry is given one, and what it keeps
  * apart stays apart. The design has no sheet pin; its third sheet is used twice.

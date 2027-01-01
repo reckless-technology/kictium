@@ -1565,13 +1565,21 @@ private:
                 addVertices( wire, { start, end } );
                 addRecord( wire );
 
-                TEXT_RECORD label( RECORD_NET_LABEL );
-                label.AddInt( "OwnerPartId", -1 );
-                addPoint( label, "Location.X", "Location.Y", start );
-                label.AddInt( "Color", WIRE_COLOR );
-                label.AddInt( "FontID", font );
-                label.AddSpecialText( "Text", overbarToAltium( connector.m_netNames[i] ) );
-                addRecord( label );
+                // Altium joins all the names one wire has
+                const std::vector<wxString>& names = connector.m_netNames[i];
+                const int                    share = connector.m_stubLength / static_cast<int>( names.size() );
+
+                for( size_t name = 0; name < names.size(); name++ )
+                {
+                    TEXT_RECORD label( RECORD_NET_LABEL );
+                    label.AddInt( "OwnerPartId", -1 );
+                    addPoint( label, "Location.X", "Location.Y",
+                              start + VECTOR2I( static_cast<int>( name ) * share, 0 ) );
+                    label.AddInt( "Color", WIRE_COLOR );
+                    label.AddInt( "FontID", font );
+                    label.AddSpecialText( "Text", overbarToAltium( names[name] ) );
+                    addRecord( label );
+                }
             }
 
             TEXT_RECORD type = owned( RECORD_HARNESS_TYPE, -1 );

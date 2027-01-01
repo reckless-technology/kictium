@@ -1501,10 +1501,11 @@ ALTIUM_SHEET_HARNESSES AltiumSheetHarnesses( const ALTIUM_DRAWING& aScreen, cons
     // Where a bus needs a connector: at each piece of it
     struct WANTED
     {
-        const GROUP_NAME* m_name;
-        wxString          m_type;
-        int               m_piece;
-        VECTOR2I          m_nameAt; ///< for a piece with no line
+        const GROUP_NAME*              m_name;
+        wxString                       m_type;
+        int                            m_piece;
+        VECTOR2I                       m_nameAt; ///< for a piece with no line
+        std::vector<const GROUP_NAME*> m_others; ///< the bus's other names whose nets the sheet uses
     };
 
     std::vector<WANTED> wanted;
@@ -1565,7 +1566,7 @@ ALTIUM_SHEET_HARNESSES AltiumSheetHarnesses( const ALTIUM_DRAWING& aScreen, cons
         }
 
         // Are the members used on this sheet, and under which of the bus's names
-        std::set<wxString> used;
+        std::map<wxString, const GROUP_NAME*> used;
 
         for( const NAMED* name : bus )
         {
@@ -1574,27 +1575,26 @@ ALTIUM_SHEET_HARNESSES AltiumSheetHarnesses( const ALTIUM_DRAWING& aScreen, cons
                 const wxString net = name->m_name.netName( entry );
 
                 if( netLabels.count( net ) )
-                    used.insert( name->m_name.m_prefix );
+                    used.emplace( name->m_name.m_prefix, &name->m_name );
 
                 for( const auto& [namer, text] : namers )
                 {
                     if( text == net )
                     {
-                        used.insert( name->m_name.m_prefix );
+                        used.emplace( name->m_name.m_prefix, &name->m_name );
                         harnesses.m_memberNamers.insert( namer );
                     }
                 }
             }
         }
 
-        for( const wxString& prefix : used )
+        // KiCad gives each net of the bus a name under each of the bus's names: a connector says all that are used
+        std::vector<const GROUP_NAME*> others;
+
+        for( const auto& [prefix, name] : used )
         {
             if( prefix != chosen.m_prefix )
-            {
-                harnesses.m_notKept[wxString::Format( wxS( "group bus %s (its nets called %s.* are not joined to "
-                                                           "it)" ),
-                                                      title, prefix )]++;
-            }
+                others.push_back( name );
         }
 
         const bool needsConnectors = !used.empty() || byPiece.size() > 1;
@@ -1618,7 +1618,7 @@ ALTIUM_SHEET_HARNESSES AltiumSheetHarnesses( const ALTIUM_DRAWING& aScreen, cons
             }
 
             if( needsConnectors )
-                wanted.push_back( { &chosen, type, piece, inPiece.front()->m_item->GetPosition() } );
+                wanted.push_back( { &chosen, type, piece, inPiece.front()->m_item->GetPosition(), others } );
         }
     }
 
@@ -1704,7 +1704,7 @@ ALTIUM_SHEET_HARNESSES AltiumSheetHarnesses( const ALTIUM_DRAWING& aScreen, cons
     // of each connector, the ends of its bus and the lines they are of
     std::vector<std::pair<std::vector<VECTOR2I>, std::set<const SCH_LINE*>>> toRoute;
 
-    for( const auto& [name, type, piece, nameAt] : wanted )
+    for( const auto& [name, type, piece, nameAt, others] : wanted )
     {
         const GROUP_NAME&     chosen = *name;
         std::vector<VECTOR2I> ends;
@@ -1728,9 +1728,15 @@ ALTIUM_SHEET_HARNESSES AltiumSheetHarnesses( const ALTIUM_DRAWING& aScreen, cons
 
         for( const wxString& entry : chosen.m_entries )
         {
-            connector.m_netNames.push_back( chosen.netName( entry ) );
+            connector.m_netNames.push_back( { chosen.netName( entry ) } );
+
+            for( const GROUP_NAME* other : others )
+                connector.m_netNames.back().push_back( other->netName( entry ) );
+
             entryLength = std::max( entryLength, entry.length() );
-            netLength = std::max( netLength, chosen.netName( entry ).length() );
+
+            for( const wxString& net : connector.m_netNames.back() )
+                netLength = std::max( netLength, net.length() );
         }
 
         const int pitch = schIUScale.MilsToIU( 100 );
@@ -1741,7 +1747,8 @@ ALTIUM_SHEET_HARNESSES AltiumSheetHarnesses( const ALTIUM_DRAWING& aScreen, cons
             return std::max( aLeast, ( width + pitch - 1 ) / pitch * pitch );
         };
 
-        connector.m_stubLength = wholePitches( netLength, 2 * pitch );
+        // each of an entry's names has its share of the wire
+        connector.m_stubLength = wholePitches( netLength, 2 * pitch ) * static_cast<int>( others.size() + 1 );
         connector.m_size = VECTOR2I( wholePitches( entryLength + 2, 5 * pitch ),
                                      static_cast<int>( chosen.m_entries.size() + 1 ) * pitch );
 

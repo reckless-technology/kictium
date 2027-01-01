@@ -296,8 +296,11 @@ std::vector<wxString> AltiumCutNets( const SCH_SHEET_LIST& aHierarchy, const SCH
             for( size_t entry = 0; entry < connector.m_entries.size(); entry++ )
             {
                 harnessEntries.insert( UnescapeString( connector.m_entries[entry] ) );
-                joined.Join( joined.Node( ii, JOINED::BUS, piece, UnescapeString( connector.m_entries[entry] ) ),
-                             named( UnescapeString( connector.m_netNames[entry] ) ) );
+                for( const wxString& net : connector.m_netNames[entry] )
+                {
+                    joined.Join( joined.Node( ii, JOINED::BUS, piece, UnescapeString( connector.m_entries[entry] ) ),
+                                 named( UnescapeString( net ) ) );
+                }
             }
         }
 
