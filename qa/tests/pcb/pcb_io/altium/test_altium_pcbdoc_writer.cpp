@@ -5994,6 +5994,70 @@ BOOST_AUTO_TEST_CASE( BoldTextKeepsItsPenWidth )
 }
 
 
+/// A string whose glyphs are no wider than their pen is drawn where it was
+/// (#1259)
+BOOST_AUTO_TEST_CASE( ThinTextsStayInPlace )
+{
+    for( const wxString& content : { wxString( wxS( "I" ) ), wxString( wxS( "|" ) ) } )
+    {
+        for( bool isMirrored : { false, true } )
+        {
+            for( int degrees : { 0, 90 } )
+            {
+                BOARD board;
+                board.SetCopperLayerCount( 2 );
+
+                // A line whose start says by how much the export moved the board
+                PCB_SHAPE* marker = new PCB_SHAPE( &board, SHAPE_T::SEGMENT );
+                marker->SetLayer( F_SilkS );
+                marker->SetStart( VECTOR2I( 0, 0 ) );
+                marker->SetEnd( VECTOR2I( MM, 0 ) );
+                marker->SetWidth( MM / 10 );
+                board.Add( marker );
+
+                PCB_TEXT* text = new PCB_TEXT( &board );
+                text->SetLayer( F_SilkS );
+                text->SetText( content );
+                text->SetTextSize( VECTOR2I( MM * 6 / 5, MM * 6 / 5 ) );
+                text->SetTextThickness( MM / 5 );
+                text->SetTextAngle( EDA_ANGLE( degrees, DEGREES_T ) );
+                text->SetMirrored( isMirrored );
+                text->SetTextPos( VECTOR2I( 10 * MM, 10 * MM ) );
+                board.Add( text );
+
+                std::unique_ptr<BOARD> back;
+                roundTripBoard( board, wxS( "kictium_pcbdoc_thin" ), nullptr, &back );
+                BOOST_REQUIRE( back );
+
+                VECTOR2I        moved;
+                const PCB_TEXT* read = nullptr;
+
+                for( const BOARD_ITEM* item : back->Drawings() )
+                {
+                    const PCB_SHAPE* shape = dynamic_cast<const PCB_SHAPE*>( item );
+
+                    if( shape && shape->GetLayer() == F_SilkS )
+                        moved = shape->GetStart();
+                    else if( !read )
+                        read = dynamic_cast<const PCB_TEXT*>( item );
+                }
+
+                BOOST_REQUIRE( read );
+                BOOST_TEST_CONTEXT( content << ( isMirrored ? " mirrored " : " " ) << degrees )
+                {
+                    BOOST_CHECK_EQUAL( read->GetText(), content );
+
+                    const BOX2I was = text->GetEffectiveTextShape()->BBox();
+                    BOX2I       is = read->GetEffectiveTextShape()->BBox();
+                    is.Move( -moved );
+                    BOOST_CHECK_LT( ( is.GetOrigin() - was.GetOrigin() ).EuclideanNorm(), MM / 50 );
+                }
+            }
+        }
+    }
+}
+
+
 /// A frame of Altium's has no negative margin, and the report says so (#1259)
 BOOST_AUTO_TEST_CASE( TextBoxNegativeMarginsAreReported )
 {

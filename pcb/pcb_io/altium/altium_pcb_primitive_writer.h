@@ -161,7 +161,8 @@ private:
         double   rotationDegrees = 0;
         int      margin = 0; ///< a frame's margin
         bool     isFrame = false;
-        bool     isInverted = false; ///< a knockout
+        bool     isJustified = false; ///< the reader is to use the justification
+        bool     isInverted = false;  ///< a knockout
     };
 
     void emitText( const EDA_TEXT& aText, wxString aString, int aLayer, const TEXT_PLACE& aPlace, int aHeight,

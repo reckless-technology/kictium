@@ -1525,6 +1525,16 @@ void WRITER::writeText( const BOARD_ITEM& aItem, const EDA_TEXT& aText, int aLay
 
         rectWidth = isTrueType ? box.GetWidth() * 1.1 : ( widest * height + strokeWidth ) * 1.1;
 
+        // A single line gets here when its glyphs are no wider than the pen (an "I"). No frame: the reader takes the
+        // record's box less the stroke on both sides as its width, and the text height as its height
+        double justifiedWidth = rectWidth;
+
+        if( !isMultiline )
+        {
+            rectHeight = height;
+            justifiedWidth -= 2.0 * strokeWidth;
+        }
+
         // The point of the frame the justification names, as a fraction of its width and height from the lower left
         int    column = 0;
         double across = 0.0;
@@ -1569,7 +1579,7 @@ void WRITER::writeText( const BOARD_ITEM& aItem, const EDA_TEXT& aText, int aLay
         const double  outlineBaselines[3] = { -0.016, 0.085, 0.17 };
         const double* baselines = isTrueType ? outlineBaselines : strokeBaselines;
 
-        VECTOR2I toLocation( KiROUND( sign * across * rectWidth ), -KiROUND( up * rectHeight ) );
+        VECTOR2I toLocation( KiROUND( sign * across * justifiedWidth ), -KiROUND( up * rectHeight ) );
         VECTOR2I toAnchor = toLocation + VECTOR2I( 0, KiROUND( height * baselines[row] ) );
         RotatePoint( toLocation, angle );
         RotatePoint( toAnchor, angle );
@@ -1589,6 +1599,7 @@ void WRITER::writeText( const BOARD_ITEM& aItem, const EDA_TEXT& aText, int aLay
     place.justification = justification;
     place.rotationDegrees = EDA_ANGLE( isTurned && isRun ? angle + ANGLE_180 : angle ).Normalize().AsDegrees();
     place.isFrame = isMultiline;
+    place.isJustified = isMultiline || ( !isRun && !isTrueType );
 
     if( aItem.IsKnockout() )
     {
@@ -1667,7 +1678,7 @@ void WRITER::emitText( const EDA_TEXT& aText, wxString aString, int aLayer, cons
     // what this writes, for the writer does not work out Altium's location of a string (#970). A frame's location is
     // a point of its own box, worked out above, and with the flag set Altium places the frame from it.
     VECTOR2I altiumLocation = aPlace.isFrame ? altiumPoint( aPlace.location ) : altium;
-    record[TEXT_SUBRECORD_ONE::IS_JUSTIFICATION_VALID] = aPlace.isFrame ? 1 : 0;
+    record[TEXT_SUBRECORD_ONE::IS_JUSTIFICATION_VALID] = aPlace.isJustified ? 1 : 0;
     putI32( record, TEXT_SUBRECORD_ONE::LOCATION_X, altiumLocation.x );
     putI32( record, TEXT_SUBRECORD_ONE::LOCATION_Y, altiumLocation.y );
 
@@ -1782,6 +1793,7 @@ void WRITER::writeTextBox( const PCB_TEXTBOX& aTextBox, int aLayer )
     place.rotationDegrees = EDA_ANGLE( angle ).Normalize().AsDegrees();
     place.margin = std::max( *largest, 0 );
     place.isFrame = true;
+    place.isJustified = true;
 
     const int strokeWidth = altiumStrokeWidth( aTextBox );
 
