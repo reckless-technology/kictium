@@ -121,11 +121,13 @@ the editor did itself:
   editor's trace stamps the undo's commit reaching the on-line check on the clock of the sender, and how long the
   screen took after that holds the processes that capture it and the check's own run, so it is reported only.
 - **The router's wall-clock limits are lifted** for every case (`write_settings` in the harness): the time budget of a
-  whole move (`shove_time_limit` in the scratch `pns.json`, 1 s) and the walk-around's and the topology's timeouts
-  (`PNSProcessClusterTimeout` and `FollowBranchTimeoutMs` in a `kicad_advanced` file, at their maximums), as the PNS
-  frame benchmark's `--no-time-limits` does. A drag or a route that ran out of its budget on a busy machine came out
-  differently from one that did not, and a case that pictures the result (`ui_move_reroute_drag`'s `followed_board`)
-  failed with it (#697).
+  whole move (1 s) and the walk-around's and the topology's timeouts (`PNSProcessClusterTimeout` and
+  `FollowBranchTimeoutMs` in a `kicad_advanced` file, at their maximums), as the PNS frame benchmark's
+  `--no-time-limits` does. The budget is `shove_time_limit` under `tools.pns` in the board editor's `pcbnew.json`, which
+  is written whichever editor a case starts; there is no `pns.json`. The `ui_route_escape` cases read back from the
+  router's trace (`WXTRACE=KICAD_PNS_LIMITS`) that its steps had the lifted limit (#1151). A drag or a route that ran
+  out of its budget on a busy machine came out differently from one that did not, and a case that pictures the result
+  (`ui_move_reroute_drag`'s `followed_board`) failed with it (#697).
 - **The long press is lifted** for every case (`DisambiguationTime`, 10 s, in the same `kicad_advanced` file). A left
   press starts the editor's 500 ms long-press timer, and `drag` waits for a quiet editor before its first move, which
   takes longer than that on a loaded machine: the editor then selected what lay under the press, and a box begun

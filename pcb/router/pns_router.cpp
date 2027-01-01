@@ -19,6 +19,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <wx/log.h>
 #include <chrono>
 #include <cstdio>
 #include <limits>
@@ -95,6 +96,10 @@ ROUTER* ROUTER::GetInstance()
 MOVE_DEADLINE::SCOPE ROUTER::startStep()
 {
     int budget = m_settings ? m_settings->MoveTimeLimit() : std::numeric_limits<int>::max();
+
+    // The limit the router runs with, for a test to read (WXTRACE=KICAD_PNS_LIMITS with KICAD_ENABLE_WXTRACE)
+    if( m_settings )
+        wxLogTrace( wxT( "KICAD_PNS_LIMITS" ), wxT( "move time limit %d ms" ), budget );
 
     return MOVE_DEADLINE::SCOPE( m_stepDeadline, budget );
 }

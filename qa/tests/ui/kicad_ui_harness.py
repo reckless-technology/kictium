@@ -1119,12 +1119,8 @@ gtk-xft-dpi=98304
 
         # The router's three wall-clock limits are lifted, so that a drag or a route comes out the same on a machine
         # that is slow, or busy with another job, as on a quiet one (#697): the budget of a whole move (the routing
-        # setting shove_time_limit, 1 s; its settings file is pns.json), and the walk-around's and the topology's
-        # timeouts (advanced settings, 100 ms and 500 ms) at their maximums
-        with open( os.path.join( version_directory, 'pns.json' ), 'w' ) as handle:
-            json.dump( { 'meta': { 'filename': 'pns', 'version': 0 }, 'shove_time_limit': ROUTER_TIME_LIMIT_MS },
-                       handle, indent = 2 )
-
+        # setting shove_time_limit, 1 s; see below), and the walk-around's and the topology's timeouts (advanced
+        # settings, 100 ms and 500 ms) at their maximums
         with open( os.path.join( version_directory, 'kicad_advanced' ), 'w' ) as handle:
             handle.write( 'PNSProcessClusterTimeout=10000\nFollowBranchTimeoutMs=5000\n' )
             handle.write( 'DisambiguationTime=%d\n' % LONG_PRESS_MILLISECONDS )
@@ -1157,6 +1153,21 @@ gtk-xft-dpi=98304
 
             with open( os.path.join( version_directory, settings_file_name( editor ) ), 'w' ) as handle:
                 json.dump( settings, handle, indent = 2 )
+
+        # The router reads its settings from the board editor's file, under tools.pns, whichever editor is started: the
+        # project manager opens the board editor in its own process (#1151)
+        router_path = os.path.join( version_directory, settings_file_name( 'pcb' ) )
+        router_file = {}
+
+        if os.path.exists( router_path ):
+            with open( router_path, 'r' ) as handle:
+                router_file = json.load( handle )
+
+        router = router_file.setdefault( 'tools', {} ).setdefault( 'pns', {} )
+        router.setdefault( 'shove_time_limit', ROUTER_TIME_LIMIT_MS )
+
+        with open( router_path, 'w' ) as handle:
+            json.dump( router_file, handle, indent = 2 )
 
         self.settings_directory = version_directory
 
