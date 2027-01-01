@@ -34,6 +34,7 @@
 #include <qa_utils/wx_utils/latin1_locale.h>
 #include <qa_utils/wx_utils/unit_test_utils.h>
 
+#include <pcb/altium_export.h>
 #include <pcb/pcb_io/altium/altium_design_rules.h>
 #include <pcb/pcb_io/altium/altium_parser_pcb.h>
 #include <pcb/pcb_io/altium/altium_pcb_compound_file.h>
@@ -7338,6 +7339,46 @@ BOOST_AUTO_TEST_CASE( FootprintsLeftOutOfTheBillOfMaterialsStayOutOfIt )
                            kinds[component.at( "SOURCEDESIGNATOR" )] );
         at += 4 + length;
     }
+}
+
+
+// Altium has no "Do not populate" on a part, and no variant is written: the report counts both (#1357)
+BOOST_AUTO_TEST_CASE( ExportReportCountsFootprintsNotToBePopulatedAndVariants )
+{
+    std::unique_ptr<BOARD> board = std::make_unique<BOARD>();
+    addRectangleOutline( *board );
+
+    for( const bool isNotPopulated : { true, true, false } )
+    {
+        FOOTPRINT* footprint = new FOOTPRINT( board.get() );
+        footprint->SetDNP( isNotPopulated );
+        board->Add( footprint );
+    }
+
+    board->AddVariant( wxS( "Lite" ) );
+
+    wxString directory = wxFileName::CreateTempFileName( wxS( "kictium_dnp" ) );
+    wxRemoveFile( directory );
+    wxFileName::Mkdir( directory );
+
+    const ALTIUM_EXPORT_REPORT report = ExportBoardToAltium( *board, directory, wxS( "report" ), {} );
+    wxFileName::Rmdir( directory, wxPATH_RMDIR_RECURSIVE );
+
+    auto countOf = [&]( const wxString& aPhrase )
+    {
+        int count = 0;
+
+        for( const auto& [reason, number] : report.m_losses )
+        {
+            if( reason.Contains( aPhrase ) )
+                count += number;
+        }
+
+        return count;
+    };
+
+    BOOST_CHECK_EQUAL( countOf( wxS( "marked Do not populate" ) ), 2 );
+    BOOST_CHECK_EQUAL( countOf( wxS( "design variants" ) ), 1 );
 }
 
 

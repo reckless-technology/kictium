@@ -30,6 +30,7 @@
 #include <wx/datetime.h>
 #include <wx/filename.h>
 
+#include <algorithm>
 #include <exception>
 #include <set>
 
@@ -54,6 +55,21 @@ ALTIUM_EXPORT_REPORT ExportBoardToAltium( BOARD& aBoard, const wxString& aDirect
     boardWriter.Write( boardFile.GetFullPath(), aBoard );
     report.AddFile( boardFile.GetFullPath() );
     report.AddLosses( boardWriter.GetLosses(), wxS( "PcbDoc" ) );
+
+    // Altium says "not fitted" in a variant of the project, and none is written
+    const int notPopulated = static_cast<int>( std::count_if( aBoard.Footprints().begin(), aBoard.Footprints().end(),
+                                                              []( const FOOTPRINT* aFootprint )
+                                                              {
+                                                                  return aFootprint->IsDNP();
+                                                              } ) );
+
+    report.AddLosses(
+            std::map<wxString, int>{
+                    { wxS( "parts marked Do not populate (Altium is not told: it has them fitted)" ), notPopulated },
+                    { wxS( "design variants (not written: nor the parts they leave unpopulated or the values they "
+                           "change)" ),
+                      static_cast<int>( aBoard.GetVariantNames().size() ) } },
+            wxS( "PcbDoc" ) );
 
     // The footprints the board uses, once each by name: the library of the design. A free pad is a primitive of the
     // board, as the board document has it, and not a footprint.

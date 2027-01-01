@@ -36,6 +36,7 @@
 #include <sch/sch_io/altium/altium_schematic_links.h>
 #include <sch/sch_io/altium/altium_sheet_nets.h>
 #include <sch/sch_io/altium/altium_writer_common.h>
+#include <sch/altium_export.h>
 #include <sch/sch_io/altium/sch_io_altium.h>
 
 #include <connection_graph.h>
@@ -6506,6 +6507,47 @@ BOOST_AUTO_TEST_CASE( AltiumsPartsWithoutABillOfMaterialsComeInLeftOut )
                                           return aSymbol->GetExcludedFromBOM();
                                       } ),
                        2 );
+}
+
+
+// Altium has no "Do not populate" on a part, and no variant is written: the report counts both (#1357)
+BOOST_AUTO_TEST_CASE( ExportReportCountsPartsNotToBePopulatedAndVariants )
+{
+    constexpr int GRID = SYNTHETIC_DESIGN::GRID;
+
+    std::unique_ptr<LIB_SYMBOL> part = std::make_unique<LIB_SYMBOL>( wxS( "Part" ) );
+    part->GetReferenceField().SetText( wxS( "R" ) );
+
+    WRITTEN_DESIGN written( {}, wxEmptyString,
+                            [&]( SCHEMATIC& aSchematic )
+                            {
+                                placeOnePinSymbol( aSchematic, *part, wxS( "R90" ), VECTOR2I( 60 * GRID, 180 * GRID ) )
+                                        ->SetDNPProp( true );
+                                placeOnePinSymbol( aSchematic, *part, wxS( "R91" ), VECTOR2I( 70 * GRID, 180 * GRID ) )
+                                        ->SetDNPProp( true );
+                                placeOnePinSymbol( aSchematic, *part, wxS( "R92" ), VECTOR2I( 80 * GRID, 180 * GRID ) );
+                                aSchematic.AddVariant( wxS( "Lite" ) );
+                                aSchematic.RefreshHierarchy();
+                            } );
+
+    const ALTIUM_EXPORT_REPORT report =
+            ExportSchematicToAltium( written.m_design->Schematic(), written.m_directory, wxS( "report" ) );
+
+    auto countOf = [&]( const wxString& aPhrase )
+    {
+        int count = 0;
+
+        for( const auto& [reason, number] : report.m_losses )
+        {
+            if( reason.Contains( aPhrase ) )
+                count += number;
+        }
+
+        return count;
+    };
+
+    BOOST_CHECK_EQUAL( countOf( wxS( "marked Do not populate" ) ), 2 );
+    BOOST_CHECK_EQUAL( countOf( wxS( "design variants" ) ), 1 );
 }
 
 

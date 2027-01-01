@@ -272,6 +272,36 @@ ALTIUM_EXPORT_REPORT ExportSchematicToAltium( SCHEMATIC& aSchematic, const wxStr
                           wxS( "SchDoc" ) );
     }
 
+    // Altium says "not fitted" in a variant of the project, and none is written
+    std::set<wxString> notPopulated;
+
+    for( const SCH_SHEET_PATH& path : aSchematic.Hierarchy() )
+    {
+        for( const SCH_ITEM* item : path.LastScreen()->Items().OfType( SCH_SYMBOL_T ) )
+        {
+            const SCH_SYMBOL& symbol = static_cast<const SCH_SYMBOL&>( *item );
+            const wxString    reference = symbol.GetRef( &path, false );
+
+            if( !reference.StartsWith( wxS( "#" ) ) && ( symbol.ResolveDNP( &path ) || path.GetDNP() ) )
+                notPopulated.insert( reference );
+        }
+    }
+
+    if( !notPopulated.empty() )
+    {
+        const wxString what = wxS( "parts marked Do not populate (Altium is not told: it has them fitted)" );
+        report.AddLosses( std::map<wxString, int>{ { what, static_cast<int>( notPopulated.size() ) } },
+                          wxS( "SchDoc" ) );
+    }
+
+    if( !aSchematic.GetVariantNames().empty() )
+    {
+        const wxString what = wxS( "design variants (not written: nor the parts they leave unpopulated or the values "
+                                   "they change)" );
+        report.AddLosses( std::map<wxString, int>{ { what, static_cast<int>( aSchematic.GetVariantNames().size() ) } },
+                          wxS( "SchDoc" ) );
+    }
+
     if( !harnessTypes.IsEmpty() )
     {
         wxFileName harnessFile( rootFile );

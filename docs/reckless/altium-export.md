@@ -55,7 +55,7 @@ A part's Altium ComponentKind says whether it is in the bill of materials
 on the board, Net Tie (In BOM) or Net Tie for a net tie, Mechanical or Graphical for a part kept off the board and
 Graphical for a power flag; the board says what the schematic does. The import leaves Graphical, Net Tie and Standard
 (No BOM) parts out of the bill. "Do not populate" is not written: Altium has it per variant, and the export writes no
-variants.
+variants. The report counts the parts so marked, and the design's variants.
 
 ## Command line
 
