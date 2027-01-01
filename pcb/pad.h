@@ -1121,6 +1121,10 @@ private:
     // Move the chamfered-rectangle corner flags across for a mirror in the given direction.
     void mirrorChamferPositions( FLIP_DIRECTION aFlipDirection );
 
+    // A pad has one solder mask margin and one paste margin for both its sides, as the board file has.  Where the two
+    // differ, the side the pad's copper is on gives the value, the front for a through pad
+    void takeOneMarginForBothSides();
+
     struct PAD_DRAW_CACHE_DATA
     {
         // Must be set to true to force rebuild shapes to draw (after geometry change for instance)

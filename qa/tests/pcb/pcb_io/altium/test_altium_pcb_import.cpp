@@ -100,6 +100,13 @@ struct ALTIUM_PCB_IMPORT_FIXTURE
         aImporter.ConvertArcs6ToBoardItemOnLayer( aArc, aLayer );
     }
 
+    static PAD* convertVia( ALTIUM_PCB& aImporter, FOOTPRINT& aFootprint, const AVIA6& aVia )
+    {
+        return aImporter.ConvertVias6ToFootprintItem( &aFootprint, aVia );
+    }
+
+    static void reportTwoSidedMaskPads( ALTIUM_PCB& aImporter ) { aImporter.HelperReportTwoSidedMaskPads(); }
+
     static void removeRedundantTracks( ALTIUM_PCB& aImporter ) { aImporter.HelperRemoveRedundantTracks(); }
 
     static std::vector<const ZONE*> collectRuleAreas( const BOARD& aBoard )
@@ -2907,6 +2914,83 @@ BOOST_AUTO_TEST_CASE( OutlineKeepsCornersApartAndDropsThoseBesideAnArcEnd )
     // Straight corners 11 nm apart, away from the arc
     BOOST_CHECK( hasPoint( beside, VECTOR2I( -R, 0 ) ) );
     BOOST_CHECK( hasPoint( beside, VECTOR2I( -R, 11 ) ) );
+}
+
+
+// A pad has one solder mask margin for both sides, so a via with two which becomes a pad takes one (#1169)
+BOOST_AUTO_TEST_CASE( ViaPadTakesOneSolderMaskExpansion )
+{
+    // A through via of a footprint, 2 mm land and 0.5 mm hole, with a manual expansion for each side
+    auto makeVia = []( int aFront, int aBack, bool aIsFrontTented )
+    {
+        constexpr size_t     LENGTH = 246;
+        std::vector<uint8_t> record( 5 + LENGTH, 0 );
+        uint8_t*             body = record.data() + 5;
+
+        auto put = [&]( size_t aOffset, uint32_t aValue )
+        {
+            std::memcpy( body + aOffset, &aValue, sizeof( aValue ) );
+        };
+
+        // Altium's unit is 2.54 nm
+        auto altium = []( int aValue )
+        {
+            return static_cast<uint32_t>( static_cast<int32_t>( std::lround( aValue / 2.54 ) ) );
+        };
+
+        record[0] = static_cast<uint8_t>( ALTIUM_RECORD::VIA );
+        record[1] = static_cast<uint8_t>( LENGTH );
+
+        body[1] = aIsFrontTented ? 0x20 : 0; // the flags
+        body[3] = 0xFF;                      // no net
+        body[4] = 0xFF;
+        put( 21, altium( pcbIUScale.mmToIU( 2 ) ) );
+        put( 25, altium( pcbIUScale.mmToIU( 0.5 ) ) );
+        body[29] = static_cast<uint8_t>( ALTIUM_LAYER::TOP_LAYER );
+        body[30] = static_cast<uint8_t>( ALTIUM_LAYER::BOTTOM_LAYER );
+        put( 54, altium( aFront ) );
+        body[66] = 0x02; // the expansion is manual
+        put( 242, altium( aBack ) );
+
+        auto content = std::make_unique<char[]>( record.size() );
+        std::memcpy( content.get(), record.data(), record.size() );
+
+        ALTIUM_BINARY_PARSER parser( content, record.size() );
+        AVIA6                via( parser );
+
+        BOOST_REQUIRE_EQUAL( via.is_tent_top, aIsFrontTented );
+        BOOST_REQUIRE( via.soldermask_expansion_manual );
+        return via;
+    };
+
+    const int front = pcbIUScale.mmToIU( 0.127 );
+    const int back = pcbIUScale.mmToIU( 0.254 );
+
+    BOARD                 board;
+    FOOTPRINT             footprint( &board );
+    WX_STRING_REPORTER    reporter;
+    LAYER_MAPPING_HANDLER handler;
+    ALTIUM_PCB            importer( &board, nullptr, handler, &reporter );
+
+    auto check = [&]( const AVIA6& aVia, int aExpected )
+    {
+        PAD* pad = ALTIUM_PCB_IMPORT_FIXTURE::convertVia( importer, footprint, aVia );
+
+        BOOST_CHECK_LE( std::abs( pad->Padstack().FrontOuterLayers().solder_mask_margin.value_or( 0 ) - aExpected ),
+                        3 );
+        BOOST_CHECK_LE( std::abs( pad->Padstack().BackOuterLayers().solder_mask_margin.value_or( 0 ) - aExpected ), 3 );
+    };
+
+    check( makeVia( front, back, false ), front );
+    check( makeVia( front, front, false ), front );
+
+    // A tented front has no opening for its expansion to change, so the back's is the one that counts
+    check( makeVia( front, back, true ), back );
+
+    ALTIUM_PCB_IMPORT_FIXTURE::reportTwoSidedMaskPads( importer );
+
+    BOOST_CHECK_MESSAGE( reporter.GetMessages().Contains( wxS( "on each side: 2." ) ),
+                         reporter.GetMessages().ToStdString() );
 }
 
 BOOST_AUTO_TEST_SUITE_END()
