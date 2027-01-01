@@ -542,6 +542,23 @@ void SCH_SHAPE::Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& 
         EDA_ANGLE endTangent;
 
         endingShape.GetEndingTangents( startTangent, endTangent, pen_size );
+
+        // An elliptical arc has no end points to rebuild it from, so its directions are still those of the shape as
+        // stored, and have to be turned and mirrored with it here
+        if( GetShape() == SHAPE_T::ELLIPSE_ARC )
+        {
+            auto transformed = [&]( const EDA_ANGLE& aAngle )
+            {
+                const VECTOR2I step( KiROUND( aAngle.Cos() * 100000 ), KiROUND( aAngle.Sin() * 100000 ) );
+
+                return EDA_ANGLE( renderSettings->TransformCoordinate( step )
+                                  - renderSettings->TransformCoordinate( VECTOR2I( 0, 0 ) ) );
+            };
+
+            startTangent = transformed( startTangent );
+            endTangent = transformed( endTangent );
+        }
+
         GetStartEnding().Plot( aPlotter, startPt, startTangent, pen_size );
         GetEndEnding().Plot( aPlotter, endPt, endTangent, pen_size );
     }
