@@ -1566,7 +1566,8 @@ struct WRITTEN_DESIGN
             aPrepare( m_design->Schematic() );
 
         m_written = ALTIUM_SCHDOC_WRITER( aOptions )
-                            .WriteHierarchy( m_directory + wxS( "/synthetic.SchDoc" ), root, m_design->Schematic() );
+                            .WriteHierarchy( m_directory + wxS( "/synthetic.SchDoc" ), root, m_design->Schematic(),
+                                             &m_omissions );
     }
 
     ~WRITTEN_DESIGN() { wxFileName::Rmdir( m_directory, wxPATH_RMDIR_RECURSIVE ); }
@@ -1582,6 +1583,7 @@ struct WRITTEN_DESIGN
     wxString                          m_directory;
     std::unique_ptr<SYNTHETIC_DESIGN> m_design;
     std::vector<wxString>             m_written;
+    ALTIUM_SCHDOC_WRITER::OMISSIONS   m_omissions;
 };
 
 
@@ -4057,6 +4059,14 @@ BOOST_AUTO_TEST_CASE( ABusIsTiedToItsWiresByANetLabel )
         member( 10, wxS( "BARE1" ) );
         screen->Append( new SCH_HIERLABEL( at( 0, 14 ), wxS( "LONE[0..3]" ) ) );
 
+        // two names on one bus join by position, which only lengths that differ can spoil
+        bus( 16, wxS( "TWIN[0..3]" ) );
+        busLabel( 16, wxS( "TWIN[0..3]" ) );
+        screen->Append( new SCH_LABEL( at( 5, 16 ), wxS( "OTHER[4..7]" ) ) );
+        bus( 18, wxS( "LONG[0..3]" ) );
+        busLabel( 18, wxS( "LONG[0..3]" ) );
+        screen->Append( new SCH_LABEL( at( 5, 18 ), wxS( "SHORT[0..1]" ) ) );
+
         // a bus from a sheet entry to wires of its members. The sheets first: appending would upset the walk
         std::vector<SCH_SHEET*> sheets;
 
@@ -4095,7 +4105,9 @@ BOOST_AUTO_TEST_CASE( ABusIsTiedToItsWiresByANetLabel )
     }
 
     const std::multiset<wxString> expected = { wxS( "ADR[2..6]" ),   wxS( "BACK[0..7]" ),   wxS( "BARE[0..3]" ),
-                                               wxS( "ENTRY[0..1]" ), wxS( "INNER[8..15]" ), wxS( "NAMED[0..7]" ) };
+                                               wxS( "ENTRY[0..1]" ), wxS( "INNER[8..15]" ), wxS( "LONG[0..3]" ),
+                                               wxS( "NAMED[0..7]" ), wxS( "OTHER[4..7]" ),  wxS( "SHORT[0..1]" ),
+                                               wxS( "TWIN[0..3]" ) };
 
     BOOST_CHECK_EQUAL_COLLECTIONS( labels.begin(), labels.end(), expected.begin(), expected.end() );
 
@@ -4140,6 +4152,17 @@ BOOST_AUTO_TEST_CASE( ABusIsTiedToItsWiresByANetLabel )
         ports.insert( valueOf( record, wxS( "NAME" ) ) );
 
     BOOST_CHECK( ports.count( wxS( "BACK[0..7]" ) ) );
+
+    std::vector<wxString> warned;
+
+    for( const auto& [what, count] : written.m_omissions )
+    {
+        if( const wxString text = wxString::FromUTF8( what ); text.Contains( wxS( "two names" ) ) )
+            warned.push_back( text );
+    }
+
+    BOOST_REQUIRE_EQUAL( warned.size(), 1u );
+    BOOST_CHECK( warned[0].Contains( wxS( "LONG[0..3], SHORT[0..1]" ) ) );
 }
 
 
