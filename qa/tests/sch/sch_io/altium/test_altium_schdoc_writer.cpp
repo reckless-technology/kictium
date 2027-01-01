@@ -1624,6 +1624,33 @@ struct WRITTEN_DESIGN
 };
 
 
+/// Place a symbol of one pin, \a aLibrary, as \a aReference on the schematic's first sheet
+SCH_SYMBOL* placeOnePinSymbol( SCHEMATIC& aSchematic, const LIB_SYMBOL& aLibrary, const wxString& aReference,
+                               const VECTOR2I& aPosition )
+{
+    SCH_SHEET_PATH path;
+    path.push_back( aSchematic.GetTopLevelSheets()[0] );
+
+    SCH_SYMBOL* symbol = new SCH_SYMBOL( aLibrary, LIB_ID( wxS( "synthetic" ), aLibrary.GetName() ), &path, 1 );
+    symbol->SetPosition( aPosition );
+    symbol->SetRef( &path, aReference );
+    path.LastScreen()->Append( symbol );
+    return symbol;
+}
+
+
+/// The values of \a aKey in the component records, by the component's library reference
+std::map<wxString, wxString> componentValues( const std::vector<SCHDOC_RECORD>& aRecords, const wxString& aKey )
+{
+    std::map<wxString, wxString> values;
+
+    for( const SCHDOC_RECORD& record : recordsOfKind( aRecords, 1 ) )
+        values[valueOf( record, wxS( "LIBREFERENCE" ) )] = valueOf( record, aKey );
+
+    return values;
+}
+
+
 /// The sheet's drawing sheet of an Altium border: two rectangles 200 mil apart, the names of two columns and two rows
 /// between them, and a title block of a title and a border line, in a page of 297 by 210 mm
 wxString altiumFramedDrawingSheet()
@@ -6208,6 +6235,63 @@ BOOST_AUTO_TEST_CASE( TheDesignComesBackFromAnExportWhichRenamed )
             BOOST_CHECK( state() == before );
         }
     }
+}
+
+
+// A power flag is there for the rule check alone. As a graphical part Altium compares no component, pin or net of it
+// with the board, and keeps it drawn; read back it is the power flag it was
+BOOST_AUTO_TEST_CASE( PowerFlagsAreGraphicalPartsAndComeBackAsPowerFlags )
+{
+    constexpr int GRID = SYNTHETIC_DESIGN::GRID;
+
+    std::unique_ptr<LIB_SYMBOL> flag = std::make_unique<LIB_SYMBOL>( wxS( "PWR_FLAG" ) );
+    flag->SetGlobalPower();
+    flag->GetReferenceField().SetText( wxS( "#FLG" ) );
+
+    SCH_PIN* pin = new SCH_PIN( flag.get() );
+    pin->SetNumber( wxS( "1" ) );
+    pin->SetPosition( VECTOR2I( 0, 0 ) );
+    pin->SetType( ELECTRICAL_PINTYPE::PT_POWER_OUT );
+    pin->SetLength( 0 );
+    flag->AddDrawItem( pin, false );
+
+    WRITTEN_DESIGN written( {}, wxEmptyString,
+                            [&]( SCHEMATIC& aSchematic )
+                            {
+                                placeOnePinSymbol( aSchematic, *flag, wxS( "#FLG01" ),
+                                                   VECTOR2I( 60 * GRID, 180 * GRID ) );
+                                aSchematic.RefreshHierarchy();
+                            } );
+
+    const std::vector<SCHDOC_RECORD> records = written.Records( wxS( "synthetic.SchDoc" ) );
+
+    for( const wxString& key :
+         { wxS( "COMPONENTKIND" ), wxS( "COMPONENTKINDVERSION2" ), wxS( "COMPONENTKINDVERSION3" ) } )
+    {
+        BOOST_CHECK_EQUAL( componentValues( records, key )[wxS( "PWR_FLAG" )], wxS( "2" ) );
+    }
+
+    SETTINGS_MANAGER           settings;
+    std::unique_ptr<SCHEMATIC> read = load( written.m_directory + wxS( "/synthetic.SchDoc" ), settings, false );
+    int                        flags = 0;
+
+    for( const SCH_SHEET_PATH& path : read->Hierarchy() )
+    {
+        for( SCH_ITEM* item : path.LastScreen()->Items().OfType( SCH_SYMBOL_T ) )
+        {
+            SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( item );
+
+            if( symbol->GetRef( &path, false ) != wxS( "#FLG01" ) )
+                continue;
+
+            flags++;
+            BOOST_CHECK( symbol->IsPower() );
+            BOOST_REQUIRE_EQUAL( symbol->GetLibPins().size(), 1u );
+            BOOST_CHECK( symbol->GetLibPins()[0]->GetType() == ELECTRICAL_PINTYPE::PT_POWER_OUT );
+        }
+    }
+
+    BOOST_CHECK_EQUAL( flags, 1 );
 }
 
 
