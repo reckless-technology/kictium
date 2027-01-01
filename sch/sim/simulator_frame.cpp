@@ -478,12 +478,12 @@ void SIMULATOR_FRAME::destroyTabPlot( SIM_TAB* aSimTab )
     {
         long spectral = ( noiseNumber % 2 == 0 ) ? noiseNumber - 1 : noiseNumber;
 
-        m_simulator->Command( wxString::Format( wxT( "destroy noise%ld" ), spectral ).ToStdString() );
-        m_simulator->Command( wxString::Format( wxT( "destroy noise%ld" ), spectral + 1 ).ToStdString() );
+        m_simulator->Command( wxString::Format( wxT( "destroy noise%ld" ), spectral ).utf8_string() );
+        m_simulator->Command( wxString::Format( wxT( "destroy noise%ld" ), spectral + 1 ).utf8_string() );
     }
     else
     {
-        m_simulator->Command( "destroy " + oldPlotName.ToStdString() );
+        m_simulator->Command( "destroy " + oldPlotName.utf8_string() );
     }
 
     aSimTab->SetSpicePlotName( wxEmptyString );
@@ -516,14 +516,14 @@ void SIMULATOR_FRAME::StartSimulation()
             // shared TRAN plot it derives from untouched.
             destroyTabPlot( simTab );
 
-            m_simulator->Command( "setplot " + tranSpicePlot.ToStdString() );
+            m_simulator->Command( "setplot " + tranSpicePlot.utf8_string() );
 
             wxArrayString commands = wxSplit( simTab->GetSimCommand(), '\n' );
 
             for( const wxString& command : commands )
             {
                 wxBusyCursor wait;
-                m_simulator->Command( command.ToStdString() );
+                m_simulator->Command( command.utf8_string() );
             }
 
             simTab->SetSpicePlotName( m_simulator->CurrentPlotName() );

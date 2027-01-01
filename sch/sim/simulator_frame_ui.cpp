@@ -1721,7 +1721,7 @@ void SIMULATOR_FRAME_UI::rebuildDeviceVoltages()
         if( expr.IsEmpty() )
             continue;
 
-        wxString refName = item.model->SpiceGenerator().ItemName( item );
+        wxString refName = wxString::FromUTF8( item.model->SpiceGenerator().ItemName( item ) );
         wxString name = wxString::Format( wxS( "V(%s)" ), refName );
 
         // A net named "R1" owns V(R1).  m_netnames may be stale, so ask the model.
@@ -1821,7 +1821,7 @@ void SIMULATOR_FRAME_UI::rebuildSignalsList()
         if( options & NETLIST_EXPORTER_SPICE::OPTION_SAVE_ALL_VOLTAGES )
         {
             for( const auto& [name, id] : m_deviceVoltageIds )
-                addSignal( name );
+                addSignal( wxString::FromUTF8( name ) );
         }
     }
 
@@ -1832,7 +1832,7 @@ void SIMULATOR_FRAME_UI::rebuildSignalsList()
         {
             // Add all possible currents for the device.
             for( const std::string& name : item.model->SpiceGenerator().CurrentNames( item ) )
-                addSignal( name );
+                addSignal( wxString::FromUTF8( name ) );
         }
     }
 
@@ -1843,7 +1843,7 @@ void SIMULATOR_FRAME_UI::rebuildSignalsList()
         {
             if( item.model->GetPinCount() >= 2 )
             {
-                wxString name = item.model->SpiceGenerator().ItemName( item );
+                wxString name = wxString::FromUTF8( item.model->SpiceGenerator().ItemName( item ) );
                 addSignal( wxString::Format( wxS( "P(%s)" ), name ) );
             }
         }
@@ -1861,7 +1861,7 @@ void SIMULATOR_FRAME_UI::rebuildSignalsList()
 
         for( const SPICE_ITEM& item : circuitModel()->GetItems() )
         {
-            wxString name = item.model->SpiceGenerator().ItemName( item );
+            wxString name = wxString::FromUTF8( item.model->SpiceGenerator().ItemName( item ) );
 
             // We are only looking for voltage sources in .SP mode
             if( !name.StartsWith( "V" ) )
@@ -3203,7 +3203,7 @@ void SIMULATOR_FRAME_UI::UpdateMeasurement( int aRow )
                     wxString vector = wxString::Format( wxS( "meas_signal_%u" ), aRow );
 
                     simulator()->Command(
-                            ( wxS( "let " ) + vector + wxS( " = " ) + quoteNetNames( spiceSig ) ).ToStdString() );
+                            ( wxS( "let " ) + vector + wxS( " = " ) + quoteNetNames( spiceSig ) ).utf8_string() );
                     spiceSig = vector;
                 }
 
@@ -3219,16 +3219,16 @@ void SIMULATOR_FRAME_UI::UpdateMeasurement( int aRow )
         {
             if( resultName.IsSameAs( vector, false ) )
             {
-                simulator()->Command( "unlet " + resultName.ToStdString() );
+                simulator()->Command( "unlet " + resultName.utf8_string() );
                 break;
             }
         }
 
         wxString cmd = wxString::Format( wxS( "meas %s %s %s" ), simType, resultName, measExpr );
-        simulator()->Command( "echo " + cmd.ToStdString() );
-        simulator()->Command( cmd.ToStdString() );
+        simulator()->Command( "echo " + cmd.utf8_string() );
+        simulator()->Command( cmd.utf8_string() );
 
-        std::vector<double> resultVec = simulator()->GetGainVector( resultName.ToStdString() );
+        std::vector<double> resultVec = simulator()->GetGainVector( resultName.utf8_string() );
 
         if( resultVec.size() > 0 )
         {
@@ -3534,7 +3534,7 @@ void SIMULATOR_FRAME_UI::DoFourier( const wxString& aSignal, const wxString& aFu
     wxString signal = spiceSignal( SimSignalBaseName( aSignal ) );
     wxString cmd = wxString::Format( wxS( "fourier %s %s" ), SPICE_VALUE( aFundamental ).ToSpiceString(), signal );
 
-    simulator()->Command( cmd.ToStdString() );
+    simulator()->Command( cmd.utf8_string() );
 }
 
 
@@ -3746,7 +3746,7 @@ void SIMULATOR_FRAME_UI::updateTrace( const wxString& aVectorName, int aTraceTyp
     if( !SIM_TAB::IsPlottable( simType ) )
     {
         // There is no plot to be shown
-        simulator()->Command( wxString::Format( wxT( "print %s" ), aVectorName ).ToStdString() );
+        simulator()->Command( wxString::Format( wxT( "print %s" ), aVectorName ).utf8_string() );
 
         return;
     }
@@ -3766,7 +3766,7 @@ void SIMULATOR_FRAME_UI::updateTrace( const wxString& aVectorName, int aTraceTyp
         if( xAxisName.IsEmpty() )
             return;
 
-        *aDataX = simulator()->GetGainVector( (const char*) xAxisName.c_str() );
+        *aDataX = simulator()->GetGainVector( xAxisName.utf8_string() );
     }
 
     unsigned int size = aDataX->size();
@@ -3781,9 +3781,9 @@ void SIMULATOR_FRAME_UI::updateTrace( const wxString& aVectorName, int aTraceTyp
         {
         case ST_AC:
             if( aTraceType & SPT_AC_GAIN )
-                data_y = simulator()->GetGainVector( (const char*) simVectorName.c_str(), size );
+                data_y = simulator()->GetGainVector( simVectorName.utf8_string(), size );
             else if( aTraceType & SPT_AC_PHASE )
-                data_y = simulator()->GetPhaseVector( (const char*) simVectorName.c_str(), size );
+                data_y = simulator()->GetPhaseVector( simVectorName.utf8_string(), size );
             else
                 wxFAIL_MSG( wxT( "Plot type missing AC_PHASE or AC_MAG bit" ) );
 
@@ -3793,16 +3793,16 @@ void SIMULATOR_FRAME_UI::updateTrace( const wxString& aVectorName, int aTraceTyp
             {
                 // reflection coefficient locus, Re on X and Im on Y, frequency kept aside
                 frequencies = *aDataX;
-                data_y = simulator()->GetImaginaryVector( (const char*) simVectorName.c_str(), size );
-                *aDataX = simulator()->GetRealVector( (const char*) simVectorName.c_str(), size );
+                data_y = simulator()->GetImaginaryVector( simVectorName.utf8_string(), size );
+                *aDataX = simulator()->GetRealVector( simVectorName.utf8_string(), size );
             }
             else if( aTraceType & SPT_SP_AMP )
             {
-                data_y = simulator()->GetGainVector( (const char*) simVectorName.c_str(), size );
+                data_y = simulator()->GetGainVector( simVectorName.utf8_string(), size );
             }
             else if( aTraceType & SPT_AC_PHASE )
             {
-                data_y = simulator()->GetPhaseVector( (const char*) simVectorName.c_str(), size );
+                data_y = simulator()->GetPhaseVector( simVectorName.utf8_string(), size );
             }
             else
             {
@@ -3811,11 +3811,11 @@ void SIMULATOR_FRAME_UI::updateTrace( const wxString& aVectorName, int aTraceTyp
 
             break;
 
-        case ST_DC: data_y = simulator()->GetGainVector( (const char*) simVectorName.c_str(), -1 ); break;
+        case ST_DC: data_y = simulator()->GetGainVector( simVectorName.utf8_string(), -1 ); break;
 
         case ST_NOISE:
         case ST_TRAN:
-        case ST_FFT: data_y = simulator()->GetGainVector( (const char*) simVectorName.c_str(), size ); break;
+        case ST_FFT: data_y = simulator()->GetGainVector( simVectorName.utf8_string(), size ); break;
 
         default: wxFAIL_MSG( wxT( "Unhandled plot type" ) );
         }
@@ -3982,8 +3982,8 @@ void SIMULATOR_FRAME_UI::ensureDeviceVoltage( int aId )
     if( !m_appliedDeviceVoltages[simulator()->CurrentPlotName()].insert( aId ).second )
         return;
 
-    simulator()->Command( fmt::format( "let {} = {}", deviceVectorName( aId ).ToStdString(),
-                                       quoteNetNames( expr->second ).ToStdString() ) );
+    simulator()->Command( fmt::format( "let {} = {}", deviceVectorName( aId ).utf8_string(),
+                                       quoteNetNames( expr->second ).utf8_string() ) );
 }
 
 
@@ -4059,11 +4059,11 @@ void SIMULATOR_FRAME_UI::applyUserDefinedSignals()
         wxString expanded = expandDeviceVoltages( signal );
         wxString vector = vectorNameFromSignalId( id );
 
-        simulator()->Command( "echo " + fmt::format( cmd, id, expanded.ToStdString() ) );
-        simulator()->Command( fmt::format( cmd, id, quoteNetNames( expanded ).ToStdString() ) );
+        simulator()->Command( "echo " + fmt::format( cmd, id, expanded.utf8_string() ) );
+        simulator()->Command( fmt::format( cmd, id, quoteNetNames( expanded ).utf8_string() ) );
 
         // ngspice can reject an expression without a word, which would leave an empty trace
-        if( plottedVectors.count( vector ) && simulator()->GetGainVector( vector.ToStdString(), 1 ).empty() )
+        if( plottedVectors.count( vector ) && simulator()->GetGainVector( vector.utf8_string(), 1 ).empty() )
         {
             appendConsoleText( wxString::Format( _( "Cannot evaluate user-defined signal '%s'.\n" ), signal ),
                                RPT_SEVERITY_ERROR );
@@ -4227,8 +4227,8 @@ bool SIMULATOR_FRAME_UI::loadJsonWorkbook( const wxString& aPath )
                 {
                     for( const nlohmann::json& m_js : tab_js["measurements"] )
                     {
-                        plotTab->Measurements().emplace_back( wxString( m_js.value( "expr", "" ) ),
-                                                              wxString( m_js.value( "format", "" ) ) );
+                        plotTab->Measurements().emplace_back( wxString::FromUTF8( m_js.value( "expr", "" ) ),
+                                                              wxString::FromUTF8( m_js.value( "format", "" ) ) );
                     }
                 }
 
@@ -4247,8 +4247,8 @@ bool SIMULATOR_FRAME_UI::loadJsonWorkbook( const wxString& aPath )
                     {
                         for( const nlohmann::json& stash_js : tab_js["smithStashedTraces"] )
                         {
-                            wxString vector( stash_js.value( "vector", "" ) );
-                            wxString name( stash_js.value( "name", "" ) );
+                            wxString vector = wxString::FromUTF8( stash_js.value( "vector", "" ) );
+                            wxString name = wxString::FromUTF8( stash_js.value( "name", "" ) );
 
                             if( vector.IsEmpty() )
                                 continue;
@@ -4262,7 +4262,7 @@ bool SIMULATOR_FRAME_UI::loadJsonWorkbook( const wxString& aPath )
                     {
                         for( const nlohmann::json& stash_js : tab_js["smithStashedCursors"] )
                         {
-                            wxString vector( stash_js.value( "vector", "" ) );
+                            wxString vector = wxString::FromUTF8( stash_js.value( "vector", "" ) );
                             int      id = stash_js.value( "id", 0 );
 
                             if( vector.IsEmpty() || ( id < 1 && id != -1 ) )
@@ -4371,7 +4371,7 @@ bool SIMULATOR_FRAME_UI::loadJsonWorkbook( const wxString& aPath )
             m_simulatorFrame->LoadSimulator( simTab->GetSimCommand(), simTab->GetSimOptions() );
 
             if( SIM_TAB* firstTab = dynamic_cast<SIM_TAB*>( m_plotNotebook->GetPage( 0 ) ) )
-                firstTab->SetLastSchTextSimCommand( wxString( js.value( "last_sch_text_sim_command", "" ) ) );
+                firstTab->SetLastSchTextSimCommand( wxString::FromUTF8( js.value( "last_sch_text_sim_command", "" ) ) );
         }
 
         // 2 is kind of virtual, for the initial loading of the new setting
@@ -4401,8 +4401,8 @@ bool SIMULATOR_FRAME_UI::loadJsonWorkbook( const wxString& aPath )
                 }
             }
 
-            wxString xFormat( aCursor_js.value( "x_format", "" ) );
-            wxString yFormat( aCursor_js.value( "y_format", "" ) );
+            wxString xFormat = wxString::FromUTF8( aCursor_js.value( "x_format", "" ) );
+            wxString yFormat = wxString::FromUTF8( aCursor_js.value( "y_format", "" ) );
             int      formatSlot;
 
             if( aCursorId == -1 )
@@ -4427,7 +4427,7 @@ bool SIMULATOR_FRAME_UI::loadJsonWorkbook( const wxString& aPath )
             for( const nlohmann::json& trace_js : traces_js )
             {
                 int      traceType = trace_js.value( "trace_type", (int) SPT_UNKNOWN );
-                wxString signalName( trace_js.value( "signal", "" ) );
+                wxString signalName = wxString::FromUTF8( trace_js.value( "signal", "" ) );
 
                 if( signalName.IsEmpty() || traceType == SPT_UNKNOWN )
                     continue;
@@ -4748,7 +4748,10 @@ bool SIMULATOR_FRAME_UI::SaveWorkbook( const wxString& aPath )
     std::stringstream buffer;
     buffer << std::setw( 2 ) << js << std::endl;
 
-    bool res = file.Write( buffer.str() );
+    // The bytes are UTF-8 already: written as a wxString they would be encoded again on a computer whose character set
+    // is not UTF-8
+    const std::string workbook = buffer.str();
+    bool              res = file.Write( workbook.data(), workbook.size() ) == workbook.size();
     file.Close();
 
     // Store the filename of the last saved workbook.
@@ -5160,7 +5163,7 @@ void SIMULATOR_FRAME_UI::OnPlotSettingsChanged()
 void SIMULATOR_FRAME_UI::onPlotChanged( wxAuiNotebookEvent& event )
 {
     if( SIM_TAB* simTab = GetCurrentSimTab() )
-        simulator()->Command( "setplot " + simTab->GetSpicePlotName().ToStdString() );
+        simulator()->Command( "setplot " + simTab->GetSpicePlotName().utf8_string() );
 
     OnPlotSettingsChanged();
 
@@ -5702,7 +5705,7 @@ void SIMULATOR_FRAME_UI::OnSimRefresh( bool aFinal )
         const wxString spicePlotName = simTab->GetSpicePlotName();
 
         if( !spicePlotName.IsEmpty() )
-            simulator()->Command( "setplot " + spicePlotName.ToStdString() );
+            simulator()->Command( "setplot " + spicePlotName.utf8_string() );
     }
 
     if( aFinal )
@@ -6082,7 +6085,7 @@ SIMULATOR_FRAME_UI::calculateMultiRunSteps( const std::vector<TUNER_SLIDER*>& aT
 
 std::string SIMULATOR_FRAME_UI::multiRunTraceKey( const wxString& aVectorName, int aTraceType ) const
 {
-    return fmt::format( "{}|{}", aVectorName.ToStdString(), aTraceType );
+    return fmt::format( "{}|{}", aVectorName.utf8_string(), aTraceType );
 }
 
 

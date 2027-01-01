@@ -753,7 +753,7 @@ int SIMULATOR_CONTROL::ShowNetlist( const TOOL_EVENT& aEvent [[maybe_unused]] )
     m_circuitModel->GetNetlist( m_simulatorFrame->GetCurrentSimCommand(), m_simulatorFrame->GetCurrentOptions(),
                                 &formatter, *dlg.GetReporter() );
 
-    dlg.SetNetlist( wxString( formatter.GetString() ) );
+    dlg.SetNetlist( wxString::FromUTF8( formatter.GetString() ) );
     dlg.ShowModal();
 
     return 0;

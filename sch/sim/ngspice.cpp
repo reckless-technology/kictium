@@ -30,6 +30,7 @@
 
 #include "spice_circuit_model.h"
 #include "ngspice.h"
+#include "spice_name_codec.h"
 #include "spice_settings.h"
 
 #include <wx/stdpaths.h>
@@ -104,7 +105,7 @@ void NGSPICE::Init( const SPICE_SETTINGS* aSettings [[maybe_unused]] )
 
 wxString NGSPICE::CurrentPlotName() const
 {
-    return wxString( m_ngSpice_CurPlot() );
+    return wxString::FromUTF8( m_ngSpice_CurPlot() );
 }
 
 
@@ -127,7 +128,7 @@ std::vector<std::string> NGSPICE::AllVectors() const
         for( int i = 0; i < noOfVectors; i++, allVectors++ )
         {
             std::string vec = *allVectors;
-            retVal.push_back( std::move( vec ) );
+            retVal.push_back( SPICE_NAME_CODEC::Decode( vec ) );
         }
     }
 
@@ -145,7 +146,7 @@ std::vector<COMPLEX> NGSPICE::GetComplexVector( const std::string& aName, int aM
     if( aMaxLen == 0 )
         return data;
 
-    if( vector_info* vi = m_ngGet_Vec_Info( (char*) aName.c_str() ) )
+    if( vector_info* vi = m_ngGet_Vec_Info( (char*) SPICE_NAME_CODEC::Encode( aName ).c_str() ) )
     {
         int length = aMaxLen < 0 ? vi->v_length : std::min( aMaxLen, vi->v_length );
         data.reserve( length );
@@ -175,7 +176,7 @@ std::vector<double> NGSPICE::GetRealVector( const std::string& aName, int aMaxLe
     if( aMaxLen == 0 )
         return data;
 
-    if( vector_info* vi = m_ngGet_Vec_Info( (char*) aName.c_str() ) )
+    if( vector_info* vi = m_ngGet_Vec_Info( (char*) SPICE_NAME_CODEC::Encode( aName ).c_str() ) )
     {
         int length = aMaxLen < 0 ? vi->v_length : std::min( aMaxLen, vi->v_length );
         data.reserve( length );
@@ -205,7 +206,7 @@ std::vector<double> NGSPICE::GetImaginaryVector( const std::string& aName, int a
     if( aMaxLen == 0 )
         return data;
 
-    if( vector_info* vi = m_ngGet_Vec_Info( (char*) aName.c_str() ) )
+    if( vector_info* vi = m_ngGet_Vec_Info( (char*) SPICE_NAME_CODEC::Encode( aName ).c_str() ) )
     {
         int length = aMaxLen < 0 ? vi->v_length : std::min( aMaxLen, vi->v_length );
         data.reserve( length );
@@ -230,7 +231,7 @@ std::vector<double> NGSPICE::GetGainVector( const std::string& aName, int aMaxLe
     if( aMaxLen == 0 )
         return data;
 
-    if( vector_info* vi = m_ngGet_Vec_Info( (char*) aName.c_str() ) )
+    if( vector_info* vi = m_ngGet_Vec_Info( (char*) SPICE_NAME_CODEC::Encode( aName ).c_str() ) )
     {
         int length = aMaxLen < 0 ? vi->v_length : std::min( aMaxLen, vi->v_length );
         data.reserve( length );
@@ -260,7 +261,7 @@ std::vector<double> NGSPICE::GetPhaseVector( const std::string& aName, int aMaxL
     if( aMaxLen == 0 )
         return data;
 
-    if( vector_info* vi = m_ngGet_Vec_Info( (char*) aName.c_str() ) )
+    if( vector_info* vi = m_ngGet_Vec_Info( (char*) SPICE_NAME_CODEC::Encode( aName ).c_str() ) )
     {
         int length = aMaxLen < 0 ? vi->v_length : std::min( aMaxLen, vi->v_length );
         data.reserve( length );
@@ -335,7 +336,8 @@ bool NGSPICE::LoadNetlist( const std::string& aNetlist )
     {
         netlist += line;
         netlist += '\n';
-        ownedLines.push_back( std::move( line ) );
+        // The text kept for display is the user's; ngspice gets names in ASCII
+        ownedLines.push_back( SPICE_NAME_CODEC::EncodeCircuitLine( line ) );
     }
 
     std::vector<char*> lines;
@@ -455,7 +457,7 @@ bool NGSPICE::Command( const std::string& aCmd )
 {
     LOCALE_IO c_locale; // ngspice works correctly only with C locale
     validate();
-    return !m_ngSpice_Command( (char*) aCmd.c_str() );
+    return !m_ngSpice_Command( (char*) SPICE_NAME_CODEC::EncodeCommand( aCmd ).c_str() );
 }
 
 
@@ -699,7 +701,7 @@ bool NGSPICE::loadSpinit( const std::string& aFileName )
         return false;
 
     for( wxString& cmd = file.GetFirstLine(); !file.Eof(); cmd = file.GetNextLine() )
-        Command( cmd.ToStdString() );
+        Command( cmd.utf8_string() );
 
     return true;
 }
@@ -813,7 +815,7 @@ int NGSPICE::cbSendChar( char* aWhat, int aId [[maybe_unused]], void* aUser )
         }
 
         // ngspice writes UTF-8, but paths may arrive in the local encoding.
-        wxString text = wxString::FromUTF8( aWhat );
+        wxString text = wxString::FromUTF8( SPICE_NAME_CODEC::Decode( aWhat ) );
 
         if( text.IsEmpty() && *aWhat )
             text = wxString( aWhat );
