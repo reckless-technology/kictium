@@ -20,6 +20,8 @@
 #ifndef SPICE_NAME_CODEC_H
 #define SPICE_NAME_CODEC_H
 
+#include <map>
+#include <set>
 #include <string>
 
 #include <wx/string.h>
@@ -34,6 +36,9 @@
  * second slash of "//" (#1305).  They go the same way, but only in net names, by EncodeNetName().  Text of a name which
  * reads as such a sequence, or would once what follows it is written as one, has its first underscore written as one,
  * so that no two names become one.
+ *
+ * ngspice also ignores case, where KiCad does not (#1325).  Of net names which differ in nothing else, all but one have
+ * their capitals written as such sequences, by NetNames().
  */
 namespace SPICE_NAME_CODEC
 {
@@ -41,11 +46,30 @@ std::string Encode( const std::string& aText );
 
 std::string Decode( const std::string& aText );
 
-/// A net name as a circuit line holds it; characters beyond ASCII are left for EncodeCircuitLine()
-std::string EncodeNetName( const std::string& aName );
+/**
+ * A net name as a circuit line holds it; characters beyond ASCII are left for EncodeCircuitLine().  With
+ * @p aEncodeCapitals the capitals A to Z are written as sequences too.
+ */
+std::string EncodeNetName( const std::string& aName, bool aEncodeCapitals = false );
 
-/// A net's name, or the name of a vector which holds one, as ngspice knows it
-std::string EncodeVectorName( const std::string& aName );
+/**
+ * The name which a circuit line holds for each of a circuit's nets.  Where names are one to ngspice, the last of them
+ * in byte order, which is the one with lower case where the others have capitals first, is written as EncodeNetName()
+ * writes it, and the others with their capitals encoded.  The names of ground are one net however they are written.
+ */
+std::map<std::string, std::string> NetNames( const std::set<std::string>& aNames );
+
+/// The key under which ngspice holds a name: its ASCII capitals lowered
+std::string FoldCase( const std::string& aName );
+
+/**
+ * A net's name, or the name of a vector which holds one, as ngspice knows it.  @p aNetNames holds the names which the
+ * circuit has under another than EncodeNetName() gives: those which CapitalNames() finds in it.
+ */
+std::string EncodeVectorName( const std::string& aName, const std::map<std::string, std::string>& aNetNames = {} );
+
+/// Add to @p aNetNames each name which a line of a circuit has with its capitals encoded
+void CapitalNames( const std::string& aLine, std::map<std::string, std::string>& aNetNames );
 
 /// One line of a circuit: file names, which ngspice opens as they are written, are left alone
 std::string EncodeCircuitLine( const std::string& aLine );

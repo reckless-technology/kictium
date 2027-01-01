@@ -239,7 +239,6 @@ bool NETLIST_EXPORTER_SPICE::ReadSchematicAndLibraries( unsigned aNetlistOptions
                 readModel( sheet, *symbol, spiceItem, variant, aReporter );
                 readPinNumbers( *symbol, spiceItem, pins );
                 readPinNetNames( *symbol, spiceItem, pins, ncCounter );
-                readNodePattern( spiceItem );
                 // TODO: transmission line handling?
 
                 m_items.push_back( std::move( spiceItem ) );
@@ -251,7 +250,55 @@ bool NETLIST_EXPORTER_SPICE::ReadSchematicAndLibraries( unsigned aNetlistOptions
         }
     }
 
+    nameNodes( aReporter );
+
     return !aReporter.HasMessageOfSeverity( RPT_SEVERITY_UNDEFINED | RPT_SEVERITY_ERROR );
+}
+
+
+void NETLIST_EXPORTER_SPICE::nameNodes( REPORTER& aReporter )
+{
+    std::set<std::string> names;
+
+    for( const wxString& net : m_nets )
+        names.insert( net.utf8_string() );
+
+    // Only now are all the nets known, and with them those whose names are one to ngspice
+    const std::map<std::string, std::string> spiceNames = SPICE_NAME_CODEC::NetNames( names );
+
+    for( auto item = m_items.begin(); item != m_items.end(); )
+    {
+        for( std::string& pinNetName : item->pinNetNames )
+        {
+            if( auto it = spiceNames.find( pinNetName ); it != spiceNames.end() )
+                pinNetName = it->second;
+        }
+
+        try
+        {
+            readNodePattern( *item );
+            ++item;
+        }
+        catch( IO_ERROR& e )
+        {
+            aReporter.Report( e.What(), RPT_SEVERITY_ERROR );
+            item = m_items.erase( item );
+        }
+    }
+
+    const std::vector<wxString> nets( m_nets.begin(), m_nets.end() );
+    std::set<wxString>          ambiguous;
+
+    for( const wxString& directive : m_directives )
+        SIM_SIGNAL::EncodeNetReferences( directive, nets, &ambiguous );
+
+    for( const wxString& spelling : ambiguous )
+    {
+        wxString message = _( "A directive names the net '%s'.  Several nets have that name apart from case, and none "
+                              "as written." );
+        message.Replace( wxS( "%s" ), spelling );
+        aReporter.Report( message, RPT_SEVERITY_WARNING );
+    }
 }
 
 
@@ -710,7 +757,7 @@ void NETLIST_EXPORTER_SPICE::readPinNetNames( SCH_SYMBOL& aSymbol [[maybe_unused
     {
         wxString netName = GenerateItemPinNetName( pinInfo.netName, aNcCounter );
 
-        aItem.pinNetNames.push_back( SPICE_NAME_CODEC::EncodeNetName( netName.utf8_string() ) );
+        aItem.pinNetNames.push_back( netName.utf8_string() );
         m_nets.insert( netName );
     }
 }

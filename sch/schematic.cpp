@@ -2431,12 +2431,16 @@ wxString SCHEMATIC::GetOperatingPoint( const wxString& aNetName, int aPrecision,
 {
     wxString spiceNetName( aNetName );
     NETLIST_EXPORTER_SPICE::ConvertToSpiceMarkup( &spiceNetName );
+    // The results of nets whose names differ only in case are kept as spelled; ngspice lower-cases the rest
+    auto it = m_operatingPoints.find( spiceNetName );
+
     spiceNetName.MakeLower();
 
     if( spiceNetName == wxS( "gnd" ) || spiceNetName == wxS( "0" ) )
         return wxEmptyString;
 
-    auto it = m_operatingPoints.find( spiceNetName );
+    if( it == m_operatingPoints.end() )
+        it = m_operatingPoints.find( spiceNetName );
 
     if( it != m_operatingPoints.end() )
         return SPICE_VALUE( it->second ).ToString( { aPrecision, aRange } );

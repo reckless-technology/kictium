@@ -77,6 +77,12 @@ bool isPunctuation( uint32_t aCode )
 }
 
 
+bool isCapital( uint32_t aCode )
+{
+    return aCode >= 'A' && aCode <= 'Z';
+}
+
+
 /// Whether a sequence which Decode() reads starts at @p aPos, and if so its character and one past its end
 bool readSequence( const std::string& aText, size_t aPos, uint32_t& aCode, size_t& aEnd )
 {
@@ -101,7 +107,8 @@ bool readSequence( const std::string& aText, size_t aPos, uint32_t& aCode, size_
     }
 
     // Only what the encoders write: a name holding "__u41_" of its own keeps it
-    const bool isWritten = ( code >= 128 && code <= 0x10FFFF ) || isPunctuation( code ) || code == '/' || code == '_';
+    const bool isWritten = ( code >= 128 && code <= 0x10FFFF ) || isPunctuation( code ) || isCapital( code )
+                           || code == '/' || code == '_';
 
     if( !isWritten || end >= aText.size() || aText[end] != '_' )
         return false;
@@ -117,7 +124,7 @@ bool readSequence( const std::string& aText, size_t aPos, uint32_t& aCode, size_
  * digits which end there as a sequence would, or would once what follows them is written.  ")" and "," end a net's name
  * within the name of a vector.
  */
-bool needsEscape( const std::string& aName, size_t aPos )
+bool needsEscape( const std::string& aName, size_t aPos, bool aEncodeCapitals )
 {
     if( aName.size() - aPos < PREFIX.size() || aName[aPos + 1] != '_'
         || tolower( (unsigned char) aName[aPos + 2] ) != 'u' )
@@ -125,16 +132,23 @@ bool needsEscape( const std::string& aName, size_t aPos )
 
     size_t end = aPos + PREFIX.size();
 
-    while( end < aName.size() && isxdigit( (unsigned char) aName[end] ) )
+    while( end < aName.size() && isxdigit( (unsigned char) aName[end] )
+           && !( aEncodeCapitals && isCapital( aName[end] ) ) )
+    {
         ++end;
+    }
+
+    if( end == aName.size() )
+        return end > aPos + PREFIX.size();
+
+    const unsigned char next = aName[end];
+
+    // A capital which is to be encoded starts with "_" itself
+    if( aEncodeCapitals && isCapital( next ) )
+        return true;
 
     if( end == aPos + PREFIX.size() )
         return false;
-
-    if( end == aName.size() )
-        return true;
-
-    const unsigned char next = aName[end];
 
     return next == '_' || next == ')' || next == ',' || next >= 128 || isPunctuation( next );
 }
@@ -357,7 +371,7 @@ std::string SPICE_NAME_CODEC::Decode( const std::string& aText )
 }
 
 
-std::string SPICE_NAME_CODEC::EncodeNetName( const std::string& aName )
+std::string SPICE_NAME_CODEC::EncodeNetName( const std::string& aName, bool aEncodeCapitals )
 {
     std::string result;
 
@@ -368,7 +382,8 @@ std::string SPICE_NAME_CODEC::EncodeNetName( const std::string& aName )
         // "//" starts a comment
         const bool isSecondSlash = ch == '/' && ii > 0 && aName[ii - 1] == '/';
 
-        if( isPunctuation( ch ) || isSecondSlash || ( ch == '_' && needsEscape( aName, ii ) ) )
+        if( isPunctuation( ch ) || isSecondSlash || ( aEncodeCapitals && isCapital( ch ) )
+            || ( ch == '_' && needsEscape( aName, ii, aEncodeCapitals ) ) )
             result += wxString::Format( wxS( "__u%x_" ), ch ).utf8_string();
         else
             result += aName[ii];
@@ -378,9 +393,81 @@ std::string SPICE_NAME_CODEC::EncodeNetName( const std::string& aName )
 }
 
 
-std::string SPICE_NAME_CODEC::EncodeVectorName( const std::string& aName )
+std::string SPICE_NAME_CODEC::FoldCase( const std::string& aName )
 {
-    return Encode( EncodeNetName( aName ) );
+    std::string result = aName;
+
+    for( char& ch : result )
+    {
+        if( isCapital( (unsigned char) ch ) )
+            ch += 'a' - 'A';
+    }
+
+    return result;
+}
+
+
+std::map<std::string, std::string> SPICE_NAME_CODEC::NetNames( const std::set<std::string>& aNames )
+{
+    // The names which are one to ngspice, each group in byte order
+    std::map<std::string, std::vector<std::string>> groups;
+
+    for( const std::string& name : aNames )
+        groups[FoldCase( EncodeNetName( name ) )].push_back( name );
+
+    std::map<std::string, std::string> result;
+
+    for( const auto& [key, names] : groups )
+    {
+        const bool isGround = key == "gnd" || key == "0";
+
+        for( const std::string& name : names )
+            result[name] = EncodeNetName( name, !isGround && name != names.back() );
+    }
+
+    return result;
+}
+
+
+std::string SPICE_NAME_CODEC::EncodeVectorName( const std::string&                        aName,
+                                                const std::map<std::string, std::string>& aNetNames )
+{
+    std::string result;
+
+    // A net's name holds none of these, which part it from the rest of a vector's name
+    for( size_t start = 0; start <= aName.size(); )
+    {
+        const size_t      end = std::min( aName.find_first_of( "(),", start ), aName.size() );
+        const std::string part = aName.substr( start, end - start );
+        const auto        it = aNetNames.find( part );
+
+        result += it != aNetNames.end() ? it->second : EncodeNetName( part );
+
+        if( end < aName.size() )
+            result += aName[end];
+
+        start = end + 1;
+    }
+
+    return Encode( result );
+}
+
+
+void SPICE_NAME_CODEC::CapitalNames( const std::string& aLine, std::map<std::string, std::string>& aNetNames )
+{
+    const std::string_view delimiters = " \t\r()[],={}'";
+
+    for( size_t start = aLine.find_first_not_of( delimiters ); start != std::string::npos; )
+    {
+        const size_t      end = std::min( aLine.find_first_of( delimiters, start ), aLine.size() );
+        const std::string word = aLine.substr( start, end - start );
+        const std::string name = Decode( word );
+
+        if( name != word && EncodeNetName( name, true ) == word && EncodeNetName( name ) != word )
+            aNetNames[name] = word;
+
+        start = aLine.find_first_not_of( delimiters, end );
+    }
 }
 
 
