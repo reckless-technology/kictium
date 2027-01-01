@@ -1734,6 +1734,49 @@ bool FOOTPRINT_EDIT_FRAME::HasModifiedFootprintTabs( bool aLibraryOnly ) const
 }
 
 
+FOOTPRINT* FOOTPRINT_EDIT_FRAME::GetOpenFootprint( const LIB_ID& aId ) const
+{
+    if( !aId.IsValid() )
+        return nullptr;
+
+    // The canvas may hold a board instance of aId, which has no library tab
+    if( aId == GetLoadedFPID() )
+        return GetBoard()->GetFirstFootprint();
+
+    if( !m_tabsPanel )
+        return nullptr;
+
+    const wxString key = aId.GetLibNickname().wx_str() + wxT( ':' ) + aId.GetLibItemName().wx_str();
+    const int      idx = m_tabsPanel->FindTab( key );
+
+    if( idx < 0 || idx >= static_cast<int>( m_tabContexts.size() ) )
+        return nullptr;
+
+    // A clean tab holds load-time placeholders, a tree rename leaves the old name in the footprint and an unsaved
+    // name would be claimed on disk by the copy, so those read the library instead
+    const FOOTPRINT_EDITOR_TAB_CONTEXT* ctx = m_tabContexts[idx].get();
+
+    if( !ctx->IsModified() )
+        return nullptr;
+
+    FOOTPRINT* footprint = ctx->GetBoard()->GetFirstFootprint();
+
+    if( !footprint || footprint->GetFPID() != aId )
+        return nullptr;
+
+    try
+    {
+        if( PROJECT_PCB::FootprintLibAdapter( &Prj() )->FootprintExists( aId.GetLibNickname(), aId.GetLibItemName() ) )
+            return footprint;
+    }
+    catch( const IO_ERROR& )
+    {
+    }
+
+    return nullptr;
+}
+
+
 void FOOTPRINT_EDIT_FRAME::RefreshLibraryFootprintTab( const FOOTPRINT& aFootprint )
 {
     if( !m_tabsPanel )
