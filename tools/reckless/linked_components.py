@@ -73,7 +73,9 @@ def owning_packages( paths ):
 
 
 def package_details( package ):
-    version, source = output( [ 'dpkg-query', '-W', '-f', '${Version}\t${source:Package}', package ] ).split( '\t' )
+    # a package installed for two architectures answers once for each: the first line will do
+    answer = output( [ 'dpkg-query', '-W', '-f', '${Version}\t${source:Package}\n', package ] ).splitlines()[0]
+    version, source = answer.split( '\t' )
     return '%s %s, source %s' % ( package, version, source )
 
 
