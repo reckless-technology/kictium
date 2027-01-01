@@ -1276,8 +1276,9 @@ std::vector<PARALLEL_RUN> DIFF_PHASE_SKEW_TOOL::findParallelRuns() const
     }
 
     // Assume that tracks end in parallel from pads that are wider than the diff pair spacing. Use the pad separation
-    // to search for end tracks from the end of the identified existing parallel segments
-    if( lastSegA < m_selectedCumulative.size() || lastSegB > m_coupledCumulative.size() )
+    // to search for end tracks from the end of the identified existing parallel segments.  The last parallel segments
+    // are among the items, so there is always a range to search; its first pair may be found a second time, which the
+    // known points built from the runs do not mind.
     {
         const VECTOR2I selPadLocn = m_selectedEndPad->Pos();
         const VECTOR2I coupledPadLocn = m_coupledEndPad->Pos();

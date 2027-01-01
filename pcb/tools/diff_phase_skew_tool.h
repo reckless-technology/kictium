@@ -318,9 +318,8 @@ protected:
         int64_t EndPadDelay{ 0 };
     };
 
-    /// Builds a vector in which each entry represents the cumulative length and delay at the start
-    /// of a given segment. The first and last segments are virtual to allow the total length to be stored.
-    /// Total size of the returned vectors is (numSegments + 2).
+    /// Builds a vector with one entry for each item: the cumulative length and delay at that item's end, the
+    /// pads' own not included.  Those are returned in aStartEndDetails.
     static std::vector<CUMULATIVE_ENTRY>
     buildCumulativeLengthsAndDelays( const std::vector<LENGTH_DELAY_CALCULATION_ITEM>& aItems,
                                      const LENGTH_DELAY_ITEM_DETAILS& aLengthDelayDetails, const PNS::SOLID* aStartPad,
