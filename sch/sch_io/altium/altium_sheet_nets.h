@@ -53,6 +53,9 @@ public:
     /// The piece a label, sheet entry or wire of the screen is of
     int PieceOf( const SCH_ITEM* aItem ) const;
 
+    /// The piece of a line, label, entry or pin at a point, -1 where there is none
+    int PieceAt( const VECTOR2I& aPoint ) const;
+
     /// The wires or buses of a piece, none for one that is a label or sheet entry lying on a pin, or on nothing
     const std::vector<const SCH_LINE*>& LinesOf( int aPiece ) const;
 

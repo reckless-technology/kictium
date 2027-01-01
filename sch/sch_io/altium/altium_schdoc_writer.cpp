@@ -53,6 +53,7 @@
 
 #include "altium_parser_sch.h"
 #include "altium_schematic_links.h"
+#include "altium_sheet_links.h"
 #include "altium_sheet_nets.h"
 #include "altium_writer_common.h"
 
@@ -2050,6 +2051,20 @@ std::vector<wxString> ALTIUM_SCHDOC_WRITER::WriteHierarchy( const wxString& aRoo
     std::vector<wxString> documentNames;
 
     const ALTIUM_UNIQUE_IDS ids = AltiumSchematicIds( aSchematic );
+
+    // The entries and ports that global labels and power nets need across sheets, drawn while the sheets are written
+    std::optional<ALTIUM_SHEET_LINKS> links;
+
+    if( !isFlat )
+    {
+        links.emplace( hierarchy );
+
+        if( aOmissions )
+        {
+            for( const wxString& what : links->NotKept() )
+                ( *aOmissions )[std::string( what.utf8_str() )]++;
+        }
+    }
 
     for( const SCH_SHEET_PATH* path : paths )
     {
