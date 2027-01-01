@@ -16,6 +16,7 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
+#include <qa_utils/wx_utils/latin1_locale.h>
 #include <qa_utils/wx_utils/unit_test_utils.h>
 
 #include <board.h>
@@ -28,9 +29,11 @@
 #include <pcb_track.h>
 #include <project/net_settings.h>
 
+#include <clocale>
 #include <memory>
 #include <optional>
 
+#include <wx/ffile.h>
 #include <wx/filename.h>
 #include <wx/string.h>
 
@@ -119,6 +122,62 @@ struct RECOMPILE_FIXTURE
 
 
 BOOST_FIXTURE_TEST_SUITE( DRCRulesRecompile, RECOMPILE_FIXTURE )
+
+
+// A rules file is UTF-8 whatever the locale of the program reading it (#1192): read by the locale, its lines with other
+// than ASCII letters were lost in the "C" locale, and garbled by a Windows code page
+BOOST_AUTO_TEST_CASE( ARulesFileIsReadAsUtf8InAnyLocale )
+{
+    m_tracks[0]->GetNet()->SetNetname( wxString::FromUTF8( "Gr\xC3\xB6\xC3\x9F"
+                                                           "e" ) );
+
+    const wxString    ruleName = wxString::FromUTF8( "\xC3\x9C"
+                                                     "ber \xE5\xB9\x85" );
+    const std::string rules = "(version 1)\n"
+                              "# Bohrungen \xC3\xBC"
+                              "ber alles\n"
+                              "(rule \"\xC3\x9C"
+                              "ber \xE5\xB9\x85\"\n"
+                              "  (condition \"A.NetName == 'Gr\xC3\xB6\xC3\x9F"
+                              "e'\")\n"
+                              "  (constraint clearance (min 0.7mm)))\n";
+
+    wxFileName file( wxFileName::CreateTempFileName( wxS( "kictium-rules" ) ) );
+    {
+        wxFFile out( file.GetFullPath(), wxS( "wb" ) );
+        BOOST_REQUIRE( out.Write( rules.data(), rules.size() ) == rules.size() );
+    }
+
+    const std::string locale = std::setlocale( LC_CTYPE, nullptr );
+
+    for( const char* name : { "C", "C.UTF-8" } )
+    {
+        BOOST_TEST_CONTEXT( name )
+        {
+            std::setlocale( LC_CTYPE, name );
+
+            compileBoardRules( mm( 0.15 ) );
+            BOOST_CHECK_NO_THROW( m_engine->InitEngine( file ) );
+
+            DRC_CONSTRAINT constraint = m_engine->EvalRules( CLEARANCE_CONSTRAINT, m_tracks[0], m_tracks[1], F_Cu );
+
+            BOOST_CHECK_EQUAL( clearanceBetweenTracks(), mm( 0.7 ) );
+            BOOST_CHECK( constraint.GetParentRule() && constraint.GetParentRule()->m_Name == ruleName );
+        }
+    }
+
+    // The condition compiled must not go by the locale's conversion either (a Windows code page, macOS in "C")
+    {
+        const KI_TEST::SCOPED_LATIN1_LOCALE latin1;
+
+        compileBoardRules( mm( 0.15 ) );
+        BOOST_CHECK_NO_THROW( m_engine->InitEngine( file ) );
+        BOOST_CHECK_EQUAL( clearanceBetweenTracks(), mm( 0.7 ) );
+    }
+
+    std::setlocale( LC_CTYPE, locale.c_str() );
+    wxRemoveFile( file.GetFullPath() );
+}
 
 
 // The netclass clearances point into the implicit rules a compile makes; the next compile's netclass answers

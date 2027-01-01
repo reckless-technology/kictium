@@ -989,7 +989,7 @@ void PANEL_SETUP_RULES::checkPlausibility( const std::vector<std::shared_ptr<DRC
             seenConditions[key] = rule->m_Name;
         }
 
-        std::string          condUtf8 = condition.ToStdString();
+        std::string          condUtf8 = condition.ToStdString( wxConvUTF8 );
         std::sregex_iterator it( condUtf8.begin(), condUtf8.end(), netclassPattern );
         std::sregex_iterator end;
 

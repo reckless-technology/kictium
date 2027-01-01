@@ -17,6 +17,7 @@
  * or you may search the http://www.gnu.org/licenses/ website.
  */
 
+#include <qa_utils/wx_utils/latin1_locale.h>
 #include <qa_utils/wx_utils/unit_test_utils.h>
 
 #include <board.h>
@@ -438,6 +439,25 @@ BOOST_FIXTURE_TEST_CASE( ExpressionWithNoRowsSelectsEverything, FIND_SIMILAR_EXP
     FIND_SIMILAR_EXPRESSION expression = BuildFindSimilarExpression( criteria );
 
     BOOST_CHECK_EQUAL( expression.m_text, wxString( wxS( "true" ) ) );
+}
+
+
+// A query by expression finds a net whose name holds other than ASCII letters, whatever the locale converts a narrow
+// string by (#1192)
+BOOST_FIXTURE_TEST_CASE( AnExpressionNamingANonAsciiNetFindsIt, FIND_SIMILAR_EXPRESSION_BOARD )
+{
+    board.FindNet( 1 )->SetNetname( wxString::FromUTF8( "Gr\xC3\xB6\xC3\x9F"
+                                                        "e" ) );
+
+    const KI_TEST::SCOPED_LATIN1_LOCALE latin1;
+
+    std::vector<EDA_ITEM*> found;
+    wxString               error;
+
+    BOOST_REQUIRE( SelectByExpression( wxString::FromUTF8( "A.NetName == 'Gr\xC3\xB6\xC3\x9F"
+                                                           "e'" ),
+                                       candidates(), found, error ) );
+    BOOST_CHECK( contains( found, trackFrontThin ) );
 }
 
 

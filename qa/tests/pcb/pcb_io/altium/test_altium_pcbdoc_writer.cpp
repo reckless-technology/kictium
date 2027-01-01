@@ -31,6 +31,7 @@
  */
 
 #include <pcb_utils/board_test_utils.h>
+#include <qa_utils/wx_utils/latin1_locale.h>
 #include <qa_utils/wx_utils/unit_test_utils.h>
 
 #include <pcb/pcb_io/altium/altium_design_rules.h>
@@ -81,6 +82,7 @@
 #include <wx/utils.h>
 
 #include <algorithm>
+#include <clocale>
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
@@ -89,6 +91,7 @@
 #include <limits>
 #include <map>
 #include <memory>
+#include <optional>
 #include <regex>
 #include <set>
 #include <sstream>
@@ -3388,6 +3391,51 @@ BOOST_AUTO_TEST_CASE( BadRulesAreTreatedAsDrcTreatsThem )
 
     for( const auto& record : unread.Of( "Clearance" ) )
         BOOST_CHECK_NE( record.at( "GAP" ), written.Of( "Clearance" ).front().at( "GAP" ) );
+}
+
+
+/// The rules file is read as DRC reads it, as UTF-8, in a locale which is not (#1192)
+BOOST_AUTO_TEST_CASE( RulesWithNonAsciiNamesAreWrittenInTheCLocale )
+{
+    std::unique_ptr<BOARD> board = ruleBoard();
+    NETINFO_ITEM*          net = addNet( *board, wxString::FromUTF8( "Gr\xC3\xB6\xCE\xA9" ) );
+    board->Tracks().front()->SetNet( net );
+
+    const std::string locale = std::setlocale( LC_CTYPE, nullptr );
+
+    // Plainly "C", and with what the locale converts a narrow string by being Latin-1, as a Windows code page is
+    for( bool isLatin1 : { false, true } )
+    {
+        BOOST_TEST_CONTEXT( ( isLatin1 ? "Latin-1" : "C" ) )
+        {
+            std::optional<KI_TEST::SCOPED_LATIN1_LOCALE> latin1;
+
+            if( isLatin1 )
+                latin1.emplace();
+            else
+                std::setlocale( LC_CTYPE, "C" );
+
+            const RULES_WRITTEN written =
+                    rulesWritten( *board, "(version 1)\n(rule \"wide\" (constraint clearance (min 0.7mm))\n"
+                                          "  (condition \"A.NetName == 'Gr\xC3\xB6\xCE\xA9'\"))\n" );
+
+            BOOST_CHECK_EQUAL( written.losses.count( AltiumPcbLossText( ALTIUM_PCB_LOSS::CUSTOM_RULES_UNREADABLE ) ),
+                               0u );
+
+            const std::string scope = "InNet('Gr\xC3\xB6\xCE\xA9')";
+            int               found = 0;
+
+            for( const auto& record : written.Of( "Clearance" ) )
+            {
+                for( const auto& [key, value] : record )
+                    found += value == scope ? 1 : 0;
+            }
+
+            BOOST_CHECK_GE( found, 1 );
+        }
+    }
+
+    std::setlocale( LC_CTYPE, locale.c_str() );
 }
 
 

@@ -34,6 +34,11 @@ class REPORTER;
 #define DRC_RULE_FILE_VERSION 20200610
 
 
+/// A line of a rules file as text: the file is UTF-8, whatever the locale or code page of this computer; a line which
+/// is not is read as Latin-1, as the rules editor reads such a file
+wxString DrcRulesLine( const char* aLine );
+
+
 class DRC_RULES_PARSER : public DRC_RULES_LEXER
 {
 public:
