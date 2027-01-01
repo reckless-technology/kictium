@@ -1689,7 +1689,7 @@ static bool hasLineEnding( const LINE_ENDING& aStartEnding, const LINE_ENDING& a
 
 bool EDA_SHAPE::hitTest( const VECTOR2I& aPosition, int aAccuracy ) const
 {
-    if( hasLineEnding( m_startEnding, m_endEnding ) )
+    if( hasLineEnding( GetStartEnding(), GetEndEnding() ) )
     {
         SHAPE_COMPOUND shape( MakeEffectiveShapesWithLineEndings( GetEffectiveWidth() ) );
         const SHAPE&   hitShape = shape;
@@ -1888,7 +1888,7 @@ bool EDA_SHAPE::hitTest( const BOX2I& aRect, bool aContained, int aAccuracy ) co
     rect.Normalize();
     rect.Inflate( aAccuracy );
 
-    if( hasLineEnding( m_startEnding, m_endEnding ) )
+    if( hasLineEnding( GetStartEnding(), GetEndEnding() ) )
     {
         SHAPE_LINE_CHAIN selection = KIGEOM::BoxToLineChain( rect );
         SHAPE_COMPOUND   shape( MakeEffectiveShapesWithLineEndings( GetEffectiveWidth() ) );
@@ -2102,7 +2102,7 @@ bool EDA_SHAPE::hitTest( const BOX2I& aRect, bool aContained, int aAccuracy ) co
 
 bool EDA_SHAPE::hitTest( const SHAPE_LINE_CHAIN& aPoly, bool aContained ) const
 {
-    SHAPE_COMPOUND shape( hasLineEnding( m_startEnding, m_endEnding )
+    SHAPE_COMPOUND shape( hasLineEnding( GetStartEnding(), GetEndEnding() )
                                   ? MakeEffectiveShapesWithLineEndings( GetEffectiveWidth() )
                                   : MakeEffectiveShapes() );
 
@@ -2331,7 +2331,7 @@ std::vector<SHAPE*> EDA_SHAPE::MakeEffectiveShapesForStroking( int aLineWidth ) 
     if( aLineWidth < 0 )
         aLineWidth = GetEffectiveWidth();
 
-    if( m_startEnding.GetShortenDepth( aLineWidth ) > 0 || m_endEnding.GetShortenDepth( aLineWidth ) > 0 )
+    if( GetStartEnding().GetShortenDepth( aLineWidth ) > 0 || GetEndEnding().GetShortenDepth( aLineWidth ) > 0 )
     {
         switch( m_shape )
         {
@@ -2599,7 +2599,7 @@ std::vector<SHAPE*> EDA_SHAPE::MakeLineEndingEffectiveShapes( int aLineWidth ) c
     VECTOR2I            startPoint;
     VECTOR2I            endPoint;
 
-    if( !hasLineEnding( m_startEnding, m_endEnding ) )
+    if( !hasLineEnding( GetStartEnding(), GetEndEnding() ) )
         return effectiveShapes;
 
     if( !GetLineEndingEndpoints( startPoint, endPoint ) )
@@ -2610,8 +2610,8 @@ std::vector<SHAPE*> EDA_SHAPE::MakeLineEndingEffectiveShapes( int aLineWidth ) c
 
     GetEndingTangents( startTangent, endTangent, aLineWidth );
 
-    addLineEndingEffectiveShapes( effectiveShapes, m_startEnding, startPoint, startTangent, aLineWidth );
-    addLineEndingEffectiveShapes( effectiveShapes, m_endEnding, endPoint, endTangent, aLineWidth );
+    addLineEndingEffectiveShapes( effectiveShapes, GetStartEnding(), startPoint, startTangent, aLineWidth );
+    addLineEndingEffectiveShapes( effectiveShapes, GetEndEnding(), endPoint, endTangent, aLineWidth );
 
     return effectiveShapes;
 }
@@ -2620,7 +2620,8 @@ std::vector<SHAPE*> EDA_SHAPE::MakeLineEndingEffectiveShapes( int aLineWidth ) c
 std::vector<SHAPE*> EDA_SHAPE::makeShortenedBodyShapes( int aLineWidth, bool aEdgeOnly ) const
 {
     std::vector<SHAPE*> effectiveShapes;
-    bool shortenBody = m_startEnding.GetShortenDepth( aLineWidth ) > 0 || m_endEnding.GetShortenDepth( aLineWidth ) > 0;
+    bool                shortenBody =
+            GetStartEnding().GetShortenDepth( aLineWidth ) > 0 || GetEndEnding().GetShortenDepth( aLineWidth ) > 0;
 
     if( !shortenBody )
     {
@@ -2637,7 +2638,7 @@ std::vector<SHAPE*> EDA_SHAPE::makeShortenedBodyShapes( int aLineWidth, bool aEd
             VECTOR2I start = GetStart();
             VECTOR2I end = GetEnd();
 
-            if( ShortenSegmentForEndings( start, end, m_startEnding, m_endEnding, aLineWidth ) )
+            if( ShortenSegmentForEndings( start, end, GetStartEnding(), GetEndEnding(), aLineWidth ) )
                 effectiveShapes.emplace_back( new SHAPE_SEGMENT( start, end, width ) );
 
             break;
@@ -2816,7 +2817,7 @@ void EDA_SHAPE::TransformLineEndingsToPolygon( SHAPE_POLY_SET& aBuffer, int aCle
     VECTOR2I startPoint;
     VECTOR2I endPoint;
 
-    if( !hasLineEnding( m_startEnding, m_endEnding ) )
+    if( !hasLineEnding( GetStartEnding(), GetEndEnding() ) )
         return;
 
     if( !GetLineEndingEndpoints( startPoint, endPoint ) )
@@ -2827,8 +2828,9 @@ void EDA_SHAPE::TransformLineEndingsToPolygon( SHAPE_POLY_SET& aBuffer, int aCle
 
     GetEndingTangents( startTangent, endTangent, aLineWidth );
 
-    addLineEndingPolygon( aBuffer, m_startEnding, startPoint, startTangent, aClearance, aError, aErrorLoc, aLineWidth );
-    addLineEndingPolygon( aBuffer, m_endEnding, endPoint, endTangent, aClearance, aError, aErrorLoc, aLineWidth );
+    addLineEndingPolygon( aBuffer, GetStartEnding(), startPoint, startTangent, aClearance, aError, aErrorLoc,
+                          aLineWidth );
+    addLineEndingPolygon( aBuffer, GetEndEnding(), endPoint, endTangent, aClearance, aError, aErrorLoc, aLineWidth );
 }
 
 
@@ -2836,7 +2838,8 @@ void EDA_SHAPE::TransformWithLineEndingsToPolygon( SHAPE_POLY_SET& aBuffer, int 
                                                    ERROR_LOC aErrorLoc, bool ignoreLineWidth ) const
 {
     int  lineWidth = ignoreLineWidth ? 0 : GetEffectiveWidth();
-    bool shortenBody = m_startEnding.GetShortenDepth( lineWidth ) > 0 || m_endEnding.GetShortenDepth( lineWidth ) > 0;
+    bool shortenBody =
+            GetStartEnding().GetShortenDepth( lineWidth ) > 0 || GetEndEnding().GetShortenDepth( lineWidth ) > 0;
 
     if( !shortenBody )
     {
@@ -2854,7 +2857,7 @@ void EDA_SHAPE::TransformWithLineEndingsToPolygon( SHAPE_POLY_SET& aBuffer, int 
             VECTOR2I start = GetStart();
             VECTOR2I end = GetEnd();
 
-            if( ShortenSegmentForEndings( start, end, m_startEnding, m_endEnding, lineWidth ) )
+            if( ShortenSegmentForEndings( start, end, GetStartEnding(), GetEndEnding(), lineWidth ) )
                 TransformOvalToPolygon( aBuffer, start, end, width, aError, aErrorLoc );
 
             break;
@@ -2996,7 +2999,7 @@ bool EDA_SHAPE::GetLineEndingsBoundingBox( BOX2I& aBBox, int aLineWidth ) const
     VECTOR2I startPoint;
     VECTOR2I endPoint;
 
-    if( !hasLineEnding( m_startEnding, m_endEnding ) )
+    if( !hasLineEnding( GetStartEnding(), GetEndEnding() ) )
         return false;
 
     if( !GetLineEndingEndpoints( startPoint, endPoint ) )
@@ -3008,8 +3011,8 @@ bool EDA_SHAPE::GetLineEndingsBoundingBox( BOX2I& aBBox, int aLineWidth ) const
 
     GetEndingTangents( startTangent, endTangent, aLineWidth );
 
-    mergeEnding( m_startEnding, startPoint, startTangent, hasBox );
-    mergeEnding( m_endEnding, endPoint, endTangent, hasBox );
+    mergeEnding( GetStartEnding(), startPoint, startTangent, hasBox );
+    mergeEnding( GetEndEnding(), endPoint, endTangent, hasBox );
 
     if( hasBox )
     {
