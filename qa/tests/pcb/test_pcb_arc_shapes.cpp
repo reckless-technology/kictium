@@ -15,7 +15,11 @@
 
 #include <base_units.h>
 #include <board.h>
+#include <footprint.h>
+#include <google/protobuf/any.pb.h>
+#include <pad.h>
 #include <pcb_io/kicad_sexpr/pcb_io_kicad_sexpr.h>
+#include <pcb_io/kicad_sexpr/writers/pcb_writer_v10.h>
 #include <pcb_painter.h>
 #include <pcb_plot_params.h>
 #include <pcb_shape.h>
@@ -244,6 +248,133 @@ BOOST_AUTO_TEST_CASE( HatchedArcsAndCurvesAreDrawnAndPlotted )
 
             BOOST_REQUIRE( file.ReadAll( &text ) );
             BOOST_CHECK( text.Contains( wxS( "G36*" ) ) );
+        }
+    }
+}
+
+
+// The board writer saved a fill for polygons, rectangles, circles and ellipses only (#1331)
+BOOST_AUTO_TEST_CASE( FillsOfArcsAndCurvesAreSaved )
+{
+    BOARD board;
+
+    KI_TEST::SCOPED_TEMP_DIR dir( wxS( "qa_arc_fills" ) );
+    const wxString           path = wxString::FromUTF8( ( dir.Path() / "fills.kicad_pcb" ).string() );
+
+    auto saved = [&]( const BOARD& aBoard, bool aIsForKicad10 )
+    {
+        if( aIsForKicad10 )
+            PCB_WRITER_V10().SaveBoard( path, const_cast<BOARD*>( &aBoard ) );
+        else
+            PCB_IO_KICAD_SEXPR().SaveBoard( path, const_cast<BOARD&>( aBoard ) );
+
+        wxString text;
+        wxFFile  file( path, wxS( "rb" ) );
+
+        BOOST_REQUIRE( file.ReadAll( &text ) );
+        return text;
+    };
+
+    for( SHAPE_T type : { SHAPE_T::ARC, SHAPE_T::BEZIER, SHAPE_T::ELLIPSE_ARC } )
+    {
+        for( FILL_T fill :
+             { FILL_T::NO_FILL, FILL_T::FILLED_SHAPE, FILL_T::HATCH, FILL_T::REVERSE_HATCH, FILL_T::CROSS_HATCH } )
+        {
+            BOOST_TEST_CONTEXT( "shape " << static_cast<int>( type ) << " fill " << static_cast<int>( fill ) )
+            {
+                std::unique_ptr<PCB_SHAPE> shape = makeShape( board, type, F_Cu );
+                shape->SetFillMode( fill );
+
+                BOOST_CHECK( savedAndLoaded( *shape )->GetFillMode() == fill );
+
+                // Set through the API
+                google::protobuf::Any any;
+                PCB_SHAPE             received( &board );
+
+                shape->Serialize( any );
+                BOOST_REQUIRE( received.Deserialize( any ) );
+                BOOST_CHECK( savedAndLoaded( received )->GetFillMode() == fill );
+
+                // In a footprint of a board, and in an export to KiCad 10, which has no ellipses
+                for( bool isForKicad10 : { false, true } )
+                {
+                    if( isForKicad10 && type == SHAPE_T::ELLIPSE_ARC )
+                        continue;
+
+                    BOARD      holder;
+                    FOOTPRINT* footprint = new FOOTPRINT( &holder );
+                    holder.Add( footprint );
+
+                    PCB_SHAPE* child = static_cast<PCB_SHAPE*>( shape->Clone() );
+                    child->SetParent( footprint );
+                    footprint->Add( child );
+
+                    const wxString text = saved( holder, isForKicad10 );
+
+                    // A shape without a fill is written as it always was
+                    BOOST_CHECK_EQUAL( text.Contains( wxS( "(fill " ) ), fill != FILL_T::NO_FILL );
+
+                    const std::unique_ptr<BOARD> loaded( PCB_IO_KICAD_SEXPR().LoadBoard( path ) );
+                    BOOST_REQUIRE( loaded && loaded->Footprints().size() == 1 );
+
+                    const PCB_SHAPE* back =
+                            static_cast<const PCB_SHAPE*>( loaded->Footprints().front()->GraphicalItems().front() );
+
+                    BOOST_CHECK( back->GetFillMode() == fill );
+                }
+            }
+        }
+    }
+}
+
+
+// A primitive of a custom pad has a solid fill or none
+BOOST_AUTO_TEST_CASE( FillsOfArcAndCurvePadPrimitivesAreSaved )
+{
+    KI_TEST::SCOPED_TEMP_DIR dir( wxS( "qa_arc_primitives" ) );
+    const wxString           path = wxString::FromUTF8( ( dir.Path() / "primitives.kicad_pcb" ).string() );
+
+    for( bool isForKicad10 : { false, true } )
+    {
+        for( bool isFilled : { false, true } )
+        {
+            BOOST_TEST_CONTEXT( ( isForKicad10 ? "KiCad 10, " : "" ) << ( isFilled ? "filled" : "not filled" ) )
+            {
+                BOARD      board;
+                FOOTPRINT* footprint = new FOOTPRINT( &board );
+                board.Add( footprint );
+
+                PAD* pad = new PAD( footprint );
+                pad->SetAttribute( PAD_ATTRIB::SMD );
+                pad->SetLayerSet( PAD::SMDMask() );
+                pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::CUSTOM );
+                pad->SetSize( PADSTACK::ALL_LAYERS, VECTOR2I( RADIUS / 10, RADIUS / 10 ) );
+
+                for( SHAPE_T type : { SHAPE_T::ARC, SHAPE_T::BEZIER } )
+                {
+                    std::unique_ptr<PCB_SHAPE> primitive = makeShape( board, type, F_Cu );
+                    primitive->SetParent( nullptr );
+                    primitive->SetFilled( isFilled );
+                    pad->AddPrimitive( PADSTACK::ALL_LAYERS, primitive.release() );
+                }
+
+                footprint->Add( pad );
+
+                if( isForKicad10 )
+                    PCB_WRITER_V10().SaveBoard( path, &board );
+                else
+                    PCB_IO_KICAD_SEXPR().SaveBoard( path, board );
+
+                const std::unique_ptr<BOARD> loaded( PCB_IO_KICAD_SEXPR().LoadBoard( path ) );
+                BOOST_REQUIRE( loaded && loaded->Footprints().size() == 1 );
+
+                const PAD* back = loaded->Footprints().front()->Pads().front();
+
+                BOOST_REQUIRE_EQUAL( back->GetPrimitives( PADSTACK::ALL_LAYERS ).size(), 2u );
+
+                for( const std::shared_ptr<PCB_SHAPE>& primitive : back->GetPrimitives( PADSTACK::ALL_LAYERS ) )
+                    BOOST_CHECK_EQUAL( primitive->IsSolidFill(), isFilled );
+            }
         }
     }
 }
