@@ -4106,6 +4106,94 @@ BOOST_AUTO_TEST_CASE( ABusIsTiedToItsWiresByANetLabel )
 }
 
 
+BOOST_AUTO_TEST_CASE( ASheetEntryIsWrittenOnItsWire )
+{
+    // Altium's coordinates are finer than KiCad's, so an entry placed by its distance from the top of the symbol
+    // must take that distance between the two coordinates as they are written, or it misses its wire
+    auto prepare = []( SCHEMATIC& aSchematic )
+    {
+        SCH_SCREEN*             screen = aSchematic.GetTopLevelSheets()[0]->GetScreen();
+        std::vector<SCH_SHEET*> sheets;
+
+        for( SCH_ITEM* item : screen->Items().OfType( SCH_SHEET_T ) )
+            sheets.push_back( static_cast<SCH_SHEET*>( item ) );
+
+        for( SCH_SHEET* sheet : sheets )
+        {
+            // off the mil grid, as a drawing in millimeters is
+            sheet->Move( VECTOR2I( 1230, 770 ) );
+
+            // distances which rounding by themselves would put a step off
+            const std::vector<int> distances = { 1320, 2490, 11480, 12650, 21640, 22810, 31800, 32970 };
+
+            for( int i = 1; i <= 8; i++ )
+            {
+                const VECTOR2I entry( sheet->GetPosition().x + sheet->GetSize().x,
+                                      sheet->GetPosition().y + distances[i - 1] );
+
+                SCH_SHEET_PIN* pin = new SCH_SHEET_PIN( sheet, entry, wxString::Format( wxS( "OFFGRID%d" ), i ) );
+                pin->SetSide( SHEET_SIDE::RIGHT );
+                pin->SetPosition( entry );
+                sheet->AddPin( pin );
+                addLine( screen, entry, entry + VECTOR2I( 25400, 0 ), LAYER_WIRE );
+            }
+        }
+
+        aSchematic.RebuildConnectivity();
+    };
+
+    WRITTEN_DESIGN             written( {}, wxEmptyString, prepare );
+    std::vector<SCHDOC_RECORD> records = written.Records( wxS( "synthetic.SchDoc" ) );
+
+    // in hundred-thousandths of an Altium unit, exact
+    auto number = []( const SCHDOC_RECORD& aRecord, const wxString& aKey, const wxString& aFraction )
+    {
+        long whole = 0;
+        long fraction = 0;
+        valueOf( aRecord, aKey ).ToLong( &whole );
+        valueOf( aRecord, aKey + aFraction ).ToLong( &fraction );
+        return int64_t( whole ) * 100000 + fraction;
+    };
+
+    std::set<std::pair<int64_t, int64_t>> ends;
+
+    for( const SCHDOC_RECORD& record : recordsOfKind( records, 27 ) )
+    {
+        for( const wxString& end : { wxString( wxS( "1" ) ), wxString( wxS( "2" ) ) } )
+        {
+            ends.emplace( number( record, wxS( "X" ) + end, wxS( "_FRAC" ) ),
+                          number( record, wxS( "Y" ) + end, wxS( "_FRAC" ) ) );
+        }
+    }
+
+    int entries = 0;
+
+    for( const SCHDOC_RECORD& symbol : recordsOfKind( records, 15 ) )
+    {
+        for( const SCHDOC_RECORD& entry : recordsOfKind( records, 16 ) )
+        {
+            if( !valueOf( entry, wxS( "NAME" ) ).StartsWith( wxS( "OFFGRID" ) ) )
+                continue;
+
+            long whole = 0;
+            long fraction = 0;
+            valueOf( entry, wxS( "DISTANCEFROMTOP" ) ).ToLong( &whole );
+            valueOf( entry, wxS( "DISTANCEFROMTOP_FRAC1" ) ).ToLong( &fraction );
+
+            const int64_t x = number( symbol, wxS( "LOCATION.X" ), wxS( "_FRAC" ) )
+                              + number( symbol, wxS( "XSIZE" ), wxS( "_FRAC" ) );
+            const int64_t y =
+                    number( symbol, wxS( "LOCATION.Y" ), wxS( "_FRAC" ) ) - ( int64_t( whole ) * 1000000 + fraction );
+
+            entries++;
+            BOOST_CHECK_MESSAGE( ends.count( { x, y } ), "no wire ends at entry " << valueOf( entry, wxS( "NAME" ) ) );
+        }
+    }
+
+    BOOST_CHECK_EQUAL( entries, 8 );
+}
+
+
 BOOST_AUTO_TEST_CASE( PortsKeepClearOfWhatTheyWouldMeet )
 {
     constexpr int MIL_100 = 25400;
