@@ -120,9 +120,10 @@ static std::string fmt_mask( const LSET& aSet )
 }
 
 
-/// Association between shape names (using shapeName index) and components.
-static std::map<FOOTPRINT*, int> componentShapes;
-static std::map<int, wxString>   shapeNames;
+/// The name of each footprint's shape, of its component and of its device
+static std::map<FOOTPRINT*, wxString> componentShapes;
+static std::map<FOOTPRINT*, wxString> componentNames;
+static std::map<FOOTPRINT*, wxString> deviceNames;
 
 
 const wxString GENCAD_EXPORTER::getShapeName( FOOTPRINT* aFootprint )
@@ -132,10 +133,90 @@ const wxString GENCAD_EXPORTER::getShapeName( FOOTPRINT* aFootprint )
     auto itShape = componentShapes.find( aFootprint );
     wxCHECK( itShape != componentShapes.end(), invalid );
 
-    auto itName = shapeNames.find( itShape->second );
-    wxCHECK( itName != shapeNames.end(), invalid );
+    return itShape->second;
+}
 
-    return itName->second;
+
+/// Add a number to a name.  Joined, not formatted: wxString::Format gives nothing for a letter which the locale's
+/// character set does not hold, and a search for a free name would then never end
+static wxString numberedName( const wxString& aName, int aNumber )
+{
+    wxString name = aName;
+    name << wxS( "_" ) << aNumber;
+    return name;
+}
+
+
+/// Give each component a name of its own: its reference, which several footprints may share (mounting holes, "REF**")
+static void nameComponents( BOARD* aBoard )
+{
+    std::set<wxString> references;
+    std::set<wxString> taken;
+
+    for( FOOTPRINT* footprint : aBoard->Footprints() )
+        references.insert( footprint->GetReference() );
+
+    for( FOOTPRINT* footprint : aBoard->Footprints() )
+    {
+        wxString name = footprint->GetReference();
+        int      suffix = 0;
+
+        // A number is added to a name already taken, passing over those which are references themselves
+        while( taken.count( name ) || ( name != footprint->GetReference() && references.count( name ) ) )
+            name = numberedName( footprint->GetReference(), suffix++ );
+
+        taken.insert( name );
+        componentNames[footprint] = name;
+    }
+}
+
+
+/// Name a device for each value and package which a shape is used with.  The first takes the shape's own name, so a
+/// shape used with one value only has the name of its shape
+static void nameDevices( BOARD* aBoard )
+{
+    using PART = std::pair<wxString, wxString>; // value and package
+
+    std::map<wxString, std::set<PART>> parts;
+
+    for( FOOTPRINT* footprint : aBoard->Footprints() )
+        parts[componentShapes[footprint]].emplace( footprint->GetValue(), footprint->GetFPID().Format() );
+
+    std::map<std::pair<wxString, PART>, wxString> names;
+    std::set<wxString>                            taken;
+
+    for( const auto& [shape, used] : parts )
+        taken.insert( shape );
+
+    for( const auto& [shape, used] : parts )
+    {
+        bool isFirst = true;
+        int  suffix = 0;
+
+        for( const PART& part : used )
+        {
+            wxString name = shape;
+
+            if( !isFirst )
+            {
+                do
+                {
+                    name = numberedName( shape, suffix++ );
+                } while( taken.count( name ) );
+
+                taken.insert( name );
+            }
+
+            names[{ shape, part }] = name;
+            isFirst = false;
+        }
+    }
+
+    for( FOOTPRINT* footprint : aBoard->Footprints() )
+    {
+        PART part( footprint->GetValue(), footprint->GetFPID().Format() );
+        deviceNames[footprint] = names[{ componentShapes[footprint], part }];
+    }
 }
 
 
@@ -158,7 +239,8 @@ double GENCAD_EXPORTER::mapYTo( int aY )
 bool GENCAD_EXPORTER::WriteFile( const wxString& aFullFileName )
 {
     componentShapes.clear();
-    shapeNames.clear();
+    componentNames.clear();
+    deviceNames.clear();
 
     m_file = wxFopen( aFullFileName, wxT( "wt" ) );
 
@@ -204,7 +286,9 @@ bool GENCAD_EXPORTER::WriteFile( const wxString& aFullFileName )
         /* GenCAD splits a footprint information in shape, component and device.
          * We don't do any sharing (it would be difficult since each module is
          * customizable after placement) */
+        nameComponents( pcb );
         createShapesSection();
+        nameDevices( pcb );
         createComponentsSection();
         createDevicesSection();
 
@@ -234,7 +318,8 @@ bool GENCAD_EXPORTER::WriteFile( const wxString& aFullFileName )
     }
 
     componentShapes.clear();
-    shapeNames.clear();
+    componentNames.clear();
+    deviceNames.clear();
 
     return success;
 }
@@ -735,12 +820,6 @@ void GENCAD_EXPORTER::createShapesSection()
     wxString                   pinname;
     const char*                mirror = "0";
     std::map<wxString, size_t> shapes;
-    std::set<wxString>         references;
-    std::set<wxString>         individualNames;
-
-    // A shape of its own is named by its footprint's reference, which several footprints may share
-    for( FOOTPRINT* footprint : m_board->Footprints() )
-        references.insert( footprint->GetReference() );
 
     fmt::print( m_file, "$SHAPES\n" );
 
@@ -769,7 +848,7 @@ void GENCAD_EXPORTER::createShapesSection()
                     // find an unused name or matching entry
                     do
                     {
-                        newShapeName = wxString::Format( wxT( "%s_%d" ), shapeName, suffix );
+                        newShapeName = numberedName( shapeName, suffix );
                         shapeIt = shapes.find( newShapeName );
                         ++suffix;
                     } while( shapeIt != shapes.end() && shapeIt->second != fpHash );
@@ -780,36 +859,21 @@ void GENCAD_EXPORTER::createShapesSection()
                 if( shapeIt != shapes.end() && fpHash == shapeIt->second )
                 {
                     // shape found, so reuse it
-                    componentShapes[footprint] = fpHash;
+                    componentShapes[footprint] = shapeName;
                     continue;
                 }
             }
 
             // new shape
-            componentShapes[footprint] = fpHash;
-            shapeNames[fpHash] = shapeName;
+            componentShapes[footprint] = shapeName;
             shapes[shapeName] = fpHash;
             footprintWriteShape( footprint, shapeName );
         }
         else // individual shape for each component
         {
-            wxString shapeName = footprint->GetReference();
-            int      suffix = 0;
-
-            // A number is added to a name already taken, passing over those which are references themselves
-            while( individualNames.count( shapeName )
-                   || ( shapeName != footprint->GetReference() && references.count( shapeName ) ) )
-            {
-                shapeName = wxString::Format( wxT( "%s_%d" ), footprint->GetReference(), suffix++ );
-            }
-
-            individualNames.insert( shapeName );
-
-            // Recorded like a shared shape, for the components and the devices to name it
-            const int shapeIndex = static_cast<int>( componentShapes.size() );
-            componentShapes[footprint] = shapeIndex;
-            shapeNames[shapeIndex] = shapeName;
-            footprintWriteShape( footprint, shapeNames[shapeIndex] );
+            // A shape of a footprint's own is named as its component is
+            componentShapes[footprint] = componentNames[footprint];
+            footprintWriteShape( footprint, componentShapes[footprint] );
         }
 
         // set of already emitted pins to check for duplicates
@@ -835,7 +899,7 @@ void GENCAD_EXPORTER::createShapesSection()
 
                 while( it != pins.end() )
                 {
-                    pinname = wxString::Format( wxT( "%s_%d" ), origPinname, suffix );
+                    pinname = numberedName( origPinname, suffix );
                     ++suffix;
                     it = pins.find( pinname );
                 }
@@ -885,8 +949,8 @@ void GENCAD_EXPORTER::createComponentsSection()
             flip = "0";
         }
 
-        fmt::print( m_file, "\nCOMPONENT \"{}\"\n", TO_UTF8( escapeString( footprint->GetReference() ) ) );
-        fmt::print( m_file, "DEVICE \"DEV_{}\"\n", TO_UTF8( escapeString( getShapeName( footprint ) ) ) );
+        fmt::print( m_file, "\nCOMPONENT \"{}\"\n", TO_UTF8( escapeString( componentNames[footprint] ) ) );
+        fmt::print( m_file, "DEVICE \"DEV_{}\"\n", TO_UTF8( escapeString( deviceNames[footprint] ) ) );
         fmt::print( m_file, "PLACE {} {}\n", mapXTo( footprint->GetPosition().x ),
                     mapYTo( footprint->GetPosition().y ) );
         fmt::print( m_file, "LAYER {}\n", footprint->GetFlag() ? "BOTTOM" : "TOP" );
@@ -960,11 +1024,8 @@ void GENCAD_EXPORTER::createSignalsSection()
 
             for( const auto& [footprint, pad] : pads->second )
             {
-                msg.Printf( wxT( "NODE \"%s\" \"%s\"" ), escapeString( footprint->GetReference() ),
-                            escapeString( pad->GetNumber() ) );
-
-                fmt::print( m_file, "{}", TO_UTF8( msg ) );
-                fmt::print( m_file, "\n" );
+                fmt::print( m_file, "NODE \"{}\" \"{}\"\n", TO_UTF8( escapeString( componentNames[footprint] ) ),
+                            TO_UTF8( escapeString( pad->GetNumber() ) ) );
             }
         }
     }
@@ -1124,28 +1185,21 @@ void GENCAD_EXPORTER::createDevicesSection()
 
     fmt::print( m_file, "$DEVICES\n" );
 
-    // componentShapes (as a std::map<>) does not give the same order for items between 2 runs.
-    // This is annoying when one want to compare 2 similar files.
-    // Therefore we store the strings in a wxArrayString, and after created, strings will be sorted.
-    // This is not perfect, because the selected footprint used to create the DEVICE section is
-    // not always the same between runs, but this is much better than no sort
+    // The devices are sorted, so that two exports of a board can be compared
     wxArrayString data;
 
-    for( const auto& componentShape : componentShapes )
+    for( FOOTPRINT* footprint : m_board->Footprints() )
     {
-        const wxString& shapeName = shapeNames[componentShape.second];
-        bool            newDevice;
-        std::tie( std::ignore, newDevice ) = emitted.insert( shapeName );
+        const wxString& name = deviceNames[footprint];
 
-        if( !newDevice ) // do not repeat device definitions
+        if( !emitted.insert( name ).second ) // do not repeat device definitions
             continue;
 
-        const FOOTPRINT* footprint = componentShape.first;
-
+        // Joined, not formatted, so that no letter of the user's is lost to the locale's character set
         wxString txt;
-        txt.Printf( "\nDEVICE \"DEV_%s\"\n", escapeString( shapeName ) );
-        txt += wxString::Format( "PART \"%s\"\n", escapeString( footprint->GetValue() ) );
-        txt += wxString::Format( "PACKAGE \"%s\"\n", escapeString( footprint->GetFPID().Format() ) );
+        txt << wxS( "\nDEVICE \"DEV_" ) << escapeString( name ) << wxS( "\"\n" );
+        txt << wxS( "PART \"" ) << escapeString( footprint->GetValue() ) << wxS( "\"\n" );
+        txt << wxS( "PACKAGE \"" ) << escapeString( footprint->GetFPID().Format() ) << wxS( "\"\n" );
 
         data.Add( txt );
     }

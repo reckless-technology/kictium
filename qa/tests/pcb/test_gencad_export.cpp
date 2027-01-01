@@ -20,6 +20,7 @@
 #include <boost/test/unit_test.hpp>
 #include <qa_utils/file_utils.h>
 
+#include <clocale>
 #include <filesystem>
 #include <fstream>
 #include <map>
@@ -34,6 +35,7 @@
 #include <board.h>
 #include <exporters/export_gencad_writer.h>
 #include <footprint.h>
+#include <netinfo.h>
 #include <pad.h>
 
 #include <wx/string.h>
@@ -285,4 +287,169 @@ BOOST_AUTO_TEST_CASE( ExportGencadDefinesTheDevicesOfIndividualShapes )
 
     BOOST_CHECK_EQUAL( used.size(), 2 );
     BOOST_CHECK( devices == used );
+}
+
+
+struct GENCAD_PART
+{
+    wxString reference;
+    wxString value;
+    wxString library;
+};
+
+
+// The export with shared shapes of one-pad footprints, all on one net
+static std::string exportSharedShapes( const std::vector<GENCAD_PART>& aParts )
+{
+    BOARD         board;
+    NETINFO_ITEM* net = new NETINFO_ITEM( &board, wxS( "GND" ) );
+    int           y = 0;
+
+    board.Add( net );
+
+    for( const GENCAD_PART& part : aParts )
+    {
+        FOOTPRINT* footprint = new FOOTPRINT( &board );
+        footprint->SetFPID( LIB_ID( part.library, wxS( "one_pad" ) ) );
+        footprint->SetReference( part.reference );
+        footprint->SetValue( part.value );
+        footprint->SetPosition( VECTOR2I( 0, pcbIUScale.mmToIU( y += 10 ) ) );
+
+        PAD* pad = new PAD( footprint );
+        pad->SetNumber( wxS( "1" ) );
+        pad->SetAttribute( PAD_ATTRIB::SMD );
+        pad->SetLayerSet( LSET( { F_Cu, F_Mask } ) );
+        pad->SetSize( PADSTACK::ALL_LAYERS, VECTOR2I( pcbIUScale.mmToIU( 1 ), pcbIUScale.mmToIU( 1 ) ) );
+        pad->SetPosition( footprint->GetPosition() );
+        pad->SetNet( net );
+        footprint->Add( pad );
+        board.Add( footprint, ADD_MODE::APPEND );
+    }
+
+    KI_TEST::SCOPED_TEMP_DIR    directory( wxS( "gencad_shared" ) );
+    const std::filesystem::path path = directory.Path() / "shared.cad";
+
+    GENCAD_EXPORTER exporter( &board );
+    BOOST_REQUIRE( exporter.WriteFile( KI_TEST::ToWxPath( path ) ) );
+
+    std::ifstream     in( path );
+    std::stringstream text;
+    text << in.rdbuf();
+    return text.str();
+}
+
+
+/// The aKeyword line of each device, by the device's name
+static std::map<std::string, std::string> deviceLines( const std::string& aText, const std::string& aKeyword )
+{
+    std::istringstream                 lines( aText );
+    std::string                        line;
+    std::string                        device;
+    std::map<std::string, std::string> found;
+
+    while( std::getline( lines, line ) )
+    {
+        if( line.starts_with( "DEVICE \"" ) )
+            device = line.substr( 8, line.size() - 9 );
+        else if( line.starts_with( aKeyword + " \"" ) )
+            found[device] = line.substr( aKeyword.size() + 2, line.size() - aKeyword.size() - 3 );
+    }
+
+    return found;
+}
+
+
+// Footprints of one shape and different values name devices of their own values (#1293)
+BOOST_AUTO_TEST_CASE( ExportGencadGivesEachValueItsDevice )
+{
+    const std::string text = exportSharedShapes( { { wxS( "R1" ), wxS( "10k" ), wxS( "library" ) },
+                                                   { wxS( "R2" ), wxS( "100k" ), wxS( "library" ) },
+                                                   { wxS( "R3" ), wxS( "10k" ), wxS( "library" ) } } );
+
+    std::vector<std::string>           used = sectionNames( text, "COMPONENTS", "DEVICE" );
+    std::map<std::string, std::string> parts = deviceLines( text, "PART" );
+
+    BOOST_REQUIRE_EQUAL( used.size(), 3 );
+    BOOST_CHECK_EQUAL( parts[used[0]], "10k" );
+    BOOST_CHECK_EQUAL( parts[used[1]], "100k" );
+    BOOST_CHECK_EQUAL( parts[used[2]], "10k" );
+    BOOST_CHECK_EQUAL( used[0], used[2] );
+    BOOST_CHECK_EQUAL( sectionNames( text, "DEVICES", "DEVICE" ).size(), 2 );
+
+    // One shape serves them all
+    BOOST_CHECK_EQUAL( sectionNames( text, "SHAPES", "SHAPE" ).size(), 1 );
+}
+
+
+// Footprints of two libraries and one geometry each keep their own shape and package (#1293)
+BOOST_AUTO_TEST_CASE( ExportGencadKeepsAlikeFootprintsOfTwoLibrariesApart )
+{
+    const std::string text = exportSharedShapes(
+            { { wxS( "R1" ), wxS( "1" ), wxS( "first" ) }, { wxS( "C1" ), wxS( "1" ), wxS( "second" ) } } );
+
+    std::vector<std::string>           placed = sectionNames( text, "COMPONENTS", "SHAPE" );
+    std::vector<std::string>           used = sectionNames( text, "COMPONENTS", "DEVICE" );
+    std::map<std::string, std::string> packages = deviceLines( text, "PACKAGE" );
+
+    BOOST_CHECK( placed == sectionNames( text, "SHAPES", "SHAPE" ) );
+    BOOST_REQUIRE_EQUAL( used.size(), 2 );
+    BOOST_CHECK_EQUAL( packages[used[0]], "first:one_pad" );
+    BOOST_CHECK_EQUAL( packages[used[1]], "second:one_pad" );
+}
+
+
+// No two components have one name, in the placements or in the netlist (#1293)
+BOOST_AUTO_TEST_CASE( ExportGencadNamesEachComponentApart )
+{
+    const std::string text = exportSharedShapes( { { wxS( "H1" ), wxS( "hole" ), wxS( "library" ) },
+                                                   { wxS( "H1" ), wxS( "hole" ), wxS( "library" ) },
+                                                   { wxS( "H1_0" ), wxS( "hole" ), wxS( "library" ) } } );
+
+    std::vector<std::string> components = sectionNames( text, "COMPONENTS", "COMPONENT" );
+
+    BOOST_REQUIRE_EQUAL( components.size(), 3 );
+    BOOST_CHECK_EQUAL( components[0], "H1" );
+    BOOST_CHECK_EQUAL( components[2], "H1_0" );
+    BOOST_CHECK_EQUAL( std::set<std::string>( components.begin(), components.end() ).size(), 3 );
+
+    std::vector<std::string> nodes = sectionNames( text, "SIGNALS", "NODE" );
+    std::sort( nodes.begin(), nodes.end() );
+    std::sort( components.begin(), components.end() );
+    BOOST_CHECK( nodes == components );
+}
+
+
+// Letters beyond ASCII are kept and numbered under any character set (#1293); this can only fail on macOS
+BOOST_AUTO_TEST_CASE( ExportGencadKeepsLettersBeyondAscii )
+{
+    // In UTF-8; the F stands apart so that it is not read as part of the escape before it
+    const std::string kiloOhm = "10 k\xce\xa9";
+    const std::string microFarad = "4.7 \xc2\xb5"
+                                   "F";
+    const std::string megaOhm = "1 M\xce\xa9";
+    const wxString    ohm = wxString::FromUTF8( "\xce\xa9" );
+    const std::string locale = setlocale( LC_CTYPE, nullptr );
+
+    setlocale( LC_CTYPE, "C" );
+    const std::string text = exportSharedShapes( { { ohm, wxString::FromUTF8( kiloOhm ), wxS( "library" ) },
+                                                   { ohm, wxString::FromUTF8( microFarad ), wxS( "library" ) },
+                                                   { ohm, wxString::FromUTF8( megaOhm ), wxS( "library" ) } } );
+    setlocale( LC_CTYPE, locale.c_str() );
+
+    std::vector<std::string>           components = sectionNames( text, "COMPONENTS", "COMPONENT" );
+    std::vector<std::string>           used = sectionNames( text, "COMPONENTS", "DEVICE" );
+    std::map<std::string, std::string> parts = deviceLines( text, "PART" );
+
+    BOOST_REQUIRE_EQUAL( components.size(), 3 );
+    BOOST_CHECK_EQUAL( std::set<std::string>( components.begin(), components.end() ).size(), 3 );
+
+    BOOST_REQUIRE_EQUAL( used.size(), 3 );
+    BOOST_CHECK_EQUAL( parts[used[0]], kiloOhm );
+    BOOST_CHECK_EQUAL( parts[used[1]], microFarad );
+    BOOST_CHECK_EQUAL( parts[used[2]], megaOhm );
+
+    std::vector<std::string> nodes = sectionNames( text, "SIGNALS", "NODE" );
+    std::sort( nodes.begin(), nodes.end() );
+    std::sort( components.begin(), components.end() );
+    BOOST_CHECK( nodes == components );
 }
