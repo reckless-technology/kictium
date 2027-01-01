@@ -45,7 +45,7 @@ def case( session, arguments ):
     session.check( not conflict_marks( session ), 'a courtyard conflict is shaded before anything moves' )
 
     session.move( *EMPTY_CANVAS_POINT )
-    session.click( *EMPTY_CANVAS_POINT, button = 3 )
+    session.open_menu( *EMPTY_CANVAS_POINT, button = 3 )
     session.wait_idle()
     session.click( *GET_AND_MOVE_ITEM )
     session.wait_idle()

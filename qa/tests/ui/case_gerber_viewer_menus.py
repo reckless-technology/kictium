@@ -52,12 +52,13 @@ def case( session, arguments ):
 
     session.check_picture( 'menu_bar', MENU_BAR )
 
-    session.click( *VIEW_TITLE )
+    known = session.open_menu( *VIEW_TITLE )
     session.wait_idle()
     session.check_picture( 'view_menu', MENU_REGION )
 
     # A second click on the title closes the menu (Esc is sent to the window, not to the menu that has the grab)
     session.click( *VIEW_TITLE )
+    session.wait_for_popup_gone( known )
     session.wait_idle()
 
     # A frame can drop the first key after a menu closes (#266), so the frame has the focus before a sequence starts
@@ -67,7 +68,7 @@ def case( session, arguments ):
     session.key( 'v', 'u', 'm' )
     session.wait_idle()
 
-    session.click( *VIEW_TITLE )
+    known = session.open_menu( *VIEW_TITLE )
     session.wait_idle()
     # The pointer rests on Units, which GTK opens on hover; a click can land after that and close it again (#958)
     submenu_closed = session.capture( 'units_submenu_closed', UNITS_SUBMENU )

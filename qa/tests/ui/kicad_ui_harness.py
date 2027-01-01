@@ -1725,13 +1725,17 @@ gtk-xft-dpi=98304
 
         raise CaseFailure( 'window %d is not mapped' % window )
 
-    def popup_windows( self, known ):
+    # The smallest window, each way, that counts as a menu: over GTK's 1x1 helper windows, and under the shortest menu
+    # there is (the footprint editor's Project menu, three entries, is 82 pixels high)
+    MENU_SIZE = 40
+
+    def popup_windows( self, known, size = MENU_SIZE ):
         """
-        The mapped windows over 100 pixels each way that are not in known (the ids of mapped_windows() taken while no
+        The mapped windows over `size` pixels each way that are not in known (the ids of mapped_windows() taken while no
         popup was up): a popup menu is a window of its own, so this lists the menus that are open now.
         """
-        return [ window for window in self.mapped_windows() if window[0] not in known and window[4] > 100
-                 and window[5] > 100 ]
+        return [ window for window in self.mapped_windows() if window[0] not in known and window[4] > size
+                 and window[5] > size ]
 
     def wait_for_popup( self, known, timeout = 15 ):
         """Wait for a popup menu to be open (see popup_windows) and return its windows."""
@@ -1741,6 +1745,33 @@ gtk-xft-dpi=98304
         """Wait for every popup menu to be closed (see popup_windows)."""
         wait_for( lambda: not self.popup_windows( known ), timeout, 'the popup menu to close' )
 
+    def open_menu( self, x, y, button = 1 ):
+        """
+        Click where a menu opens (a title of the menu bar, or with button 3 a context menu) and wait for the menu's own
+        window: a screen that is still says nothing on a loaded machine, where it is also still before the menu is up.
+        Fails, saying so, if no menu comes. Returns the ids of the windows that were mapped before the click, for
+        wait_for_popup_gone().
+        """
+        known = { window[0] for window in self.mapped_windows() }
+        self.click( x, y, button = button )
+
+        try:
+            self.wait_for_popup( known )
+        except CaseFailure as failure:
+            path = os.path.join( self.output_dir, '%s.menu_timeout.actual.png' % self.case_name )
+
+            with open( path, 'wb' ) as handle:
+                handle.write( self.grab( None ) )
+
+            self.captures.append( path )
+            titles = [ found[1] for found in self.mapped_windows() ]
+            threads = self._record_timeout_stacks( 'menu_timeout' )
+            raise CaseFailure( 'no menu came of the click with button %d at (%d, %d): %s (the pointer is at %r; '
+                               'windows up: %r; screen: %s; threads: %s)'
+                               % ( button, x, y, failure, self.pointer(), titles, path, threads ) )
+
+        return known
+
     def click_menu_path( self, *points ):
         """
         Click a menu title, point at each submenu on the way and click the last entry, waiting after each step for the
@@ -1749,15 +1780,14 @@ gtk-xft-dpi=98304
         instead. The still screen of wait_idle() does not show this, and waiting longer after the click does not help
         (#1262).
         """
-        known = { window[0] for window in self.mapped_windows() }
+        known = self.open_menu( *points[0] )
+        self.wait_idle()
 
-        for depth, point in enumerate( points, 1 ):
-            if depth == 1 or depth == len( points ):
+        for depth, point in enumerate( points[1:], 2 ):
+            if depth == len( points ):
                 self.click( *point )
             else:
                 self.move( *point )
-
-            if depth < len( points ):
                 wait_for( lambda: len( self.popup_windows( known ) ) >= depth, 60,
                           'menu %d of the path to open' % depth )
 
@@ -1772,9 +1802,62 @@ gtk-xft-dpi=98304
             if window[1].endswith( 'Error' ):
                 self.key( 'Return', window = window[0] )
 
+    def windows_above( self, window ):
+        """
+        The viewable windows that lie over `window`, by the X server's stacking order: those after it among the root
+        window's children (there is no window manager, so every top-level window is one) whose rectangle meets its own.
+        """
+        try:
+            from Xlib import X, display, error
+        except ImportError:
+            raise Skip( 'python-xlib is missing, so the stacking order cannot be read' )
+
+        connection = display.Display( self.display )
+
+        try:
+            children = connection.screen().root.query_tree().children
+            ids = [ child.id for child in children ]
+
+            if int( window ) not in ids:
+                raise CaseFailure( 'window %d is not a top-level window of the display' % int( window ) )
+
+            index = ids.index( int( window ) )
+            below = children[index].get_geometry()
+            above = []
+
+            for child in children[index + 1:]:
+                try:
+                    attributes = child.get_attributes()
+                    geometry = child.get_geometry()
+                except ( error.BadWindow, error.BadDrawable ):
+                    continue        # gone since the tree was read
+
+                if ( attributes.map_state == X.IsViewable and attributes.win_class == X.InputOutput
+                     and geometry.x < below.x + below.width and below.x < geometry.x + geometry.width
+                     and geometry.y < below.y + below.height and below.y < geometry.y + geometry.height ):
+                    above.append( child.id )
+
+            return above
+        finally:
+            connection.close()
+
     def raise_window( self, window ):
-        """Put a window on top: there is no window manager to do it."""
-        self._run( [ 'xdotool', 'windowraise', str( window ) ], check = False )
+        """
+        Put a window on top, and return once the X server has it there: there is no window manager to do it. A case
+        that raises a window must not then wait for the picture to change, since the window may have been on top.
+        """
+        state = { 'above': [] }
+
+        def is_on_top():
+            self._run( [ 'xdotool', 'windowraise', str( window ) ], check = False )
+            state['above'] = self.windows_above( window )
+            return not state['above']
+
+        try:
+            wait_for( is_on_top, 15, 'window %d to be on top' % int( window ) )
+        except CaseFailure as failure:
+            raise CaseFailure( '%s (windows over it: %r)'
+                               % ( failure, [ self.window_title( above ) for above in state['above'] ] ) )
 
     def wait_for_window( self, title_pattern, timeout = 60 ):
         """Wait for a window whose title matches, put it on top and return its id."""

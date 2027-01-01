@@ -22,7 +22,8 @@ cannot find them skips.
 `apt install xvfb xdotool imagemagick`. When any of them is missing, or the platform is not Linux, every case exits
 with code 77, which `ctest` reports as **skipped** (`SKIP_RETURN_CODE`), so a machine without them still passes.
 `ui_footprint_editor_paste` also needs `xclip`, and is skipped alone without it.
-The cases that close a window (`close_window`) also need python-xlib, which `qa/tests/requirements.txt` installs.
+The cases that close or raise a window (`close_window`, and `raise_window`, which `wait_for_window` calls) also need
+python-xlib, which `qa/tests/requirements.txt` installs.
 CI sets `KICAD_UI_NO_SKIP=1`, which turns a skip into a failure: on the gate, a case that cannot run has not passed
 (#821).
 
@@ -177,6 +178,12 @@ before it is drawn lands on the canvas; and no wait gives up in under 60 s (`MIN
 is not the point of a picture (the pointer's crosshair, a part frozen mid-move) is masked rather than waited for.
 `KICAD_UI_TIME_SCALE=<factor>` multiplies every wait's time limit (a sanitizer build is two to three times
 slower), and `-DKICAD_QA_TIMEOUT_SCALE=<factor>` the cases' own ctest time limits.
+
+A still screen does not say that something has happened: on a loaded machine it is also still beforehand. So a case
+opens a menu with `open_menu`, which waits for the menu's own window and fails, saying so, if none comes, and waits
+for it to go with `wait_for_popup_gone` after the click that closes it; and it does not wait for the picture to change
+after a step that may change nothing, such as a raise: `raise_window` returns once the X server's stacking order has
+the window on top.
 
 A wait on the editor that expires says in its message which step waited and what the editor was doing, and leaves the
 screen in the output directory as `<case>.quiet_timeout.actual.png`. Such a wait, and a `wait_idle` whose screen never

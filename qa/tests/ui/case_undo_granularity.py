@@ -103,7 +103,7 @@ def end_command( session, idle ):
 
 
 def check_edit_menu( session, name ):
-    session.click( *EDIT_MENU )
+    session.open_menu( *EDIT_MENU )
     session.wait_idle( EDIT_MENU_REGION )
     session.check_picture( name, EDIT_MENU_REGION )
     session.key( 'Escape' )
@@ -212,9 +212,7 @@ def case( session, arguments ):
     end_command( session, idle )
 
     # A component placement: the chooser from Place, Component, a click
-    session.click( *PLACE_MENU )
-    session.click( *PLACE_COMPONENT )
-    session.wait_idle()
+    session.click_menu_path( PLACE_MENU, PLACE_COMPONENT )
     session.click( *CHOOSER_OK )
     session.wait_idle()
     click_and_settle( session, *PLACED_AT )

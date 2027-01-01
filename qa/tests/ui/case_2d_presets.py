@@ -54,7 +54,7 @@ def opacities( session ):
 
 def open_view_presets_menu( session ):
     """Open View > 2D View Presets; the submenu opens beside the entry."""
-    session.click( *session.position( 'pcb', 'menu_view' ) )
+    session.open_menu( *session.position( 'pcb', 'menu_view' ) )
     session.wait_idle()
     session.click( *session.position( 'pcb', 'menu_view_presets' ) )
     session.key( 'Right', refocus = False )
