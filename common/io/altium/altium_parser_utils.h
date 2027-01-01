@@ -59,6 +59,16 @@ wxString AltiumSchSpecialStringsToKiCadVariables( const wxString&               
 wxString AltiumPcbSpecialStringsToKiCadStrings( const wxString& aString, const std::map<wxString, wxString>& aOverrides,
                                                 std::set<wxString>* aUnmapped = nullptr );
 
+/**
+ * Write KiCad's text variables as Altium's special strings, the reverse of the above: a whole text as ".NAME", one
+ * within a text as "'.NAME'".  Only a name of capitals, digits and underscores is one: Altium's names have no case,
+ * so another would not come back as written.
+ *
+ * @param aNeedParameter takes the names written which are none of Altium's own special strings: Altium fills one in
+ *                       only if its project has a parameter of that name.
+ */
+wxString AltiumPcbKiCadStringsToSpecialStrings( const wxString& aString, std::set<wxString>* aNeedParameter = nullptr );
+
 wxString AltiumPinNamesToKiCad( wxString& aString );
 
 /**
