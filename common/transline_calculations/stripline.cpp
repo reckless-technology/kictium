@@ -66,7 +66,24 @@ void STRIPLINE::Analyse()
 
 bool STRIPLINE::Synthesize( const SYNTHESIZE_OPTS aOpts [[maybe_unused]] )
 {
-    return MinimiseZ0Error1D( TCP::PHYS_WIDTH, TCP::Z0 );
+    const double z0Target = GetParameter( TCP::Z0 );
+    const double angleTarget = GetParameter( TCP::ANG_L );
+
+    if( MinimiseZ0Error1D( TCP::PHYS_WIDTH, TCP::Z0 ) )
+        return true;
+
+    // The optimiser leaves Z0 at the target; analyse to see what the width it stopped at reaches
+    Analyse();
+
+    const bool isUsable = isUsableStall( GetParameter( TCP::PHYS_WIDTH ), GetParameter( TCP::Z0 ), z0Target );
+
+    SetParameter( TCP::Z0, z0Target );
+    SetParameter( TCP::ANG_L, angleTarget );
+
+    if( !isUsable )
+        SetParameter( TCP::PHYS_WIDTH, std::numeric_limits<double>::quiet_NaN() );
+
+    return isUsable;
 }
 
 
