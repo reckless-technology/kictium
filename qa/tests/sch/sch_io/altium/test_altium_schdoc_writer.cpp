@@ -4899,6 +4899,15 @@ BOOST_AUTO_TEST_CASE( AHierarchicalScopeKeepsTheNetsOfADesignWithoutEntries )
     BOOST_CHECK_EQUAL( written.Count( wxS( "b" ), wxS( "18" ), wxS( "+5V" ) ), 0u );
     BOOST_CHECK_EQUAL( written.Count( wxS( "top" ), wxS( "16" ), wxS( "+5V" ) ), 0u );
 
+    // a global label on the net of a power object of another name: on the top sheet it is a net label, as a port,
+    // with nothing above to match it, would make that power object local
+    BOOST_CHECK_EQUAL( written.Count( wxS( "top" ), wxS( "18" ), wxS( "ALIAS" ) ), 0u );
+    BOOST_CHECK_GE( written.Count( wxS( "top" ), wxS( "25" ), wxS( "ALIAS" ) ), 1u );
+
+    // below the top it has to be a port, which makes the power object local: entries then carry the power net
+    BOOST_CHECK_EQUAL( written.Count( wxS( "b" ), wxS( "18" ), wxS( "CARRY" ) ), 1u );
+    BOOST_CHECK_GE( written.Count( wxS( "top" ), wxS( "16" ), wxS( "+12V" ) ), 1u );
+
     // a port makes each sheet's local power object local
     BOOST_CHECK_EQUAL( written.Count( wxS( "a" ), wxS( "18" ), wxS( "+48V" ) ), 1u );
     BOOST_CHECK_EQUAL( written.Count( wxS( "b" ), wxS( "18" ), wxS( "+48V" ) ), 1u );

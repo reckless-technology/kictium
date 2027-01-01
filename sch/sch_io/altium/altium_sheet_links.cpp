@@ -34,6 +34,7 @@
 #include <trigo.h>
 
 #include <algorithm>
+#include <functional>
 #include <map>
 #include <optional>
 #include <set>
@@ -156,7 +157,9 @@ static std::optional<VECTOR2I> findRoom( const ALTIUM_DRAWING& aDrawing, const V
 class SHEET_NETS
 {
 public:
-    SHEET_NETS( const SCH_SCREEN& aScreen, const SCH_SHEET_PATH& aPath, bool aIsBus ) :
+    /// \a aIsPort says which global labels are written as ports, as every hierarchical label is
+    SHEET_NETS( const SCH_SCREEN& aScreen, const SCH_SHEET_PATH& aPath, bool aIsBus,
+                const std::function<bool( const wxString& )>& aIsPort = {} ) :
             m_pieces( aScreen, aIsBus )
     {
         for( const SCH_ITEM* item : m_pieces.Names() )
@@ -168,8 +171,11 @@ public:
             const SCH_LABEL_BASE* label = static_cast<const SCH_LABEL_BASE*>( item );
             named( item->Type() == SCH_GLOBAL_LABEL_T, label->GetText(), piece );
 
-            if( item->Type() == SCH_HIER_LABEL_T )
+            if( item->Type() == SCH_HIER_LABEL_T
+                || ( item->Type() == SCH_GLOBAL_LABEL_T && aIsPort && aIsPort( label->GetText() ) ) )
+            {
                 m_ports.push_back( piece );
+            }
         }
 
         if( aIsBus )
@@ -204,6 +210,15 @@ public:
                                {
                                    return find( aPort ) == find( piece );
                                } );
+    }
+
+    /// True where two points are on one net
+    bool IsOfOneNet( const VECTOR2I& aFirst, const VECTOR2I& aSecond ) const
+    {
+        const int first = m_pieces.PieceAt( aFirst );
+        const int second = m_pieces.PieceAt( aSecond );
+
+        return first >= 0 && second >= 0 && find( first ) == find( second );
     }
 
     /// True where the net at a point is the one the design's name \a aName names
@@ -367,11 +382,15 @@ ALTIUM_SHEET_LINKS::ALTIUM_SHEET_LINKS( const SCH_SHEET_LIST& aHierarchy )
     std::map<wxString, NAME> names;
     bool                     isJoinedByEntries = false; // by the design's own sheet entries and hierarchical labels
 
+    const auto powerText = []( const SCH_SYMBOL& aSymbol, const SCH_PIN& aPin )
+    {
+        return aSymbol.IsPower() ? aSymbol.GetField( FIELD_T::VALUE )->GetText() : aPin.GetShownName();
+    };
+
     for( size_t ii = 0; ii < aHierarchy.size(); ii++ )
     {
         const SCH_SHEET_PATH& path = aHierarchy[ii];
         const SCH_SCREEN*     screen = path.LastScreen();
-        const SHEET_NETS      nets( *screen, path, false );
 
         isJoinedByEntries = isJoinedByEntries || !screen->Items().OfType( SCH_HIER_LABEL_T ).empty();
 
@@ -397,9 +416,8 @@ ALTIUM_SHEET_LINKS::ALTIUM_SHEET_LINKS( const SCH_SHEET_LIST& aHierarchy )
                 if( !pin->IsGlobalPower() && !pin->IsLocalPower() )
                     continue;
 
-                const wxString text =
-                        symbol->IsPower() ? symbol->GetField( FIELD_T::VALUE )->GetText() : pin->GetShownName();
-                NAME& name = names[text];
+                const wxString text = powerText( *symbol, *pin );
+                NAME&          name = names[text];
 
                 if( symbol->IsPower() && text.Contains( wxS( "${" ) ) )
                     name.m_shown.insert( symbol->GetField( FIELD_T::VALUE )->GetShownText( &path, FOR_NETNAME ) );
@@ -414,9 +432,6 @@ ALTIUM_SHEET_LINKS::ALTIUM_SHEET_LINKS( const SCH_SHEET_LIST& aHierarchy )
 
                 if( symbol->IsPower() )
                     name.m_powerSymbol = symbol;
-
-                if( nets.IsPortedAt( pin->GetPosition() ) )
-                    name.m_local.insert( ii );
             }
         }
     }
@@ -446,6 +461,51 @@ ALTIUM_SHEET_LINKS::ALTIUM_SHEET_LINKS( const SCH_SHEET_LIST& aHierarchy )
             names[member].m_labels.insert( at.begin(), at.end() );
         }
     }
+
+    // A port makes local every power object on its net, whatever its name: a port of a global label of another name
+    // too, so the power net must then cross by entries. The top sheet has no such port: nothing above could match it
+    std::set<const SCH_ITEM*> onPowerAtTop;
+
+    for( size_t ii = 0; ii < aHierarchy.size(); ii++ )
+    {
+        const SCH_SHEET_PATH& path = aHierarchy[ii];
+        const SCH_SCREEN*     screen = path.LastScreen();
+
+        const auto isPort = [&]( const wxString& aText )
+        {
+            const NAME& name = names.at( aText );
+
+            return ii > 0 && name.m_power.empty() && name.m_shown.size() < 2
+                   && ( isJoinedByEntries || name.m_labels.size() > 1 );
+        };
+
+        const SHEET_NETS nets( *screen, path, false, isPort );
+
+        for( const SCH_ITEM* item : screen->Items().OfType( SCH_SYMBOL_T ) )
+        {
+            const SCH_SYMBOL* symbol = static_cast<const SCH_SYMBOL*>( item );
+
+            for( const SCH_PIN* pin : symbol->GetPins( &path ) )
+            {
+                if( !pin->IsGlobalPower() )
+                    continue;
+
+                if( nets.IsPortedAt( pin->GetPosition() ) )
+                    names.at( powerText( *symbol, *pin ) ).m_local.insert( ii );
+
+                if( ii > 0 )
+                    continue;
+
+                for( const SCH_ITEM* label : screen->Items().OfType( SCH_GLOBAL_LABEL_T ) )
+                {
+                    if( nets.IsOfOneNet( pin->GetPosition(), label->GetPosition() ) )
+                        onPowerAtTop.insert( label );
+                }
+            }
+        }
+    }
+
+    m_netLabels = onPowerAtTop;
 
     std::set<std::pair<SCH_SHEET*, wxString>>  entries; // on a sheet symbol
     std::set<std::pair<SCH_SCREEN*, wxString>> ports;
