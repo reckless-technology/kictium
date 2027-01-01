@@ -132,6 +132,66 @@ BOX2I boxOfItems( const BOARD& aBoard )
     return box;
 }
 
+/// The copper of tracks, vias and pads which is nearer an unplated hole than Altium's clearance rule lets it be, yet
+/// no nearer than the board's hole clearance, which DRC reports here: the number of such pairs of an item and a hole,
+/// and where the first hole is
+std::pair<int, VECTOR2I> copperNearUnplatedHoles( const BOARD& aBoard )
+{
+    const BOARD_DESIGN_SETTINGS& settings = aBoard.GetDesignSettings();
+    const int                    defaultClearance =
+            settings.m_NetSettings->GetDefaultNetclass()->GetClearanceOpt().value_or( settings.m_MinClearance );
+
+    std::vector<const PAD*>                  holes;
+    std::vector<const BOARD_CONNECTED_ITEM*> items( aBoard.Tracks().begin(), aBoard.Tracks().end() );
+
+    for( const FOOTPRINT* footprint : aBoard.Footprints() )
+    {
+        for( const PAD* pad : footprint->Pads() )
+        {
+            if( pad->GetAttribute() == PAD_ATTRIB::NPTH )
+                holes.push_back( pad );
+            else
+                items.push_back( pad );
+        }
+    }
+
+    int      count = 0;
+    VECTOR2I first;
+
+    for( const PAD* hole : holes )
+    {
+        const std::shared_ptr<SHAPE> shape = hole->GetEffectiveHoleShape();
+
+        for( const BOARD_CONNECTED_ITEM* item : items )
+        {
+            const NETCLASS* netclass = item->GetEffectiveNetClass();
+            const int       clearance =
+                    netclass ? netclass->GetClearanceOpt().value_or( defaultClearance ) : defaultClearance;
+            BOX2I reach = item->GetBoundingBox();
+            reach.Inflate( clearance );
+
+            if( !reach.Intersects( shape->BBox() ) )
+                continue;
+
+            int nearest = std::numeric_limits<int>::max();
+
+            for( PCB_LAYER_ID layer : LSET( item->GetLayerSet() & LSET::AllCuMask() ).Seq() )
+            {
+                int actual = 0;
+
+                if( item->GetEffectiveShape( layer )->Collide( shape.get(), clearance, &actual ) )
+                    nearest = std::min( nearest, actual );
+            }
+
+            // The nanometer is for a distance rounded on the way
+            if( nearest < clearance - 1 && nearest >= settings.m_HoleClearance - 1 && count++ == 0 )
+                first = hole->GetPosition();
+        }
+    }
+
+    return { count, first };
+}
+
 } // namespace
 
 
@@ -514,6 +574,15 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
 
     if( lowestPriority > 0 && lowestPriority != std::numeric_limits<unsigned>::max() )
         m_losses[AltiumPcbLossText( ALTIUM_PCB_LOSS::ZONE_PRIORITIES )]++;
+
+    // The pours are drawn back above; the rest is the design's, and is only named
+    if( const auto [count, first] = copperNearUnplatedHoles( aBoard ); count > 0 )
+    {
+        wxString reason = AltiumPcbLossText( ALTIUM_PCB_LOSS::COPPER_NEAR_UNPLATED_HOLE );
+        reason << wxString::Format( wxS( " (first at the hole at %.3f, %.3f mm)" ), // format:allow
+                                    first.x / 1e6, first.y / 1e6 );
+        m_losses[reason] += count;
+    }
 
     for( const ZONE* zone : aBoard.Zones() )
     {

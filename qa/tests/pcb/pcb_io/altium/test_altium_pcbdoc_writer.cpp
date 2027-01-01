@@ -6788,4 +6788,79 @@ BOOST_AUTO_TEST_CASE( TextBoxesKeepTheirAlignment )
     BOOST_CHECK_EQUAL( count, 9 );
 }
 
+
+/// Altium holds an unplated hole to its clearance rule, KiCad only to the hole clearance: copper between the two passes
+/// here and fails Altium's rule check, so the export counts it and says where the first is (#1231)
+BOOST_AUTO_TEST_CASE( CopperNearAnUnplatedHoleIsReported )
+{
+    constexpr int CLEARANCE = 500000;      // 0.5 mm, the net class's
+    constexpr int HOLE_CLEARANCE = 250000; // what KiCad holds copper to
+    constexpr int HOLE = 2 * MM;
+    constexpr int WIDTH = 200000;
+
+    BOARD board;
+    board.SetCopperLayerCount( 2 );
+    addRectangleOutline( board );
+    board.GetDesignSettings().m_HoleClearance = HOLE_CLEARANCE;
+    board.GetDesignSettings().m_NetSettings->GetDefaultNetclass()->SetClearance( CLEARANCE );
+
+    NETINFO_ITEM* net = addNet( board, wxS( "SIG" ) );
+    FOOTPRINT*    holes = addFootprint( board, wxS( "H1" ), wxS( "Holes" ), VECTOR2I( 0, 0 ) );
+    PAD*          hole = addPad( *holes, wxEmptyString, VECTOR2I( 0, 0 ), PAD_ATTRIB::NPTH, PAD_SHAPE::CIRCLE,
+                                 VECTOR2I( HOLE / 2, HOLE / 2 ), nullptr );
+    hole->SetDrillShape( PAD_DRILL_SHAPE::CIRCLE );
+    hole->SetDrillSize( VECTOR2I( HOLE, HOLE ) );
+
+    // A track whose edge is aGap from the hole's, on the side aSide
+    auto addTrackAt = [&]( int aGap, const VECTOR2I& aSide )
+    {
+        const int      offset = HOLE / 2 + aGap + WIDTH / 2;
+        const VECTOR2I along( aSide.y, aSide.x );
+        PCB_TRACK*     track = new PCB_TRACK( &board );
+        track->SetStart( aSide * offset - along * MM );
+        track->SetEnd( aSide * offset + along * MM );
+        track->SetWidth( WIDTH );
+        track->SetLayer( F_Cu );
+        track->SetNet( net );
+        board.Add( track );
+    };
+
+    addTrackAt( 300000, VECTOR2I( 1, 0 ) );  // allowed here, not in Altium: reported
+    addTrackAt( 100000, VECTOR2I( -1, 0 ) ); // DRC reports this one already
+    addTrackAt( 700000, VECTOR2I( 0, 1 ) );  // allowed by both
+
+    // A via and another footprint's pad, both 0.3 mm from the hole
+    PCB_VIA* via = new PCB_VIA( &board );
+    via->SetViaType( VIATYPE::THROUGH );
+    via->SetPosition( VECTOR2I( 0, -( HOLE / 2 + 300000 + 300000 ) ) );
+    via->SetWidth( PADSTACK::ALL_LAYERS, 600000 );
+    via->SetDrill( 300000 );
+    via->SetNet( net );
+    board.Add( via );
+
+    FOOTPRINT* part = addFootprint( board, wxS( "R1" ), wxS( "Part" ), VECTOR2I( 2 * MM, 2 * MM ) );
+    const int  diagonal = KiROUND( ( HOLE / 2 + 300000 + MM / 2 ) / std::sqrt( 2.0 ) );
+    addPad( *part, wxS( "1" ), VECTOR2I( diagonal, diagonal ), PAD_ATTRIB::SMD, PAD_SHAPE::CIRCLE, VECTOR2I( MM, MM ),
+            net );
+
+    std::map<wxString, int> losses;
+    roundTripBoard( board, wxS( "kictium_pcbdoc_near_unplated_hole" ), &losses );
+
+    const wxString reason = AltiumPcbLossText( ALTIUM_PCB_LOSS::COPPER_NEAR_UNPLATED_HOLE );
+    wxString       found;
+    int            count = 0;
+
+    for( const auto& [text, number] : losses )
+    {
+        if( text.StartsWith( reason ) )
+        {
+            found = text;
+            count += number;
+        }
+    }
+
+    BOOST_CHECK_EQUAL( count, 3 );
+    BOOST_CHECK_MESSAGE( found.Contains( wxS( "first at the hole at 0.000, 0.000 mm" ) ), found.utf8_string() );
+}
+
 BOOST_AUTO_TEST_SUITE_END()

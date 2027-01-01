@@ -82,6 +82,7 @@ enum class ALTIUM_PCB_LOSS
     NET_CLASS_NAME_WITH_APOSTROPHE,
     NET_CLASS_DIFFERENTIAL_PAIR_SIZES,
     BOARD_MINIMUM_CLEARANCE_DIFFERS,
+    COPPER_NEAR_UNPLATED_HOLE,
     SOLDER_PASTE_MARGIN_RATIO,
     ZONE_PAD_CONNECTION_DIFFERS,
     ZONE_CLEARANCE_DIFFERS,
@@ -180,6 +181,9 @@ inline wxString AltiumPcbLossText( ALTIUM_PCB_LOSS aKind )
     case ALTIUM_PCB_LOSS::NET_CLASS_DIFFERENTIAL_PAIR_SIZES: return wxS( "net class differential pair width or gap" );
     case ALTIUM_PCB_LOSS::BOARD_MINIMUM_CLEARANCE_DIFFERS:
         return wxS( "board minimum clearance other than the default net class clearance" );
+    case ALTIUM_PCB_LOSS::COPPER_NEAR_UNPLATED_HOLE:
+        return wxS( "track, via or pad nearer an unplated hole than Altium's clearance rule, which its rule check "
+                    "will name" );
     case ALTIUM_PCB_LOSS::SOLDER_PASTE_MARGIN_RATIO: return wxS( "solder paste margin as a ratio of the pad" );
     case ALTIUM_PCB_LOSS::ZONE_PAD_CONNECTION_DIFFERS:
         return wxS( "zone whose pad connection or thermal relief differs from the common one" );
