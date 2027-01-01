@@ -62,7 +62,9 @@ static std::string headerText( const ALTIUM_PROJECT_FILE::ERC_LEVELS& aLevels )
 
     line( "[Design]" );
     line( "Version=1.0" );
-    line( "HierarchyMode=0" );
+    // hierarchical: labels and ports stay on their sheet. Automatic takes a flat scope for a design without sheet
+    // entries, which joins names that KiCad keeps apart and loads a sheet used twice only once
+    line( "HierarchyMode=2" );
     line( "ChannelRoomNamingStyle=0" );
     line( "OpenOutputs=1" );
     line( "ArchiveProject=0" );

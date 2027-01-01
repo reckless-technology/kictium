@@ -255,7 +255,8 @@ public:
                    const SCHEMATIC& aSchematic, const std::map<const SCH_SCREEN*, wxString>& aSheetFiles,
                    const wxString& aFontFace, ALTIUM_SCHDOC_WRITER::OMISSIONS& aOmissions, bool aIsShared, bool aIsFlat,
                    bool aDoesWriteDrawingSheet, bool aIsGridVisible, int aSheetColor, int aHotSpotGridSize,
-                   ALTIUM_HARNESS_TYPES& aHarnessTypes, const ALTIUM_UNIQUE_IDS& aIds ) :
+                   ALTIUM_HARNESS_TYPES& aHarnessTypes, const ALTIUM_UNIQUE_IDS& aIds,
+                   const std::set<const SCH_ITEM*>& aNetLabels ) :
             m_screen( aScreen ),
             m_drawing( aScreen, aAdded ),
             m_path( aPath ),
@@ -270,7 +271,8 @@ public:
             m_sheetColor( aSheetColor ),
             m_hotSpotGridSize( aHotSpotGridSize ),
             m_harnessTypes( &aHarnessTypes ),
-            m_ids( aIds )
+            m_ids( aIds ),
+            m_netLabels( aNetLabels )
     {
         // The importer puts Altium's origin at the page's bottom edge, to a step of the connection grid
         int gridPitch = std::max( 1, aSchematic.Settings().m_ConnectionGridSize );
@@ -352,15 +354,17 @@ private:
         for( const SCH_ITEM* item : m_drawing.OfType( SCH_HIER_LABEL_T ) )
             ports.push_back( item );
 
-        // Where nothing but labels joins the sheets, global labels are net labels, else ports
-        if( !m_isFlat )
+        for( const SCH_ITEM* item : m_drawing.OfType( SCH_GLOBAL_LABEL_T ) )
         {
-            for( const SCH_ITEM* item : m_drawing.OfType( SCH_GLOBAL_LABEL_T ) )
+            if( isWrittenAsPort( *item ) )
                 ports.push_back( item );
         }
 
         return ports;
     }
+
+    /// A global label is a port where sheet entries join it to other sheets
+    bool isWrittenAsPort( const SCH_ITEM& aLabel ) const { return !m_isFlat && !m_netLabels.count( &aLabel ); }
 
     /// Adds the record and returns its index
     int addRecord( const TEXT_RECORD& aRecord )
@@ -1060,13 +1064,12 @@ private:
 
         for( const SCH_ITEM* item : m_drawing.OfType( SCH_GLOBAL_LABEL_T ) )
         {
-            // Where nothing but labels joins the sheets, Altium's own scope rule makes the net labels that share a name
-            // global; where sheet symbols have entries, a port is what joins: the importer makes a global label of
-            // it on a project's top-level sheets, and a hierarchical label where a sheet symbol leads to the sheet
-            if( m_isFlat )
-                addNetLabel( *static_cast<const SCH_LABEL_BASE*>( item ) );
-            else
+            // The importer makes a global label of a port on a project's top-level sheets, and a hierarchical label
+            // where a sheet symbol leads to the sheet
+            if( isWrittenAsPort( *item ) )
                 addPort( *static_cast<const SCH_LABEL_BASE*>( item ) );
+            else
+                addNetLabel( *static_cast<const SCH_LABEL_BASE*>( item ) );
         }
 
         for( const SCH_ITEM* item : m_drawing.OfType( SCH_HIER_LABEL_T ) )
@@ -1781,11 +1784,12 @@ private:
     size_t               m_recordCount = 0;
     std::vector<uint8_t> m_data;
 
-    ALTIUM_HARNESS_TYPES*    m_harnessTypes;
-    const ALTIUM_UNIQUE_IDS& m_ids;
-    ALTIUM_SHEET_HARNESSES   m_harnesses;
-    size_t                   m_additionalCount = 0;
-    std::vector<uint8_t>     m_additionalData;
+    ALTIUM_HARNESS_TYPES*            m_harnessTypes;
+    const ALTIUM_UNIQUE_IDS&         m_ids;
+    const std::set<const SCH_ITEM*>& m_netLabels;
+    ALTIUM_SHEET_HARNESSES           m_harnesses;
+    size_t                           m_additionalCount = 0;
+    std::vector<uint8_t>             m_additionalData;
 };
 
 
@@ -1796,7 +1800,8 @@ std::vector<uint8_t>
 ALTIUM_SCHDOC_WRITER::Serialize( const SCH_SCREEN& aScreen, const SCH_SHEET_PATH& aPath, const SCHEMATIC& aSchematic,
                                  const std::map<const SCH_SCREEN*, wxString>& aSheetFiles, bool aIsFlat,
                                  OMISSIONS* aOmissions, ALTIUM_HARNESS_TYPES* aHarnessTypes,
-                                 const ALTIUM_UNIQUE_IDS* aIds, const std::vector<SCH_ITEM*>& aAdded ) const
+                                 const ALTIUM_UNIQUE_IDS* aIds, const std::vector<SCH_ITEM*>& aAdded,
+                                 const std::set<const SCH_ITEM*>& aNetLabels ) const
 {
     const ALTIUM_UNIQUE_IDS localIds = aIds ? ALTIUM_UNIQUE_IDS() : AltiumSchematicIds( aSchematic );
 
@@ -1816,7 +1821,8 @@ ALTIUM_SCHDOC_WRITER::Serialize( const SCH_SCREEN& aScreen, const SCH_SHEET_PATH
 
     SHEET_BUILDER builder( aScreen, aAdded, aPath, aSchematic, aSheetFiles, m_options.m_fontFace, omissions,
                            sharing > 1, aIsFlat, m_options.m_isDrawingSheetWritten, m_options.m_isGridVisible,
-                           m_options.m_sheetColor, m_options.m_hotSpotGridSize, harnessTypes, aIds ? *aIds : localIds );
+                           m_options.m_sheetColor, m_options.m_hotSpotGridSize, harnessTypes, aIds ? *aIds : localIds,
+                           aNetLabels );
     std::vector<uint8_t> records = builder.Finish();
 
     TEXT_RECORD header( 0 );
@@ -2030,51 +2036,29 @@ std::vector<wxString> ALTIUM_SCHDOC_WRITER::WriteHierarchy( const wxString& aRoo
     if( paths.empty() || paths.front()->LastScreen() != aRootSheet->GetScreen() )
         THROW_IO_ERROR( wxS( "The root sheet has no screen" ) );
 
-    // No sheet entry and no hierarchical label anywhere: nothing joins the sheets but labels
-    bool isFlat = true;
-
-    for( const SCH_SHEET_PATH& path : hierarchy )
-    {
-        for( const SCH_ITEM* item : path.LastScreen()->Items().OfType( SCH_HIER_LABEL_T ) )
-        {
-            (void) item;
-            isFlat = false;
-        }
-
-        for( const SCH_ITEM* item : path.LastScreen()->Items().OfType( SCH_SHEET_T ) )
-        {
-            if( !static_cast<const SCH_SHEET*>( item )->GetPins().empty() )
-                isFlat = false;
-        }
-    }
+    // With one sheet there is nothing to join across sheets, and no port is needed
+    const bool isFlat = hierarchy.size() < 2;
 
     std::vector<wxString> written;
     std::vector<wxString> documentNames;
 
     const ALTIUM_UNIQUE_IDS ids = AltiumSchematicIds( aSchematic );
 
-    // The entries and ports that global labels and power nets need across sheets, written with the sheets and never
-    // put on their screens
-    std::optional<ALTIUM_SHEET_LINKS> links;
+    // What is drawn for Altium alone, written with the sheets and never put on their screens
+    const ALTIUM_SHEET_LINKS links( hierarchy );
 
-    if( !isFlat )
+    if( aOmissions )
     {
-        links.emplace( hierarchy );
-
-        if( aOmissions )
-        {
-            for( const wxString& what : links->NotKept() )
-                ( *aOmissions )[std::string( what.utf8_str() )]++;
-        }
+        for( const wxString& what : links.NotKept() )
+            ( *aOmissions )[std::string( what.utf8_str() )]++;
     }
 
     for( const SCH_SHEET_PATH* path : paths )
     {
         const SCH_SCREEN*    screen = path->LastScreen();
         const wxString&      name = fileOfScreen.at( screen );
-        std::vector<uint8_t> bytes =
-                Serialize( *screen, *path, aSchematic, fileOfScreen, isFlat, aOmissions, &harnessTypes, &ids,
-                           links ? links->AddedTo( *screen ) : std::vector<SCH_ITEM*>() );
+        std::vector<uint8_t> bytes = Serialize( *screen, *path, aSchematic, fileOfScreen, isFlat, aOmissions,
+                                                &harnessTypes, &ids, links.AddedTo( *screen ), links.NetLabels() );
 
         wxFileName target( root );
         target.SetFullName( name );

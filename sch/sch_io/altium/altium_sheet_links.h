@@ -19,6 +19,7 @@
 
 #include <map>
 #include <memory>
+#include <set>
 #include <utility>
 #include <vector>
 #include <wx/string.h>
@@ -29,10 +30,12 @@ class SCH_SHEET;
 class SCH_SHEET_LIST;
 
 /**
- * The sheet entries and ports a hierarchical design needs in Altium, where a global label or a power net crosses
- * sheets without them. A global label is written as a port, which Altium joins to nothing but a sheet entry of its
- * name; and a port on the net of a power object makes the object local to its sheet. Both are joined by an entry of
- * the name on each sheet symbol up to the sheet they share, each with a short wire or bus and a net label of the name.
+ * What a design of several sheets needs in Altium, whose project is written with the hierarchical net scope: labels and
+ * ports stay on their sheet, only sheet entries cross, and power objects are joined by name unless a port is on their
+ * net. A global label across sheets is written as a port and joined by an entry of its name on each sheet symbol up to
+ * the sheet they share, each with a short wire or bus and a net label of the name; beside a power object of the name a
+ * net label and a power object are enough. A port makes local what is local in KiCad: a local power object, and a name
+ * with a variable that reads differently from sheet to sheet.
  *
  * The drawing items are for the writer alone: they are on no screen and no sheet symbol, and the design is left as it
  * was.
@@ -53,6 +56,9 @@ public:
     /// What is to be written on a sheet besides what its screen holds
     std::vector<SCH_ITEM*> AddedTo( const SCH_SCREEN& aScreen ) const;
 
+    /// The global labels which are written as net labels: their sheets are joined by other means, or by none
+    const std::set<const SCH_ITEM*>& NetLabels() const { return m_netLabels; }
+
     /// What could not be joined, each a line for the export's report
     const std::vector<wxString>& NotKept() const { return m_notKept; }
 
@@ -61,5 +67,6 @@ private:
 
     std::vector<std::unique_ptr<SCH_ITEM>>              m_items;
     std::map<const SCH_SCREEN*, std::vector<SCH_ITEM*>> m_added;
+    std::set<const SCH_ITEM*>                           m_netLabels;
     std::vector<wxString>                               m_notKept;
 };

@@ -111,8 +111,8 @@ public:
     std::vector<uint8_t> Serialize( const SCH_SCREEN& aScreen, const SCH_SHEET_PATH& aPath, const SCHEMATIC& aSchematic,
                                     const std::map<const SCH_SCREEN*, wxString>& aSheetFiles, bool aIsFlat,
                                     OMISSIONS* aOmissions = nullptr, ALTIUM_HARNESS_TYPES* aHarnessTypes = nullptr,
-                                    const ALTIUM_UNIQUE_IDS*      aIds = nullptr,
-                                    const std::vector<SCH_ITEM*>& aAdded = {} ) const;
+                                    const ALTIUM_UNIQUE_IDS* aIds = nullptr, const std::vector<SCH_ITEM*>& aAdded = {},
+                                    const std::set<const SCH_ITEM*>& aNetLabels = {} ) const;
 
     /**
      * Write \a aRootSheet and every sheet below it, each once: the root at \a aRootFile, the others beside it, and

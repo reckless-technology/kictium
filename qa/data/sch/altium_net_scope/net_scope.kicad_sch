@@ -1,0 +1,136 @@
+(kicad_sch (version 20250114) (generator "eeschema") (generator_version "9.0") (uuid "3afa4958-621e-5428-b4d6-be5a0062f08a") (paper "A4")
+(lib_symbols (symbol "complex_hierarchy:R"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "R"
+				(at 2.032 0 90)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "R"
+				(at 0 0 90)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at -1.778 0 90)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+				)
+			)
+			(property "Description" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_fp_filters" "R_* Resistor_*"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "R_0_1"
+				(rectangle
+					(start -1.016 -2.54)
+					(end 1.016 2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "R_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name "~"
+						(effects
+							(font
+								(size 1.524 1.524)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.524 1.524)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name "~"
+						(effects
+							(font
+								(size 1.524 1.524)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.524 1.524)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		) (symbol "x:P" (power global) (pin_names (offset 0)) (property "Reference" "#PWR" (at 0 0 0) (effects (font (size 1.27 1.27)))) (property "Value" "+5V" (at 0 2 0) (effects (font (size 1.27 1.27)))) (symbol "P_1_1" (pin power_in line (at 0 0 90) (length 0) (name "P" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27))))))) (symbol "x:L" (power local) (pin_names (offset 0)) (property "Reference" "#PWR" (at 0 0 0) (effects (font (size 1.27 1.27)))) (property "Value" "+48V" (at 0 2 0) (effects (font (size 1.27 1.27)))) (symbol "L_1_1" (pin power_in line (at 0 0 90) (length 0) (name "L" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27))))))) (symbol "x:NC" (property "Reference" "U" (at 0 2 0) (effects (font (size 1.27 1.27)))) (property "Value" "NC" (at 0 -2 0) (effects (font (size 1.27 1.27)))) (symbol "NC_1_1" (pin no_connect line (at -2.54 0 0) (length 2.54) (name "N1" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27))))) (pin no_connect line (at -2.54 0 0) (length 2.54) (name "N2" (effects (font (size 1.27 1.27)))) (number "2" (effects (font (size 1.27 1.27))))))))
+(sheet (at 50.80 50.80) (size 20.32 20.32) (uuid "dcd5724d-c495-5ede-8292-cf734d0a8065")
+(property "Sheetname" "one" (at 50.80 48.26 0) (effects (font (size 1.27 1.27))))
+(property "Sheetfile" "a.kicad_sch" (at 50.80 73.66 0) (effects (font (size 1.27 1.27))))
+(instances (project "net_scope" (path "/3afa4958-621e-5428-b4d6-be5a0062f08a" (page "2")))))
+(sheet (at 101.60 50.80) (size 20.32 20.32) (uuid "db1f11e5-9b89-5707-a44f-be39b89c059d")
+(property "Sheetname" "two" (at 101.60 48.26 0) (effects (font (size 1.27 1.27))))
+(property "Sheetfile" "b.kicad_sch" (at 101.60 73.66 0) (effects (font (size 1.27 1.27))))
+(instances (project "net_scope" (path "/3afa4958-621e-5428-b4d6-be5a0062f08a" (page "3")))))
+(sheet (at 152.40 50.80) (size 20.32 20.32) (uuid "9b09314a-fee4-5ac9-82c3-36d5038947c2")
+(property "Sheetname" "first" (at 152.40 48.26 0) (effects (font (size 1.27 1.27))))
+(property "Sheetfile" "c.kicad_sch" (at 152.40 73.66 0) (effects (font (size 1.27 1.27))))
+(instances (project "net_scope" (path "/3afa4958-621e-5428-b4d6-be5a0062f08a" (page "4")))))
+(sheet (at 203.20 50.80) (size 20.32 20.32) (uuid "49adea57-cbe3-56f3-879e-e2d14b852d83")
+(property "Sheetname" "second" (at 203.20 48.26 0) (effects (font (size 1.27 1.27))))
+(property "Sheetfile" "c.kicad_sch" (at 203.20 73.66 0) (effects (font (size 1.27 1.27))))
+(instances (project "net_scope" (path "/3afa4958-621e-5428-b4d6-be5a0062f08a" (page "5")))))
+(symbol (lib_id "x:NC") (at 101.60 127.00 0) (unit 1) (uuid "e79490b8-21e3-5d32-b480-fd81166a53fd")
+(property "Reference" "U1" (at 101.60 124.00 0) (effects (font (size 1.27 1.27))))
+(property "Value" "NC" (at 101.60 130.00 0) (effects (font (size 1.27 1.27))))
+(instances (project "net_scope" (path "/3afa4958-621e-5428-b4d6-be5a0062f08a" (reference "U1") (unit 1)))))
+(sheet_instances (path "/" (page "1")))
+)
