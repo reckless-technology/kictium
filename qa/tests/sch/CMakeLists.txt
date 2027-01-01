@@ -128,6 +128,7 @@ set( QA_EESCHEMA_SRCS
 
     test_schematic_text_var_reactive.cpp
     test_annotate_altium.cpp
+    test_annotate_ranges.cpp
     test_annotation_refdes_tracker_units.cpp
     test_annotation_units_conflicts.cpp
     test_issue24314_power_flag_designators.cpp
