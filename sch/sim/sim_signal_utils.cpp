@@ -24,7 +24,7 @@
 #include <map>
 #include <set>
 
-#include <wx/wxcrt.h>
+#include <wx/crt.h>
 
 
 namespace

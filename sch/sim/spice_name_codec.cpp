@@ -26,6 +26,7 @@
 #include <string_view>
 #include <vector>
 
+#include <wx/crt.h>
 #include <wx/ffile.h>
 #include <wx/filename.h>
 #include <wx/log.h>
