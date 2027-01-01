@@ -70,7 +70,9 @@
 #include <pcb_dimension.h>
 #include <pcb_field.h>
 #include <pcb_shape.h>
+#include <pcb_3d_body.h>
 #include <pcb_text.h>
+#include <pcb_textbox.h>
 #include <pcb_track.h>
 #include <project.h>
 #include <project/net_settings.h>
@@ -5635,6 +5637,150 @@ BOOST_AUTO_TEST_CASE( FootprintTextKeptUprightIsDrawnWhereItWas )
                                                         << " at " << before->Reference().GetTextAngle().AsDegrees()
                                                         << " is " << apart / MM << " mm from where it was drawn" );
     }
+}
+
+
+/// A text box comes back a text box, where it was and justified as it was; Altium's frame has no border, so a
+/// border comes back as lines beside it (#1259)
+BOOST_AUTO_TEST_CASE( TextBoxesAreWrittenAsTextFrames )
+{
+    BOARD board;
+    board.SetCopperLayerCount( 2 );
+    int count = 0;
+
+    for( bool isMirrored : { false, true } )
+    {
+        for( int degrees : { 0, 90, 180, 270, 30 } )
+        {
+            for( GR_TEXT_H_ALIGN_T align : { GR_TEXT_H_ALIGN_LEFT, GR_TEXT_H_ALIGN_CENTER, GR_TEXT_H_ALIGN_RIGHT } )
+            {
+                PCB_TEXTBOX* box = new PCB_TEXTBOX( &board );
+                box->SetLayer( isMirrored ? B_SilkS : F_SilkS );
+                box->SetText( wxString::Format( wxS( "BOX %d" ), ++count ) );
+                box->SetStart( VECTOR2I( ( count % 6 ) * 20 * MM, ( count / 6 ) * 20 * MM ) );
+                box->SetEnd( box->GetStart() + VECTOR2I( 10 * MM, 4 * MM ) );
+                box->SetTextSize( VECTOR2I( MM, MM ) );
+                box->SetTextThickness( 125000 );
+                box->SetTextAngle( EDA_ANGLE( degrees, DEGREES_T ) );
+                box->SetMirrored( isMirrored );
+                box->SetHorizJustify( align );
+                box->SetVertJustify( GR_TEXT_V_ALIGN_TOP );
+                box->SetMarginLeft( MM / 4 );
+                box->SetMarginRight( MM / 4 );
+                box->SetMarginTop( MM / 4 );
+                box->SetMarginBottom( MM / 4 );
+                box->SetBorderEnabled( false );
+                board.Add( box );
+            }
+        }
+    }
+
+    std::map<wxString, int> losses;
+    std::unique_ptr<BOARD>  back;
+    roundTripBoard( board, wxS( "kictium_pcbdoc_textbox" ), &losses, &back );
+    BOOST_REQUIRE( back );
+    for( const auto& [reason, number] : losses )
+        BOOST_CHECK_MESSAGE( !reason.Contains( wxS( "text" ) ), reason << ": " << number );
+
+    std::map<wxString, const PCB_TEXTBOX*> read;
+
+    for( const BOARD_ITEM* item : back->Drawings() )
+    {
+        if( item->Type() == PCB_TEXTBOX_T )
+        {
+            const PCB_TEXTBOX* box = static_cast<const PCB_TEXTBOX*>( item );
+            read[box->GetText()] = box;
+        }
+    }
+
+    BOOST_REQUIRE_EQUAL( read.size(), static_cast<size_t>( count ) );
+
+    // The two boards stand apart by what the export moves the whole board
+    std::optional<VECTOR2I> moved;
+
+    for( const BOARD_ITEM* item : board.Drawings() )
+    {
+        const PCB_TEXTBOX* before = static_cast<const PCB_TEXTBOX*>( item );
+        BOOST_REQUIRE( read.count( before->GetText() ) );
+        const PCB_TEXTBOX* after = read[before->GetText()];
+
+        BOOST_TEST_CONTEXT( before->GetText() )
+        {
+            if( !moved )
+                moved = after->GetStart() - before->GetStart();
+
+            BOOST_CHECK_LT( ( after->GetStart() - *moved - before->GetStart() ).EuclideanNorm(), MM / 100 );
+            BOOST_CHECK_LT( ( after->GetEnd() - *moved - before->GetEnd() ).EuclideanNorm(), MM / 100 );
+            BOOST_CHECK_EQUAL( after->GetTextAngle().AsDegrees(), before->GetTextAngle().AsDegrees() );
+            BOOST_CHECK_EQUAL( after->IsMirrored(), before->IsMirrored() );
+            BOOST_CHECK_EQUAL( after->GetHorizJustify(), before->GetHorizJustify() );
+            BOOST_CHECK_EQUAL( after->GetMarginLeft(), before->GetMarginLeft() );
+            BOOST_CHECK( !after->IsBorderEnabled() );
+        }
+    }
+}
+
+
+/// A text box's border is lines beside its frame, and the report says so (#1259)
+BOOST_AUTO_TEST_CASE( TextBoxBorderIsWrittenAsLines )
+{
+    BOARD board;
+    board.SetCopperLayerCount( 2 );
+
+    PCB_TEXTBOX* box = new PCB_TEXTBOX( &board );
+    box->SetLayer( F_SilkS );
+    box->SetText( wxS( "BOXED" ) );
+    box->SetStart( VECTOR2I( 0, 0 ) );
+    box->SetEnd( VECTOR2I( 10 * MM, 4 * MM ) );
+    box->SetTextSize( VECTOR2I( MM, MM ) );
+    box->SetTextThickness( 125000 );
+    box->SetBorderEnabled( true );
+    box->SetBorderWidth( MM / 10 );
+    board.Add( box );
+
+    std::map<wxString, int> losses;
+    std::unique_ptr<BOARD>  back;
+    roundTripBoard( board, wxS( "kictium_pcbdoc_textborder" ), &losses, &back );
+    BOOST_REQUIRE( back );
+
+    int boxes = 0;
+    int lines = 0;
+
+    for( const BOARD_ITEM* item : back->Drawings() )
+    {
+        boxes += item->Type() == PCB_TEXTBOX_T ? 1 : 0;
+        lines += item->Type() == PCB_SHAPE_T && item->GetLayer() == F_SilkS ? 1 : 0;
+    }
+
+    BOOST_CHECK_EQUAL( boxes, 1 );
+    BOOST_CHECK_EQUAL( lines, 4 );
+    BOOST_CHECK_EQUAL( losses[AltiumPcbLossText( ALTIUM_PCB_LOSS::TEXTBOX_BORDER_AS_LINES )], 1 );
+}
+
+
+/// A frame of Altium's has no negative margin, and the report says so (#1259)
+BOOST_AUTO_TEST_CASE( TextBoxNegativeMarginsAreReported )
+{
+    BOARD board;
+    board.SetCopperLayerCount( 2 );
+
+    PCB_TEXTBOX* box = new PCB_TEXTBOX( &board );
+    box->SetLayer( F_SilkS );
+    box->SetText( wxS( "BOX" ) );
+    box->SetTextSize( VECTOR2I( MM, MM ) );
+    box->SetStart( VECTOR2I( 10 * MM, 10 * MM ) );
+    box->SetEnd( VECTOR2I( 20 * MM, 13 * MM ) );
+    box->SetBorderEnabled( false );
+    box->SetMarginLeft( -MM / 5 );
+    box->SetMarginTop( -MM / 5 );
+    box->SetMarginRight( -MM / 5 );
+    box->SetMarginBottom( -MM / 5 );
+    board.Add( box );
+
+    std::map<wxString, int> losses;
+    roundTripBoard( board, wxS( "kictium_pcbdoc_negative_margins" ), &losses );
+
+    BOOST_CHECK_EQUAL( losses[AltiumPcbLossText( ALTIUM_PCB_LOSS::TEXTBOX_NEGATIVE_MARGINS )], 1 );
 }
 
 

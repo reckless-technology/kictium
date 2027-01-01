@@ -46,6 +46,10 @@ enum class ALTIUM_PCB_LOSS
     HIDDEN_TEXT,
     TEXT_ON_UNMAPPED_LAYER,
     GRAPHIC_ITEM_UNSUPPORTED,
+    TEXTBOX_BORDER_AS_LINES,
+    TEXTBOX_MARGINS_DIFFER,
+    TEXTBOX_NEGATIVE_MARGINS,
+    TEXTBOX_KNOCKOUT,
     HIDDEN_REFERENCE_OR_VALUE,
     FOOTPRINT_ZONE,
     TRACK_ON_UNMAPPED_LAYER,
@@ -113,10 +117,16 @@ inline wxString AltiumPcbLossText( ALTIUM_PCB_LOSS aKind )
         return wxS( "outline of a filled graphic merged into its fill" );
     case ALTIUM_PCB_LOSS::TEXT_WIDTH_FACTOR_OUT_OF_RANGE: return wxS( "text width factor outside Altium's range" );
     case ALTIUM_PCB_LOSS::MULTILINE_TEXT_EQUAL_WIDTH_AND_HEIGHT:
-        return wxS( "text of several lines drawn with equal width and height" );
+        return wxS( "text in a frame drawn with equal width and height" );
     case ALTIUM_PCB_LOSS::HIDDEN_TEXT: return wxS( "hidden text" );
     case ALTIUM_PCB_LOSS::TEXT_ON_UNMAPPED_LAYER: return wxS( "text on a layer with no Altium counterpart" );
     case ALTIUM_PCB_LOSS::GRAPHIC_ITEM_UNSUPPORTED: return wxS( "graphic item Altium cannot hold" );
+    case ALTIUM_PCB_LOSS::TEXTBOX_BORDER_AS_LINES:
+        return wxS( "text box border written as lines beside the text frame" );
+    case ALTIUM_PCB_LOSS::TEXTBOX_MARGINS_DIFFER:
+        return wxS( "text box with margins that differ (the largest is written)" );
+    case ALTIUM_PCB_LOSS::TEXTBOX_NEGATIVE_MARGINS: return wxS( "text box with negative margins (written as none)" );
+    case ALTIUM_PCB_LOSS::TEXTBOX_KNOCKOUT: return wxS( "knockout text box written without knockout" );
     case ALTIUM_PCB_LOSS::HIDDEN_REFERENCE_OR_VALUE: return wxS( "hidden reference or value" );
     case ALTIUM_PCB_LOSS::FOOTPRINT_ZONE: return wxS( "copper or other zone" );
     case ALTIUM_PCB_LOSS::TRACK_ON_UNMAPPED_LAYER: return wxS( "track on a layer with no Altium counterpart" );
@@ -124,7 +134,7 @@ inline wxString AltiumPcbLossText( ALTIUM_PCB_LOSS aKind )
     case ALTIUM_PCB_LOSS::ORTHOGONAL_OR_LEADER_DIMENSION:
         return wxS( "orthogonal or leader dimension (the reader has no counterpart for either)" );
     case ALTIUM_PCB_LOSS::BOARD_GRAPHIC_ITEM_UNSUPPORTED:
-        return wxS( "board graphic item Altium cannot hold (text box, table or other)" );
+        return wxS( "board graphic item Altium cannot hold (table or other)" );
     case ALTIUM_PCB_LOSS::ZONE_ON_NO_COPPER_LAYER: return wxS( "zone on no copper layer" );
     case ALTIUM_PCB_LOSS::TEARDROP_ZONE: return wxS( "teardrop zone" );
     case ALTIUM_PCB_LOSS::ZONE_RELIEF_ONLY_FOR_THROUGH_HOLE_PADS:

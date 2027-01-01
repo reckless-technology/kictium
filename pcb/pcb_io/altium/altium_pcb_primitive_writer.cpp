@@ -47,6 +47,7 @@
 #include <pcb_field.h>
 #include <pcb_shape.h>
 #include <pcb_text.h>
+#include <pcb_textbox.h>
 #include <pcb_dimension.h>
 #include <geometry/eda_angle.h>
 #include <zone.h>
@@ -180,6 +181,7 @@ struct TEXT_SUBRECORD_ONE
     static constexpr size_t FONT_TYPE = 43;
     static constexpr size_t IS_BOLD = 44;
     static constexpr size_t IS_ITALIC = 45;
+    static constexpr size_t MARGIN_BORDER = 111; ///< a frame's margin, and a knockout's border
     static constexpr size_t WIDE_STRING_INDEX = 115;
     static constexpr size_t TEXTBOX_RECT_WIDTH = 124;
     static constexpr size_t TEXTBOX_RECT_HEIGHT = 128;
@@ -206,6 +208,7 @@ struct TEXT_SUBRECORD_ONE
                                                { FONT_TYPE, 1 },
                                                { IS_BOLD, 1 },
                                                { IS_ITALIC, 1 },
+                                               { MARGIN_BORDER, 4 },
                                                { WIDE_STRING_INDEX, 4 },
                                                { TEXTBOX_RECT_WIDTH, 4 },
                                                { TEXTBOX_RECT_HEIGHT, 4 },
@@ -1518,6 +1521,24 @@ void WRITER::writeText( const BOARD_ITEM& aItem, const EDA_TEXT& aText, int aLay
             loss( ALTIUM_PCB_LOSS::MULTILINE_TEXT_EQUAL_WIDTH_AND_HEIGHT );
     }
 
+    TEXT_PLACE place;
+    place.position = position;
+    place.location = location;
+    place.rectWidth = rectWidth;
+    place.rectHeight = rectHeight;
+    place.justification = justification;
+    place.rotationDegrees = EDA_ANGLE( isTurned && isRun ? angle + ANGLE_180 : angle ).Normalize().AsDegrees();
+    place.isFrame = isMultiline;
+
+    emitText( aText, text, aLayer, place, height, strokeWidth, aIsDesignator, aIsComment );
+}
+
+
+void WRITER::emitText( const EDA_TEXT& aText, wxString aString, int aLayer, const TEXT_PLACE& aPlace, int aHeight,
+                       int aStrokeWidth, bool aIsDesignator, bool aIsComment )
+{
+    const bool isMirrored = aText.IsMirrored();
+
     // The record
     std::vector<uint8_t> record( std::begin( TEXT_TEMPLATE ), std::end( TEXT_TEMPLATE ) );
 
@@ -1527,48 +1548,149 @@ void WRITER::writeText( const BOARD_ITEM& aItem, const EDA_TEXT& aText, int aLay
         std::copy( head.Data().begin(), head.Data().end(), record.begin() );
     }
 
-    VECTOR2I altium = altiumPoint( position );
+    VECTOR2I altium = altiumPoint( aPlace.position );
     putI32( record, TEXT_SUBRECORD_ONE::POSITION_X, altium.x );
     putI32( record, TEXT_SUBRECORD_ONE::POSITION_Y, altium.y );
-    putI32( record, TEXT_SUBRECORD_ONE::HEIGHT, toAltium( height ) );
+    putI32( record, TEXT_SUBRECORD_ONE::HEIGHT, toAltium( aHeight ) );
     putU16( record, TEXT_SUBRECORD_ONE::STROKE_FONT_TYPE, 1 );
-    putF64( record, TEXT_SUBRECORD_ONE::ROTATION,
-            EDA_ANGLE( isTurned && isRun ? angle + ANGLE_180 : angle ).Normalize().AsDegrees() );
+    putF64( record, TEXT_SUBRECORD_ONE::ROTATION, aPlace.rotationDegrees );
     record[TEXT_SUBRECORD_ONE::IS_MIRRORED] = isMirrored ? 1 : 0;
-    putI32( record, TEXT_SUBRECORD_ONE::STROKE_WIDTH, toAltium( strokeWidth ) );
+    putI32( record, TEXT_SUBRECORD_ONE::STROKE_WIDTH, toAltium( aStrokeWidth ) );
+    putI32( record, TEXT_SUBRECORD_ONE::MARGIN_BORDER, toAltium( aPlace.margin ) );
     record[TEXT_SUBRECORD_ONE::IS_COMMENT] = aIsComment ? 1 : 0;
     record[TEXT_SUBRECORD_ONE::IS_DESIGNATOR] = aIsDesignator ? 1 : 0;
     record[TEXT_SUBRECORD_ONE::FONT_TYPE] = 0;
     record[TEXT_SUBRECORD_ONE::IS_BOLD] = aText.IsBold() ? 1 : 0;
     record[TEXT_SUBRECORD_ONE::IS_ITALIC] = aText.IsItalic() ? 1 : 0;
     putI32( record, TEXT_SUBRECORD_ONE::WIDE_STRING_INDEX, static_cast<int32_t>( m_wideStrings.size() ) );
-    putI32( record, TEXT_SUBRECORD_ONE::TEXTBOX_RECT_WIDTH, toAltium( static_cast<int>( std::lround( rectWidth ) ) ) );
-    putI32( record, TEXT_SUBRECORD_ONE::TEXTBOX_RECT_HEIGHT, toAltium( rectHeight ) );
-    record[TEXT_SUBRECORD_ONE::TEXTBOX_RECT_JUSTIFICATION] = static_cast<uint8_t>( justification );
+    putI32( record, TEXT_SUBRECORD_ONE::TEXTBOX_RECT_WIDTH,
+            toAltium( static_cast<int>( std::lround( aPlace.rectWidth ) ) ) );
+    putI32( record, TEXT_SUBRECORD_ONE::TEXTBOX_RECT_HEIGHT, toAltium( aPlace.rectHeight ) );
+    record[TEXT_SUBRECORD_ONE::TEXTBOX_RECT_JUSTIFICATION] = static_cast<uint8_t>( aPlace.justification );
     record[TEXT_SUBRECORD_ONE::BARCODE_SECTION_FONT_TYPE] = 0;
     putI32( record, TEXT_SUBRECORD_ONE::LAYER_V7, static_cast<int32_t>( v7LayerId( aLayer ) ) );
-    record[TEXT_SUBRECORD_ONE::IS_FRAME] = isMultiline ? 1 : 0;
+    record[TEXT_SUBRECORD_ONE::IS_FRAME] = aPlace.isFrame ? 1 : 0;
     record[TEXT_SUBRECORD_ONE::IS_OFFSET_BORDER] = 0;
 
     // A string is placed by its position: with the flag clear Altium keeps it and copies it to the location, which is
     // what this writes, for the writer does not work out Altium's location of a string (#970). A frame's location is
     // a point of its own box, worked out above, and with the flag set Altium places the frame from it.
-    VECTOR2I altiumLocation = isMultiline ? altiumPoint( location ) : altium;
-    record[TEXT_SUBRECORD_ONE::IS_JUSTIFICATION_VALID] = isMultiline ? 1 : 0;
+    VECTOR2I altiumLocation = aPlace.isFrame ? altiumPoint( aPlace.location ) : altium;
+    record[TEXT_SUBRECORD_ONE::IS_JUSTIFICATION_VALID] = aPlace.isFrame ? 1 : 0;
     putI32( record, TEXT_SUBRECORD_ONE::LOCATION_X, altiumLocation.x );
     putI32( record, TEXT_SUBRECORD_ONE::LOCATION_Y, altiumLocation.y );
 
     // Altium breaks a line with a carriage return and a line feed, in the record's string and in its wide string
     // alike; the reader takes either
-    if( isMultiline )
-        text.Replace( wxS( "\n" ), wxS( "\r\n" ) );
+    if( aString.Contains( wxS( "\n" ) ) )
+        aString.Replace( wxS( "\n" ), wxS( "\r\n" ) );
 
-    m_wideStrings.push_back( text );
+    m_wideStrings.push_back( aString );
 
     BYTES textRecord;
     textRecord.U8( RECORD_TEXT ).Block( record );
-    textRecord.Raw( stringBlock( text ) );
+    textRecord.Raw( stringBlock( aString ) );
     emitRecord( RECORD_TEXT, textRecord.Data() );
+}
+
+
+void WRITER::writeTextBox( const PCB_TEXTBOX& aTextBox, int aLayer )
+{
+    const std::vector<VECTOR2I> corners = aTextBox.GetCorners();
+
+    if( aTextBox.IsBorderEnabled() && aTextBox.GetBorderWidth() >= 0 )
+    {
+        for( size_t i = 0; i < corners.size(); i++ )
+            writeTrack( corners[i], corners[( i + 1 ) % corners.size()], aTextBox.GetBorderWidth(), aLayer );
+
+        loss( ALTIUM_PCB_LOSS::TEXTBOX_BORDER_AS_LINES );
+
+        if( aTextBox.GetStroke().GetLineStyle() > LINE_STYLE::SOLID )
+            loss( ALTIUM_PCB_LOSS::DASHED_LINE_AS_SOLID );
+    }
+
+    wxString text = aTextBox.GetText();
+
+    if( text.IsEmpty() || corners.size() != 4 )
+        return;
+
+    if( aTextBox.IsKnockout() )
+        loss( ALTIUM_PCB_LOSS::TEXTBOX_KNOCKOUT );
+
+    const VECTOR2I size = aTextBox.GetTextSize();
+    const int      height = std::max( size.y, 1 );
+
+    if( size.x != size.y )
+        loss( ALTIUM_PCB_LOSS::MULTILINE_TEXT_EQUAL_WIDTH_AND_HEIGHT );
+
+    const EDA_ANGLE angle = aTextBox.GetDrawRotation();
+    const double    width = ( corners[1] - corners[0] ).EuclideanNorm();
+    const double    boxHeight = ( corners[3] - corners[0] ).EuclideanNorm();
+    const double    sign = aTextBox.IsMirrored() ? -1.0 : 1.0;
+
+    // The frame turns about its position, its lower left corner, and a mirrored one runs to the left of it
+    VECTOR2I toTopLeft( aTextBox.IsMirrored() ? -KiROUND( width ) : 0, -KiROUND( boxHeight ) );
+    RotatePoint( toTopLeft, angle );
+
+    int    column = 0;
+    int    row = 0;
+    double across = 0.0;
+    double up = 1.0;
+
+    switch( aTextBox.GetHorizJustify() )
+    {
+    case GR_TEXT_H_ALIGN_CENTER:
+        column = 1;
+        across = 0.5;
+        break;
+    case GR_TEXT_H_ALIGN_RIGHT:
+        column = 2;
+        across = 1.0;
+        break;
+    default: break;
+    }
+
+    switch( aTextBox.GetVertJustify() )
+    {
+    case GR_TEXT_V_ALIGN_CENTER:
+        row = 1;
+        up = 0.5;
+        break;
+    case GR_TEXT_V_ALIGN_BOTTOM:
+        row = 2;
+        up = 0.0;
+        break;
+    default: break;
+    }
+
+    VECTOR2I toLocation( KiROUND( sign * across * width ), -KiROUND( up * boxHeight ) );
+    RotatePoint( toLocation, angle );
+
+    const int margins[4] = { aTextBox.GetMarginLeft(), aTextBox.GetMarginTop(), aTextBox.GetMarginRight(),
+                             aTextBox.GetMarginBottom() };
+    const auto [smallest, largest] = std::minmax_element( std::begin( margins ), std::end( margins ) );
+
+    if( *smallest != *largest )
+        loss( ALTIUM_PCB_LOSS::TEXTBOX_MARGINS_DIFFER );
+
+    if( *smallest < 0 )
+        loss( ALTIUM_PCB_LOSS::TEXTBOX_NEGATIVE_MARGINS );
+
+    TEXT_PLACE place;
+    place.position = corners[0] - toTopLeft;
+    place.location = place.position + toLocation;
+    place.rectWidth = width;
+    place.rectHeight = KiROUND( boxHeight );
+    // ALTIUM_TEXT_POSITION: left top 1 to right bottom 9, by column then row
+    place.justification = 1 + 3 * column + row;
+    place.rotationDegrees = EDA_ANGLE( angle ).Normalize().AsDegrees();
+    place.margin = std::max( *largest, 0 );
+    place.isFrame = true;
+
+    const int strokeWidth =
+            aTextBox.GetTextThickness() > 0 ? aTextBox.GetTextThickness() : aTextBox.GetEffectiveTextPenWidth();
+
+    emitText( aTextBox, text, aLayer, place, height, strokeWidth, false, false );
 }
 
 
@@ -1637,6 +1759,16 @@ void WRITER::writeFootprintContent( const FOOTPRINT& aFootprint )
                 loss( ALTIUM_PCB_LOSS::TEXT_ON_UNMAPPED_LAYER );
             else
                 writeText( *text, *text, layer, false, false );
+        }
+        else if( item->Type() == PCB_TEXTBOX_T )
+        {
+            const PCB_TEXTBOX* box = static_cast<const PCB_TEXTBOX*>( item );
+            const int          layer = m_plan.Altium( box->GetLayer() );
+
+            if( layer == 0 )
+                loss( ALTIUM_PCB_LOSS::TEXT_ON_UNMAPPED_LAYER );
+            else
+                writeTextBox( *box, layer );
         }
         else
         {
