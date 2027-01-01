@@ -30,6 +30,7 @@
 #include <reporter.h>
 #include <template_fieldnames.h>
 
+#include <deque>
 #include <map>
 #include <set>
 #include <vector>
@@ -235,11 +236,14 @@ NET_RECONCILE_RESULT ReconcileImportedNetNames( BOARD& aBoard, NETLIST& aNetlist
             const COMPONENT_NET& pin = component->GetNet( j );
             const PIN            key( found->second, pin.GetPinName() );
 
-            if( pin.GetNetName().IsEmpty() || !boardPins.count( key ) )
+            if( !boardPins.count( key ) )
                 continue;
 
-            schematicNets[pin.GetNetName()].insert( key );
+            // a pin on no named net still counts: a board net which joins its pad to others differs
             schematicPins.insert( key );
+
+            if( !pin.GetNetName().IsEmpty() )
+                schematicNets[pin.GetNetName()].insert( key );
         }
     }
 
@@ -354,8 +358,8 @@ NET_RECONCILE_RESULT ReconcileImportedNetNames( BOARD& aBoard, NETLIST& aNetlist
 
 int FillImportedFootprintFields( BOARD& aBoard, NETLIST& aNetlist )
 {
-    std::map<wxString, FOOTPRINT*> footprints = uniqueFootprints( aBoard );
-    int                            filled = 0;
+    std::map<const COMPONENT*, FOOTPRINT*> footprints = matchFootprints( aBoard, aNetlist );
+    int                                    filled = 0;
 
     // Update PCB from Schematic treats these as handled separately or not editable on the board
     const std::set<wxString> skipped = { GetDefaultFieldName( FIELD_T::REFERENCE, UNTRANSLATED ),
@@ -366,7 +370,7 @@ int FillImportedFootprintFields( BOARD& aBoard, NETLIST& aNetlist )
     for( unsigned i = 0; i < aNetlist.GetCount(); i++ )
     {
         COMPONENT* component = aNetlist.GetComponent( i );
-        auto       found = footprints.find( component->GetReference() );
+        auto       found = footprints.find( component );
 
         if( found == footprints.end() )
             continue;
@@ -426,16 +430,30 @@ IMPORT_RECONCILE_RESULT ReconcileImportedBoard( BOARD& aBoard, NETLIST& aNetlist
 
     // the importers give symbols and footprints unrelated ids, so the board is linked to the
     // schematic by reference, as Update PCB from Schematic would link it
-    // a footprint which already has a part's path keeps it: channels may share or trade references
-    std::map<FOOTPRINT*, KIID_PATH> paths;
+    // A footprint which already has a part's path is that part's, whatever its reference says: channels may share
+    // or trade references.  It takes that part's sheet here and is left out of the linking by reference, and so is
+    // every footprint whose reference is that part's or is on the board twice
+    const std::map<const COMPONENT*, FOOTPRINT*> byPath = footprintsByPath( aBoard, aNetlist );
+    const std::map<wxString, FOOTPRINT*>         byReference = uniqueFootprints( aBoard );
+    std::set<FOOTPRINT*>                         matched;
+    std::set<wxString>                           matchedReferences;
 
-    for( const auto& [component, footprint] : footprintsByPath( aBoard, aNetlist ) )
-        paths.emplace( footprint, footprint->GetPath() );
+    for( const auto& [component, footprint] : byPath )
+    {
+        NETLIST::SetFootprintSheet( *footprint, *component );
+        matched.insert( footprint );
+        matchedReferences.insert( component->GetReference() );
+    }
 
-    result.m_footprintsLinked = aNetlist.LinkFootprintsByReference( aBoard.Footprints() );
+    std::deque<FOOTPRINT*> rest;
 
-    for( const auto& [footprint, path] : paths )
-        footprint->SetPath( path );
+    for( const auto& [reference, footprint] : byReference )
+    {
+        if( !matched.count( footprint ) && !matchedReferences.count( reference ) )
+            rest.push_back( footprint );
+    }
+
+    result.m_footprintsLinked = static_cast<int>( matched.size() ) + aNetlist.LinkFootprintsByReference( rest );
 
     result.m_nets = ReconcileImportedNetNames( aBoard, aNetlist, aReporter );
     result.m_footprintsFilled = FillImportedFootprintFields( aBoard, aNetlist );

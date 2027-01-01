@@ -61,11 +61,11 @@ int ReconcileImportedReferences( BOARD& aBoard, NETLIST& aNetlist );
 /**
  * Give each net of an imported board the name its schematic uses.
  *
- * A footprint is the part's whose path it carries, else the one its reference names.  A board net is renamed
- * only when its pads, among those the schematic has a pin for, are exactly the pins of one schematic net which
- * have a pad.  A net the two documents divide differently, or whose new name another board net keeps, keeps its
- * name and is reported, so a real difference between them stays visible.  A pad that has no net but whose schematic net joins
- * nothing else takes that net's name.
+ * A footprint is the part's whose path it carries, else the one its reference names.  A board net is renamed only
+ * when its pads, among those the schematic has a pin for, are exactly the pins of one schematic net which have a
+ * pad.  A net the two documents divide differently, or whose new name another board net keeps, keeps its name and
+ * is reported, so a real difference between them stays visible.  A pad that has no net but whose schematic net
+ * joins nothing else takes that net's name.
  *
  * Shared by the project manager's import and the `kicad-cli import` job.
  *

@@ -307,6 +307,120 @@ BOOST_AUTO_TEST_CASE( PartsOfOneReferenceAreMatchedByPath )
     BOOST_CHECK( second->GetPath() == paths.at( second ) );
 }
 
+// A pin the schematic gives no net name is still a pin: a board net which joins its pad to others differs
+BOOST_AUTO_TEST_CASE( APinWithoutANetNameStillCounts )
+{
+    const wxString original = wxS( "Net-(Q6-Pad2)" );
+
+    NETLIST netlist;
+    bool    isUnnamed = false;
+
+    for( FOOTPRINT* footprint : board->Footprints() )
+    {
+        COMPONENT* component = new COMPONENT( LIB_ID(), footprint->GetReference(), wxS( "V" ), KIID_PATH(), {} );
+        netlist.AddComponent( component );
+
+        for( PAD* pad : footprint->Pads() )
+        {
+            if( pad->GetNetCode() <= 0 )
+                continue;
+
+            wxString name = pad->GetNetname();
+
+            if( name == original && !isUnnamed )
+            {
+                isUnnamed = true;
+                name.clear();
+            }
+
+            component->AddNet( pad->GetNumber(), name, wxEmptyString, wxEmptyString );
+        }
+    }
+
+    BOOST_REQUIRE( isUnnamed );
+
+    WX_STRING_REPORTER   reporter;
+    NET_RECONCILE_RESULT result = ReconcileImportedNetNames( *board, netlist, reporter );
+
+    BOOST_CHECK_EQUAL( result.m_conflicting, 1 );
+    BOOST_CHECK( result.m_differing == std::vector<wxString>{ original } );
+}
+
+// Where two channels have traded references, a footprint is the part's whose path it carries: its sheet and fields
+// come from that part, and its nets are matched against that part's pins
+BOOST_AUTO_TEST_CASE( TradedReferencesFollowThePath )
+{
+    const wxString original = wxS( "Net-(Q6-Pad2)" );
+    const wxString renamed = wxS( "Net-(Q6-B)" );
+
+    FOOTPRINT* first = board->FindFootprintByReference( wxS( "Q6" ) );
+    FOOTPRINT* second = board->FindFootprintByReference( wxS( "Q3" ) );
+    BOOST_REQUIRE( first && second );
+
+    NETLIST                         netlist;
+    std::map<FOOTPRINT*, KIID_PATH> paths;
+
+    for( FOOTPRINT* footprint : board->Footprints() )
+    {
+        KIID_PATH sheet;
+        sheet.push_back( KIID() );
+        KIID symbol;
+
+        KIID_PATH path = sheet;
+        path.push_back( symbol );
+        footprint->SetPath( path );
+        paths.emplace( footprint, path );
+
+        wxString reference = footprint->GetReference();
+
+        if( footprint == first )
+            reference = wxS( "Q3" );
+        else if( footprint == second )
+            reference = wxS( "Q6" );
+
+        COMPONENT* component = new COMPONENT( LIB_ID(), reference, wxS( "V" ), sheet, std::vector<KIID>{ symbol } );
+        netlist.AddComponent( component );
+
+        // the part is told by the footprint it is placed as
+        const wxString channel = footprint == first    ? wxS( "first" )
+                                 : footprint == second ? wxS( "second" )
+                                                       : wxS( "" );
+
+        component->SetHumanReadablePath( wxS( "/" ) + channel + wxS( "/" ) );
+        component->SetProperties( { { wxS( "Sheetfile" ), channel + wxS( ".kicad_sch" ) } } );
+        component->SetFields( { { wxS( "Channel" ), channel } } );
+
+        for( PAD* pad : footprint->Pads() )
+        {
+            if( pad->GetNetCode() > 0 )
+            {
+                component->AddNet( pad->GetNumber(), pad->GetNetname() == original ? renamed : pad->GetNetname(),
+                                   wxEmptyString, wxEmptyString );
+            }
+        }
+    }
+
+    WX_STRING_REPORTER      reporter;
+    IMPORT_RECONCILE_RESULT result = ReconcileImportedBoard( *board, netlist, reporter );
+
+    BOOST_CHECK_EQUAL( result.m_nets.m_renamed, 1 );
+    BOOST_CHECK_EQUAL( result.m_nets.m_conflicting, 0 );
+    BOOST_CHECK( board->FindNet( renamed ) );
+
+    for( const auto& [footprint, channel] :
+         { std::pair( first, wxString( wxS( "first" ) ) ), std::pair( second, wxString( wxS( "second" ) ) ) } )
+    {
+        BOOST_TEST_CONTEXT( channel )
+        {
+            BOOST_CHECK( footprint->GetPath() == paths.at( footprint ) );
+            BOOST_CHECK_EQUAL( footprint->GetSheetname(), wxS( "/" ) + channel + wxS( "/" ) );
+            BOOST_CHECK_EQUAL( footprint->GetSheetfile(), channel + wxS( ".kicad_sch" ) );
+            BOOST_REQUIRE( footprint->HasField( wxS( "Channel" ) ) );
+            BOOST_CHECK_EQUAL( footprint->GetField( wxS( "Channel" ) )->GetText(), channel );
+        }
+    }
+}
+
 BOOST_AUTO_TEST_CASE( InvalidMappingsLeaveEveryNetUnchanged )
 {
     const wxString first = wxS( "Net-(Q6-Pad2)" );
