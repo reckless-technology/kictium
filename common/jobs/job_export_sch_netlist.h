@@ -28,6 +28,11 @@
 class KICOMMON_API JOB_EXPORT_SCH_NETLIST : public JOB
 {
 public:
+    std::optional<wxString> GetOutputVariant() const override
+    {
+        return m_variantNames.empty() ? wxString() : m_variantNames.front();
+    }
+
     enum class FORMAT
     {
         KICADXML,

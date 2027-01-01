@@ -25,6 +25,8 @@
 class KICOMMON_API JOB_PCB_DRC : public JOB_RC
 {
 public:
+    std::optional<wxString> GetOutputVariant() const override { return m_variant; }
+
     JOB_PCB_DRC();
     wxString GetDefaultDescription() const override;
     wxString GetSettingsDialogTitle() const override;

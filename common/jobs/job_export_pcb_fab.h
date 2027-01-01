@@ -30,6 +30,11 @@
 class KICOMMON_API JOB_EXPORT_PCB_FAB : public JOB
 {
 public:
+    std::optional<wxString> GetOutputVariant() const override
+    {
+        return m_variantNames.empty() ? wxString() : m_variantNames.front();
+    }
+
     enum class UNITS
     {
         MM,

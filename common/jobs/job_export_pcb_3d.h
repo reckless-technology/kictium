@@ -112,6 +112,8 @@ public:
 class KICOMMON_API JOB_EXPORT_PCB_3D : public JOB
 {
 public:
+    std::optional<wxString> GetOutputVariant() const override { return m_variant; }
+
     JOB_EXPORT_PCB_3D();
     wxString GetDefaultDescription() const override;
     wxString GetSettingsDialogTitle() const override;

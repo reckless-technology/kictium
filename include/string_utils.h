@@ -606,6 +606,9 @@ KICOMMON_API bool HasSeveralVariants( const std::vector<wxString>& aNames );
 /// The message for several variants given to an export which writes only one of them
 KICOMMON_API wxString SeveralVariantsMessage();
 
+/// What to say of two of the variants which give one file name in ${VARIANT}, if there are two such
+KICOMMON_API std::optional<wxString> VariantFileNameClash( const std::vector<wxString>& aNames );
+
 KICOMMON_API int SortVariantNames( const wxString& aLhs, const wxString& aRhs );
 
 #endif // STRING_UTILS_H
