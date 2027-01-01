@@ -5507,11 +5507,30 @@ void SCH_IO_KICAD_SEXPR_PARSER::parseEllipseBody( SCH_SHAPE* aShape, bool aIsArc
             NeedRIGHT();
             break;
 
+        case T_start_shape:
+        case T_end_shape:
+        {
+            const bool isStart = token == T_start_shape;
+
+            if( !aIsArc )
+                Expecting( "start_shape and end_shape only inside ellipse_arc" );
+
+            LINE_ENDING ending;
+            parseLineEnding( ending );
+
+            if( isStart )
+                aShape->SetStartEnding( ending );
+            else
+                aShape->SetEndEnding( ending );
+
+            break;
+        }
+
         case T_custom_property: parseCustomProperty( aShape ); break;
 
         default:
             Expecting( "center, major_radius, minor_radius, rotation_angle, start_angle, end_angle, "
-                       "stroke, fill, uuid, locked, or custom_property" );
+                       "stroke, start_shape, end_shape, fill, uuid, locked, or custom_property" );
         }
     }
 

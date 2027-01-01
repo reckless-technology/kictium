@@ -352,6 +352,39 @@ BOOST_AUTO_TEST_CASE( PinStackDisplayDroppedForKicad10 )
 }
 
 
+// KiCad 10 has no elliptical arcs and no line endings
+BOOST_AUTO_TEST_CASE( EllipseArcWithEndingsLoweredForKicad10 )
+{
+    SCH_SCREEN screen;
+    SCH_SHAPE* arc = new SCH_SHAPE( SHAPE_T::ELLIPSE_ARC, LAYER_NOTES );
+    arc->SetEllipseCenter( VECTOR2I( 0, 0 ) );
+    arc->SetEllipseMajorRadius( schIUScale.mmToIU( 5 ) );
+    arc->SetEllipseMinorRadius( schIUScale.mmToIU( 2 ) );
+    arc->SetEllipseStartAngle( ANGLE_0 );
+    arc->SetEllipseEndAngle( ANGLE_90 );
+    arc->SetStroke( STROKE_PARAMS( schIUScale.mmToIU( 0.25 ), LINE_STYLE::SOLID ) );
+    arc->SetStartEndingStyle( LINE_ENDING_STYLE::ARROW );
+    screen.Append( arc );
+
+    BOOST_CHECK( !ClassifyScreenForDowngrade( &screen, kicad10 ).IsBlocked() );
+
+    DowngradeScreenInPlace( &screen, kicad10 );
+
+    int shapeCount = 0;
+
+    for( SCH_ITEM* item : screen.Items().OfType( SCH_SHAPE_T ) )
+    {
+        const SCH_SHAPE* shape = static_cast<SCH_SHAPE*>( item );
+
+        BOOST_CHECK( shape->GetShape() == SHAPE_T::POLY );
+        BOOST_CHECK( shape->GetStartEndingStyle() == LINE_ENDING_STYLE::NONE );
+        ++shapeCount;
+    }
+
+    BOOST_CHECK_GT( shapeCount, 0 );
+}
+
+
 // Turning a local power symbol global merges nets across sheets. A netlist change must never
 // ship silently, so the export blocks for 9.0.
 BOOST_AUTO_TEST_CASE( LocalPowerSymbolBlocksKicad9 )

@@ -1,0 +1,514 @@
+(kicad_sch
+	(version 20261130)
+	(generator "eeschema")
+	(generator_version "11.0")
+	(uuid "63800796-6336-589a-875a-db26e6297f00")
+	(paper "A4")
+	(lib_symbols
+		(symbol "kicad11:Stacked"
+			(pin_names
+				(offset 1.016)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "U"
+				(at 0 15.24 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Stacked"
+				(at 0 -15.24 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Stacked_0_1"
+				(rectangle
+					(start -7.62 12.7)
+					(end 7.62 -12.7)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(polyline
+					(pts
+						(xy -2.54 -10.16) (xy 2.54 -10.16) (xy 0 -7.62) (xy -2.54 -10.16)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(ellipse_arc
+					(center 0 0)
+					(major_radius 5.08)
+					(minor_radius 2.54)
+					(rotation_angle 30)
+					(start_angle 0)
+					(end_angle 90)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(start_shape arrow
+						(length 1.27)
+						(width 1.016)
+					)
+					(end_shape arrow_open
+						(length 1.27)
+						(width 1.016)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "Stacked_1_1"
+				(pin power_in line
+					(at -10.16 -5.08 0)
+					(length 2.54)
+					(name "PLAIN"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "19"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -10.16 10.16 0)
+					(length 2.54)
+					(name "ALL"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "[1,3,5]"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -10.16 7.62 0)
+					(length 2.54)
+					(name "FIRST"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "[2,4,6]"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number_display first)
+				)
+				(pin power_in line
+					(at -10.16 5.08 0)
+					(length 2.54)
+					(name "ICON"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "[7-10]"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number_display first_and_icon)
+				)
+				(pin power_in line
+					(at -10.16 2.54 0)
+					(length 2.54)
+					(name "COUNT"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "[11,13,15,17]"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number_display first_and_count)
+					(stack_icon_on_name yes)
+				)
+				(pin power_in line
+					(at -10.16 0 0)
+					(length 2.54)
+					(name "ONLY"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "[12,14]"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number_display icon_only)
+				)
+				(pin power_in line
+					(at -10.16 -2.54 0)
+					(length 2.54)
+					(name "NAMEICON"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "[16,18]"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(stack_icon_on_name yes)
+				)
+			)
+			(embedded_fonts no)
+		)
+	)
+	(polyline
+		(pts
+			(xy 152.4 101.6) (xy 177.8 101.6) (xy 165.1 114.3) (xy 152.4 101.6)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "10fb676f-24ff-55e7-90a9-e8e701339823")
+	)
+	(ellipse_arc
+		(center 177.8 50.8)
+		(major_radius 5.08)
+		(minor_radius 2.54)
+		(rotation_angle 0)
+		(start_angle 0)
+		(end_angle 90)
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(start_shape arrow
+			(length 1.27)
+			(width 1.016)
+		)
+		(end_shape arrow_open
+			(length 1.27)
+			(width 1.016)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "651e19fc-0b6e-5273-8b5d-193b2c6ed6a1")
+	)
+	(polyline
+		(pts
+			(xy 152.4 127) (xy 177.8 127)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(start_shape arrow
+			(length 1.27)
+			(width 1.016)
+		)
+		(uuid "6c633b53-be69-5fbd-b505-a8b2f7106325")
+	)
+	(wire
+		(pts
+			(xy 81.28 91.44) (xy 71.12 91.44)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "af309a68-58f8-5fa5-ae36-0bd1931410fd")
+	)
+	(label "VDD"
+		(at 71.12 91.44 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "0c82932a-49e9-5106-919a-5a647159661e")
+	)
+	(symbol
+		(lib_id "kicad11:Stacked")
+		(at 91.44 101.6 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "6cbded86-b4f2-5cf6-aca2-af31c2c2c338")
+		(property "Reference" "U1"
+			(at 91.44 86.36 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "Stacked"
+			(at 91.44 116.84 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 91.44 101.6 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 91.44 101.6 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 91.44 101.6 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "19"
+			(uuid "0d306530-badf-49db-a3ac-a8df2d31a0e9")
+		)
+		(pin "[1,3,5]"
+			(uuid "d682ae6f-0f4f-46d5-a43a-24782b9ed248")
+		)
+		(pin "[2,4,6]"
+			(uuid "62e0bb9e-2180-4a66-bb97-b935948028c9")
+		)
+		(pin "[7-10]"
+			(uuid "2d0f897c-39ea-45b8-8e9f-52ba6ba0b3b6")
+		)
+		(pin "[11,13,15,17]"
+			(uuid "54634707-0e01-4077-8f05-ba3b5f1f815d")
+		)
+		(pin "[12,14]"
+			(uuid "a26e9b9d-0b14-42c8-96af-744e917b9510")
+		)
+		(pin "[16,18]"
+			(uuid "2b5015ab-3fc4-44d6-bcb7-b57c3b6946f7")
+		)
+		(instances
+			(project ""
+				(path "/63800796-6336-589a-875a-db26e6297f00"
+					(reference "U1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "kicad11:Stacked")
+		(at 127 101.6 90)
+		(mirror x)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "f35ee112-ad26-5f77-8a98-8f07c093ad8b")
+		(property "Reference" "U2"
+			(at 127 86.36 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "Stacked"
+			(at 127 116.84 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 127 101.6 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 127 101.6 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 127 101.6 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "19"
+			(uuid "26638325-a5da-44ef-809f-a7e791d18b4e")
+		)
+		(pin "[1,3,5]"
+			(uuid "8e628faa-3273-4e31-b452-c84f2800b96d")
+		)
+		(pin "[2,4,6]"
+			(uuid "cc9e3321-4981-472f-8815-9da5265665ed")
+		)
+		(pin "[7-10]"
+			(uuid "2bd30ff6-1e3c-403f-804c-1784aea4c4c5")
+		)
+		(pin "[11,13,15,17]"
+			(uuid "23c7ea74-2239-44b3-93fb-1f2879cf9759")
+		)
+		(pin "[12,14]"
+			(uuid "ce85c95c-5ba7-492c-9b47-55d24d0c473d")
+		)
+		(pin "[16,18]"
+			(uuid "62b609a5-9e8f-491e-9775-ab6f2de3ce47")
+		)
+		(instances
+			(project ""
+				(path "/63800796-6336-589a-875a-db26e6297f00"
+					(reference "U2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+)
