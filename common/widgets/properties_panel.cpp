@@ -301,9 +301,11 @@ PROPERTIES_PANEL::PROPERTIES_PANEL( wxWindow* aParent, EDA_BASE_FRAME* aFrame ) 
 
     // With nothing selected the rows mirror settings that other parts of the editor change (the grid box, the
     // Selection Filter pane, a dialog), so each idle pass re-reads them.  This is cheap: the rows are a few dozen
-    // getters, and the row text of the board summary is not read on idle.
-    Bind( wxEVT_UPDATE_UI,
-          [this]( wxUpdateUIEvent& aEvent )
+    // getters, and the row text of the board summary is not read on idle.  Not on wxEVT_UPDATE_UI: that is left
+    // out of an idle pass which follows the last one too closely, and if nothing else happens no other pass comes,
+    // so the rows would keep what they showed (#1263).
+    Bind( wxEVT_IDLE,
+          [this]( wxIdleEvent& aEvent )
           {
               if( m_documentRowsView->IsShown() && m_SuppressGridChangeEvents == 0 && IsShownOnScreen() )
                   RefreshDocumentProperties( false );
