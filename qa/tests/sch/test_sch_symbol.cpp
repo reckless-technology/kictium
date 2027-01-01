@@ -1522,4 +1522,54 @@ BOOST_AUTO_TEST_CASE( SymbolPropertyReferencesUseTheExplicitPath )
 }
 
 
+/// A text variable names a field with a hyphen or a percent sign in its name as rules do, with an underscore (#1298)
+BOOST_AUTO_TEST_CASE( PropertyVariablesSpellNamesAsRulesDo )
+{
+    wxFileName fn;
+    fn.SetPath( KI_TEST::GetEeschemaTestDataDir() );
+    fn.AppendDir( wxS( "variant_test" ) );
+    fn.SetName( wxS( "variant_test" ) );
+    fn.SetExt( FILEEXT::KiCadSchematicFileExtension );
+
+    LoadSchematic( fn.GetFullPath() );
+    BOOST_REQUIRE( m_schematic );
+
+    SCH_SHEET_PATH sheet;
+    SCH_SYMBOL*    symbol = nullptr;
+
+    for( const SCH_SHEET_PATH& path : m_schematic->Hierarchy() )
+    {
+        for( SCH_ITEM* item : path.LastScreen()->Items().OfType( SCH_SYMBOL_T ) )
+        {
+            sheet = path;
+            symbol = static_cast<SCH_SYMBOL*>( item );
+        }
+    }
+
+    BOOST_REQUIRE( symbol );
+
+    for( const wxString& name : { wxString( wxS( "Part-Number" ) ), wxString( wxS( "Load %" ) ) } )
+    {
+        SCH_FIELD field( symbol, FIELD_T::USER, name );
+        field.SetText( wxS( "X-" ) + name );
+        symbol->AddField( field );
+    }
+
+    const std::vector<std::pair<wxString, wxString>> spellings = { { wxS( "Part_Number" ), wxS( "X-Part-Number" ) },
+                                                                   { wxS( "Part-Number" ), wxS( "X-Part-Number" ) },
+                                                                   { wxS( "Load__" ), wxS( "X-Load %" ) },
+                                                                   { wxS( "Load_%" ), wxS( "X-Load %" ) } };
+
+    for( const auto& [spelled, value] : spellings )
+    {
+        wxString token = wxS( "PROPERTY." ) + spelled;
+        BOOST_TEST_CONTEXT( token )
+        {
+            BOOST_CHECK( symbol->ResolveTextVar( &sheet, &token, 0 ) );
+            BOOST_CHECK_EQUAL( token, value );
+        }
+    }
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
