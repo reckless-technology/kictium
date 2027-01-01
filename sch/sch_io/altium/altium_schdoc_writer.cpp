@@ -1329,6 +1329,9 @@ private:
                 continue;
             }
 
+            if( !symbol.IsPower() && symbol.GetExcludedFromBoard() )
+                omit( "symbol.offBoard" );
+
             PLACEMENT placement;
             placement.m_symbol = &symbol;
             placement.m_uniqueId = m_ids.IdOf( symbol.m_Uuid );

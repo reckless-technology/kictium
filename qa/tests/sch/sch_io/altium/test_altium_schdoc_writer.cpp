@@ -5553,4 +5553,79 @@ BOOST_AUTO_TEST_CASE( PowerFlagsAreGraphicalPartsAndComeBackAsPowerFlags )
 }
 
 
+// A part kept off the board: mechanical in Altium where it is in the bill of materials, graphical where it is not.
+// Both marks come back, and a mechanical part of Altium's own, which has no mark of ours, stays on the board
+BOOST_AUTO_TEST_CASE( PartsKeptOffTheBoardKeepBothMarks )
+{
+    constexpr int GRID = SYNTHETIC_DESIGN::GRID;
+
+    auto makePart = []( const wxString& aName )
+    {
+        std::unique_ptr<LIB_SYMBOL> part = std::make_unique<LIB_SYMBOL>( aName );
+        part->GetReferenceField().SetText( wxS( "R" ) );
+
+        SCH_PIN* pin = new SCH_PIN( part.get() );
+        pin->SetNumber( wxS( "1" ) );
+        pin->SetPosition( VECTOR2I( 0, 0 ) );
+        pin->SetType( ELECTRICAL_PINTYPE::PT_PASSIVE );
+        part->AddDrawItem( pin, false );
+        return part;
+    };
+
+    const std::unique_ptr<LIB_SYMBOL> counted = makePart( wxS( "Counted" ) );
+    const std::unique_ptr<LIB_SYMBOL> uncounted = makePart( wxS( "Uncounted" ) );
+    const std::unique_ptr<LIB_SYMBOL> mounted = makePart( wxS( "Mounted" ) );
+
+    WRITTEN_DESIGN written(
+            {}, wxEmptyString,
+            [&]( SCHEMATIC& aSchematic )
+            {
+                SCH_SYMBOL* first =
+                        placeOnePinSymbol( aSchematic, *counted, wxS( "R90" ), VECTOR2I( 60 * GRID, 180 * GRID ) );
+                first->SetExcludedFromBoard( true );
+
+                SCH_SYMBOL* second =
+                        placeOnePinSymbol( aSchematic, *uncounted, wxS( "R91" ), VECTOR2I( 70 * GRID, 180 * GRID ) );
+                second->SetExcludedFromBoard( true );
+                second->SetExcludedFromBOM( true );
+
+                placeOnePinSymbol( aSchematic, *mounted, wxS( "R92" ), VECTOR2I( 80 * GRID, 180 * GRID ) );
+                aSchematic.RefreshHierarchy();
+            } );
+
+    const std::vector<SCHDOC_RECORD> records = written.Records( wxS( "synthetic.SchDoc" ) );
+    std::map<wxString, wxString>     kinds = componentValues( records, wxS( "COMPONENTKIND" ) );
+
+    BOOST_CHECK_EQUAL( kinds[wxS( "Counted" )], wxS( "1" ) );
+    BOOST_CHECK_EQUAL( kinds[wxS( "Uncounted" )], wxS( "2" ) );
+    BOOST_CHECK_EQUAL( kinds[wxS( "Mounted" )], wxS( "<none>" ) );
+    BOOST_CHECK_EQUAL( written.m_omissions["symbol.offBoard"], 2 );
+
+    SETTINGS_MANAGER           settings;
+    std::unique_ptr<SCHEMATIC> read = load( written.m_directory + wxS( "/synthetic.SchDoc" ), settings, false );
+    int                        found = 0;
+
+    for( const SCH_SHEET_PATH& path : read->Hierarchy() )
+    {
+        for( SCH_ITEM* item : path.LastScreen()->Items().OfType( SCH_SYMBOL_T ) )
+        {
+            SCH_SYMBOL*    symbol = static_cast<SCH_SYMBOL*>( item );
+            const wxString reference = symbol->GetRef( &path, false );
+
+            if( reference != wxS( "R90" ) && reference != wxS( "R91" ) && reference != wxS( "R92" ) )
+                continue;
+
+            found++;
+            BOOST_CHECK_EQUAL( symbol->GetExcludedFromBoard(), reference != wxS( "R92" ) );
+            BOOST_CHECK_EQUAL( symbol->GetExcludedFromBOM(), reference == wxS( "R91" ) );
+
+            for( SCH_FIELD& field : symbol->GetFields() )
+                BOOST_CHECK( !field.GetName().StartsWith( wxS( "KiCad_" ) ) );
+        }
+    }
+
+    BOOST_CHECK_EQUAL( found, 3 );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
