@@ -428,9 +428,12 @@ void PCB_BUILDER::buildNetClasses()
 
     fill( *netSettings->GetDefaultNetclass(), defaultSource );
 
-    for( const auto& [net, kicadNet] : m_nets )
+    // In the design's order: the assignments are saved as they are made, and m_nets is ordered by address
+    for( const SOURCE_NET* net : TypedItems<const SOURCE_NET>( m_design->Nets ) )
     {
-        if( auto it = classNames.find( static_cast<const SOURCE_NET*>( net )->NetClass ); it != classNames.end() )
+        NETINFO_ITEM* kicadNet = m_nets.at( net );
+
+        if( auto it = classNames.find( net->NetClass ); it != classNames.end() )
         {
             netSettings->SetNetclassPatternAssignment( kicadNet->GetNetname(), it->second );
             kicadNet->SetNetClass( netSettings->GetNetClassByName( it->second ) );
