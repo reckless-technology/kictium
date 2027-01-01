@@ -264,6 +264,28 @@ BOOST_AUTO_TEST_CASE( FootprintDimensionRoundTrip )
 }
 
 
+BOOST_AUTO_TEST_CASE( ZoneLockRoundTrip )
+{
+    BOARD board;
+    ZONE  zone( &board );
+
+    zone.SetLayer( F_Cu );
+    zone.Outline()->NewOutline();
+    zone.Outline()->Append( 0, 0 );
+    zone.Outline()->Append( 1000000, 0 );
+    zone.Outline()->Append( 1000000, 1000000 );
+    zone.SetLocked( true );
+
+    google::protobuf::Any proto;
+    zone.Serialize( proto );
+
+    ZONE restored( &board );
+    BOOST_REQUIRE( restored.Deserialize( proto ) );
+
+    BOOST_CHECK( restored.IsLocked() );
+}
+
+
 BOOST_AUTO_TEST_CASE( FootprintNetTieEscapedPadRoundTrip )
 {
     BOARD     board;
