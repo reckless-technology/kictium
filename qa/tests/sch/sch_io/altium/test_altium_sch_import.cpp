@@ -35,6 +35,7 @@
 #include <drawing_sheet/ds_data_item.h>
 #include <drawing_sheet/ds_data_model.h>
 #include <embedded_files.h>
+#include <sch_connection.h>
 #include <sch_junction.h>
 #include <sch_pin.h>
 #include <sch_shape.h>
@@ -2365,6 +2366,55 @@ BOOST_AUTO_TEST_CASE( HarnessPassingThroughASheetKeepsItsType )
 
     BOOST_REQUIRE_EQUAL( labels.size(), 1 );
     BOOST_CHECK_EQUAL( labels.front(), wxString( wxS( "SFP1{SFP}" ) ) );
+}
+
+
+// The sheets' pins have one name, so their nets are told apart by a suffix, which followed the identifiers each import
+// makes anew: /Input and /Input_1 changed places from one import of the file to the next (#1272)
+BOOST_AUTO_TEST_CASE( LikeNamedSheetPinNetsAreNumberedAlikeOnEveryImport )
+{
+    // The top sheet without its channels' file: only the sheet pins name the nets
+    KI_TEST::SCOPED_TEMP_DIR directory( "altium-like-named-pins" );
+    const wxString           top = directory.PathStr() + wxS( "/Repeated_Schematic.SchDoc" );
+    BOOST_REQUIRE( wxCopyFile( issue24861DataFile( wxT( "Repeated_Schematic.SchDoc" ) ), top ) );
+
+    auto netsOfConnector = [&]()
+    {
+        ALTIUM_SCH_IMPORT_FIXTURE fixture;
+        SCH_IO_ALTIUM             plugin;
+        BOOST_REQUIRE( plugin.LoadSchematicFile( top, &fixture.m_schematic ) );
+
+        fixture.m_schematic.RefreshHierarchy();
+        SCH_SHEET_LIST sheets = fixture.m_schematic.BuildSheetListSortedByPageNumbers();
+        fixture.m_schematic.ConnectionGraph()->Recalculate( sheets, true );
+
+        std::map<wxString, wxString> nets;
+
+        for( const SCH_SHEET_PATH& path : sheets )
+        {
+            for( SCH_ITEM* item : path.LastScreen()->Items().OfType( SCH_SYMBOL_T ) )
+            {
+                SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( item );
+
+                if( symbol->GetRef( &path ) != wxS( "CON1" ) )
+                    continue;
+
+                for( SCH_PIN* pin : symbol->GetPins( &path ) )
+                {
+                    if( SCH_CONNECTION* connection = pin->Connection( &path ) )
+                        nets[pin->GetNumber()] = connection->Name();
+                }
+            }
+        }
+
+        return nets;
+    };
+
+    const std::map<wxString, wxString> first = netsOfConnector();
+    BOOST_REQUIRE_GE( first.size(), 3 );
+
+    for( int ii = 0; ii < 12; ++ii )
+        BOOST_REQUIRE( netsOfConnector() == first );
 }
 
 

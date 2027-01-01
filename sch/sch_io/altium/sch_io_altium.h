@@ -205,6 +205,7 @@ private:
     bool                     ShouldPutItemOnSheet( int aOwnerindex );
     const ASCH_STORAGE_FILE* GetFileFromStorage( const wxString& aFilename ) const;
     void                     CreateAliases();
+    void                     OrderSheetPinIdentities();
     void                     NameHarnessLabels();
     void                     PostProcessBusLabels();
     void                     EnsureSheetSymbolNames();
