@@ -23,7 +23,6 @@ pressed while a move is in progress.  Each scenario edits the sch_lost_work proj
 import os
 import re
 import sys
-import time
 
 sys.path.insert( 0, os.path.dirname( os.path.abspath( __file__ ) ) )
 
@@ -127,8 +126,6 @@ def member_leaves_group( session ):
     """One member, taken out of its entered group and dropped on a sheet, is no longer in the group."""
     session.double_click( *GA_POINT )
     session.wait_idle()
-    # Long enough that the next click is not a third one of the double click
-    time.sleep( 1 )
     session.click( *GA_POINT )
     session.wait_idle()
     move( session, GA_POINT, SHEET_POINT )
