@@ -1,0 +1,130 @@
+(kicad_sch (version 20250114) (generator "eeschema") (generator_version "9.0") (uuid "bcc11e31-32b1-57c9-8a1e-4cfe8f7d1c8c") (paper "A4")
+(lib_symbols (symbol "complex_hierarchy:R"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "R"
+				(at 2.032 0 90)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "R"
+				(at 0 0 90)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at -1.778 0 90)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+				)
+			)
+			(property "Description" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_fp_filters" "R_* Resistor_*"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "R_0_1"
+				(rectangle
+					(start -1.016 -2.54)
+					(end 1.016 2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "R_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name "~"
+						(effects
+							(font
+								(size 1.524 1.524)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.524 1.524)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name "~"
+						(effects
+							(font
+								(size 1.524 1.524)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.524 1.524)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		) )
+(wire (pts (xy 35.56 60.96) (xy 50.80 60.96)) (uuid "8870ed99-f712-570c-841b-2cab247c254b"))
+(symbol (lib_id "complex_hierarchy:R") (at 31.75 60.96 90) (unit 1) (uuid "dd039543-6fcb-50c8-8d8e-687272dfee26")
+(property "Reference" "R21" (at 31.75 57.96 0) (effects (font (size 1.27 1.27))))
+(property "Value" "1k" (at 31.75 63.96 0) (effects (font (size 1.27 1.27))))
+(instances (project "no_room_port" (path "/bcc11e31-32b1-57c9-8a1e-4cfe8f7d1c8c" (reference "R21") (unit 1)))))
+(sheet (at 50.80 50.80) (size 20.32 20.32) (uuid "e1eaf085-ad4b-5233-b8f5-5145d18c6f30")
+(property "Sheetname" "a" (at 50.80 48.26 0) (effects (font (size 1.27 1.27))))
+(property "Sheetfile" "a.kicad_sch" (at 50.80 101.60 0) (effects (font (size 1.27 1.27))))
+(pin "H" bidirectional (at 50.80 60.96 180) (effects (font (size 1.27 1.27))) (uuid "8095e021-2b32-5180-8f6f-2d7ec449a32e"))
+(instances (project "no_room_port" (path "/bcc11e31-32b1-57c9-8a1e-4cfe8f7d1c8c" (page "2")))))
+(sheet (at 101.60 50.80) (size 20.32 2.54) (uuid "04b9baae-2fa0-5de9-821a-949ef74f08bb")
+(property "Sheetname" "b" (at 101.60 48.26 0) (effects (font (size 1.27 1.27))))
+(property "Sheetfile" "b.kicad_sch" (at 101.60 101.60 0) (effects (font (size 1.27 1.27))))
+(instances (project "no_room_port" (path "/bcc11e31-32b1-57c9-8a1e-4cfe8f7d1c8c" (page "3")))))
+(sheet_instances (path "/" (page "1")))
+)

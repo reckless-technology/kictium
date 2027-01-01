@@ -1,0 +1,124 @@
+(kicad_sch (version 20250114) (generator "eeschema") (generator_version "9.0") (uuid "30e2c7fd-a411-5753-bd8e-6d976e51d0dc") (paper "A4")
+(lib_symbols (symbol "complex_hierarchy:R"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "R"
+				(at 2.032 0 90)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "R"
+				(at 0 0 90)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at -1.778 0 90)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+				)
+			)
+			(property "Description" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_fp_filters" "R_* Resistor_*"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "R_0_1"
+				(rectangle
+					(start -1.016 -2.54)
+					(end 1.016 2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "R_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name "~"
+						(effects
+							(font
+								(size 1.524 1.524)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.524 1.524)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name "~"
+						(effects
+							(font
+								(size 1.524 1.524)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.524 1.524)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		) )
+(sheet (at 50.80 50.80) (size 20.32 20.32) (uuid "945093ad-b8f5-51ec-81e3-90c292138167")
+(property "Sheetname" "a" (at 50.80 48.26 0) (effects (font (size 1.27 1.27))))
+(property "Sheetfile" "a.kicad_sch" (at 50.80 101.60 0) (effects (font (size 1.27 1.27))))
+(instances (project "no_room_bus" (path "/30e2c7fd-a411-5753-bd8e-6d976e51d0dc" (page "2")))))
+(sheet (at 101.60 50.80) (size 20.32 2.54) (uuid "a60c2b44-9ae5-5d18-b989-22644749adbe")
+(property "Sheetname" "b" (at 101.60 48.26 0) (effects (font (size 1.27 1.27))))
+(property "Sheetfile" "b.kicad_sch" (at 101.60 101.60 0) (effects (font (size 1.27 1.27))))
+(instances (project "no_room_bus" (path "/30e2c7fd-a411-5753-bd8e-6d976e51d0dc" (page "3")))))
+(sheet_instances (path "/" (page "1")))
+)

@@ -2036,8 +2036,14 @@ std::vector<wxString> ALTIUM_SCHDOC_WRITER::WriteHierarchy( const wxString& aRoo
     if( paths.empty() || paths.front()->LastScreen() != aRootSheet->GetScreen() )
         THROW_IO_ERROR( wxS( "The root sheet has no screen" ) );
 
+    // Names join across all top-level sheets, which are written one by one: what is drawn for them is worked out over
+    // all of them
+    const std::vector<SCH_SHEET*> tops = aSchematic.GetTopLevelSheets();
+    const bool isOfSeveralTops = tops.size() > 1 && std::find( tops.begin(), tops.end(), aRootSheet ) != tops.end();
+    const SCH_SHEET_LIST linked = isOfSeveralTops ? aSchematic.Hierarchy() : hierarchy;
+
     // With one sheet there is nothing to join across sheets, and no port is needed
-    const bool isFlat = hierarchy.size() < 2;
+    const bool isFlat = linked.size() < 2;
 
     std::vector<wxString> written;
     std::vector<wxString> documentNames;
@@ -2045,9 +2051,10 @@ std::vector<wxString> ALTIUM_SCHDOC_WRITER::WriteHierarchy( const wxString& aRoo
     const ALTIUM_UNIQUE_IDS ids = AltiumSchematicIds( aSchematic );
 
     // What is drawn for Altium alone, written with the sheets and never put on their screens
-    const ALTIUM_SHEET_LINKS links( hierarchy );
+    const ALTIUM_SHEET_LINKS links( linked );
 
-    if( aOmissions )
+    // the report is of the whole design, and is made once
+    if( aOmissions && ( !isOfSeveralTops || aRootSheet == tops.front() ) )
     {
         for( const wxString& what : links.NotKept() )
             ( *aOmissions )[std::string( what.utf8_str() )]++;

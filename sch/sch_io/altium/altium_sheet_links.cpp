@@ -16,6 +16,8 @@
  */
 
 #include "altium_sheet_links.h"
+
+#include "altium_cut_nets.h"
 #include "altium_sheet_nets.h"
 
 #include <connectivity/conn_facade.h>
@@ -155,8 +157,8 @@ static wxString powerText( const SCH_SYMBOL& aSymbol, const SCH_PIN& aPin )
 }
 
 
-/// True where one of \a aPorts is on the wire of a point: Altium makes a power object local by such a port alone, not by
-/// one that a label joins to it
+/// True where one of \a aPorts is on the wire of a point: Altium makes a power object local by such a port alone, not
+/// by one that a label joins to it
 static bool isOnAWireWith( const ALTIUM_SHEET_PIECES& aWires, const VECTOR2I& aPoint,
                            const std::vector<const SCH_ITEM*>& aPorts )
 {
@@ -329,6 +331,50 @@ static void reportPinsAtOnePoint( const SCH_SHEET_PATH& aPath, std::vector<wxStr
 }
 
 
+/// A power object which shows the name it is given as a bar, whatever the name
+static std::unique_ptr<SCH_SYMBOL> barPowerObject( const wxString& aName, const SCH_SHEET_PATH& aPath )
+{
+    // the writer takes the style of a power port from the end of the symbol's name
+    const LIB_ID id( wxEmptyString, wxS( "ALTIUM_BAR" ) );
+    LIB_SYMBOL   library( id.GetLibItemName() );
+    library.SetGlobalPower();
+
+    SCH_PIN* pin = new SCH_PIN( &library );
+    pin->SetType( ELECTRICAL_PINTYPE::PT_POWER_IN );
+    pin->SetNumber( wxS( "1" ) );
+    pin->SetName( aName );
+    pin->SetLength( 0 );
+    library.AddDrawItem( pin );
+
+    auto symbol = std::make_unique<SCH_SYMBOL>( library, id, &aPath, 1 );
+    symbol->GetField( FIELD_T::VALUE )->SetText( aName );
+    symbol->SetOrientation( SYM_ORIENT_90 ); // away from a wire that comes from the left
+
+    return symbol;
+}
+
+
+/// A name of \a aNames that Altium may take for \a aName, which differs from it in case alone
+template <typename NAMES>
+static bool hasNameInOtherCase( const NAMES& aNames, const wxString& aName )
+{
+    return std::any_of( aNames.begin(), aNames.end(),
+                        [&]( const auto& aEntry )
+                        {
+                            return aEntry.first != aName && aEntry.first.CmpNoCase( aName ) == 0;
+                        } );
+}
+
+
+void ALTIUM_SHEET_LINKS::reportCutNets( const SCH_SHEET_LIST& aHierarchy )
+{
+    const SCHEMATIC& schematic = *aHierarchy[0].LastScreen()->Schematic();
+
+    for( const wxString& net : AltiumCutNets( aHierarchy, schematic, *this ) )
+        m_notKept.push_back( net );
+}
+
+
 void ALTIUM_SHEET_LINKS::add( const SCH_SCREEN& aScreen, std::unique_ptr<SCH_ITEM> aItem )
 {
     m_added[&aScreen].push_back( m_items.emplace_back( std::move( aItem ) ).get() );
@@ -357,7 +403,12 @@ ALTIUM_SHEET_LINKS::ALTIUM_SHEET_LINKS( const SCH_SHEET_LIST& aHierarchy )
 
     // On one sheet all names join as they are
     if( aHierarchy.size() < 2 )
+    {
+        if( !aHierarchy.empty() )
+            reportCutNets( aHierarchy );
+
         return;
+    }
 
     // where each name is: by a global label, by a power object for the whole design, of which those that a port
     // makes local, and by a power object for its sheet alone; and what a name with a variable reads on each
@@ -449,598 +500,783 @@ ALTIUM_SHEET_LINKS::ALTIUM_SHEET_LINKS( const SCH_SHEET_LIST& aHierarchy )
         }
     }
 
-    // A port on a power object's own wire makes it local, whatever its name: a port of a global label of another name
-    // too, so the power net must then cross by entries. The top sheet has no such port: nothing above could match it
-    std::set<const SCH_ITEM*> onPowerAtTop;
+    // The names joined by power objects in place of entries and ports, and the buses whose members are
+    std::set<wxString> byPower;
+    std::set<wxString> busesByPower;
+    bool               isAgain = false;
 
-    for( size_t ii = 0; ii < aHierarchy.size(); ii++ )
+    const auto isTop = [&]( size_t aPath )
     {
-        const SCH_SHEET_PATH& path = aHierarchy[ii];
-        const SCH_SCREEN*     screen = path.LastScreen();
+        return aHierarchy[aPath].size() == 1;
+    };
 
-        const auto isPort = [&]( const wxString& aText )
-        {
-            const NAME& name = names.at( aText );
-
-            return ii > 0 && name.m_power.empty() && name.m_shown.size() < 2
-                   && ( isJoinedByEntries || name.m_labels.size() > 1 );
-        };
-
-        const ALTIUM_SHEET_PIECES    wires( *screen, false );
-        std::vector<const SCH_ITEM*> portLabels;
-
-        for( const SCH_ITEM* item : screen->Items().OfType( SCH_HIER_LABEL_T ) )
-            portLabels.push_back( item );
-
-        for( const SCH_ITEM* item : screen->Items().OfType( SCH_GLOBAL_LABEL_T ) )
-        {
-            if( isPort( static_cast<const SCH_GLOBALLABEL*>( item )->GetText() ) )
-                portLabels.push_back( item );
-        }
-
-        for( const SCH_ITEM* item : screen->Items().OfType( SCH_SYMBOL_T ) )
-        {
-            const SCH_SYMBOL* symbol = static_cast<const SCH_SYMBOL*>( item );
-
-            for( const SCH_PIN* pin : symbol->GetPins( &path ) )
-            {
-                if( !pin->IsGlobalPower() )
-                    continue;
-
-                if( isOnAWireWith( wires, pin->GetPosition(), portLabels ) )
-                    names.at( powerText( *symbol, *pin ) ).m_local.insert( ii );
-
-                if( ii > 0 )
-                    continue;
-
-                for( const SCH_ITEM* label : screen->Items().OfType( SCH_GLOBAL_LABEL_T ) )
-                {
-                    if( isOnAWireWith( wires, pin->GetPosition(), { label } ) )
-                        onPowerAtTop.insert( label );
-                }
-            }
-        }
-    }
-
-    m_netLabels = onPowerAtTop;
-
-    std::set<std::pair<SCH_SHEET*, wxString>>  entries; // on a sheet symbol
-    std::set<std::pair<SCH_SCREEN*, wxString>> ports;
-    std::set<std::pair<SCH_SCREEN*, wxString>> localPorts; // which make a power object local to its sheet
-    std::set<std::pair<size_t, wxString>>      powers;     // a power object to draw on a sheet
-    std::set<wxString>                         netLabelNames;
-    std::set<wxString>                         rootNetLabelNames;
-
-    for( const auto& [text, name] : names )
+    const auto topOf = [&]( size_t aPath )
     {
-        std::set<size_t> all = name.m_labels;
-        all.insert( name.m_power.begin(), name.m_power.end() );
-
-        // Altium keeps a name with a variable as text, the same for every sheet: what reads differently is kept apart
-        if( name.m_shown.size() > 1 )
+        for( size_t ii = 0; ii < aHierarchy.size(); ii++ )
         {
-            netLabelNames.insert( text );
-
-            for( size_t index : name.m_power )
-                localPorts.emplace( aHierarchy[index].LastScreen(), text );
-
-            const bool isMet = std::any_of( name.m_shown.begin(), name.m_shown.end(),
-                                            [&]( const wxString& aShown )
-                                            {
-                                                return names.count( aShown );
-                                            } );
-
-            m_notKept.push_back( wxString::Format(
-                    wxS( "%s net %s (a name with a variable, which Altium keeps as text: its sheets are not joined by "
-                         "it%s)" ),
-                    name.m_power.empty() ? wxS( "global" ) : wxS( "power" ), UnescapeString( text ),
-                    isMet ? wxS( ", nor to nets of the names it reads" ) : wxS( "" ) ) );
-            continue;
+            if( isTop( ii ) && aHierarchy[ii].at( 0 ) == aHierarchy[aPath].at( 0 ) )
+                return ii;
         }
 
-        // Power objects are joined by name: a sheet that has the name by a global label alone needs one too
-        if( !name.m_power.empty() && name.m_local.empty() )
-        {
-            netLabelNames.insert( text );
+        return aPath;
+    };
 
-            for( size_t index : name.m_labels )
-            {
-                if( !name.m_power.count( index ) )
-                    powers.emplace( index, text );
-            }
+    // true for a global label that is written as a port
+    const auto isPortName = [&]( const wxString& aText )
+    {
+        const NAME& name = names.at( aText );
 
-            continue;
-        }
+        return !byPower.count( aText ) && !busesByPower.count( aText ) && name.m_power.empty()
+               && name.m_shown.size() < 2 && ( isJoinedByEntries || name.m_labels.size() > 1 );
+    };
 
-        if( all.size() < 2 )
-        {
-            // where the design has no entry of its own, a port of a name of one sheet would only go unmatched
-            if( !isJoinedByEntries )
-                netLabelNames.insert( text );
+    // Why a name cannot be joined by power objects, which join it wherever Altium reads the name: nothing where it can.
+    // Their stubs are wires of their own, which no port is on
+    const auto whyNoPower = [&]( const wxString& aText ) -> wxString
+    {
+        if( names.at( aText ).m_shown.size() > 1 )
+            return wxS( "its name has a variable" );
 
-            continue;
-        }
+        if( hasNameInOtherCase( names, aText ) )
+            return wxS( "another net has the name in other case" );
 
-        std::set<size_t> linked = name.m_labels;
-        linked.insert( name.m_local.begin(), name.m_local.end() );
-
-        if( linked.empty() )
-            continue;
-
-        // The top sheet has no sheet symbol above it for a port to join, and a port would make its power object local
-        if( !name.m_power.empty() )
-            rootNetLabelNames.insert( text );
-
-        // power objects which no port makes local are joined by name, and one at the top joins them to the entries
-        const bool isPowerElsewhere = name.m_power.size() > name.m_local.size()
-                                      && std::any_of( name.m_power.begin(), name.m_power.end(),
-                                                      [&]( size_t aPath )
-                                                      {
-                                                          return !linked.count( aPath );
-                                                      } );
-        const bool isToRoot = !name.m_power.empty();
-
-        // how far down the paths are the same for all of them
-        const SCH_SHEET_PATH& first = aHierarchy[*linked.begin()];
-        size_t                common = first.size();
-
-        for( size_t index : linked )
+        for( size_t index : names.at( aText ).m_labels )
         {
             const SCH_SHEET_PATH& path = aHierarchy[index];
-            size_t                same = 0;
+            const SCH_SCREEN*     screen = path.LastScreen();
 
-            while( same < std::min( common, path.size() ) && path.at( same ) == first.at( same ) )
-                same++;
-
-            common = same;
-        }
-
-        if( isToRoot )
-            common = std::min<size_t>( common, 1 );
-
-        if( common == 0 )
-        {
-            m_notKept.push_back( wxString::Format( wxS( "global net %s (on several top sheets: Altium does not join "
-                                                        "them)" ),
-                                                   UnescapeString( text ) ) );
-            continue;
-        }
-
-        if( AltiumIsBusName( text ) && text.Contains( wxS( "{" ) ) )
-        {
-            m_notKept.push_back( wxString::Format( wxS( "global group bus %s (Altium does not join it across "
-                                                        "sheets)" ),
-                                                   UnescapeString( text ) ) );
-            continue;
-        }
-
-        for( size_t index : linked )
-        {
-            SCH_SHEET_PATH path = aHierarchy[index];
-
-            while( path.size() > common )
+            if( names.at( aText ).m_sheetPower.count( index )
+                || hasOtherNetOfName( *screen->Schematic(), path, aText ) )
             {
-                SCH_SHEET* sheet = path.Last();
-                path.pop_back();
-                entries.emplace( sheet, text );
+                return wxS( "a sheet of it has another net of the name" );
+            }
+
+            for( const SCH_ITEM* item : screen->Items() )
+            {
+                if( item->Type() != SCH_LABEL_T && item->Type() != SCH_HIER_LABEL_T )
+                    continue;
+
+                const wxString other = static_cast<const SCH_LABEL_BASE*>( item )->GetText();
+
+                if( other != aText && other.CmpNoCase( aText ) == 0 )
+                    return wxS( "another net has the name in other case" );
             }
         }
 
-        // the top sheet needs one only where it has none that joins by name already
-        if( ( isPowerElsewhere || ( isToRoot && name.m_powerSymbol ) )
-            && !( name.m_power.count( 0 ) && !name.m_local.count( 0 ) ) )
-        {
-            powers.emplace( 0, text );
-        }
-    }
+        return wxString();
+    };
 
-    for( size_t ii = 0; ii < aHierarchy.size(); ii++ )
+    std::set<wxString> reasons; // of the names which cannot be, once each
+
+    // true where the name is joined by power objects from the next round on
+    const auto joinByPower = [&]( const wxString& aText )
     {
-        SCH_SCREEN* screen = aHierarchy[ii].LastScreen();
+        if( byPower.count( aText ) || busesByPower.count( aText ) || reasons.count( aText ) )
+            return false;
 
-        for( const SCH_ITEM* item : screen->Items().OfType( SCH_GLOBAL_LABEL_T ) )
+        std::vector<wxString> members;
+
+        if( NET_SETTINGS::ParseBusVector( aText, nullptr, &members ) )
         {
-            const wxString text = static_cast<const SCH_GLOBALLABEL*>( item )->GetText();
+            busesByPower.insert( aText );
 
-            if( netLabelNames.count( text ) || ( ii == 0 && rootNetLabelNames.count( text ) ) )
-                m_netLabels.insert( item );
+            const std::set<size_t> at = names.at( aText ).m_labels;
+
+            for( const wxString& member : members )
+            {
+                names[member].m_labels.insert( at.begin(), at.end() );
+                byPower.insert( member );
+            }
+
+            return true;
         }
-    }
 
-    // A power object of one sheet alone is joined by its name in Altium, as all are, unless a port is on its net
-    for( const auto& [text, name] : names )
-    {
-        for( size_t index : name.m_sheetPower )
+        if( AltiumIsBusName( aText ) )
         {
-            const auto isElsewhere = [&]( size_t aPath )
-            {
-                return aPath != index;
-            };
+            reasons.insert( aText );
+            return false;
+        }
 
-            if( std::none_of( name.m_power.begin(), name.m_power.end(), isElsewhere )
-                && std::none_of( name.m_sheetPower.begin(), name.m_sheetPower.end(), isElsewhere )
-                && std::none_of( powers.begin(), powers.end(),
-                                 [&]( const auto& aPower )
-                                 {
-                                     return aPower.second == text && aPower.first != index;
-                                 } ) )
+        byPower.insert( aText );
+        return true;
+    };
+
+    std::set<const SCH_ITEM*>   onPowerAtTop;
+    const std::vector<wxString> reported = m_notKept;
+    std::vector<wxString>       refusals; // why names could not be written as power objects
+
+    do
+    {
+        isAgain = false;
+        m_items.clear();
+        m_added.clear();
+        m_netLabels.clear();
+        m_notKept = reported;
+        m_notKept.insert( m_notKept.end(), refusals.begin(), refusals.end() );
+        onPowerAtTop.clear();
+
+        for( auto& [text, name] : names )
+            name.m_local.clear();
+
+        // those that cannot be joined so go back to what is drawn for them otherwise
+        for( auto it = byPower.begin(); it != byPower.end(); )
+        {
+            const wxString why = whyNoPower( *it );
+
+            if( !why.IsEmpty() )
             {
+                reasons.insert( *it );
+                refusals.push_back( wxString::Format( wxS( "global net %s (cannot be written as power objects: %s)" ),
+                                                      UnescapeString( *it ), why ) );
+                it = byPower.erase( it );
+                isAgain = true;
                 continue;
             }
 
-            SCH_SCREEN* screen = aHierarchy[index].LastScreen();
+            ++it;
+        }
 
-            if( name.m_labels.count( index ) || name.m_power.count( index ) )
+        // A port on a power object's own wire makes it local, whatever its name: a port of a global label of another
+        // name too, so the power net must then cross by entries. The top sheet has no such port: nothing above could
+        // match it
+        for( size_t ii = 0; ii < aHierarchy.size(); ii++ )
+        {
+            const SCH_SHEET_PATH& path = aHierarchy[ii];
+            const SCH_SCREEN*     screen = path.LastScreen();
+
+            const auto isPort = [&]( const wxString& aText )
             {
-                m_notKept.push_back( wxString::Format( wxS( "power net %s of the sheet %s (which has a net of that "
-                                                            "name for the whole design: Altium joins them)" ),
+                return !isTop( ii ) && isPortName( aText );
+            };
+
+            const ALTIUM_SHEET_PIECES    wires( *screen, false );
+            std::vector<const SCH_ITEM*> portLabels;
+
+            for( const SCH_ITEM* item : screen->Items().OfType( SCH_HIER_LABEL_T ) )
+                portLabels.push_back( item );
+
+            for( const SCH_ITEM* item : screen->Items().OfType( SCH_GLOBAL_LABEL_T ) )
+            {
+                if( isPort( static_cast<const SCH_GLOBALLABEL*>( item )->GetText() ) )
+                    portLabels.push_back( item );
+            }
+
+            for( const SCH_ITEM* item : screen->Items().OfType( SCH_SYMBOL_T ) )
+            {
+                const SCH_SYMBOL* symbol = static_cast<const SCH_SYMBOL*>( item );
+
+                for( const SCH_PIN* pin : symbol->GetPins( &path ) )
+                {
+                    if( !pin->IsGlobalPower() )
+                        continue;
+
+                    if( isOnAWireWith( wires, pin->GetPosition(), portLabels ) )
+                        names.at( powerText( *symbol, *pin ) ).m_local.insert( ii );
+
+                    if( !isTop( ii ) )
+                        continue;
+
+                    for( const SCH_ITEM* label : screen->Items().OfType( SCH_GLOBAL_LABEL_T ) )
+                    {
+                        if( isOnAWireWith( wires, pin->GetPosition(), { label } ) )
+                            onPowerAtTop.insert( label );
+                    }
+                }
+            }
+        }
+
+        m_netLabels = onPowerAtTop;
+
+        std::set<std::pair<SCH_SHEET*, wxString>>  entries; // on a sheet symbol
+        std::set<std::pair<SCH_SCREEN*, wxString>> ports;
+        std::set<std::pair<SCH_SCREEN*, wxString>> localPorts; // which make a power object local to its sheet
+        std::set<std::pair<size_t, wxString>>      powers;     // a power object to draw on a sheet
+        std::set<wxString>                         netLabelNames;
+        std::set<wxString>                         rootNetLabelNames;
+
+        for( const auto& [text, name] : names )
+        {
+            std::set<size_t> all = name.m_labels;
+            all.insert( name.m_power.begin(), name.m_power.end() );
+
+            // every sheet of the net has its net label and its power object, and no port, which would make that local
+            if( byPower.count( text ) )
+            {
+                netLabelNames.insert( text );
+
+                for( size_t index : name.m_labels )
+                {
+                    // one which a port on its wire makes the sheet's own joins nothing above or below
+                    if( !name.m_power.count( index ) || name.m_local.count( index ) )
+                        powers.emplace( index, text );
+                }
+
+                m_notKept.push_back(
+                        wxString::Format( wxS( "global net %s (written as power objects: a sheet symbol has "
+                                               "no room for an entry, or it is on several top-level "
+                                               "sheets)" ),
+                                          UnescapeString( text ) ) );
+                continue;
+            }
+
+            // a bus is no power object: its members are, and its own name stays a net label
+            if( busesByPower.count( text ) )
+            {
+                netLabelNames.insert( text );
+                continue;
+            }
+
+            // Altium keeps a name with a variable as text, the same for every sheet: what reads differently is kept
+            // apart
+            if( name.m_shown.size() > 1 )
+            {
+                netLabelNames.insert( text );
+
+                for( size_t index : name.m_power )
+                    localPorts.emplace( aHierarchy[index].LastScreen(), text );
+
+                const bool isMet = std::any_of( name.m_shown.begin(), name.m_shown.end(),
+                                                [&]( const wxString& aShown )
+                                                {
+                                                    return names.count( aShown );
+                                                } );
+
+                m_notKept.push_back( wxString::Format(
+                        wxS( "%s net %s (a name with a variable, which Altium keeps as text: its sheets are "
+                             "not joined by it%s)" ),
+                        name.m_power.empty() ? wxS( "global" ) : wxS( "power" ), UnescapeString( text ),
+                        isMet ? wxS( ", nor to nets of the names it reads" ) : wxS( "" ) ) );
+                continue;
+            }
+
+            // Power objects are joined by name: a sheet that has the name by a global label alone needs one too
+            if( !name.m_power.empty() && name.m_local.empty() )
+            {
+                netLabelNames.insert( text );
+
+                for( size_t index : name.m_labels )
+                {
+                    if( !name.m_power.count( index ) )
+                        powers.emplace( index, text );
+                }
+
+                continue;
+            }
+
+            if( all.size() < 2 )
+            {
+                // where the design has no entry of its own, a port of a name of one sheet would only go unmatched
+                if( !isJoinedByEntries )
+                    netLabelNames.insert( text );
+
+                continue;
+            }
+
+            std::set<size_t> linked = name.m_labels;
+            linked.insert( name.m_local.begin(), name.m_local.end() );
+
+            if( linked.empty() )
+                continue;
+
+            // The top sheet has no sheet symbol above it for a port to join, and a port would make its power object
+            // local
+            if( !name.m_power.empty() )
+                rootNetLabelNames.insert( text );
+
+            // power objects which no port makes local are joined by name, and one at the top joins them to the entries
+            const bool isPowerElsewhere = name.m_power.size() > name.m_local.size()
+                                          && std::any_of( name.m_power.begin(), name.m_power.end(),
+                                                          [&]( size_t aPath )
+                                                          {
+                                                              return !linked.count( aPath );
+                                                          } );
+            const bool isToRoot = !name.m_power.empty();
+
+            // how far down the paths are the same for all of them
+            const SCH_SHEET_PATH& first = aHierarchy[*linked.begin()];
+            size_t                common = first.size();
+
+            for( size_t index : linked )
+            {
+                const SCH_SHEET_PATH& path = aHierarchy[index];
+                size_t                same = 0;
+
+                while( same < std::min( common, path.size() ) && path.at( same ) == first.at( same ) )
+                    same++;
+
+                common = same;
+            }
+
+            if( isToRoot )
+                common = std::min<size_t>( common, 1 );
+
+            if( common == 0 )
+            {
+                if( joinByPower( text ) )
+                {
+                    isAgain = true;
+                    continue;
+                }
+
+                m_notKept.push_back(
+                        wxString::Format( wxS( "global net %s (on several top sheets: Altium does not join "
+                                               "them)" ),
+                                          UnescapeString( text ) ) );
+                continue;
+            }
+
+            if( AltiumIsBusName( text ) && text.Contains( wxS( "{" ) ) )
+            {
+                m_notKept.push_back( wxString::Format( wxS( "global group bus %s (Altium does not join it across "
+                                                            "sheets)" ),
+                                                       UnescapeString( text ) ) );
+                continue;
+            }
+
+            for( size_t index : linked )
+            {
+                SCH_SHEET_PATH path = aHierarchy[index];
+
+                while( path.size() > common )
+                {
+                    SCH_SHEET* sheet = path.Last();
+                    path.pop_back();
+                    entries.emplace( sheet, text );
+                }
+            }
+
+            // the top sheet needs one only where it has none that joins by name already
+            const size_t top = topOf( *linked.begin() );
+
+            if( ( isPowerElsewhere || ( isToRoot && name.m_powerSymbol ) )
+                && !( name.m_power.count( top ) && !name.m_local.count( top ) ) )
+            {
+                powers.emplace( top, text );
+            }
+        }
+
+        for( size_t ii = 0; ii < aHierarchy.size(); ii++ )
+        {
+            SCH_SCREEN* screen = aHierarchy[ii].LastScreen();
+
+            for( const SCH_ITEM* item : screen->Items().OfType( SCH_GLOBAL_LABEL_T ) )
+            {
+                const wxString text = static_cast<const SCH_GLOBALLABEL*>( item )->GetText();
+
+                if( netLabelNames.count( text ) || ( isTop( ii ) && rootNetLabelNames.count( text ) ) )
+                    m_netLabels.insert( item );
+            }
+        }
+
+        // A power object of one sheet alone is joined by its name in Altium, as all are, unless a port is on its net
+        for( const auto& [text, name] : names )
+        {
+            for( size_t index : name.m_sheetPower )
+            {
+                const auto isElsewhere = [&]( size_t aPath )
+                {
+                    return aPath != index;
+                };
+
+                if( std::none_of( name.m_power.begin(), name.m_power.end(), isElsewhere )
+                    && std::none_of( name.m_sheetPower.begin(), name.m_sheetPower.end(), isElsewhere )
+                    && std::none_of( powers.begin(), powers.end(),
+                                     [&]( const auto& aPower )
+                                     {
+                                         return aPower.second == text && aPower.first != index;
+                                     } ) )
+                {
+                    continue;
+                }
+
+                SCH_SCREEN* screen = aHierarchy[index].LastScreen();
+
+                if( name.m_labels.count( index ) || name.m_power.count( index ) )
+                {
+                    m_notKept.push_back( wxString::Format( wxS( "power net %s of the sheet %s (which has a net of that "
+                                                                "name for the whole design: Altium joins them)" ),
+                                                           UnescapeString( text ), screen->GetFileName() ) );
+                    continue;
+                }
+
+                localPorts.emplace( screen, text );
+            }
+        }
+
+        // the screen each sheet symbol is drawn on
+        std::map<SCH_SHEET*, SCH_SCREEN*> drawnOn;
+        std::map<SCH_SCREEN*, size_t>     pathOf;
+
+        for( size_t ii = 0; ii < aHierarchy.size(); ii++ )
+        {
+            SCH_SCREEN* screen = aHierarchy[ii].LastScreen();
+            pathOf.try_emplace( screen, ii );
+
+            for( SCH_ITEM* item : screen->Items().OfType( SCH_SHEET_T ) )
+                drawnOn[static_cast<SCH_SHEET*>( item )] = screen;
+        }
+
+        const auto drawing = [&]( const SCH_SCREEN* aScreen )
+        {
+            return ALTIUM_DRAWING( *aScreen, AddedTo( *aScreen ) );
+        };
+
+        const auto line = [&]( SCH_SCREEN* aScreen, const VECTOR2I& aStart, const VECTOR2I& aEnd, bool aIsBus )
+        {
+            auto wire = std::make_unique<SCH_LINE>( aStart, aIsBus ? LAYER_BUS : LAYER_WIRE );
+            wire->SetEndPoint( aEnd );
+            wire->SetParent( aScreen );
+            add( *aScreen, std::move( wire ) );
+        };
+
+        const auto label = [&]( SCH_SCREEN* aScreen, const VECTOR2I& aAt, const wxString& aText )
+        {
+            auto netLabel = std::make_unique<SCH_LABEL>( aAt, aText );
+            netLabel->SetSpinStyle( SPIN_STYLE::RIGHT );
+            netLabel->SetParent( aScreen );
+            add( *aScreen, std::move( netLabel ) );
+        };
+
+        // A stub's net labels join in Altium whatever net label of their names the sheet has: a sheet that has one on
+        // another net gets no stub
+        std::map<std::pair<const SCH_SCREEN*, wxString>, bool> refused;
+
+        const auto isRefused = [&]( SCH_SCREEN* aScreen, const wxString& aText )
+        {
+            auto [found, isFirst] = refused.emplace( std::make_pair( aScreen, aText ), false );
+
+            if( isFirst )
+            {
+                const auto name = names.find( aText );
+                const bool isSheetPower =
+                        name != names.end()
+                        && std::any_of( name->second.m_sheetPower.begin(), name->second.m_sheetPower.end(),
+                                        [&]( size_t aPath )
+                                        {
+                                            return aHierarchy[aPath].LastScreen() == aScreen;
+                                        } );
+
+                if( isSheetPower
+                    || hasOtherNetOfName( *aScreen->Schematic(), aHierarchy[pathOf.at( aScreen )], aText ) )
+                {
+                    found->second = true;
+                    m_notKept.push_back(
+                            wxString::Format( wxS( "global net %s (not joined on the sheet %s, which has a "
+                                                   "label of that name on another net)" ),
+                                              UnescapeString( aText ), aScreen->GetFileName() ) );
+                }
+            }
+
+            return found->second;
+        };
+
+        // true where the entry a sheet symbol has is wired to the net of the name
+        const auto isWired = [&]( SCH_SCREEN* aScreen, const SCH_SHEET& aSheet, const wxString& aText )
+        {
+            const SHEET_NETS nets( *aScreen, aHierarchy[pathOf.at( aScreen )], AltiumIsBusName( aText ) );
+
+            return std::any_of( aSheet.GetPins().begin(), aSheet.GetPins().end(),
+                                [&]( const SCH_SHEET_PIN* aPin )
+                                {
+                                    return aPin->GetText() == aText
+                                           && nets.IsOfGlobalNameAt( aPin->GetPosition(), aText );
+                                } );
+        };
+
+        // in an order that is the design's, not that of addresses in memory
+        const auto ordered = [&]( const auto& aSet, const auto& aKey )
+        {
+            std::vector sorted( aSet.begin(), aSet.end() );
+            std::sort( sorted.begin(), sorted.end(),
+                       [&]( const auto& aFirst, const auto& aSecond )
+                       {
+                           return std::make_pair( aKey( aFirst.first ), aFirst.second )
+                                  < std::make_pair( aKey( aSecond.first ), aSecond.second );
+                       } );
+            return sorted;
+        };
+
+        const auto sheetKey = []( const SCH_SHEET* aSheet )
+        {
+            return aSheet->m_Uuid.AsString();
+        };
+
+        const auto screenKey = [&]( SCH_SCREEN* aScreen )
+        {
+            return pathOf.at( aScreen );
+        };
+
+        for( const auto& [sheet, text] : ordered( entries, sheetKey ) )
+        {
+            SCH_SCREEN* screen = drawnOn.at( sheet );
+
+            SCH_SCREEN* child = sheet->GetScreen();
+
+            if( sheet->HasPin( text ) )
+            {
+                if( isWired( screen, *sheet, text ) )
+                {
+                    ports.emplace( child, text );
+                }
+                else
+                {
+                    m_notKept.push_back(
+                            wxString::Format( wxS( "global net %s (the sheet %s has an entry of that name on "
+                                                   "another net)" ),
+                                              UnescapeString( text ), sheet->GetName() ) );
+                }
+
+                continue;
+            }
+
+            if( isRefused( screen, text ) || isRefused( child, text ) )
+                continue;
+
+            const bool isBus = AltiumIsBusName( text );
+            const int  length = lengthOf( UnescapeString( text ) );
+            bool       isPlaced = false;
+
+            for( SHEET_SIDE side : { SHEET_SIDE::LEFT, SHEET_SIDE::RIGHT } )
+            {
+                const bool isLeft = side == SHEET_SIDE::LEFT;
+                const int  x = sheet->GetPosition().x + ( isLeft ? 0 : sheet->GetSize().x );
+                const int  way = isLeft ? -1 : 1;
+
+                for( int down = STEP; !isPlaced && down <= sheet->GetSize().y - STEP; down += STEP )
+                {
+                    const VECTOR2I                    at( x, sheet->GetPosition().y + down );
+                    const VECTOR2I                    end( x + way * length, at.y );
+                    const ALTIUM_DRAWING              sheetDrawing = drawing( screen );
+                    const std::vector<SCH_SHEET_PIN*> pins = sheetDrawing.PinsOf( *sheet );
+
+                    if( std::any_of( pins.begin(), pins.end(),
+                                     [&]( const SCH_SHEET_PIN* aPin )
+                                     {
+                                         return aPin->GetSide() == side
+                                                && std::abs( aPin->GetPosition().y - at.y ) < STEP;
+                                     } ) )
+                    {
+                        continue;
+                    }
+
+                    // the wire and the label above it, clear of the symbol's own edge; the wire's ends and all between
+                    // them are looked at exactly, as Altium joins an end to what it lies on
+                    BOX2I area( VECTOR2I( std::min( at.x, end.x ), at.y - STEP * 8 / 10 ), VECTOR2I( length, STEP ) );
+                    area.Inflate( -schIUScale.MilsToIU( 10 ) );
+
+                    if( !isFree( sheetDrawing, area, sheet ) || isTouched( sheetDrawing, at, end, sheet ) )
+                        continue;
+
+                    auto pin = std::make_unique<SCH_SHEET_PIN>( sheet, at, text );
+                    pin->SetSide( side );
+                    pin->SetPosition( at );
+                    // of no direction: Altium reports ports and entries of one net that differ in it, or are all inputs
+                    pin->SetShape( LABEL_FLAG_SHAPE::L_UNSPECIFIED );
+                    add( *screen, std::move( pin ) );
+
+                    line( screen, at, end, isBus );
+                    label( screen, isLeft ? end : at + VECTOR2I( STEP, 0 ), text );
+                    ports.emplace( child, text );
+                    isPlaced = true;
+                }
+
+                if( isPlaced )
+                    break;
+            }
+
+            if( !isPlaced && joinByPower( text ) )
+            {
+                isAgain = true;
+            }
+            else if( !isPlaced )
+            {
+                m_notKept.push_back( wxString::Format( wxS( "global net %s (no room for an entry on the sheet symbol "
+                                                            "%s: Altium does not join it there)" ),
+                                                       UnescapeString( text ), sheet->GetName() ) );
+            }
+        }
+
+        for( const auto& [screen, text] : ordered( ports, screenKey ) )
+        {
+            // a label of the sheet that is written as a port is the port
+            bool isThere = false;
+
+            for( KICAD_T type : { SCH_HIER_LABEL_T, SCH_GLOBAL_LABEL_T } )
+            {
+                for( const SCH_ITEM* item : screen->Items().OfType( type ) )
+                {
+                    isThere = isThere
+                              || ( !m_netLabels.count( item )
+                                   && static_cast<const SCH_LABEL_BASE*>( item )->GetText() == text );
+                }
+            }
+
+            // the labels of the sheet are on the net of a power object of the sheet alone
+            if( isThere || isRefused( screen, text ) )
+                continue;
+
+            const int                     length = lengthOf( UnescapeString( text ) );
+            const std::optional<VECTOR2I> room = findRoom( drawing( screen ), VECTOR2I( 2 * length, STEP ) );
+
+            if( !room )
+            {
+                isAgain = joinByPower( text ) || isAgain;
+
+                m_notKept.push_back( wxString::Format( wxS( "global net %s (no room for a port on the sheet %s)" ),
                                                        UnescapeString( text ), screen->GetFileName() ) );
                 continue;
             }
 
-            localPorts.emplace( screen, text );
-        }
-    }
+            const VECTOR2I start( room->x, room->y + STEP );
+            const VECTOR2I end( start.x + length, start.y );
 
-    // the screen each sheet symbol is drawn on
-    std::map<SCH_SHEET*, SCH_SCREEN*> drawnOn;
-    std::map<SCH_SCREEN*, size_t>     pathOf;
+            line( screen, start, end, AltiumIsBusName( text ) );
+            label( screen, start, text );
 
-    for( size_t ii = 0; ii < aHierarchy.size(); ii++ )
-    {
-        SCH_SCREEN* screen = aHierarchy[ii].LastScreen();
-        pathOf.try_emplace( screen, ii );
-
-        for( SCH_ITEM* item : screen->Items().OfType( SCH_SHEET_T ) )
-            drawnOn[static_cast<SCH_SHEET*>( item )] = screen;
-    }
-
-    const auto drawing = [&]( const SCH_SCREEN* aScreen )
-    {
-        return ALTIUM_DRAWING( *aScreen, AddedTo( *aScreen ) );
-    };
-
-    const auto line = [&]( SCH_SCREEN* aScreen, const VECTOR2I& aStart, const VECTOR2I& aEnd, bool aIsBus )
-    {
-        auto wire = std::make_unique<SCH_LINE>( aStart, aIsBus ? LAYER_BUS : LAYER_WIRE );
-        wire->SetEndPoint( aEnd );
-        wire->SetParent( aScreen );
-        add( *aScreen, std::move( wire ) );
-    };
-
-    const auto label = [&]( SCH_SCREEN* aScreen, const VECTOR2I& aAt, const wxString& aText )
-    {
-        auto netLabel = std::make_unique<SCH_LABEL>( aAt, aText );
-        netLabel->SetSpinStyle( SPIN_STYLE::RIGHT );
-        netLabel->SetParent( aScreen );
-        add( *aScreen, std::move( netLabel ) );
-    };
-
-    // A stub's net labels join in Altium whatever net label of their names the sheet has: a sheet that has one on
-    // another net gets no stub
-    std::map<std::pair<const SCH_SCREEN*, wxString>, bool> refused;
-
-    const auto isRefused = [&]( SCH_SCREEN* aScreen, const wxString& aText )
-    {
-        auto [found, isFirst] = refused.emplace( std::make_pair( aScreen, aText ), false );
-
-        if( isFirst )
-        {
-            const auto name = names.find( aText );
-            const bool isSheetPower =
-                    name != names.end()
-                    && std::any_of( name->second.m_sheetPower.begin(), name->second.m_sheetPower.end(),
-                                    [&]( size_t aPath )
-                                    {
-                                        return aHierarchy[aPath].LastScreen() == aScreen;
-                                    } );
-
-            if( isSheetPower || hasOtherNetOfName( *aScreen->Schematic(), aHierarchy[pathOf.at( aScreen )], aText ) )
-            {
-                found->second = true;
-                m_notKept.push_back( wxString::Format( wxS( "global net %s (not joined on the sheet %s, which has a "
-                                                            "label of that name on another net)" ),
-                                                       UnescapeString( aText ), aScreen->GetFileName() ) );
-            }
+            auto port = std::make_unique<SCH_HIERLABEL>( end, text );
+            port->SetSpinStyle( SPIN_STYLE::RIGHT );
+            port->SetShape( LABEL_FLAG_SHAPE::L_UNSPECIFIED );
+            port->SetParent( screen );
+            add( *screen, std::move( port ) );
         }
 
-        return found->second;
-    };
-
-    // true where the entry a sheet symbol has is wired to the net of the name
-    const auto isWired = [&]( SCH_SCREEN* aScreen, const SCH_SHEET& aSheet, const wxString& aText )
-    {
-        const SHEET_NETS nets( *aScreen, aHierarchy[pathOf.at( aScreen )], AltiumIsBusName( aText ) );
-
-        return std::any_of( aSheet.GetPins().begin(), aSheet.GetPins().end(),
-                            [&]( const SCH_SHEET_PIN* aPin )
-                            {
-                                return aPin->GetText() == aText && nets.IsOfGlobalNameAt( aPin->GetPosition(), aText );
-                            } );
-    };
-
-
-    // in an order that is the design's, not that of addresses in memory
-    const auto ordered = [&]( const auto& aSet, const auto& aKey )
-    {
-        std::vector sorted( aSet.begin(), aSet.end() );
-        std::sort( sorted.begin(), sorted.end(),
-                   [&]( const auto& aFirst, const auto& aSecond )
-                   {
-                       return std::make_pair( aKey( aFirst.first ), aFirst.second )
-                              < std::make_pair( aKey( aSecond.first ), aSecond.second );
-                   } );
-        return sorted;
-    };
-
-    const auto sheetKey = []( const SCH_SHEET* aSheet )
-    {
-        return aSheet->m_Uuid.AsString();
-    };
-
-    const auto screenKey = [&]( SCH_SCREEN* aScreen )
-    {
-        return pathOf.at( aScreen );
-    };
-
-    for( const auto& [sheet, text] : ordered( entries, sheetKey ) )
-    {
-        SCH_SCREEN* screen = drawnOn.at( sheet );
-
-        SCH_SCREEN* child = sheet->GetScreen();
-
-        if( sheet->HasPin( text ) )
+        // A power object which is its sheet's own has a port on its own wire, at the end of a short one drawn from it
+        // or, with no room for that, at its connection point. One for a name on a sheet is enough
+        for( const auto& [screen, text] : ordered( localPorts, screenKey ) )
         {
-            if( isWired( screen, *sheet, text ) )
+            struct OBJECT
             {
-                ports.emplace( child, text );
-            }
-            else
+                VECTOR2I          m_at;
+                const SCH_SYMBOL* m_symbol; // null for a hidden pin of a part
+            };
+
+            std::vector<OBJECT> objects;
+
+            for( const SCH_ITEM* item : screen->Items().OfType( SCH_SYMBOL_T ) )
             {
-                m_notKept.push_back( wxString::Format( wxS( "global net %s (the sheet %s has an entry of that name on "
-                                                            "another net)" ),
-                                                       UnescapeString( text ), sheet->GetName() ) );
-            }
+                const SCH_SYMBOL* symbol = static_cast<const SCH_SYMBOL*>( item );
 
-            continue;
-        }
-
-        if( isRefused( screen, text ) || isRefused( child, text ) )
-            continue;
-
-        const bool isBus = AltiumIsBusName( text );
-        const int  length = lengthOf( UnescapeString( text ) );
-        bool       isPlaced = false;
-
-        for( SHEET_SIDE side : { SHEET_SIDE::LEFT, SHEET_SIDE::RIGHT } )
-        {
-            const bool isLeft = side == SHEET_SIDE::LEFT;
-            const int  x = sheet->GetPosition().x + ( isLeft ? 0 : sheet->GetSize().x );
-            const int  way = isLeft ? -1 : 1;
-
-            for( int down = STEP; !isPlaced && down <= sheet->GetSize().y - STEP; down += STEP )
-            {
-                const VECTOR2I                    at( x, sheet->GetPosition().y + down );
-                const VECTOR2I                    end( x + way * length, at.y );
-                const ALTIUM_DRAWING              sheetDrawing = drawing( screen );
-                const std::vector<SCH_SHEET_PIN*> pins = sheetDrawing.PinsOf( *sheet );
-
-                if( std::any_of( pins.begin(), pins.end(),
-                                 [&]( const SCH_SHEET_PIN* aPin )
-                                 {
-                                     return aPin->GetSide() == side && std::abs( aPin->GetPosition().y - at.y ) < STEP;
-                                 } ) )
+                for( const SCH_PIN* pin : symbol->GetPins( &aHierarchy[pathOf.at( screen )] ) )
                 {
-                    continue;
+                    if( ( pin->IsGlobalPower() || pin->IsLocalPower() ) && powerText( *symbol, *pin ) == text )
+                        objects.push_back( { pin->GetPosition(), symbol->IsPower() ? symbol : nullptr } );
                 }
-
-                // the wire and the label above it, clear of the symbol's own edge; the wire's ends and all between
-                // them are looked at exactly, as Altium joins an end to what it lies on
-                BOX2I area( VECTOR2I( std::min( at.x, end.x ), at.y - STEP * 8 / 10 ), VECTOR2I( length, STEP ) );
-                area.Inflate( -schIUScale.MilsToIU( 10 ) );
-
-                if( !isFree( sheetDrawing, area, sheet ) || isTouched( sheetDrawing, at, end, sheet ) )
-                    continue;
-
-                auto pin = std::make_unique<SCH_SHEET_PIN>( sheet, at, text );
-                pin->SetSide( side );
-                pin->SetPosition( at );
-                // of no direction: Altium reports ports and entries of one net that differ in it, or are all inputs
-                pin->SetShape( LABEL_FLAG_SHAPE::L_UNSPECIFIED );
-                add( *screen, std::move( pin ) );
-
-                line( screen, at, end, isBus );
-                label( screen, isLeft ? end : at + VECTOR2I( STEP, 0 ), text );
-                ports.emplace( child, text );
-                isPlaced = true;
             }
 
-            if( isPlaced )
-                break;
-        }
+            std::sort( objects.begin(), objects.end(),
+                       []( const OBJECT& aFirst, const OBJECT& aSecond )
+                       {
+                           return std::make_pair( aFirst.m_at.x, aFirst.m_at.y )
+                                  < std::make_pair( aSecond.m_at.x, aSecond.m_at.y );
+                       } );
 
-        if( !isPlaced )
-        {
-            m_notKept.push_back( wxString::Format( wxS( "global net %s (no room for an entry on the sheet symbol "
-                                                        "%s: Altium does not join it there)" ),
-                                                   UnescapeString( text ), sheet->GetName() ) );
-        }
-    }
+            const ALTIUM_DRAWING         sheetDrawing = drawing( screen );
+            const ALTIUM_SHEET_PIECES    wires( sheetDrawing, false );
+            std::vector<const SCH_ITEM*> portLabels;
 
-    for( const auto& [screen, text] : ordered( ports, screenKey ) )
-    {
-        // a label of the sheet that is written as a port is the port
-        bool isThere = false;
-
-        for( KICAD_T type : { SCH_HIER_LABEL_T, SCH_GLOBAL_LABEL_T } )
-        {
-            for( const SCH_ITEM* item : screen->Items().OfType( type ) )
-            {
-                isThere = isThere
-                          || ( !m_netLabels.count( item )
-                               && static_cast<const SCH_LABEL_BASE*>( item )->GetText() == text );
-            }
-        }
-
-        // the labels of the sheet are on the net of a power object of the sheet alone
-        if( isThere || isRefused( screen, text ) )
-            continue;
-
-        const int                     length = lengthOf( UnescapeString( text ) );
-        const std::optional<VECTOR2I> room = findRoom( drawing( screen ), VECTOR2I( 2 * length, STEP ) );
-
-        if( !room )
-        {
-            m_notKept.push_back( wxString::Format( wxS( "global net %s (no room for a port on the sheet %s)" ),
-                                                   UnescapeString( text ), screen->GetFileName() ) );
-            continue;
-        }
-
-        const VECTOR2I start( room->x, room->y + STEP );
-        const VECTOR2I end( start.x + length, start.y );
-
-        line( screen, start, end, AltiumIsBusName( text ) );
-        label( screen, start, text );
-
-        auto port = std::make_unique<SCH_HIERLABEL>( end, text );
-        port->SetSpinStyle( SPIN_STYLE::RIGHT );
-        port->SetShape( LABEL_FLAG_SHAPE::L_UNSPECIFIED );
-        port->SetParent( screen );
-        add( *screen, std::move( port ) );
-    }
-
-    // A power object which is its sheet's own has a port on its own wire, at the end of a short one drawn from it or,
-    // with no room for that, at its connection point. One for a name on a sheet is enough
-    for( const auto& [screen, text] : ordered( localPorts, screenKey ) )
-    {
-        struct OBJECT
-        {
-            VECTOR2I          m_at;
-            const SCH_SYMBOL* m_symbol; // null for a hidden pin of a part
-        };
-
-        std::vector<OBJECT> objects;
-
-        for( const SCH_ITEM* item : screen->Items().OfType( SCH_SYMBOL_T ) )
-        {
-            const SCH_SYMBOL* symbol = static_cast<const SCH_SYMBOL*>( item );
-
-            for( const SCH_PIN* pin : symbol->GetPins( &aHierarchy[pathOf.at( screen )] ) )
-            {
-                if( ( pin->IsGlobalPower() || pin->IsLocalPower() ) && powerText( *symbol, *pin ) == text )
-                    objects.push_back( { pin->GetPosition(), symbol->IsPower() ? symbol : nullptr } );
-            }
-        }
-
-        std::sort( objects.begin(), objects.end(),
-                   []( const OBJECT& aFirst, const OBJECT& aSecond )
-                   {
-                       return std::make_pair( aFirst.m_at.x, aFirst.m_at.y )
-                              < std::make_pair( aSecond.m_at.x, aSecond.m_at.y );
-                   } );
-
-        const ALTIUM_DRAWING         sheetDrawing = drawing( screen );
-        const ALTIUM_SHEET_PIECES    wires( sheetDrawing, false );
-        std::vector<const SCH_ITEM*> portLabels;
-
-        for( const SCH_ITEM* item : sheetDrawing.OfType( SCH_HIER_LABEL_T ) )
-            portLabels.push_back( item );
-
-        for( const SCH_ITEM* item : sheetDrawing.OfType( SCH_GLOBAL_LABEL_T ) )
-        {
-            if( !m_netLabels.count( item ) )
+            for( const SCH_ITEM* item : sheetDrawing.OfType( SCH_HIER_LABEL_T ) )
                 portLabels.push_back( item );
-        }
 
-        if( objects.empty()
-            || std::any_of( objects.begin(), objects.end(),
-                            [&]( const OBJECT& aObject )
-                            {
-                                return isOnAWireWith( wires, aObject.m_at, portLabels );
-                            } ) )
-        {
-            continue;
-        }
-
-        const VECTOR2D page = screen->GetPageSettings().GetSizeIU( schIUScale.IU_PER_MILS );
-        const int      length = lengthOf( UnescapeString( text ) );
-        VECTOR2I       at = objects.front().m_at;
-        VECTOR2I       end = at;
-        SPIN_STYLE     spin = SPIN_STYLE::RIGHT;
-        bool           isPlaced = false;
-
-        for( const OBJECT& object : objects )
-        {
-            for( const auto& [way, turned] : { std::make_pair( VECTOR2I( 1, 0 ), SPIN_STYLE::RIGHT ),
-                                               std::make_pair( VECTOR2I( -1, 0 ), SPIN_STYLE::LEFT ),
-                                               std::make_pair( VECTOR2I( 0, -1 ), SPIN_STYLE::UP ),
-                                               std::make_pair( VECTOR2I( 0, 1 ), SPIN_STYLE::BOTTOM ) } )
+            for( const SCH_ITEM* item : sheetDrawing.OfType( SCH_GLOBAL_LABEL_T ) )
             {
-                const VECTOR2I portAt = object.m_at + way * ( 2 * STEP );
-                const VECTOR2I far = portAt + way * length;
-                const VECTOR2I half( std::abs( way.y ) * STEP / 2, std::abs( way.x ) * STEP / 2 );
+                if( !m_netLabels.count( item ) )
+                    portLabels.push_back( item );
+            }
 
-                BOX2I area( portAt - half, far + half - ( portAt - half ) );
-                area.Normalize();
-                area.Inflate( -schIUScale.MilsToIU( 10 ) );
+            if( objects.empty()
+                || std::any_of( objects.begin(), objects.end(),
+                                [&]( const OBJECT& aObject )
+                                {
+                                    return isOnAWireWith( wires, aObject.m_at, portLabels );
+                                } ) )
+            {
+                continue;
+            }
 
-                if( far.x < 0 || far.y < 0 || far.x > page.x || far.y > page.y
-                    || !isFree( sheetDrawing, area, object.m_symbol )
-                    || isTouched( sheetDrawing, object.m_at + way * ( STEP / 2 ), far, object.m_symbol ) )
+            const VECTOR2D page = screen->GetPageSettings().GetSizeIU( schIUScale.IU_PER_MILS );
+            const int      length = lengthOf( UnescapeString( text ) );
+            VECTOR2I       at = objects.front().m_at;
+            VECTOR2I       end = at;
+            SPIN_STYLE     spin = SPIN_STYLE::RIGHT;
+            bool           isPlaced = false;
+
+            for( const OBJECT& object : objects )
+            {
+                for( const auto& [way, turned] : { std::make_pair( VECTOR2I( 1, 0 ), SPIN_STYLE::RIGHT ),
+                                                   std::make_pair( VECTOR2I( -1, 0 ), SPIN_STYLE::LEFT ),
+                                                   std::make_pair( VECTOR2I( 0, -1 ), SPIN_STYLE::UP ),
+                                                   std::make_pair( VECTOR2I( 0, 1 ), SPIN_STYLE::BOTTOM ) } )
                 {
-                    continue;
+                    const VECTOR2I portAt = object.m_at + way * ( 2 * STEP );
+                    const VECTOR2I far = portAt + way * length;
+                    const VECTOR2I half( std::abs( way.y ) * STEP / 2, std::abs( way.x ) * STEP / 2 );
+
+                    BOX2I area( portAt - half, far + half - ( portAt - half ) );
+                    area.Normalize();
+                    area.Inflate( -schIUScale.MilsToIU( 10 ) );
+
+                    if( far.x < 0 || far.y < 0 || far.x > page.x || far.y > page.y
+                        || !isFree( sheetDrawing, area, object.m_symbol )
+                        || isTouched( sheetDrawing, object.m_at + way * ( STEP / 2 ), far, object.m_symbol ) )
+                    {
+                        continue;
+                    }
+
+                    at = object.m_at;
+                    end = portAt;
+                    spin = turned;
+                    isPlaced = true;
+                    break;
                 }
 
-                at = object.m_at;
-                end = portAt;
-                spin = turned;
-                isPlaced = true;
-                break;
+                if( isPlaced )
+                    break;
             }
 
             if( isPlaced )
-                break;
+                line( screen, at, end, false );
+
+            auto port = std::make_unique<SCH_HIERLABEL>( end, text );
+            port->SetSpinStyle( spin );
+            port->SetShape( LABEL_FLAG_SHAPE::L_UNSPECIFIED );
+            port->SetParent( screen );
+            add( *screen, std::move( port ) );
         }
 
-        if( isPlaced )
-            line( screen, at, end, false );
-
-        auto port = std::make_unique<SCH_HIERLABEL>( end, text );
-        port->SetSpinStyle( spin );
-        port->SetShape( LABEL_FLAG_SHAPE::L_UNSPECIFIED );
-        port->SetParent( screen );
-        add( *screen, std::move( port ) );
-    }
-
-    for( const auto& [index, text] : powers )
-    {
-        SCH_SCREEN*       screen = aHierarchy[index].LastScreen();
-        const SCH_SYMBOL* symbol = names.at( text ).m_powerSymbol;
-        const int         length = lengthOf( UnescapeString( text ) );
-
-        // a sheet used more than once has its one power object
-        if( pathOf.at( screen ) != index || isRefused( screen, text ) )
-            continue;
-
-        const std::optional<VECTOR2I> room = findRoom( drawing( screen ), VECTOR2I( 2 * length, 4 * STEP ) );
-
-        if( !room || !symbol )
+        for( const auto& [index, text] : powers )
         {
-            m_notKept.push_back( wxString::Format( wxS( "power net %s (its power objects are not all joined in "
-                                                        "Altium)" ),
-                                                   UnescapeString( text ) ) );
-            continue;
+            SCH_SCREEN*       screen = aHierarchy[index].LastScreen();
+            const SCH_SYMBOL* symbol = names.at( text ).m_powerSymbol;
+            const bool        isBar = byPower.count( text );
+            const int         length = lengthOf( UnescapeString( text ) );
+
+            // a sheet used more than once has its one power object
+            if( pathOf.at( screen ) != index || isRefused( screen, text ) )
+                continue;
+
+            const std::optional<VECTOR2I> room = findRoom( drawing( screen ), VECTOR2I( 2 * length, 4 * STEP ) );
+
+            if( !room || ( !symbol && !isBar ) )
+            {
+                m_notKept.push_back( wxString::Format( wxS( "power net %s (its power objects are not all joined in "
+                                                            "Altium)" ),
+                                                       UnescapeString( text ) ) );
+                continue;
+            }
+
+            const VECTOR2I start( room->x, room->y + 2 * STEP );
+            const VECTOR2I end( start.x + length, start.y );
+
+            line( screen, start, end, false );
+            label( screen, start, text );
+
+            auto copy = isBar ? barPowerObject( text, aHierarchy[index] ) : std::make_unique<SCH_SYMBOL>( *symbol );
+            copy->SetParent( screen );
+            copy->SetPosition( end );
+            add( *screen, std::move( copy ) );
         }
 
-        const VECTOR2I start( room->x, room->y + 2 * STEP );
-        const VECTOR2I end( start.x + length, start.y );
+    } while( isAgain );
 
-        line( screen, start, end, false );
-        label( screen, start, text );
-
-        auto copy = std::make_unique<SCH_SYMBOL>( *symbol );
-        copy->SetParent( screen );
-        copy->SetPosition( end );
-        add( *screen, std::move( copy ) );
-    }
+    reportCutNets( aHierarchy );
 }
