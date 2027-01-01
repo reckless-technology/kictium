@@ -62,6 +62,19 @@
 static const wxChar* const traceNgspice = wxT( "KICAD_NGSPICE" );
 
 
+namespace
+{
+
+/// Whether ngspice's command line takes a folder or file name as it is: it reads quotes, braces and dollars of its own
+/// accord, and letters beyond ASCII may not suit its file names
+bool isPlainForCommands( const wxString& aPath )
+{
+    return aPath.IsAscii() && aPath.find_first_of( wxS( "'\"{}$" ) ) == wxString::npos;
+}
+
+} // namespace
+
+
 NGSPICE::NGSPICE() :
         m_ngSpice_Init( nullptr ),
         m_ngSpice_Circ( nullptr ),
@@ -288,7 +301,7 @@ bool NGSPICE::Attach( const std::shared_ptr<SIMULATION_MODEL>& aModel, const wxS
     SPICE_CIRCUIT_MODEL* model = dynamic_cast<SPICE_CIRCUIT_MODEL*>( aModel.get() );
     STRING_FORMATTER     formatter;
 
-    setCodemodelsInputPath( aInputPath.ToStdString() );
+    setCodemodelsInputPath( aInputPath );
 
     if( model && model->GetNetlist( aSimCommand, aSimOptions, &formatter, aReporter ) )
     {
@@ -540,22 +553,22 @@ void NGSPICE::init_dll()
     wxFileName dllFile( "", NGSPICE_DLL_FILE );
 #if defined( __WINDOWS__ )
 #if defined( _MSC_VER )
-    std::vector<std::string> dllPaths = { "" };
+    std::vector<wxString> dllPaths = { "" };
 #else
-    std::vector<std::string> dllPaths = { "", "/mingw64/bin", "/mingw32/bin" };
+    std::vector<wxString> dllPaths = { "", "/mingw64/bin", "/mingw32/bin" };
 #endif
 #elif defined( __WXMAC__ )
-    std::vector<std::string> dllPaths = { PATHS::GetOSXKicadUserDataDir().ToStdString() + "/PlugIns/ngspice",
-                                          PATHS::GetOSXKicadMachineDataDir().ToStdString() + "/PlugIns/ngspice",
+    std::vector<wxString> dllPaths = { PATHS::GetOSXKicadUserDataDir() + "/PlugIns/ngspice",
+                                       PATHS::GetOSXKicadMachineDataDir() + "/PlugIns/ngspice",
 
-                                          // when running kicad.app
-                                          stdPaths.GetPluginsDir().ToStdString() + "/sim",
+                                       // when running kicad.app
+                                       stdPaths.GetPluginsDir() + "/sim",
 
-                                          // when running eeschema.app
-                                          wxFileName( stdPaths.GetExecutablePath() ).GetPath().ToStdString()
-                                                  + "/../../../../../Contents/PlugIns/sim" };
+                                       // when running eeschema.app
+                                       wxFileName( stdPaths.GetExecutablePath() ).GetPath()
+                                               + "/../../../../../Contents/PlugIns/sim" };
 #else // Unix systems
-    std::vector<std::string> dllPaths = { "/usr/local/lib" };
+    std::vector<wxString> dllPaths = { "/usr/local/lib" };
 #endif
 
     if( PATHS::RunningFromBuildDir() )
@@ -631,23 +644,19 @@ void NGSPICE::init_dll()
     wxSetWorkingDirectory( exeDir.GetPath() );
 
     // Find *.cm files
-    std::string cmPath = findCmPath();
-
-    // __CMPATH is used in custom spinit file to point to the codemodels directory
-    if( !cmPath.empty() )
-        Command( "set __CMPATH=\"" + cmPath + "\"" );
+    const wxString cmPath = findCmPath();
 
     // Possible relative locations for spinit file
-    const std::vector<std::string> spiceinitPaths = { ".",
+    const std::vector<wxString> spiceinitPaths = { ".",
 #ifdef __WXMAC__
-                                                      stdPaths.GetPluginsDir().ToStdString() + "/sim/ngspice/scripts",
-                                                      wxFileName( stdPaths.GetExecutablePath() ).GetPath().ToStdString()
-                                                              + "/../../../../../Contents/PlugIns/sim/ngspice/scripts"
+                                                   stdPaths.GetPluginsDir() + "/sim/ngspice/scripts",
+                                                   wxFileName( stdPaths.GetExecutablePath() ).GetPath()
+                                                           + "/../../../../../Contents/PlugIns/sim/ngspice/scripts"
 #endif
-                                                                "../share/kicad",
-                                                      "../share",
-                                                      "../../share/kicad",
-                                                      "../../share" };
+                                                             "../share/kicad",
+                                                   "../share",
+                                                   "../../share/kicad",
+                                                   "../../share" };
 
     bool foundSpiceinit = false;
 
@@ -655,7 +664,7 @@ void NGSPICE::init_dll()
     {
         wxLogTrace( traceNgspice, "ngspice init script search path: %s", path );
 
-        if( loadSpinit( path + "/spiceinit" ) )
+        if( loadSpinit( path + "/spiceinit", cmPath ) )
         {
             wxLogTrace( traceNgspice, "ngspice path found in: %s", path );
             foundSpiceinit = true;
@@ -665,7 +674,7 @@ void NGSPICE::init_dll()
 
     // Last chance to load codemodel files, we have not found
     // spiceinit file, but we know the path to *.cm files
-    if( !foundSpiceinit && !cmPath.empty() )
+    if( !foundSpiceinit && !cmPath.IsEmpty() )
         loadCodemodels( cmPath );
 
     // Restore the working directory
@@ -696,7 +705,7 @@ void NGSPICE::init_dll()
 }
 
 
-bool NGSPICE::loadSpinit( const std::string& aFileName )
+bool NGSPICE::loadSpinit( const wxString& aFileName, const wxString& aCmPath )
 {
     if( !wxFileName::FileExists( aFileName ) )
         return false;
@@ -706,21 +715,37 @@ bool NGSPICE::loadSpinit( const std::string& aFileName )
     if( !file.Open( aFileName ) )
         return false;
 
+    const wxString cwd = wxGetCwd();
+
+    // __CMPATH is used in custom spinit file to point to the codemodels directory.  A folder which the command line
+    // cannot take is gone to, and named as the current one.
+    // On Windows the current folder is not searched for libraries (SetDllDirectory), and it is not verified there that
+    // a name starting with "./" is found all the same.
+    if( !aCmPath.IsEmpty() )
+    {
+        if( isPlainForCommands( aCmPath ) || !wxSetWorkingDirectory( aCmPath ) )
+            Command( "set __CMPATH=\"" + aCmPath.utf8_string() + "\"" );
+        else
+            Command( "set __CMPATH=\".\"" );
+    }
+
     for( wxString& cmd = file.GetFirstLine(); !file.Eof(); cmd = file.GetNextLine() )
         Command( cmd.utf8_string() );
+
+    wxSetWorkingDirectory( cwd );
 
     return true;
 }
 
 
-std::string NGSPICE::findCmPath() const
+wxString NGSPICE::findCmPath() const
 {
-    const std::vector<std::string> cmPaths = {
+    const std::vector<wxString> cmPaths = {
 #ifdef __WXMAC__
         "/Applications/ngspice/lib/ngspice",
         "Contents/Frameworks",
-        wxStandardPaths::Get().GetPluginsDir().ToStdString() + "/sim/ngspice",
-        wxFileName( wxStandardPaths::Get().GetExecutablePath() ).GetPath().ToStdString()
+        wxStandardPaths::Get().GetPluginsDir() + "/sim/ngspice",
+        wxFileName( wxStandardPaths::Get().GetExecutablePath() ).GetPath()
                 + "/../../../../../Contents/PlugIns/sim/ngspice",
         "../Plugins/sim/ngspice",
 #endif
@@ -742,30 +767,58 @@ std::string NGSPICE::findCmPath() const
         }
     }
 
-    return std::string();
+    return wxString();
 }
 
 
-bool NGSPICE::setCodemodelsInputPath( const std::string& aPath )
+bool NGSPICE::setCodemodelsInputPath( const wxString& aPath )
 {
     if( !m_ngCM_Input_Path )
         return false;
 
+    // ngspice opens files under this folder by the bytes it is given: those of a file's name, not those of the
+    // character set, which may not hold the folder's letters.  Windows programs are set to UTF-8 throughout.
+#ifdef __WINDOWS__
+    const std::string path = aPath.utf8_string();
+#else
+    std::string path( aPath.fn_str() );
+
+    if( path.empty() )
+        path = aPath.utf8_string();
+#endif
+
     LOCALE_IO c_locale; // ngspice works correctly only with C locale
 
-    m_ngCM_Input_Path( aPath.c_str() );
+    m_ngCM_Input_Path( path.c_str() );
 
     return true;
 }
 
 
-bool NGSPICE::loadCodemodels( const std::string& aPath )
+bool NGSPICE::loadCodemodels( const wxString& aPath )
 {
     wxArrayString cmFiles;
     size_t        count = wxDir::GetAllFiles( aPath, &cmFiles );
 
-    for( const auto& cm : cmFiles )
-        Command( fmt::format( "codemodel '{}'", cm.ToStdString() ) );
+    const wxString cwd = wxGetCwd();
+
+    for( const wxString& cm : cmFiles )
+    {
+        if( isPlainForCommands( cm ) )
+        {
+            Command( "codemodel '" + cm.utf8_string() + "'" );
+            continue;
+        }
+
+        // Named from its own folder, as the command line cannot take the whole path.  On Windows the current folder is
+        // not searched for libraries (SetDllDirectory), and it is not verified there that "./" is found all the same.
+        const wxFileName file( cm );
+
+        if( wxSetWorkingDirectory( file.GetPath() ) )
+            Command( "codemodel './" + file.GetFullName().utf8_string() + "'" );
+
+        wxSetWorkingDirectory( cwd );
+    }
 
     return count != 0;
 }

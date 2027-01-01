@@ -30,6 +30,21 @@ set_property( SOURCE sim/ngspice.cpp
     NGSPICE_DLL_FILE="${NGSPICE_DLL_FILE}"
     )
 
+# The code models of the ngspice which is built against: a folder beside its library, as sch/CMakeLists.txt bundles them
+# for macOS, and one of its own name with MSVC
+if( NGSPICE_CM_DIR )
+    set( QA_NGSPICE_CM_DIR "${NGSPICE_CM_DIR}" )
+else()
+    get_filename_component( NGSPICE_LIBRARY_ABSPATH "${NGSPICE_LIBRARY}" ABSOLUTE )
+    get_filename_component( QA_NGSPICE_CM_DIR "${NGSPICE_LIBRARY_ABSPATH}" DIRECTORY )
+    string( APPEND QA_NGSPICE_CM_DIR "/ngspice" )
+endif()
+
+set_property( SOURCE test_ngspice_folders.cpp
+    APPEND PROPERTY COMPILE_DEFINITIONS
+    QA_NGSPICE_CM_DIR="${QA_NGSPICE_CM_DIR}"
+    )
+
 include_directories(
     ${CMAKE_SOURCE_DIR}
     ${CMAKE_SOURCE_DIR}/include
@@ -65,6 +80,7 @@ set( QA_SPICE_SRCS
     # IBIS files
     test_kibis.cpp
 
+    test_ngspice_folders.cpp
     test_ngspice_helpers.cpp
 )
 

@@ -113,6 +113,15 @@ public:
     /// @copydoc SIMULATOR::Clean()
     void Clean() override final;
 
+    /**
+     * Execute the commands of a start-up script.  It names the folder of the code models, @p aCmPath, by the variable
+     * __CMPATH.
+     */
+    bool loadSpinit( const wxString& aFileName, const wxString& aCmPath );
+
+    /// Load codemodel files from a directory.
+    bool loadCodemodels( const wxString& aPath );
+
 private:
     // Performs DLL initialization, obtains function pointers
     void init_dll();
@@ -167,19 +176,13 @@ private:
         NGSPICE* m_ngspice;
     };
 
-    /// Execute commands from a file
-    bool loadSpinit( const std::string& aFileName );
-
     void updateNgspiceSettings();
 
     /// Check a few different locations for codemodel files and returns one if it exists.
-    std::string findCmPath() const;
+    wxString findCmPath() const;
 
     /// Send additional search path for codemodels to ngspice.
-    bool setCodemodelsInputPath( const std::string& aPath );
-
-    /// Load codemodel files from a directory.
-    bool loadCodemodels( const std::string& aPath );
+    bool setCodemodelsInputPath( const wxString& aPath );
 
     // Callback functions
     static int cbSendChar( char* what, int aId, void* aUser );
