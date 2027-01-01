@@ -293,6 +293,33 @@ BOOST_AUTO_TEST_CASE( DecidegreePropertiesReadInDegrees )
 }
 
 
+// A length written with a unit equals the board's whole number of nanometers which it names (#1192)
+BOOST_AUTO_TEST_CASE( ALengthEqualsTheValueItNames )
+{
+    PROPERTY_MANAGER::Instance().Rebuild();
+
+    BOARD     brd;
+    PCB_TRACK track( &brd );
+
+    for( const auto& [literal, width] : { std::pair<const char*, int>{ "4.1mm", 4100000 },
+                                          { "8.2mm", 8200000 },
+                                          { "7.874mil", 200000 },
+                                          { "0.009in", 228600 } } )
+    {
+        BOOST_TEST_CONTEXT( literal )
+        {
+            track.SetWidth( width );
+
+            testEvalExpr( wxString( "A.Width == " ) + literal, VAL( 1.0 ), &track, &track );
+            testEvalExpr( wxString( "A.Width <= " ) + literal, VAL( 1.0 ), &track, &track );
+            testEvalExpr( wxString( "A.Width >= " ) + literal, VAL( 1.0 ), &track, &track );
+            testEvalExpr( wxString( "A.Width > " ) + literal, VAL( 0.0 ), &track, &track );
+            testEvalExpr( wxString( "A.Width < " ) + literal, VAL( 0.0 ), &track, &track );
+        }
+    }
+}
+
+
 BOOST_AUTO_TEST_CASE( UnitlessStringProperties )
 {
     PROPERTY_MANAGER& propMgr = PROPERTY_MANAGER::Instance();
