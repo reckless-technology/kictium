@@ -184,4 +184,77 @@ BOOST_AUTO_TEST_CASE( AClosedPolygonsUndrawnEndingsTakeNoRoom )
 }
 
 
+// #1158: the schematic's copy of a symbol holds a closed polygon without the repeated point a .lib library gives it
+BOOST_AUTO_TEST_CASE( ALegacyLibrarysClosedPolygonMatchesTheSchematicsCopy )
+{
+    LIB_SYMBOL source( wxS( "triangle" ) );
+    source.GetReferenceField().SetText( wxS( "U" ) );
+    source.GetValueField().SetText( wxS( "triangle" ) );
+    source.AddDrawItem( makeTriangle() );
+
+    STRING_FORMATTER formatter;
+    SCH_IO_KICAD_LEGACY_LIB_CACHE::SaveSymbol( &source, formatter );
+
+    STRING_LINE_READER reader( formatter.GetString(), wxS( "test" ) );
+
+    while( reader.ReadLine() && strncmp( reader.Line(), "DEF", 3 ) != 0 )
+    {
+    }
+
+    std::unique_ptr<LIB_SYMBOL> library( SCH_IO_KICAD_LEGACY_LIB_CACHE::LoadPart( reader, 2, 4 ) );
+    BOOST_REQUIRE( library );
+
+    auto polygonOf = []( LIB_SYMBOL& aSymbol ) -> SCH_SHAPE&
+    {
+        return static_cast<SCH_SHAPE&>( *aSymbol.GetDrawItems()[SCH_SHAPE_T].begin() );
+    };
+
+    LIB_SYMBOL copy( *library );
+    polygonOf( copy ).NormalizeClosedPolygon();
+
+    // The library holds four points and the schematic's copy three
+    BOOST_REQUIRE_EQUAL( polygonOf( *library ).GetPolyShape().TotalVertices(), 4 );
+    BOOST_REQUIRE_EQUAL( polygonOf( copy ).GetPolyShape().TotalVertices(), 3 );
+
+    // What the rules check compares, with every parity check on
+    const int flags =
+            ~( SCH_ITEM::COMPARE_FLAGS::UUID | SCH_ITEM::COMPARE_FLAGS::UNIT | SCH_ITEM::COMPARE_FLAGS::IDENTITY );
+
+    BOOST_CHECK_EQUAL( library->Compare( copy, flags ), 0 );
+    BOOST_CHECK_EQUAL( copy.Compare( *library, flags ), 0 );
+
+    // A polygon that is really different still is
+    polygonOf( copy ).GetPolyShape().Outline( 0 ).SetPoint( 1, VECTOR2I( 12700, 0 ) );
+    BOOST_CHECK_NE( library->Compare( copy, flags ), 0 );
+}
+
+
+BOOST_AUTO_TEST_CASE( PlotDrawsTheClosingEdge )
+{
+    std::unique_ptr<SCH_SHAPE> triangle( makeTriangle() );
+    SCH_RENDER_SETTINGS        settings;
+    POLYLINE_RECORDER          plotter;
+    SCH_PLOT_OPTS              options;
+
+    plotter.SetRenderSettings( &settings );
+    triangle->Plot( &plotter, false, options, 0, 0, VECTOR2I( 0, 0 ), false );
+
+    BOOST_REQUIRE_EQUAL( plotter.m_lines.size(), 1 );
+    BOOST_REQUIRE_EQUAL( plotter.m_lines[0].size(), 4 );
+    BOOST_CHECK( plotter.m_lines[0].front() == plotter.m_lines[0].back() );
+}
+
+
+BOOST_AUTO_TEST_CASE( LegacyLibraryWritesTheClosingEdge )
+{
+    LIB_SYMBOL symbol( wxS( "triangle" ) );
+    symbol.AddDrawItem( makeTriangle() );
+
+    STRING_FORMATTER formatter;
+    SCH_IO_KICAD_LEGACY_LIB_CACHE::SaveSymbol( &symbol, formatter );
+
+    BOOST_CHECK_MESSAGE( formatter.GetString().find( "\nP 4 " ) != std::string::npos, formatter.GetString() );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
