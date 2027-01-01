@@ -87,7 +87,7 @@ const SHAPE_LINE_CHAIN ArcHull( const SHAPE_ARC& aArc, int aClearance, int aWalk
     int d = aArc.GetWidth() / 2 + cl + SHAPE_ARC::DefaultAccuracyForPCB();
     int x = (int) ( 2.0 / ( 1.0 + M_SQRT2 ) * d ) / 2;
 
-    auto line = aArc.ConvertToPolyline( ARC_LOW_DEF );
+    auto line = aArc.ConvertToPolyline( SHAPE_ARC::DefaultAccuracyForPCB() );
 
     SHAPE_LINE_CHAIN s;
     s.SetClosed( true );
