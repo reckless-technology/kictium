@@ -260,7 +260,8 @@ run_installed() { # [<home>]
 }
 checks=/repo/packaging/linux/check_installed.py
 
-# KiCad from its own archive, beside whatever is installed. A failure here is the archive's or the network's, and says so.
+# KiCad from its own archive, beside whatever is installed. A failure here is the archive's or the network's, and says
+# so.
 kicad_packages=(kicad kicad-symbols kicad-footprints kicad-templates kicad-demos)
 install_kicad() {
     apt-get install -y -qq --no-install-recommends software-properties-common > /tmp/apt-kicad.log 2>&1 &&
