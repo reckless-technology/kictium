@@ -867,4 +867,33 @@ BOOST_AUTO_TEST_CASE( UpdateFootprintChildrenKeepsPlacement )
 }
 
 
+// Flipping a group flips its members, which must not be flipped again when they are named too
+BOOST_AUTO_TEST_CASE( FlipGroupAndMemberFlipsOnce )
+{
+    BOARD* board = loadBoard( wxS( "issue5830" ) );
+
+    PCB_SHAPE* line = new PCB_SHAPE( board, SHAPE_T::SEGMENT );
+    line->SetLayer( F_SilkS );
+    line->SetStart( VECTOR2I( 0, 0 ) );
+    line->SetEnd( VECTOR2I( pcbIUScale.mmToIU( 5 ), 0 ) );
+    board->Add( line );
+
+    PCB_GROUP* group = new PCB_GROUP( board );
+    board->Add( group );
+    group->AddItem( line );
+
+    kiapi::board::commands::FlipItems command;
+    *command.mutable_header()->mutable_document() = makeBoardDocument( *board );
+    command.set_direction( kiapi::board::commands::BFD_LEFT_RIGHT );
+    command.add_items()->set_value( group->m_Uuid.AsStdString() );
+    command.add_items()->set_value( line->m_Uuid.AsStdString() );
+
+    API_HANDLER_PCB handler( m_context );
+    API_RESULT      result = sendCommand( handler, command );
+    BOOST_REQUIRE( result.has_value() );
+
+    BOOST_CHECK_EQUAL( line->GetLayer(), B_SilkS );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()

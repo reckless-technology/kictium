@@ -1363,7 +1363,11 @@ HANDLER_RESULT<FlipItemsResponse> API_HANDLER_BOARD::handleFlipItems( const HAND
 
     BOARD_COMMIT* commit = static_cast<BOARD_COMMIT*>( getCurrentCommit( aCtx.ClientName ) );
 
-    bool anyModified = false;
+    bool           anyModified = false;
+    std::set<KIID> requested;
+
+    for( const types::KIID& id : aCtx.Request.items() )
+        requested.insert( KIID( id.value() ) );
 
     for( const types::KIID& id : aCtx.Request.items() )
     {
@@ -1380,6 +1384,18 @@ HANDLER_RESULT<FlipItemsResponse> API_HANDLER_BOARD::handleFlipItems( const HAND
         }
 
         BOARD_ITEM* boardItem = *optItem;
+        EDA_GROUP*  group = boardItem->GetParentGroup();
+
+        while( group && !requested.contains( group->AsEdaItem()->m_Uuid ) )
+            group = group->AsEdaItem()->GetParentGroup();
+
+        // Flipping the group flips this item
+        if( group )
+        {
+            result->mutable_status()->set_code( ItemStatusCode::ISC_INVALID_DATA );
+            result->mutable_status()->set_error_message( "cannot flip both an item and its parent group" );
+            continue;
+        }
 
         static const std::set<KICAD_T> flippableTypes = {
             PCB_FOOTPRINT_T,
