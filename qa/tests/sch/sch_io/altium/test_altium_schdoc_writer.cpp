@@ -4000,6 +4000,112 @@ BOOST_AUTO_TEST_CASE( GroupBusUsedAsAVectorBusIsBrokenOut )
 }
 
 
+BOOST_AUTO_TEST_CASE( ABusIsTiedToItsWiresByANetLabel )
+{
+    constexpr int MIL_100 = 25400;
+
+    auto prepare = []( SCHEMATIC& aSchematic )
+    {
+        SCH_SCREEN* screen = aSchematic.GetTopLevelSheets()[0]->GetScreen();
+
+        // far from what the synthetic sheet holds
+        auto at = []( int aX, int aY )
+        {
+            return VECTOR2I( ( 200 + aX ) * MIL_100, ( 100 + aY ) * MIL_100 );
+        };
+
+        auto bus = [&]( int aY, const wxString& aPort )
+        {
+            addLine( screen, at( 0, aY ), at( 10, aY ), LAYER_BUS );
+            screen->Append( new SCH_HIERLABEL( at( 0, aY ), aPort ) );
+        };
+
+        auto busLabel = [&]( int aY, const wxString& aName )
+        {
+            screen->Append( new SCH_LABEL( at( 10, aY ), aName ) );
+        };
+
+        // a wire of one member, which joins the bus of its sheet by its name
+        auto member = [&]( int aY, const wxString& aName )
+        {
+            addLine( screen, at( 20, aY ), at( 25, aY ), LAYER_WIRE );
+            screen->Append( new SCH_LABEL( at( 20, aY ), aName ) );
+        };
+
+        bus( 0, wxS( "ADR[2..6]" ) );
+        member( 0, wxS( "ADR3" ) );
+
+        // a bus whose members the sheet does not use only passes through
+        bus( 2, wxS( "PASS[0..3]" ) );
+
+        bus( 4, wxS( "NAMED[0..7]" ) );
+        busLabel( 4, wxS( "NAMED[0..7]" ) );
+        member( 4, wxS( "NAMED1" ) );
+
+        // the wires are named by the bus's label, whatever the port is called and wherever its range starts
+        bus( 6, wxS( "OUTER[0..7]" ) );
+        busLabel( 6, wxS( "INNER[8..15]" ) );
+        member( 6, wxS( "INNER9" ) );
+
+        // Altium matches members first to first, so a reversed range is written ascending
+        bus( 8, wxS( "BACK[7..0]" ) );
+        busLabel( 8, wxS( "BACK[7..0]" ) );
+
+        // a port on no bus has nothing to name
+        screen->Append( new SCH_HIERLABEL( at( 0, 10 ), wxS( "BARE[0..3]" ) ) );
+        member( 10, wxS( "BARE1" ) );
+
+        // a bus from a sheet entry to wires of its members. The sheets first: appending would upset the walk
+        std::vector<SCH_SHEET*> sheets;
+
+        for( SCH_ITEM* item : screen->Items().OfType( SCH_SHEET_T ) )
+            sheets.push_back( static_cast<SCH_SHEET*>( item ) );
+
+        for( SCH_SHEET* sheet : sheets )
+        {
+            const VECTOR2I entry( sheet->GetPosition().x + sheet->GetSize().x, sheet->GetPosition().y + 152400 );
+
+            SCH_SHEET_PIN* pin = new SCH_SHEET_PIN( sheet, entry, wxS( "ENTRY[0..1]" ) );
+            pin->SetSide( SHEET_SIDE::RIGHT );
+            pin->SetPosition( entry );
+            sheet->AddPin( pin );
+            addLine( screen, entry, entry + VECTOR2I( 4 * MIL_100, 0 ), LAYER_BUS );
+        }
+
+        member( 12, wxS( "ENTRY0" ) );
+
+        aSchematic.RebuildConnectivity();
+    };
+
+    WRITTEN_DESIGN             written( {}, wxEmptyString, prepare );
+    std::vector<SCHDOC_RECORD> records = written.Records( wxS( "synthetic.SchDoc" ) );
+
+    std::multiset<wxString> labels;
+
+    for( const SCHDOC_RECORD& record : recordsOfKind( records, 25 ) )
+    {
+        // the synthetic sheet has a bus of its own, D[0..1]
+        if( const wxString text = valueOf( record, wxS( "TEXT" ) );
+            text.Contains( wxS( ".." ) ) && !text.StartsWith( wxS( "D[" ) ) )
+        {
+            labels.insert( text );
+        }
+    }
+
+    const std::multiset<wxString> expected = { wxS( "ADR[2..6]" ), wxS( "BACK[0..7]" ), wxS( "ENTRY[0..1]" ),
+                                               wxS( "INNER[8..15]" ), wxS( "NAMED[0..7]" ) };
+
+    BOOST_CHECK_EQUAL_COLLECTIONS( labels.begin(), labels.end(), expected.begin(), expected.end() );
+
+    std::set<wxString> ports;
+
+    for( const SCHDOC_RECORD& record : recordsOfKind( records, 18 ) )
+        ports.insert( valueOf( record, wxS( "NAME" ) ) );
+
+    BOOST_CHECK( ports.count( wxS( "BACK[0..7]" ) ) );
+}
+
+
 BOOST_AUTO_TEST_CASE( PortsKeepClearOfWhatTheyWouldMeet )
 {
     constexpr int MIL_100 = 25400;

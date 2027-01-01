@@ -87,9 +87,16 @@ struct ALTIUM_JOIN_LABEL
 
 
 /**
- * The net labels a sheet needs where a port shares its name with a net label or port on wires or buses it does not
- * touch: KiCad joins those, Altium only net labels among themselves. Each such port gets a net label of the name on
- * its own wire, or at its connection point where it has no wire.
+ * A bus name as Altium is to read it: the range of a vector bus ascending. Altium matches the members of two names
+ * first to first, so a reversed range joins the wrong nets, where KiCad reads it as the ascending one.
+ */
+wxString AltiumBusName( const wxString& aText );
+
+/**
+ * The net labels a sheet needs for Altium to join what KiCad joins. A port or sheet entry gets a net label where it
+ * shares its name with a net label or port on wires or buses it does not touch: KiCad joins those, Altium only net
+ * labels among themselves. A bus without a net label whose members the sheet uses gets one of the name of its port or
+ * entry. The label is on the wire or bus, or at the connection point where there is none.
  *
  * @param aPortLabels are the labels of the screen which are written as ports.
  * @param aMemberNamers are ports and sheet entries that name a member of a signal harness, whose wire gets a net label

@@ -1058,7 +1058,7 @@ private:
 
             record.AddInt( "Color", colorToAltium( port->GetTextColor() ) );
             record.AddInt( "FontID", m_fonts.IdFor( styleOf( *port, m_fonts.DefaultFace() ) ) );
-            record.AddSpecialText( "Text", overbarToAltium( label.m_text ) );
+            record.AddSpecialText( "Text", overbarToAltium( AltiumBusName( label.m_text ) ) );
             addRecord( record );
         }
     }
@@ -1094,7 +1094,7 @@ private:
 
         record.AddInt( "Color", colorToAltium( aLabel.GetTextColor() ) );
         record.AddInt( "FontID", m_fonts.IdFor( style ) );
-        record.AddSpecialText( "Text", overbarToAltium( text ) );
+        record.AddSpecialText( "Text", overbarToAltium( AltiumBusName( text ) ) );
         addRecord( record );
     }
 
@@ -1148,7 +1148,7 @@ private:
         record.AddInt( "AreaColor", PORT_FILL_COLOR );
         record.AddInt( "TextColor", colorToAltium( aLabel.GetTextColor() ) );
         record.AddInt( "FontID", m_fonts.IdFor( style ) );
-        record.AddString( "Name", overbarToAltium( name ) );
+        record.AddString( "Name", overbarToAltium( AltiumBusName( name ) ) );
 
         if( !harnessType.IsEmpty() )
             record.AddString( "HarnessType", harnessType );
@@ -1438,7 +1438,7 @@ private:
         }
         else
         {
-            record.AddString( "Name", overbarToAltium( UnescapeString( aPin.GetText() ) ) );
+            record.AddString( "Name", overbarToAltium( AltiumBusName( UnescapeString( aPin.GetText() ) ) ) );
         }
 
         addRecord( record );
