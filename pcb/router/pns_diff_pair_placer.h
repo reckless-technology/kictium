@@ -212,6 +212,9 @@ private:
     void setInitialDirection( const DIRECTION_45& aDirection );
 
 
+    /// Whether either line of the pair as laid collides with anything of another net, the pair's other line included
+    bool pairCollides();
+
     bool routeHead( const VECTOR2I& aP );
     bool tryWalkDp( NODE* aNode, DIFF_PAIR& aPair, bool aSolidsOnly );
 

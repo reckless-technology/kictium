@@ -384,15 +384,49 @@ bool DIFF_PAIR_PLACER::rhWalkOnly( const VECTOR2I& aP )
 
 bool DIFF_PAIR_PLACER::route( const VECTOR2I& aP )
 {
+    bool routed = false;
+
     switch( Settings().Mode() )
     {
-    case RM_MarkObstacles: return rhMarkObstacles( aP );
-    case RM_Walkaround: return rhWalkOnly( aP );
-    case RM_Shove: return rhShoveOnly( aP );
+    case RM_MarkObstacles: routed = rhMarkObstacles( aP ); break;
+    case RM_Walkaround: routed = rhWalkOnly( aP ); break;
+    case RM_Shove: routed = rhShoveOnly( aP ); break;
     default: break;
     }
 
-    return false;
+    // What each mode's own search leaves out, the pair's other net and the pair's two lines against each other, is not
+    // left out of the verdict on what it laid, which every fix asks (#1352)
+    if( m_fitOk && !Settings().AllowDRCViolations() && pairCollides() )
+    {
+        m_fitOk = false;
+        routed = false;
+    }
+
+    return routed;
+}
+
+
+bool DIFF_PAIR_PLACER::pairCollides()
+{
+    const LINE& lineP = m_currentTrace.PLine();
+    const LINE& lineN = m_currentTrace.NLine();
+
+    // Every item counts but those of a line's own net, each at the clearance the rules give the two, which between the
+    // nets of a pair may be less than the net's
+    if( m_currentNode->CheckColliding( &lineP ) || m_currentNode->CheckColliding( &lineN ) )
+        return true;
+
+    // Neither line is in the node, so one is put into a branch of it for the other to be checked against, its via too
+    std::unique_ptr<NODE> branch( m_currentNode->Branch() );
+    LINE                  copyP( lineP );
+
+    copyP.ClearLinks();
+    branch->Add( copyP );
+
+    if( copyP.EndsWithVia() )
+        branch->Add( Clone( copyP.Via() ) );
+
+    return branch->CheckColliding( &lineN ).has_value();
 }
 
 

@@ -663,6 +663,157 @@ BOOST_AUTO_TEST_CASE( APairWalledInIsRefusedOnlyAfterEveryWay )
 BOOST_AUTO_TEST_SUITE_END()
 
 
+// No pair is fixed with a short, by Ctrl+click or by a plain click (#1352)
+BOOST_FIXTURE_TEST_SUITE( PnsPairNoShort, FINISH_FIXTURE )
+
+
+static void addTrack( FINISH_FIXTURE& aFixture, NETINFO_ITEM* aNet, const VECTOR2I& aFrom, const VECTOR2I& aTo,
+                      PCB_LAYER_ID aLayer, bool aIsLocked )
+{
+    PCB_TRACK* track = new PCB_TRACK( &aFixture.m_board );
+    track->SetStart( aFrom );
+    track->SetEnd( aTo );
+    track->SetWidth( mm( 0.25 ) );
+    track->SetLayer( aLayer );
+    track->SetNet( aNet );
+    track->SetLocked( aIsLocked );
+    aFixture.m_board.Add( track );
+}
+
+
+/// How many of the pair's tracks and vias on the board as routed collide with something
+static int pairShorts( FINISH_FIXTURE& aFixture )
+{
+    int shorts = 0;
+
+    for( const PAD* target : aFixture.m_pairTargets )
+    {
+        std::set<PNS::ITEM*> items;
+        aFixture.m_router.GetWorld()->AllItemsInNet( target->GetNet(), items, PNS::ITEM::SEGMENT_T | PNS::ITEM::VIA_T );
+
+        for( PNS::ITEM* item : items )
+        {
+            if( aFixture.m_router.GetWorld()->CheckColliding( item ) )
+                shorts++;
+        }
+    }
+
+    return shorts;
+}
+
+
+/// A plain click at @a aPosition on @a aPad, or on nothing
+static void click( FINISH_FIXTURE& aFixture, const VECTOR2I& aPosition, const PAD* aPad )
+{
+    PNS::ITEM* item = aPad ? aFixture.m_router.GetWorld()->FindItemByParent( aPad ) : nullptr;
+
+    aFixture.m_router.Move( aPosition, item );
+    aFixture.m_router.FixRoute( aPosition, item, false, false );
+}
+
+
+/// A locked track beside the targets, which in Shove pushes the two tracks of the pair into each other
+BOOST_AUTO_TEST_CASE( TheTracksOfAPairAreNotFixedInEachOther )
+{
+    const std::vector<PAD*> starts = addPairPads();
+
+    addTrack( *this, m_other, VECTOR2I( mm( 25.5 ), mm( 33.75 ) ), VECTOR2I( mm( 27 ), mm( 40.25 ) ), F_Cu, true );
+
+    for( PNS::CONFLICT_MODE mode : PNS::CONFLICT_MODE_CYCLE )
+    {
+        BOOST_TEST_CONTEXT( "Ctrl+click, mode " << static_cast<int>( mode ) )
+        {
+            startPair( starts[0], mode );
+            m_iface.m_commits = 0;
+
+            // A way round exists, which Walk around finds: Shove's own way is refused and that one taken
+            BOOST_CHECK( finish() );
+            BOOST_CHECK_EQUAL( m_iface.m_commits, 1 );
+            BOOST_CHECK_EQUAL( pairShorts( *this ), 0 );
+        }
+
+        BOOST_TEST_CONTEXT( "plain click, mode " << static_cast<int>( mode ) )
+        {
+            startPair( starts[0], mode );
+            m_iface.m_commits = 0;
+            click( *this, m_pairTargets[0]->GetPosition(), m_pairTargets[0] );
+
+            // Where the setting allows violations, the click fixes what it is shown
+            if( mode == PNS::CONFLICT_MODE::IGNORE_OBSTACLES )
+                BOOST_CHECK_EQUAL( m_iface.m_commits, 1 );
+            else
+                BOOST_CHECK_EQUAL( pairShorts( *this ), 0 );
+
+            if( mode == PNS::CONFLICT_MODE::SHOVE )
+                BOOST_CHECK_EQUAL( m_iface.m_commits, 0 );
+        }
+    }
+}
+
+
+/// A track of the pair's negative net across the way of its positive one, which no mode may lay the pair through
+BOOST_AUTO_TEST_CASE( APairIsNotFixedThroughItsOtherNet )
+{
+    const std::vector<PAD*> starts = addPairPads();
+
+    addTrack( *this, starts[1]->GetNet(), VECTOR2I( mm( 20 ), mm( 38 ) ), VECTOR2I( mm( 20 ), mm( 40.25 ) ), F_Cu,
+              false );
+
+    for( PNS::CONFLICT_MODE mode : PNS::CONFLICT_MODE_CYCLE )
+    {
+        BOOST_TEST_CONTEXT( "mode " << static_cast<int>( mode ) )
+        {
+            startPair( starts[0], mode );
+            m_iface.m_commits = 0;
+
+            BOOST_CHECK( !finish() );
+            BOOST_CHECK_EQUAL( m_iface.m_commits, 0 );
+
+            click( *this, m_pairTargets[0]->GetPosition(), m_pairTargets[0] );
+
+            // Where the setting allows violations, the click fixes what it did before
+            BOOST_CHECK_EQUAL( m_iface.m_commits, mode == PNS::CONFLICT_MODE::IGNORE_OBSTACLES ? 1 : 0 );
+        }
+    }
+}
+
+
+/// The pair's vias are on the other layer too, where a track of either of its nets is as much in the way
+BOOST_AUTO_TEST_CASE( APairsViaIsNotFixedOnItsOtherNet )
+{
+    const std::vector<PAD*> starts = addPairPads();
+    const VECTOR2I          viaPlace( mm( 20 ), mm( 40.25 ) );
+
+    for( bool isBlocked : { false, true } )
+    {
+        if( isBlocked )
+        {
+            addTrack( *this, starts[1]->GetNet(), VECTOR2I( mm( 20 ), mm( 38 ) ), viaPlace, B_Cu, false );
+        }
+
+        for( PNS::CONFLICT_MODE mode : PNS::CONFLICT_MODE_CYCLE )
+        {
+            BOOST_TEST_CONTEXT( "mode " << static_cast<int>( mode ) << " blocked " << isBlocked )
+            {
+                startPair( starts[0], mode );
+                m_iface.m_commits = 0;
+                m_router.ToggleViaPlacement();
+                click( *this, viaPlace, nullptr );
+
+                // Clear of other copper it is fixed, and on the track below only where violations are allowed
+                if( !isBlocked || mode == PNS::CONFLICT_MODE::IGNORE_OBSTACLES )
+                    BOOST_CHECK_EQUAL( m_iface.m_commits, 1 );
+                else
+                    BOOST_CHECK_EQUAL( m_iface.m_commits, 0 );
+            }
+        }
+    }
+}
+
+
+BOOST_AUTO_TEST_SUITE_END()
+
+
 BOOST_AUTO_TEST_SUITE( HeadsUpFinishNotice )
 
 
