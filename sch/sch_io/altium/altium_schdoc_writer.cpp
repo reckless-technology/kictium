@@ -233,14 +233,6 @@ std::vector<wxString> specialStringNames( const wxString& aText )
 }
 
 
-/// Altium's default width of a port, in internal units: the importer takes the port's far end from it
-int portWidthFor( const wxString& aName )
-{
-    int units = std::max( 30, 10 + 8 * static_cast<int>( aName.length() ) );
-    return ( ( units + 9 ) / 10 ) * 10 * UNIT;
-}
-
-
 /// Builds the records of one sheet in the order the importer reads them: its index is the owner others name
 class SHEET_BUILDER
 {
@@ -1053,12 +1045,8 @@ private:
     /// Net labels where a port is joined to others by its name alone, which Altium does not do
     void addJoinLabels()
     {
-        for( const ALTIUM_JOIN_LABEL& label : AltiumJoinLabels( m_screen, portLabels(), m_harnesses.m_memberNamers ) )
+        for( const ALTIUM_JOIN_LABEL& label : m_harnesses.m_joinLabels )
         {
-            // a harness is joined by its connectors
-            if( m_harnesses.m_names.count( label.m_port ) )
-                continue;
-
             const EDA_TEXT* port = dynamic_cast<const EDA_TEXT*>( label.m_port );
 
             TEXT_RECORD record( RECORD_NET_LABEL );
@@ -1117,18 +1105,6 @@ private:
         VECTOR2I          start = anchor;
         int               portStyle = 0;
 
-        // The importer reads a port by the wire that meets it, at either end. A far end that lands on another
-        // wire, pin or bus would be taken for a second connection, so the port is as long as it takes to be clear
-        VECTOR2I direction( 1, 0 );
-
-        switch( aLabel.GetSpinStyle() )
-        {
-        case SPIN_STYLE::LEFT: direction = VECTOR2I( -1, 0 ); break;
-        case SPIN_STYLE::UP: direction = VECTOR2I( 0, -1 ); break;
-        case SPIN_STYLE::BOTTOM: direction = VECTOR2I( 0, 1 ); break;
-        default: break;
-        }
-
         wxString name = UnescapeString( aLabel.GetText() );
         wxString harnessType;
 
@@ -1138,18 +1114,8 @@ private:
             harnessType = found->second.m_type;
         }
 
-        int width = portWidthFor( name );
-
-        for( int extra = 0; extra <= 40; extra++ )
-        {
-            VECTOR2I farEnd = anchor + direction * ( width + extra * 10 * UNIT );
-
-            if( !m_screen.IsTerminalPoint( farEnd, LAYER_WIRE ) && !m_screen.IsTerminalPoint( farEnd, LAYER_BUS ) )
-            {
-                width += extra * 10 * UNIT;
-                break;
-            }
-        }
+        // The importer reads a port by the wire that meets it, at either end, and so the far end from this width
+        const int width = m_harnesses.m_portWidths.at( &aLabel );
 
         // The importer puts the label at the end of the port that meets a wire, else at the far end, and turns
         // it away from the port's body, so the body lies on the side the label reads towards

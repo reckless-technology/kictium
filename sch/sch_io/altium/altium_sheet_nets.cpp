@@ -514,6 +514,9 @@ public:
                              schIUScale.MilsToIU( BESIDE_TOP ) );
     }
 
+    /// An area nothing may be placed on
+    void Take( const BOX2I& aArea ) { m_taken.push_back( aArea ); }
+
     /// The top left of a free area of \a aSize, the nearest to \a aNear
     VECTOR2I Place( const VECTOR2I& aSize, const VECTOR2I& aNear )
     {
@@ -837,6 +840,173 @@ private:
 } // namespace
 
 
+/// True where two segments, each along an axis, share a point
+static bool isTouching( const VECTOR2I& aStart, const VECTOR2I& aEnd, const VECTOR2I& aOtherStart,
+                        const VECTOR2I& aOtherEnd )
+{
+    return std::max( std::min( aStart.x, aEnd.x ), std::min( aOtherStart.x, aOtherEnd.x ) )
+                   <= std::min( std::max( aStart.x, aEnd.x ), std::max( aOtherStart.x, aOtherEnd.x ) )
+           && std::max( std::min( aStart.y, aEnd.y ), std::min( aOtherStart.y, aOtherEnd.y ) )
+                      <= std::min( std::max( aStart.y, aEnd.y ), std::max( aOtherStart.y, aOtherEnd.y ) );
+}
+
+
+/// Where a port of \a aWidth ends, away from its connection point and on the side its label reads towards
+static VECTOR2I farEndOf( const SCH_ITEM* aPort, int aWidth )
+{
+    VECTOR2I end = aPort->GetPosition();
+
+    switch( static_cast<const SCH_LABEL_BASE*>( aPort )->GetSpinStyle() )
+    {
+    case SPIN_STYLE::LEFT: end.x -= aWidth; break;
+    case SPIN_STYLE::UP: end.y -= aWidth; break;
+    case SPIN_STYLE::BOTTOM: end.y += aWidth; break;
+    default: end.x += aWidth; break;
+    }
+
+    return end;
+}
+
+
+/**
+ * The width of each port of the sheet. Altium joins a port to what meets its far end, and may to what meets its body:
+ * another port, the end of a wire, a pin, a sheet entry or a label's point. A port is as wide as its name takes, or
+ * wider where that clears what is in the way, else narrower than its name, as a short port is better than a short
+ * circuit. The importer takes the far end from the same width.
+ */
+static void setPortWidths( ALTIUM_SHEET_HARNESSES& aHarnesses, const SCH_SCREEN& aScreen,
+                           std::vector<const SCH_ITEM*> aPortLabels, const ALTIUM_SHEET_PIECES& aWires,
+                           const ALTIUM_SHEET_PIECES& aBuses )
+{
+    std::vector<const SCH_LINE*> lines;
+    std::vector<VECTOR2I>        points;
+
+    for( const SCH_ITEM* item : aScreen.Items() )
+    {
+        if( item->Type() == SCH_LINE_T )
+        {
+            const SCH_LINE* line = static_cast<const SCH_LINE*>( item );
+
+            if( line->IsWire() || line->IsBus() )
+            {
+                lines.push_back( line );
+                points.push_back( line->GetStartPoint() );
+                points.push_back( line->GetEndPoint() );
+            }
+        }
+        else if( item->IsConnectable() )
+        {
+            for( const VECTOR2I& point : item->GetConnectionPoints() )
+                points.push_back( point );
+        }
+    }
+
+    for( const ALTIUM_JOIN_LABEL& label : aHarnesses.m_joinLabels )
+        points.push_back( label.m_position );
+
+    // in an order that is the drawing's, not the container's
+    std::stable_sort( aPortLabels.begin(), aPortLabels.end(),
+                      []( const SCH_ITEM* aFirst, const SCH_ITEM* aSecond )
+                      {
+                          const VECTOR2I first = aFirst->GetPosition();
+                          const VECTOR2I second = aSecond->GetPosition();
+                          return std::tie( first.y, first.x ) < std::tie( second.y, second.x );
+                      } );
+
+    const int                                  step = schIUScale.MilsToIU( 100 );
+    std::vector<std::pair<VECTOR2I, VECTOR2I>> ports; // those which have their width, from anchor to far end
+
+    for( const SCH_ITEM* port : aPortLabels )
+    {
+        auto           found = aHarnesses.m_names.find( port );
+        const wxString name =
+                found == aHarnesses.m_names.end() ? textOf( port ) : UnescapeString( found->second.m_name );
+        const VECTOR2I anchor = port->GetPosition();
+        const bool     isBus = SCH_CONNECTION::IsBusLabel( textOf( port ) );
+
+        // the port's own piece of the drawing, of its kind of line
+        const ALTIUM_SHEET_PIECES& pieces = isBus ? aBuses : aWires;
+        const int                  piece = pieces.PieceOf( port );
+
+        auto isOfOtherNet = [&]( const VECTOR2I& aPoint )
+        {
+            return pieces.IsOfOtherPiece( aPoint, piece )
+                   || std::any_of( lines.begin(), lines.end(),
+                                   [&]( const SCH_LINE* aLine )
+                                   {
+                                       return aLine->IsBus() != isBus
+                                              && IsPointOnSegment( aLine->GetStartPoint(), aLine->GetEndPoint(),
+                                                                   aPoint );
+                                   } );
+        };
+
+        // Nothing at all in the way, or at least nothing of another net: what is connected anyway does no harm
+        auto isClear = [&]( int aWidth, bool aMayMeetOwnNet )
+        {
+            const VECTOR2I end = farEndOf( port, aWidth );
+
+            auto isInTheWay = [&]( const VECTOR2I& aPoint )
+            {
+                return !aMayMeetOwnNet || isOfOtherNet( aPoint );
+            };
+
+            for( const SCH_LINE* line : lines )
+            {
+                if( IsPointOnSegment( line->GetStartPoint(), line->GetEndPoint(), end ) && isInTheWay( end ) )
+                    return false;
+            }
+
+            for( const VECTOR2I& point : points )
+            {
+                if( point != anchor && IsPointOnSegment( anchor, end, point ) && isInTheWay( point ) )
+                    return false;
+            }
+
+            // two ports at one connection point are joined there
+            return std::none_of( ports.begin(), ports.end(),
+                                 [&]( const std::pair<VECTOR2I, VECTOR2I>& aOther )
+                                 {
+                                     return aOther.first != anchor
+                                            && isTouching( anchor, end, aOther.first, aOther.second );
+                                 } );
+        };
+
+        // 30 of Altium's units of 10 mil at least, and 8 for each character, in whole steps
+        const int natural = ( std::max( 30, 10 + 8 * static_cast<int>( name.length() ) ) + 9 ) / 10 * step;
+
+        std::vector<int> widths;
+
+        for( int extra = 0; extra <= 40; extra++ )
+            widths.push_back( natural + extra * step );
+
+        for( int width = natural - step; width >= step; width -= step )
+            widths.push_back( width );
+
+        int chosen = 0;
+
+        for( bool mayMeetOwnNet : { false, true } )
+        {
+            for( size_t i = 0; !chosen && i < widths.size(); i++ )
+            {
+                if( isClear( widths[i], mayMeetOwnNet ) )
+                    chosen = widths[i];
+            }
+        }
+
+        if( !chosen )
+        {
+            chosen = natural;
+            aHarnesses.m_notKept[wxString::Format( wxS( "port %s (Altium may join it to what its drawing there "
+                                                        "meets)" ),
+                                                   name )]++;
+        }
+
+        aHarnesses.m_portWidths[port] = chosen;
+        ports.emplace_back( anchor, farEndOf( port, chosen ) );
+    }
+}
+
+
 ALTIUM_SHEET_HARNESSES AltiumSheetHarnesses( const SCH_SCREEN& aScreen, const SCHEMATIC& aSchematic,
                                              const std::vector<const SCH_ITEM*>& aPortLabels,
                                              ALTIUM_HARNESS_TYPES&               aTypes )
@@ -967,35 +1137,16 @@ ALTIUM_SHEET_HARNESSES AltiumSheetHarnesses( const SCH_SCREEN& aScreen, const SC
             namers.emplace_back( name, textOf( name ) );
     }
 
-    CONNECTOR_ROOM room( aScreen );
-    HARNESS_ROUTER router( aScreen, pieces );
-
-    // A port connects at its far end too, and along its body in Altium's drawing of it: no line runs through one
-    for( const SCH_ITEM* item : aScreen.Items() )
+    // Where a bus needs a connector: at each piece of it
+    struct WANTED
     {
-        if( item->Type() != SCH_HIER_LABEL_T && item->Type() != SCH_GLOBAL_LABEL_T )
-            continue;
+        const GROUP_NAME* m_name;
+        wxString          m_type;
+        int               m_piece;
+        VECTOR2I          m_nameAt; ///< for a piece with no line
+    };
 
-        const wxString text = textOf( item );
-        const wxString shown = text.BeforeFirst( '{' ).IsEmpty() ? text : text.BeforeFirst( '{' );
-        const int      units = std::max( 30, 10 + 8 * static_cast<int>( shown.length() ) );
-        const int      width = schIUScale.MilsToIU( ( units + 9 ) / 10 * 100 );
-        VECTOR2I       far = item->GetPosition();
-
-        switch( static_cast<const SCH_LABEL_BASE*>( item )->GetSpinStyle() )
-        {
-        case SPIN_STYLE::LEFT: far.x -= width; break;
-        case SPIN_STYLE::UP: far.y -= width; break;
-        case SPIN_STYLE::BOTTOM: far.y += width; break;
-        default: far.x += width; break;
-        }
-
-        BOX2I body( item->GetPosition(), far - item->GetPosition() );
-        router.Block( body.Normalize() );
-    }
-
-    // of each connector, the ends of its bus and the lines they are of
-    std::vector<std::pair<std::vector<VECTOR2I>, std::set<const SCH_LINE*>>> toRoute;
+    std::vector<WANTED> wanted;
 
     for( const auto& [first, bus] : buses )
     {
@@ -1089,13 +1240,9 @@ ALTIUM_SHEET_HARNESSES AltiumSheetHarnesses( const SCH_SCREEN& aScreen, const SC
 
         for( const auto& [piece, inPiece] : byPiece )
         {
-            std::vector<VECTOR2I> ends;
-
             for( const SCH_LINE* line : pieces.LinesOf( piece ) )
             {
                 harnesses.m_lines.insert( line );
-                ends.push_back( line->GetStartPoint() );
-                ends.push_back( line->GetEndPoint() );
 
                 for( const SCH_ITEM* item : aScreen.Items().OfType( SCH_BUS_WIRE_ENTRY_T ) )
                 {
@@ -1109,48 +1256,86 @@ ALTIUM_SHEET_HARNESSES AltiumSheetHarnesses( const SCH_SCREEN& aScreen, const SC
                 }
             }
 
-            if( !needsConnectors )
-                continue;
-
-            if( ends.empty() )
-                ends.push_back( inPiece.front()->m_item->GetPosition() );
-
-            ALTIUM_HARNESS_CONNECTOR connector;
-            connector.m_type = type;
-            connector.m_entries = chosen.m_entries;
-            connector.m_busName = chosen.m_prefix;
-
-            size_t entryLength = 0;
-            size_t netLength = 0;
-
-            for( const wxString& entry : chosen.m_entries )
-            {
-                connector.m_netNames.push_back( chosen.netName( entry ) );
-                entryLength = std::max( entryLength, entry.length() );
-                netLength = std::max( netLength, chosen.netName( entry ).length() );
-            }
-
-            const int pitch = schIUScale.MilsToIU( 100 );
-
-            auto wholePitches = [&]( size_t aCharacters, int aLeast )
-            {
-                const int width = static_cast<int>( aCharacters ) * schIUScale.MilsToIU( 60 ) + pitch;
-                return std::max( aLeast, ( width + pitch - 1 ) / pitch * pitch );
-            };
-
-            connector.m_stubLength = wholePitches( netLength, 2 * pitch );
-            connector.m_size = VECTOR2I( wholePitches( entryLength + 2, 5 * pitch ),
-                                         static_cast<int>( chosen.m_entries.size() + 1 ) * pitch );
-
-            const VECTOR2I footprint( connector.m_stubLength + connector.m_size.x + 2 * pitch, connector.m_size.y );
-            const VECTOR2I place = room.Place( footprint, ends.front() );
-
-            connector.m_position = place + VECTOR2I( connector.m_stubLength, 0 );
-            router.Block( BOX2I( place, VECTOR2I( connector.m_stubLength + connector.m_size.x, connector.m_size.y ) ) );
-            toRoute.emplace_back(
-                    ends, std::set<const SCH_LINE*>( pieces.LinesOf( piece ).begin(), pieces.LinesOf( piece ).end() ) );
-            harnesses.m_connectors.push_back( connector );
+            if( needsConnectors )
+                wanted.push_back( { &chosen, type, piece, inPiece.front()->m_item->GetPosition() } );
         }
+    }
+
+    harnesses.m_joinLabels = AltiumJoinLabels( aScreen, aPortLabels, harnesses.m_memberNamers );
+
+    // a harness is joined by its connectors
+    std::erase_if( harnesses.m_joinLabels,
+                   [&]( const ALTIUM_JOIN_LABEL& aLabel )
+                   {
+                       return harnesses.m_names.count( aLabel.m_port ) > 0;
+                   } );
+
+    // the ports first: the connectors and their lines keep clear of them
+    setPortWidths( harnesses, aScreen, aPortLabels, wires, pieces );
+
+    CONNECTOR_ROOM room( aScreen );
+    HARNESS_ROUTER router( aScreen, pieces );
+
+    // A port connects at its far end too, and along its body in Altium's drawing of it: no line runs through one
+    for( const auto& [port, width] : harnesses.m_portWidths )
+    {
+        BOX2I body( port->GetPosition(), farEndOf( port, width ) - port->GetPosition() );
+        router.Block( body.Normalize() );
+        room.Take( body );
+    }
+
+    // of each connector, the ends of its bus and the lines they are of
+    std::vector<std::pair<std::vector<VECTOR2I>, std::set<const SCH_LINE*>>> toRoute;
+
+    for( const auto& [name, type, piece, nameAt] : wanted )
+    {
+        const GROUP_NAME&     chosen = *name;
+        std::vector<VECTOR2I> ends;
+
+        for( const SCH_LINE* line : pieces.LinesOf( piece ) )
+        {
+            ends.push_back( line->GetStartPoint() );
+            ends.push_back( line->GetEndPoint() );
+        }
+
+        if( ends.empty() )
+            ends.push_back( nameAt );
+
+        ALTIUM_HARNESS_CONNECTOR connector;
+        connector.m_type = type;
+        connector.m_entries = chosen.m_entries;
+        connector.m_busName = chosen.m_prefix;
+
+        size_t entryLength = 0;
+        size_t netLength = 0;
+
+        for( const wxString& entry : chosen.m_entries )
+        {
+            connector.m_netNames.push_back( chosen.netName( entry ) );
+            entryLength = std::max( entryLength, entry.length() );
+            netLength = std::max( netLength, chosen.netName( entry ).length() );
+        }
+
+        const int pitch = schIUScale.MilsToIU( 100 );
+
+        auto wholePitches = [&]( size_t aCharacters, int aLeast )
+        {
+            const int width = static_cast<int>( aCharacters ) * schIUScale.MilsToIU( 60 ) + pitch;
+            return std::max( aLeast, ( width + pitch - 1 ) / pitch * pitch );
+        };
+
+        connector.m_stubLength = wholePitches( netLength, 2 * pitch );
+        connector.m_size = VECTOR2I( wholePitches( entryLength + 2, 5 * pitch ),
+                                     static_cast<int>( chosen.m_entries.size() + 1 ) * pitch );
+
+        const VECTOR2I footprint( connector.m_stubLength + connector.m_size.x + 2 * pitch, connector.m_size.y );
+        const VECTOR2I place = room.Place( footprint, ends.front() );
+
+        connector.m_position = place + VECTOR2I( connector.m_stubLength, 0 );
+        router.Block( BOX2I( place, VECTOR2I( connector.m_stubLength + connector.m_size.x, connector.m_size.y ) ) );
+        toRoute.emplace_back(
+                ends, std::set<const SCH_LINE*>( pieces.LinesOf( piece ).begin(), pieces.LinesOf( piece ).end() ) );
+        harnesses.m_connectors.push_back( connector );
     }
 
     // once every connector has its place, so that no line runs through one
