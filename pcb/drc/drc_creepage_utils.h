@@ -584,9 +584,14 @@ public:
     ~GRAPH_NODE() {};
 
 public:
-    CREEP_SHAPE*                                m_parent;
-    std::set<std::shared_ptr<GRAPH_CONNECTION>> m_node_conns;
-    VECTOR2I                                    m_pos;
+    CREEP_SHAPE* m_parent;
+
+    /// In the order they were made, which settles which of two equally short paths is taken
+    std::vector<std::shared_ptr<GRAPH_CONNECTION>> m_node_conns;
+    VECTOR2I                                       m_pos;
+
+    /// The node's place in its graph, which settles equal distances
+    size_t m_serial = 0;
 
     // Virtual nodes are connected with a 0 weight connection to equivalent net ( same net or netclass )
     bool m_virtual;

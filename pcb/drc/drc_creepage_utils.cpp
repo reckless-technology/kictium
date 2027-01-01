@@ -2403,7 +2403,7 @@ double CREEPAGE_GRAPH::Solve( std::shared_ptr<GRAPH_NODE>& aFrom, std::shared_pt
     auto cmp = []( const QUEUE_ITEM& aLeft, const QUEUE_ITEM& aRight )
     {
         if( aLeft.first == aRight.first )
-            return aLeft.second > aRight.second; // Compare addresses to avoid ties.
+            return aLeft.second->m_serial > aRight.second->m_serial;
         return aLeft.first > aRight.first;
     };
     std::priority_queue<QUEUE_ITEM, std::vector<QUEUE_ITEM>, decltype( cmp )> pq( cmp );
@@ -2655,7 +2655,6 @@ void CREEPAGE_GRAPH::GeneratePaths( double aMaxWeight, PCB_LAYER_ID aLayer, cons
     };
 
     std::vector<std::shared_ptr<GRAPH_NODE>> nodes;
-    std::mutex                               nodes_lock;
     thread_pool&                             tp = GetKiCadThreadPool();
 
     std::vector<CREEPAGE_TRACK_ENTRY*> trackEntries;
@@ -2694,13 +2693,6 @@ void CREEPAGE_GRAPH::GeneratePaths( double aMaxWeight, PCB_LAYER_ID aLayer, cons
                   {
                       return gn && gn->m_parent && gn->m_connectDirectly && ( gn->m_type != GRAPH_NODE::TYPE::VIRTUAL );
                   } );
-
-    std::sort( nodes.begin(), nodes.end(),
-               []( const std::shared_ptr<GRAPH_NODE>& gn1, const std::shared_ptr<GRAPH_NODE>& gn2 )
-               {
-                   return gn1->m_parent < gn2->m_parent
-                          || ( gn1->m_parent == gn2->m_parent && gn1->m_net < gn2->m_net );
-               } );
 
     // Build parent -> net -> nodes mapping for efficient filtering
     // Also cache bounding boxes for early spatial filtering
@@ -2761,8 +2753,10 @@ void CREEPAGE_GRAPH::GeneratePaths( double aMaxWeight, PCB_LAYER_ID aLayer, cons
 
     auto parentIndex = parentBuilder.Build();
 
-    // Parallelize parent pair search using thread pool
-    std::mutex work_items_lock;
+    // Each parent's pairs are kept apart and joined in order afterwards: the order the items are worked in
+    // decides which of two equally short paths is reported, so it must not follow which thread ended first
+    std::vector<std::vector<std::pair<std::shared_ptr<GRAPH_NODE>, std::shared_ptr<GRAPH_NODE>>>> found_pairs(
+            parentEntries.size() );
 
     auto searchParent = [&]( size_t i ) -> bool
     {
@@ -2770,7 +2764,7 @@ void CREEPAGE_GRAPH::GeneratePaths( double aMaxWeight, PCB_LAYER_ID aLayer, cons
         const BOARD_ITEM*  parent1 = entry1.parent;
         BOX2I              bbox1 = entry1.bbox;
 
-        std::vector<std::pair<std::shared_ptr<GRAPH_NODE>, std::shared_ptr<GRAPH_NODE>>> localWorkItems;
+        auto& localWorkItems = found_pairs[i];
 
         // Search for parents within maxDist of bbox1
         int searchMin[2] = { bbox1.GetLeft() - (int) maxDist, bbox1.GetTop() - (int) maxDist };
@@ -2780,8 +2774,8 @@ void CREEPAGE_GRAPH::GeneratePaths( double aMaxWeight, PCB_LAYER_ID aLayer, cons
         {
             const BOARD_ITEM* parent2 = entry2->parent;
 
-            // Only process if parent1 < parent2 to avoid duplicates
-            if( parent1 >= parent2 )
+            // Each pair of parents once, the earlier first
+            if( entry2 <= &entry1 )
                 return true;
 
             // Precise bbox distance check
@@ -2854,13 +2848,6 @@ void CREEPAGE_GRAPH::GeneratePaths( double aMaxWeight, PCB_LAYER_ID aLayer, cons
 
         parentIndex.Search( searchMin, searchMax, parentVisitor );
 
-        // Merge local results into global
-        if( !localWorkItems.empty() )
-        {
-            std::lock_guard<std::mutex> lock( work_items_lock );
-            work_items.insert( work_items.end(), localWorkItems.begin(), localWorkItems.end() );
-        }
-
         return true;
     };
 
@@ -2877,16 +2864,19 @@ void CREEPAGE_GRAPH::GeneratePaths( double aMaxWeight, PCB_LAYER_ID aLayer, cons
             searchParent( i );
     }
 
+    for( const auto& pairs : found_pairs )
+        work_items.insert( work_items.end(), pairs.begin(), pairs.end() );
+
     // Generate work items for same-parent node pairs. The cross-parent search above
     // skips pairs where parent1 == parent2, but creepage paths between different edge
     // segments of the same slot (which share a footprint grandparent) are needed for
     // the path to navigate around the slot geometry. Also handles null-parent nodes
     // (e.g. NPTH pad shapes) which were excluded from the RTree search entirely.
-    for( const auto& [parent, net_groups] : parent_net_groups )
+    for( const BOARD_ITEM* parent : parent_keys )
     {
         std::vector<std::shared_ptr<GRAPH_NODE>> sameParentNodes;
 
-        for( const auto& [net, nodeList] : net_groups )
+        for( const auto& [net, nodeList] : parent_net_groups.at( parent ) )
             sameParentNodes.insert( sameParentNodes.end(), nodeList.begin(), nodeList.end() );
 
         for( size_t i = 0; i < sameParentNodes.size(); i++ )
@@ -2926,6 +2916,9 @@ void CREEPAGE_GRAPH::GeneratePaths( double aMaxWeight, PCB_LAYER_ID aLayer, cons
         }
     }
 
+    // The paths are found in parallel and entered into the graph one item after another, for the same reason
+    std::vector<std::vector<PATH_CONNECTION>> found_paths( work_items.size() );
+
     auto processWorkItems = [&]( size_t idx ) -> bool
     {
         auto& [gn1, gn2] = work_items[idx];
@@ -2955,13 +2948,20 @@ void CREEPAGE_GRAPH::GeneratePaths( double aMaxWeight, PCB_LAYER_ID aLayer, cons
             bool valid = pc.isValid( m_board, aLayer, m_boardEdge, IgnoreForTest, m_boardOutline, { false, true },
                                      m_minGrooveWidth, &trackIndex );
 
-            if( !valid )
-            {
-                continue;
-            }
+            if( valid )
+                found_paths[idx].push_back( pc );
+        }
 
+        return true;
+    };
+
+    auto enterPaths = [&]( size_t idx )
+    {
+        auto& [gn1, gn2] = work_items[idx];
+
+        for( const PATH_CONNECTION& pc : found_paths[idx] )
+        {
             std::shared_ptr<GRAPH_NODE> connect1 = gn1, connect2 = gn2;
-            std::lock_guard<std::mutex> lock( nodes_lock );
 
             // Handle non-point node1
             if( gn1->m_parent->GetType() != CREEP_SHAPE::TYPE::POINT_TYPE )
@@ -2993,8 +2993,6 @@ void CREEPAGE_GRAPH::GeneratePaths( double aMaxWeight, PCB_LAYER_ID aLayer, cons
 
             AddConnection( connect1, connect2, pc );
         }
-
-        return true;
     };
 
     // If the number of tasks is high enough, this indicates that the calling process
@@ -3011,6 +3009,9 @@ void CREEPAGE_GRAPH::GeneratePaths( double aMaxWeight, PCB_LAYER_ID aLayer, cons
         WaitForDrcTasks( ret );
     }
 
+    for( size_t ii = 0; ii < work_items.size(); ii++ )
+        enterPaths( ii );
+
     // Clean up track entries
     for( CREEPAGE_TRACK_ENTRY* entry : trackEntries )
         delete entry;
@@ -3025,7 +3026,7 @@ void CREEPAGE_GRAPH::detachConnection( const std::shared_ptr<GRAPH_CONNECTION>& 
     for( const std::shared_ptr<GRAPH_NODE>& gn : { aGc->n1, aGc->n2 } )
     {
         if( gn )
-            gn->m_node_conns.erase( aGc );
+            std::erase( gn->m_node_conns, aGc );
     }
 }
 
@@ -3060,6 +3061,7 @@ std::shared_ptr<GRAPH_NODE> CREEPAGE_GRAPH::AddNode( GRAPH_NODE::TYPE aType, CRE
         return gn;
 
     gn = std::make_shared<GRAPH_NODE>( aType, parent, pos );
+    gn->m_serial = m_nodes.size();
     m_nodes.push_back( gn );
     m_nodeset.insert( gn );
     return gn;
@@ -3070,6 +3072,7 @@ std::shared_ptr<GRAPH_NODE> CREEPAGE_GRAPH::AddNodeVirtual()
 {
     //Virtual nodes are always unique, do not try to find them
     std::shared_ptr<GRAPH_NODE> gn = std::make_shared<GRAPH_NODE>( GRAPH_NODE::TYPE::VIRTUAL, nullptr );
+    gn->m_serial = m_nodes.size();
     m_nodes.push_back( gn );
     m_nodeset.insert( gn );
     return gn;
@@ -3087,8 +3090,8 @@ std::shared_ptr<GRAPH_CONNECTION> CREEPAGE_GRAPH::AddConnection( std::shared_ptr
 
     std::shared_ptr<GRAPH_CONNECTION> gc = std::make_shared<GRAPH_CONNECTION>( aN1, aN2, aPc );
     m_connections.push_back( gc );
-    aN1->m_node_conns.insert( gc );
-    aN2->m_node_conns.insert( gc );
+    aN1->m_node_conns.push_back( gc );
+    aN2->m_node_conns.push_back( gc );
 
     return gc;
 }
