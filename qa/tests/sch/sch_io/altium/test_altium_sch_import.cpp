@@ -1962,6 +1962,59 @@ BOOST_AUTO_TEST_CASE( AltiumNetIdentifierScope )
 }
 
 
+// The design's own drawing of a part stays, whatever the project's source library has under its name (#1220)
+BOOST_AUTO_TEST_CASE( AltiumSourceLibraryDoesNotReplaceAPlacedPart )
+{
+    KI_TEST::SCOPED_TEMP_DIR projectDir( "altium-newer-library" );
+
+    {
+        wxFFile table( projectDir.ChildPathStr( wxS( "sym-lib-table" ) ), wxS( "wb" ) );
+        BOOST_REQUIRE( table.Write( wxS( "(sym_lib_table\n  (version 7)\n"
+                                         "  (lib (name \"mounting_holes\") (type \"KiCad\")"
+                                         " (uri \"" )
+                                    + projectDir.ChildPathStr( wxS( "newer.kicad_sym" ) )
+                                    + wxS( "\") (options \"\") (descr \"\"))\n)\n" ) ) );
+
+        // the part of the same name, since given a description the design has never seen
+        wxFFile library( projectDir.ChildPathStr( wxS( "newer.kicad_sym" ) ), wxS( "wb" ) );
+        BOOST_REQUIRE( library.Write( wxS( "(kicad_symbol_lib (version 20231120) (generator \"kicad_symbol_editor\")\n"
+                                           "  (symbol \"MH M3\"\n"
+                                           "    (property \"Reference\" \"H\" (at 0 0 0))\n"
+                                           "    (property \"Value\" \"MH M3\" (at 0 0 0))\n"
+                                           "    (property \"Description\" \"newer than the design\" (at 0 0 0))\n"
+                                           "  )\n)\n" ) ) );
+    }
+
+    LIBRARY_MANAGER& manager = Pgm().GetLibraryManager();
+    manager.LoadProjectTables( projectDir.PathStr() );
+
+    std::map<std::string, UTF8> properties;
+    properties[IMPORT_PROJ_PROPS::SOURCE_SYM_LIBS] = "mounting_holes";
+
+    SCH_IO_ALTIUM plugin;
+    SCH_SHEET* rootSheet = plugin.LoadSchematicFile( dataFile( "1_cover.SchDoc" ), &m_schematic, nullptr, &properties );
+    BOOST_REQUIRE( rootSheet );
+
+    int holes = 0;
+
+    for( SCH_ITEM* item : rootSheet->GetScreen()->Items().OfType( SCH_SYMBOL_T ) )
+    {
+        SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( item );
+
+        if( symbol->GetLibId().GetUniStringLibItemName() != wxS( "MH M3" ) )
+            continue;
+
+        holes++;
+        BOOST_REQUIRE( symbol->GetLibSymbolRef() );
+        BOOST_CHECK( !symbol->GetPins( nullptr ).empty() );
+        BOOST_CHECK_NE( symbol->GetLibSymbolRef()->GetDescription(), wxString( wxS( "newer than the design" ) ) );
+    }
+
+    BOOST_CHECK_GT( holes, 0 );
+    manager.LoadProjectTables( m_settingsManager.Prj().GetProjectDirectory() );
+}
+
+
 // https://gitlab.com/kicad/code/kicad/-/issues/26128
 // Altium's standard sheet styles are its own sizes: its "A3" is 1550 x 1110 in 10 mil units,
 // not ISO A3, and the drawing fills it. The title block carries the document's own date, here
