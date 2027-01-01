@@ -16,8 +16,9 @@
 # SPDX-License-Identifier: GPL-3.0-only
 """
 Moving things in the schematic editor must not lose work (#1156): a drop on a sheet symbol, moving a group, moving a
-single member out of a group, dragging the wires of a group along, undoing a trim at the end of a drag, and the keys
-pressed while a move is in progress.  Each scenario edits the sch_lost_work project and reads what it saved.
+single member out of a group, dragging the wires of a group along, undoing a trim at the end of a drag, dragging onto
+a sheet, and the keys pressed while a move is in progress.  Each scenario edits the sch_lost_work project and reads
+what it saved.
 """
 
 import os
@@ -214,6 +215,16 @@ def delete_does_not_drop( session ):
     session.check( 'D0' not in labels( root ), 'Delete did not delete the label' )
 
 
+def drag_drops_into_sheet( session ):
+    """An item with nothing to stretch, dragged onto a sheet symbol, drops into the sheet as a moved one does."""
+    pick_up( session, 'F7', LONE_POINT, SHEET_POINT )
+    session.click( *SHEET_POINT )
+    session.wait_idle()
+    root, child = save( session )
+    session.check( 'D0' in labels( child ), 'the dragged label did not drop into the sheet' )
+    session.check( 'D0' not in labels( root ), 'the dragged label stayed on the root sheet' )
+
+
 SCENARIOS = {
     'drop_can_be_undone': drop_can_be_undone,
     'group_moves_whole': group_moves_whole,
@@ -222,6 +233,7 @@ SCENARIOS = {
     'undo_restores_trim': undo_restores_trim,
     'escape_undoes_increment': escape_undoes_increment,
     'delete_does_not_drop': delete_does_not_drop,
+    'drag_drops_into_sheet': drag_drops_into_sheet,
 }
 
 
