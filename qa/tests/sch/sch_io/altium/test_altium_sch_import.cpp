@@ -2268,4 +2268,63 @@ BOOST_AUTO_TEST_CASE( Issue26128_TemplateAsDrawingSheet )
 }
 
 
+/// Two imports of one project number and name its channels alike: the identifiers an import makes are new each time,
+/// so nothing may be ordered by them (#1236)
+BOOST_AUTO_TEST_CASE( RepeatedChannelsOfTwoSheetsAreNumberedAlikeOnEveryImport )
+{
+    wxFileName directory( wxFileName::CreateTempFileName( wxS( "altium_channels" ) ) );
+    wxRemoveFile( directory.GetFullPath() );
+    BOOST_REQUIRE( wxFileName::Mkdir( directory.GetFullPath() ) );
+    const wxString root = directory.GetFullPath() + wxFileName::GetPathSeparator();
+
+    // Two sheets which each repeat the same channel sheet three times
+    BOOST_REQUIRE( wxCopyFile( issue24861DataFile( wxS( "Repeated_Schematic.SchDoc" ) ), root + wxS( "One.SchDoc" ) ) );
+    BOOST_REQUIRE( wxCopyFile( issue24861DataFile( wxS( "Repeated_Schematic.SchDoc" ) ), root + wxS( "Two.SchDoc" ) ) );
+    BOOST_REQUIRE( wxCopyFile( issue24861DataFile( wxS( "Channel.SchDoc" ) ), root + wxS( "Channel.SchDoc" ) ) );
+    BOOST_REQUIRE( wxCopyFile( issue24861DataFile( wxS( "Repeated_Schematic.PrjPcb" ) ), root + wxS( "Two.PrjPcb" ) ) );
+
+    auto import = [&]()
+    {
+        SETTINGS_MANAGER settings;
+        settings.LoadProject( "" );
+
+        SCHEMATIC schematic( nullptr );
+        schematic.SetProject( &settings.Prj() );
+        schematic.Reset();
+
+        std::map<std::string, UTF8> properties;
+        properties.emplace( "project_file", UTF8( root + wxS( "Two.PrjPcb" ) ) );
+        properties.emplace( "sch0", UTF8( root + wxS( "One.SchDoc" ) ) );
+        properties.emplace( "sch1", UTF8( root + wxS( "Two.SchDoc" ) ) );
+        properties.emplace( "sch2", UTF8( root + wxS( "Channel.SchDoc" ) ) );
+
+        SCH_IO_ALTIUM plugin;
+        BOOST_REQUIRE( plugin.LoadSchematicFile( wxEmptyString, &schematic, nullptr, &properties ) );
+
+        std::map<wxString, wxString> sheets;
+
+        for( const SCH_SHEET_PATH& path : schematic.Hierarchy() )
+        {
+            sheets[path.PathHumanReadable( false )] =
+                    path.GetPageNumber() + wxS( " " ) + schematic.GetRefSuffix( path );
+        }
+
+        schematic.Reset();
+        return sheets;
+    };
+
+    const std::map<wxString, wxString> first = import();
+    BOOST_REQUIRE_EQUAL( first.size(), 8 );
+
+    // Left to the identifiers, the two come in either order, so twelve imports agree once in two thousand runs
+    for( int i = 0; i < 12; ++i )
+    {
+        const std::map<wxString, wxString> again = import();
+        BOOST_REQUIRE( again == first );
+    }
+
+    wxFileName::Rmdir( directory.GetFullPath(), wxPATH_RMDIR_RECURSIVE );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
