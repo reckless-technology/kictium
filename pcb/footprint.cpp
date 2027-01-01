@@ -39,6 +39,7 @@
 #include <collectors.h>
 #include <component_classes/component_class_manager.h>
 #include <confirm.h>
+#include <connectivity/connectivity_data.h>
 #include <convert_basic_shapes_to_polygon.h>
 #include <convert_shape_list_to_polygon.h>
 #include <component_classes/component_class.h>
