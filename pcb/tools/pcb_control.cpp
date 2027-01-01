@@ -1312,7 +1312,9 @@ int PCB_CONTROL::InteractiveDelete( const TOOL_EVENT& aEvent )
 }
 
 
-static void pasteFootprintItemsToFootprintEditor( FOOTPRINT* aClipFootprint, BOARD* aBoard,
+/// @return whether the footprint has 3D models or bodies, which are not pasted: they are placed from the footprint's
+///         own origin, and the pasted items go where the user puts them
+static bool pasteFootprintItemsToFootprintEditor( FOOTPRINT* aClipFootprint, BOARD* aBoard,
                                                   std::vector<BOARD_ITEM*>& aPastedItems )
 {
     FOOTPRINT* editorFootprint = aBoard->GetFirstFootprint();
@@ -1417,6 +1419,8 @@ static void pasteFootprintItemsToFootprintEditor( FOOTPRINT* aClipFootprint, BOA
     }
 
     aClipFootprint->Constraints().clear();
+
+    return !aClipFootprint->Models().empty() || aClipFootprint->HasBody();
 }
 
 
@@ -1477,6 +1481,30 @@ static void recordPastedItems( TOOL_MANAGER* aToolMgr, const std::vector<BOARD_I
         if( PAD* pad = dynamic_cast<PAD*>( item ) )
             padTool->RecordMasterPad( *pad );
     }
+}
+
+
+void PCB_CONTROL::reportLeftOut( size_t aItemCount, bool aIsModelLeftOut )
+{
+    wxString message;
+
+    if( aItemCount > 0 )
+    {
+        message = wxString::Format( wxPLURAL( "%zu item was not pasted: a footprint cannot hold it.",
+                                              "%zu items were not pasted: a footprint cannot hold them.", aItemCount ),
+                                    aItemCount );
+    }
+
+    if( aIsModelLeftOut )
+    {
+        if( !message.IsEmpty() )
+            message << wxS( " " );
+
+        message << _( "3D models and bodies were not pasted: add them in the footprint properties." );
+    }
+
+    if( !message.IsEmpty() )
+        m_frame->ShowInfoBarWarning( message, true );
 }
 
 
@@ -1670,8 +1698,10 @@ int PCB_CONTROL::Paste( const TOOL_EVENT& aEvent )
 
             clipBoard->RemoveAll( { PCB_GROUP_T } );
 
+            bool isModelLeftOut = false;
+
             for( FOOTPRINT* clipFootprint : clipBoard->Footprints() )
-                pasteFootprintItemsToFootprintEditor( clipFootprint, board(), pastedItems );
+                isModelLeftOut |= pasteFootprintItemsToFootprintEditor( clipFootprint, board(), pastedItems );
 
             // What a footprint cannot hold is not pasted, and is counted so that the user is told
             size_t leftOut = clipBoard->Tracks().size() + clipBoard->Generators().size();
@@ -1762,15 +1792,7 @@ int PCB_CONTROL::Paste( const TOOL_EVENT& aEvent )
                 recordPastedItems( m_toolMgr, pastedItems );
 
             // Said whatever became of the rest: with nothing else on the clipboard there was nothing to place
-            if( leftOut > 0 )
-            {
-                m_frame->ShowInfoBarWarning(
-                        wxString::Format( wxPLURAL( "%zu item was not pasted: a footprint cannot hold it.",
-                                                    "%zu items were not pasted: a footprint cannot hold them.",
-                                                    leftOut ),
-                                          leftOut ),
-                        true );
-            }
+            reportLeftOut( leftOut, isModelLeftOut );
         }
         else // isBoardEditor
         {
@@ -1798,9 +1820,11 @@ int PCB_CONTROL::Paste( const TOOL_EVENT& aEvent )
         FOOTPRINT*               clipFootprint = static_cast<FOOTPRINT*>( clipItem );
         std::vector<BOARD_ITEM*> pastedItems;
 
+        bool isModelLeftOut = false;
+
         if( isFootprintEditor )
         {
-            pasteFootprintItemsToFootprintEditor( clipFootprint, board(), pastedItems );
+            isModelLeftOut = pasteFootprintItemsToFootprintEditor( clipFootprint, board(), pastedItems );
             delete clipFootprint;
         }
         else
@@ -1821,6 +1845,7 @@ int PCB_CONTROL::Paste( const TOOL_EVENT& aEvent )
         if( !cancelled )
             recordPastedItems( m_toolMgr, pastedItems );
 
+        reportLeftOut( 0, isModelLeftOut );
         break;
     }
 
