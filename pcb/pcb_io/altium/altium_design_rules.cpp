@@ -36,6 +36,7 @@
 #include <lset.h>
 #include <math/util.h>
 #include <project/net_settings.h>
+#include <string_utils.h>
 
 
 namespace
@@ -797,9 +798,18 @@ ALTIUM_DESIGN_RULES::CONDITION ALTIUM_DESIGN_RULES::emit( const SCOPE_NODE& aNod
 
     if( fn == wxT( "innet" ) )
     {
+        // the board saves a slash in a net's name as {slash}, which Altium's rule does not
+        const wxString saved = EscapeString( a0, CTX_NETNAME );
+
+        if( !m_board.m_NetNames.count( a0 ) && m_board.m_NetNames.count( saved ) )
+            a0 = saved;
+
         if( !m_board.m_NetNames.count( a0 ) )
         {
             std::optional<wxString> hit = caseInsensitiveHit( m_board.m_NetNames, a0 );
+
+            if( !hit )
+                hit = caseInsensitiveHit( m_board.m_NetNames, saved );
 
             if( !hit )
             {

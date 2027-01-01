@@ -24,6 +24,7 @@ and the board's pad-to-net connectivity must be the same as the original's. Noth
 Designer itself.
 """
 
+import json
 import os
 import re
 import shutil
@@ -187,6 +188,15 @@ class TestAltiumExportRoundTrip:
         imported_board = board_connectivity( imported.with_suffix( ".kicad_pcb" ) )
         assert original_board, "the original board has no nets?"
         assert imported_board == original_board
+
+        # Nothing to change between the imported board and its schematic, "VPP/MCLR" among them (#1237)
+        report = output / "parity.json"
+        _, stderr, return_code = utils.run_and_capture(
+                [ utils.kicad_cli(), "pcb", "drc", "--schematic-parity", "--format", "json", "-o", str( report ),
+                  str( imported.with_suffix( ".kicad_pcb" ) ) ] )
+        assert return_code == 0, stderr
+        parity = json.loads( report.read_text() )["schematic_parity"]
+        assert [entry["description"] for entry in parity if entry["type"] == "net_conflict"] == []
 
     def test_halves_are_listed_once( self, kitest: KiTestFixture ):
         """The schematic and the board exports of one directory share one project; running one again changes nothing"""
