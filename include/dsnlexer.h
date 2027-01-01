@@ -552,9 +552,10 @@ protected:
     int prevTok;   ///< #curTok from previous NextTok() call.
     int curOffset; ///< Offset within current line of the current token
 
-    int         curTok;       ///< The current token obtained on last NextTok().
-    std::string curText;      ///< The text of the current token.
-    std::string curSeparator; ///< The text of the separator preceeding the current text.
+    int         curTok;             ///< The current token obtained on last NextTok().
+    int         m_readsPastEnd = 0; ///< Calls of NextTok() since it first returned DSN_EOF.
+    std::string curText;            ///< The text of the current token.
+    std::string curSeparator;       ///< The text of the separator preceeding the current text.
 
     const KEYWORD*     keywords;       ///< Table sorted by CMake for bsearch().
     unsigned           keywordCount;   ///< Count of keywords table.

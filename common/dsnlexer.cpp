@@ -528,7 +528,18 @@ int DSNLEXER::NextTok()
     curSeparator.clear();
 
     if( curTok == DSN_EOF )
+    {
+        // Many readers loop until they meet a given token.  In a file which was cut off that token never comes, so
+        // a reader which goes on asking is stopped here rather than left to hang.
+        static constexpr int MAX_READS_PAST_END = 100;
+
+        if( ++m_readsPastEnd > MAX_READS_PAST_END )
+            THROW_PARSE_ERROR( _( "Unexpected end of file" ), CurSource(), CurLine(), CurLineNumber(), CurOffset() );
+
         goto exit;
+    }
+
+    m_readsPastEnd = 0;
 
     if( cur >= limit )
     {

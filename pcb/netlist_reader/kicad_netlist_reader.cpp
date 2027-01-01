@@ -210,15 +210,13 @@ void KICAD_NETLIST_PARSER::Parse()
         }
     }
 
+    // A file cut off in the middle would otherwise be taken for a smaller netlist, and an update from it would take
+    // off the board whatever was lost
+    if( plevel != 0 )
+        THROW_IO_ERROR( _( "The netlist is incomplete: the file may have been cut off." ) );
+
     // Go back and apply group information to the components
     m_netlist->ApplyGroupMembership();
-
-    if( plevel != 0 )
-    {
-        wxFAIL_MSG( wxString::Format( wxT( "KICAD_NETLIST_PARSER::Parse(): bad parenthesis "
-                                           "count (count = %d" ),
-                                      plevel ) );
-    }
 }
 
 
