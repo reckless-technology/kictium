@@ -277,6 +277,19 @@ void NETLIST_EXPORTER_SPICE::separateNets()
 
     std::map<wxString, std::string> netNames; // by the schematic's name, those which are not as ConvertToSpiceMarkup()
 
+    // By a name without its case, the last in byte order under which the top sheet's ports have it
+    std::map<std::string, std::string> portNames;
+
+    for( const auto& [netName, nets] : sources )
+    {
+        if( std::ranges::any_of( nets,
+                                 [&]( const wxString& aNet )
+                                 {
+                                     return isTopPort( aNet );
+                                 } ) )
+            portNames[SPICE_NAME_CODEC::FoldCase( netName )] = netName;
+    }
+
     for( const auto& [netName, nets] : sources )
     {
         std::vector<wxString> ordered( nets.begin(), nets.end() );
@@ -297,11 +310,19 @@ void NETLIST_EXPORTER_SPICE::separateNets()
         const bool isGround = name == wxS( "0" ) || name.IsSameAs( wxS( "gnd" ), false );
         int        number = 1;
 
+        // Of names which differ in case alone, NetNames() writes the last in byte order as it is.  One which would so
+        // take that from a port of the top sheet gets a number too.
+        const auto port = portNames.find( SPICE_NAME_CODEC::FoldCase( netName ) );
+        const bool isOutranked = !isGround && port != portNames.end() && netName > port->second;
+
+        if( isOutranked )
+            m_nets.erase( wxString::FromUTF8( netName ) );
+
         for( size_t ii = 0; ii < ordered.size(); ++ii )
         {
             std::string own = netName;
 
-            if( ii > 0 && !isGround )
+            if( ( ii > 0 || isOutranked ) && !isGround )
             {
                 do
                 {
