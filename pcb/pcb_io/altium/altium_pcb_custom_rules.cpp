@@ -672,6 +672,9 @@ namespace
             if( field == wxS( "layer" ) )
                 return call( wxS( "OnLayer" ), m_context.copperLayers, value );
 
+            if( field == wxS( "padtype" ) && value.IsSameAs( wxS( "NPTH, mechanical" ), false ) )
+                return wxString( wxS( "(PadIsPlated = 'False')" ) );
+
             return std::nullopt;
         }
 
@@ -1225,7 +1228,7 @@ namespace
                                           : std::clamp( m_context.trackWidth, minimum, std::max( minimum, maximum ) );
 
             add( writer, "Width", scope->first, scope->second,
-                 "|MAXLIMIT=" + milText( maximum ) + "|MINLIMIT=" + milText( minimum )
+                 "|MAXLIMIT=" + milText( maximum ) + "|MINLIMIT=" + minimumWidthText( minimum )
                          + "|PREFEREDWIDTH=" + milText( preferred ),
                  "AnyNet" );
             return std::nullopt;
@@ -1337,6 +1340,10 @@ namespace
             }
             else
             {
+                // DRC asks no ring of an unplated hole.  A rule the importer made of one of Altium's keeps its scope
+                if( scope->first == wxS( "All" ) && !aRule.m_Name.StartsWith( wxS( "Altium AnnularRing " ) ) )
+                    scope->first = wxString::FromUTF8( PLATED_SCOPE );
+
                 add( writer, aKind, scope->first, scope->second, "|MINIMUMRING=" + milText( gap ), "AnyNet" );
             }
 
@@ -1354,7 +1361,8 @@ namespace
             if( !aConstraint.GetValue().HasMin() )
                 return ALTIUM_PCB_LOSS::CUSTOM_RULE_VALUE;
 
-            const std::string gap = milText( aConstraint.GetValue().Min() );
+            const int         minimum = aConstraint.GetValue().Min();
+            const std::string gap = minimum == 0 ? TOUCHING_COURTYARD_GAP : milText( minimum );
 
             add( writer, "ComponentClearance", scope->first, scope->second,
                  "|GAP=" + gap + "|COLLISIONCHECKMODE=3|VERTICALGAP=" + gap + "|SHOWDISTANCES=FALSE", "AnyNet" );

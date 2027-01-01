@@ -107,6 +107,19 @@ private:
 std::string outlineClearanceProperties( int aGap );
 
 
+/// The objects an annular ring rule of the board's own is for: all but the unplated holes, which DRC asks no ring of
+inline constexpr const char* PLATED_SCOPE = "Not (IsPad And (PadIsPlated = 'False'))";
+
+
+/// The gap of a courtyard rule that lets parts touch and not overlap: Altium takes a gap of 0 for no check at all, and
+/// with this one reports courtyards which overlap or touch exactly, the latter of which DRC lets pass
+inline constexpr const char* TOUCHING_COURTYARD_GAP = "0.001mil";
+
+
+/// The smallest width of a width rule: Altium shows one of 0 as 99999 mil
+std::string minimumWidthText( int aWidth );
+
+
 /// What the file says of a net class or a component class: a name and its members
 struct CLASS_RECORD
 {

@@ -244,6 +244,8 @@ BOOST_AUTO_TEST_CASE( QueryHelperConvertsAltiumQueries )
         { wxT( "InNet('GND'" ), wxT( "A" ), STATUS::UNSUPPORTED, wxT( "" ) },
         { wxT( "" ), wxT( "A" ), STATUS::UNSUPPORTED, wxT( "" ) },
         { wxT( "IsVia And IsBGA" ), wxT( "A" ), STATUS::UNSUPPORTED, wxT( "" ) },
+        { wxT( "PadIsPlated = 'False'" ), wxT( "A" ), STATUS::CONVERTED, wxT( "A.Pad_Type == 'NPTH, mechanical'" ) },
+        { wxT( "PadIsPlated = 'True'" ), wxT( "A" ), STATUS::UNSUPPORTED, wxT( "" ) },
     };
 
     for( const CASE& item : cases )

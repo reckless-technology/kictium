@@ -1075,8 +1075,13 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
         if( hasCustom( "ShortCircuit" ) )
             addGeneral( "ShortCircuit", "All", "|ALLOWED=FALSE", "DifferentNets" );
 
-        if( hasCustom( "MinimumAnnularRing" ) )
-            addGeneral( "MinimumAnnularRing", "All", "|MINIMUMRING=" + milText( settings.m_ViasMinAnnularWidth ) );
+        // Altium has no default of this kind: a board without the rule has no ring checked.  One for every object takes
+        // its place
+        if( settings.m_ViasMinAnnularWidth > 0 && customScopes.count( { "MinimumAnnularRing", "All", "All" } ) == 0 )
+        {
+            addGeneral( "MinimumAnnularRing", PLATED_SCOPE,
+                        "|MINIMUMRING=" + milText( settings.m_ViasMinAnnularWidth ) );
+        }
 
         for( const auto& [name, netclass] : namedClasses )
         {
@@ -1094,8 +1099,8 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
 
         auto widthProperties = [&]( int aMinimum, int aPreferred )
         {
-            return "|MAXLIMIT=" + milText( std::max( aPreferred, NO_LIMIT ) ) + "|MINLIMIT=" + milText( aMinimum )
-                   + "|PREFEREDWIDTH=" + milText( aPreferred );
+            return "|MAXLIMIT=" + milText( std::max( aPreferred, NO_LIMIT ) )
+                   + "|MINLIMIT=" + minimumWidthText( aMinimum ) + "|PREFEREDWIDTH=" + milText( aPreferred );
         };
 
         for( const auto& [name, netclass] : namedClasses )
@@ -1142,12 +1147,12 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
 
         // The checks the designs this was compared with switch off, which Altium switches on again when it fills in
         // the rules a file lacks: KiCad has no counterpart of any of the three.  Beside a custom courtyard rule the
-        // courtyards of every other part may still not overlap, as DRC holds them
+        // courtyards of every other part may still not overlap, as DRC holds them; they may not touch either
         addGeneral( "SilkToSilkClearance", "All", "|SILKTOSILKCLEARANCE=10mil", "AnyNet", false );
         addGeneral( "SilkToSolderMaskClearance", "IsPad", "|MINSILKSCREENTOMASKGAP=10mil|CLEARANCETOEXPOSEDCOPPER=TRUE",
                     "AnyNet", false );
         const bool        hasCourtyardRule = hasCustom( "ComponentClearance" );
-        const std::string courtyardGap = hasCourtyardRule ? milText( 0 ) : "10mil";
+        const std::string courtyardGap = hasCourtyardRule ? TOUCHING_COURTYARD_GAP : "10mil";
         addGeneral( "ComponentClearance", "All",
                     "|GAP=" + courtyardGap + "|COLLISIONCHECKMODE=3|VERTICALGAP=" + courtyardGap
                             + "|SHOWDISTANCES=FALSE",

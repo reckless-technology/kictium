@@ -561,10 +561,12 @@ private:
 
         if( peek().m_Type != SCOPE_TOKEN_TYPE::END && comparisons.count( peek().m_Text ) )
         {
-            take();
-            take();
+            NODE     node;
+            wxString operation = take().m_Text;
+            wxString value = take().m_Text;
 
-            NODE node;
+            value.Replace( wxT( "'" ), wxEmptyString );
+            node.m_Arguments = { operation, value };
             node.m_Type = NODE::TYPE::COMPARE;
             node.m_Function = aLeft.m_Type == NODE::TYPE::CALL ? aLeft.m_Function : wxString();
             node.m_Children.push_back( std::move( aLeft ) );
@@ -763,6 +765,13 @@ ALTIUM_DESIGN_RULES::CONDITION ALTIUM_DESIGN_RULES::emit( const SCOPE_NODE& aNod
     }
 
     case SCOPE_NODE::TYPE::COMPARE:
+        // The one comparison with a KiCad equivalent: an unplated hole, which only a pad can be
+        if( aNode.m_Function == wxT( "padisplated" ) && aNode.m_Arguments[0] == wxT( "=" )
+            && aNode.m_Arguments[1].Lower() == wxT( "false" ) )
+        {
+            return aVariable + wxT( ".Pad_Type == 'NPTH, mechanical'" );
+        }
+
         throw UNSUPPORTED( wxString::Format( wxT( "comparison '%s' has no KiCad equivalent" ), aNode.m_Function ) );
 
     case SCOPE_NODE::TYPE::CALL: break;
