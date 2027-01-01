@@ -549,4 +549,29 @@ BOOST_AUTO_TEST_CASE( CoupledStriplineWidthOfNothingIsNoResult )
 }
 
 
+// Here the optimiser stops three percent from 57.5 ohm: the width it was left with is no result
+BOOST_AUTO_TEST_CASE( StriplineImpedanceMissedGivesNoWidth )
+{
+    STRIPLINE calc;
+    calc.SetParameter( TCP::EPSILONR, 2.2 );
+    calc.SetParameter( TCP::TAND, 0.02 );
+    calc.SetParameter( TCP::MURC, 1.0 );
+    calc.SetParameter( TCP::SIGMA, 5.8e7 );
+    calc.SetParameter( TCP::H, 0.1 * TC::UNIT_MM );
+    calc.SetParameter( TCP::STRIPLINE_A, 0.45 * 0.1 * TC::UNIT_MM );
+    calc.SetParameter( TCP::T, 35.0 * TC::UNIT_MICRON );
+    calc.SetParameter( TCP::PHYS_WIDTH, 0.025 * TC::UNIT_MM );
+    calc.SetParameter( TCP::Z0, 57.5 );
+    calc.SetParameter( TCP::PHYS_LEN, 0.1 );
+    calc.SetParameter( TCP::FREQUENCY, 1.0e9 );
+    calc.SetParameter( TCP::ANG_L, 1.0 );
+
+    BOOST_CHECK( !calc.Synthesize( SYNTHESIZE_OPTS::DEFAULT ) );
+
+    const auto& [width, status] = calc.GetSynthesisResults().at( TCP::PHYS_WIDTH );
+
+    BOOST_CHECK( status != TRANSLINE_STATUS::OK );
+    BOOST_CHECK( !std::isfinite( width ) );
+}
+
 BOOST_AUTO_TEST_SUITE_END()
