@@ -18,6 +18,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <io/altium/altium_component_kind.h>
 #include <iostream>
 #include <unordered_map>
 #include <charconv>
@@ -169,7 +170,7 @@ ASCH_SYMBOL::ASCH_SYMBOL( const std::map<wxString, wxString>& aProps )
     partcount = ALTIUM_PROPS_UTILS::ReadInt( aProps, "PARTCOUNT", 0 );
     displaymodecount = ALTIUM_PROPS_UTILS::ReadInt( aProps, "DISPLAYMODECOUNT", 0 );
     m_indexInSheet = ALTIUM_PROPS_UTILS::ReadInt( aProps, "INDEXINSHEET", -1 );
-    componentkind = ALTIUM_PROPS_UTILS::ReadInt( aProps, "COMPONENTKIND", 0 );
+    componentkind = ALTIUM_COMPONENT_KIND::Read( aProps );
 
     // DISPLAYMODE may be a string. Leave displaymode at 0 in this case.
     displaymode = 0;

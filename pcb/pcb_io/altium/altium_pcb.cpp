@@ -22,6 +22,7 @@
 #include "altium_stroke_advances.h"
 #include "altium_design_rules.h"
 #include "altium_parser_pcb.h"
+#include <io/altium/altium_component_kind.h>
 #include <altium_pcb_compound_file.h>
 #include <io/altium/altium_net_spelling.h>
 #include <io/altium/altium_ascii_parser.h>
@@ -3017,6 +3018,13 @@ void ALTIUM_PCB::ParseComponents6Data( const ALTIUM_PCB_COMPOUND_FILE& aAltiumPc
         footprint->Value().SetVisible( elem.commenton );
         footprint->SetLayer( elem.layer == ALTIUM_LAYER::TOP_LAYER ? F_Cu : B_Cu );
         footprint->SetHeight( elem.height );
+
+        if( ALTIUM_COMPONENT_KIND::IsLeftOutOfBom( elem.componentkind ) )
+            footprint->SetExcludedFromBOM( true );
+
+        // The keywords keep it a net tie, which the export asks for
+        if( ALTIUM_COMPONENT_KIND::IsNetTie( elem.componentkind ) )
+            footprint->SetKeywords( wxS( "net tie" ) );
 
         m_components.emplace_back( footprint.get() );
         m_board->Add( footprint.release(), ADD_MODE::APPEND );

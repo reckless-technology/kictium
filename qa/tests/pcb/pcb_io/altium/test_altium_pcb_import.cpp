@@ -3083,4 +3083,28 @@ BOOST_AUTO_TEST_CASE( BoardNetsFollowTheProjectsOrderOfNames )
 }
 
 
+/// Footprints of the kinds Altium leaves out of its bill of materials come in left out of it: Standard (No BOM), which
+/// Altium writes into the second version's field, and a net tie, in the first (#1355)
+BOOST_AUTO_TEST_CASE( PartsWithoutABillOfMaterialsComeInLeftOut )
+{
+    const std::string directory = KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/";
+
+    for( const auto& [file, expected] : { std::pair<std::string, int>{ "HiFive/HiFive1.B01.PcbDoc", 12 },
+                                          { "issue24456/Fastino_Ground_Isolator.PcbDoc", 8 },
+                                          { "issue24847/PCB1.PcbDoc", 1 } } )
+    {
+        BOOST_TEST_CONTEXT( file )
+        {
+            std::unique_ptr<BOARD> board = m_altiumPlugin.LoadBoard( directory + file, nullptr, nullptr );
+            int                    leftOut = 0;
+
+            for( const FOOTPRINT* footprint : board->Footprints() )
+                leftOut += !footprint->IsBoardOnly() && footprint->IsExcludedFromBOM();
+
+            BOOST_CHECK_EQUAL( leftOut, expected );
+        }
+    }
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()

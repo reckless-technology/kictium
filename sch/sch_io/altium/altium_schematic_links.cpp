@@ -86,6 +86,7 @@ static ALTIUM_PART_SOURCE partSource( const SCH_SYMBOL& aSymbol )
     if( !library.IsEmpty() )
         source.m_library = altiumStringValue( library + wxS( ".SchLib" ) );
 
+    source.m_componentKind = altiumComponentKind( aSymbol );
     source.m_symbol = altiumStringValue( altiumLibraryReference( aSymbol ) );
     source.m_description = altiumStringValue( UnescapeString( aSymbol.GetField( FIELD_T::DESCRIPTION )->GetText() ) );
 

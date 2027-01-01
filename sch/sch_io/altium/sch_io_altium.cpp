@@ -18,6 +18,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <io/altium/altium_component_kind.h>
 #include <algorithm>
 #include <core/kicad_algo.h>
 #include <functional>
@@ -3977,6 +3978,7 @@ void SCH_IO_ALTIUM::ParseFileHeader( const ALTIUM_COMPOUND_FILE& aAltiumSchFile 
         useNormalBodyStyleWhenEmpty( symbol.second, libSymbolIt->second );
 
         restorePowerFlag( symbol.first, *symbol.second, *libSymbolIt->second );
+        applyComponentKind( symbol.first, *symbol.second, *libSymbolIt->second );
         symbol.second->SetLibSymbol( libSymbolIt->second );
     }
 
@@ -4092,6 +4094,7 @@ void SCH_IO_ALTIUM::ParseASCIISchematic( const wxString& aFileName )
         useNormalBodyStyleWhenEmpty( symbol.second, libSymbolIt->second );
 
         restorePowerFlag( symbol.first, *symbol.second, *libSymbolIt->second );
+        applyComponentKind( symbol.first, *symbol.second, *libSymbolIt->second );
         symbol.second->SetLibSymbol( libSymbolIt->second );
     }
 
@@ -8087,6 +8090,25 @@ void SCH_IO_ALTIUM::ParseFileName( const std::map<wxString, wxString>& aProperti
 }
 
 
+void SCH_IO_ALTIUM::applyComponentKind( int aIndex, SCH_SYMBOL& aSymbol, LIB_SYMBOL& aLibSymbol )
+{
+    auto component = m_altiumComponents.find( aIndex );
+
+    // A power flag restored from a graphical part is in no bill of materials to begin with
+    if( component == m_altiumComponents.end() || aLibSymbol.IsPower() )
+        return;
+
+    const int kind = component->second.componentkind;
+
+    if( ALTIUM_COMPONENT_KIND::IsLeftOutOfBom( kind ) )
+        aSymbol.SetExcludedFromBOM( true );
+
+    // The keywords keep it a net tie, which the export asks for
+    if( ALTIUM_COMPONENT_KIND::IsNetTie( kind ) && !aLibSymbol.GetKeyWords().Lower().Contains( wxS( "net tie" ) ) )
+        aLibSymbol.SetKeyWords( ( aLibSymbol.GetKeyWords() + wxS( " net tie" ) ).Trim( false ) );
+}
+
+
 void SCH_IO_ALTIUM::restorePowerFlag( int aIndex, const SCH_SYMBOL& aSymbol, LIB_SYMBOL& aLibSymbol )
 {
     // We write a power flag as a graphical part named #FLG..: Altium's own designators do not begin so
@@ -8290,14 +8312,7 @@ void SCH_IO_ALTIUM::ParseParameter( const std::map<wxString, wxString>& aPropert
         // our own mark of a part kept off the board, which is no field of it
         if( elem.name == wxS( "KiCad_ExcludedFromBoard" ) )
         {
-            SCH_SYMBOL* owner = m_symbols.at( libSymbolIt->first );
-            const auto  component = m_altiumComponents.find( libSymbolIt->first );
-
-            owner->SetExcludedFromBoard( true );
-
-            if( component != m_altiumComponents.end() && component->second.componentkind == 2 )
-                owner->SetExcludedFromBOM( true );
-
+            m_symbols.at( libSymbolIt->first )->SetExcludedFromBoard( true );
             return;
         }
 
@@ -8545,6 +8560,12 @@ std::vector<LIB_SYMBOL*> SCH_IO_ALTIUM::ParseLibComponent( const std::map<wxStri
 
         symbol->SetBodyStyleNames( bodyStyleNames );
     }
+
+    if( ALTIUM_COMPONENT_KIND::IsLeftOutOfBom( elem.componentkind ) )
+        symbol->SetExcludedFromBOM( true );
+
+    if( ALTIUM_COMPONENT_KIND::IsNetTie( elem.componentkind ) )
+        symbol->SetKeyWords( wxS( "net tie" ) );
 
     return { symbol };
 }

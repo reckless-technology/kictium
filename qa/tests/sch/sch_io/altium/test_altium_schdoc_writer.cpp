@@ -6371,6 +6371,144 @@ BOOST_AUTO_TEST_CASE( PartsKeptOffTheBoardKeepBothMarks )
 }
 
 
+// A part left out of the bill of materials is Standard (No BOM) to Altium, and a net tie keeps a kind of its own in
+// and out of the bill; read back, and written again, each is what it was (#1355)
+BOOST_AUTO_TEST_CASE( PartsLeftOutOfTheBillOfMaterialsStayOutOfIt )
+{
+    constexpr int GRID = SYNTHETIC_DESIGN::GRID;
+
+    auto makePart = []( const wxString& aName )
+    {
+        std::unique_ptr<LIB_SYMBOL> part = std::make_unique<LIB_SYMBOL>( aName );
+        part->GetReferenceField().SetText( wxS( "R" ) );
+
+        SCH_PIN* pin = new SCH_PIN( part.get() );
+        pin->SetNumber( wxS( "1" ) );
+        pin->SetPosition( VECTOR2I( 0, 0 ) );
+        pin->SetType( ELECTRICAL_PINTYPE::PT_PASSIVE );
+        part->AddDrawItem( pin, false );
+        return part;
+    };
+
+    const std::unique_ptr<LIB_SYMBOL> plain = makePart( wxS( "Plain" ) );
+    const std::unique_ptr<LIB_SYMBOL> unbilled = makePart( wxS( "Unbilled" ) );
+    const std::unique_ptr<LIB_SYMBOL> tie = makePart( wxS( "Tie" ) );
+    tie->SetKeyWords( wxS( "net tie short" ) );
+    const std::unique_ptr<LIB_SYMBOL> billedTie = makePart( wxS( "BilledTie" ) );
+    billedTie->SetFPFilters( { wxS( "Net*Tie*" ) } );
+
+    WRITTEN_DESIGN written(
+            {}, wxEmptyString,
+            [&]( SCHEMATIC& aSchematic )
+            {
+                placeOnePinSymbol( aSchematic, *plain, wxS( "R90" ), VECTOR2I( 60 * GRID, 180 * GRID ) );
+                placeOnePinSymbol( aSchematic, *unbilled, wxS( "R91" ), VECTOR2I( 70 * GRID, 180 * GRID ) )
+                        ->SetExcludedFromBOM( true );
+                placeOnePinSymbol( aSchematic, *tie, wxS( "R92" ), VECTOR2I( 80 * GRID, 180 * GRID ) )
+                        ->SetExcludedFromBOM( true );
+                placeOnePinSymbol( aSchematic, *billedTie, wxS( "R93" ), VECTOR2I( 90 * GRID, 180 * GRID ) );
+                aSchematic.RefreshHierarchy();
+            } );
+
+    // Altium writes Standard (No BOM) into the second version's field alone
+    auto check = []( const std::vector<SCHDOC_RECORD>& aRecords )
+    {
+        std::map<wxString, wxString> first = componentValues( aRecords, wxS( "COMPONENTKIND" ) );
+        std::map<wxString, wxString> second = componentValues( aRecords, wxS( "COMPONENTKINDVERSION2" ) );
+
+        BOOST_CHECK_EQUAL( second[wxS( "Plain" )], wxS( "<none>" ) );
+        BOOST_CHECK_EQUAL( second[wxS( "Unbilled" )], wxS( "5" ) );
+        BOOST_CHECK_EQUAL( first[wxS( "Unbilled" )], wxS( "<none>" ) );
+        BOOST_CHECK_EQUAL( second[wxS( "Tie" )], wxS( "4" ) );
+        BOOST_CHECK_EQUAL( second[wxS( "BilledTie" )], wxS( "3" ) );
+    };
+
+    check( written.Records( wxS( "synthetic.SchDoc" ) ) );
+
+    SETTINGS_MANAGER           settings;
+    std::unique_ptr<SCHEMATIC> read = load( written.m_directory + wxS( "/synthetic.SchDoc" ), settings, false );
+    int                        found = 0;
+
+    for( const SCH_SHEET_PATH& path : read->Hierarchy() )
+    {
+        for( SCH_ITEM* item : path.LastScreen()->Items().OfType( SCH_SYMBOL_T ) )
+        {
+            SCH_SYMBOL*    symbol = static_cast<SCH_SYMBOL*>( item );
+            const wxString reference = symbol->GetRef( &path, false );
+
+            if( reference.Len() != 3 || !reference.StartsWith( wxS( "R9" ) ) )
+                continue;
+
+            found++;
+            BOOST_CHECK_EQUAL( symbol->GetExcludedFromBOM(), reference == wxS( "R91" ) || reference == wxS( "R92" ) );
+            BOOST_CHECK( !symbol->GetExcludedFromBoard() );
+        }
+    }
+
+    BOOST_CHECK_EQUAL( found, 4 );
+
+    WRITTEN_DESIGN again( {}, wxEmptyString,
+                          [&]( SCHEMATIC& aSchematic )
+                          {
+                              for( const SCH_SHEET_PATH& path : read->Hierarchy() )
+                              {
+                                  for( SCH_ITEM* item : path.LastScreen()->Items().OfType( SCH_SYMBOL_T ) )
+                                  {
+                                      SCH_SYMBOL*    symbol = static_cast<SCH_SYMBOL*>( item );
+                                      const wxString reference = symbol->GetRef( &path, false );
+
+                                      if( reference.Len() != 3 || !reference.StartsWith( wxS( "R9" ) ) )
+                                          continue;
+
+                                      SCH_SYMBOL* copy = placeOnePinSymbol( aSchematic, *symbol->GetLibSymbolRef(),
+                                                                            reference, symbol->GetPosition() );
+                                      copy->SetExcludedFromBOM( symbol->GetExcludedFromBOM() );
+                                  }
+                              }
+
+                              aSchematic.RefreshHierarchy();
+                          } );
+
+    check( again.Records( wxS( "synthetic.SchDoc" ) ) );
+}
+
+
+// A sheet and a library which Altium saved, with parts of Standard (No BOM): they stay out of the bill of materials
+BOOST_AUTO_TEST_CASE( AltiumsPartsWithoutABillOfMaterialsComeInLeftOut )
+{
+    const wxString directory =
+            wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() ) + wxS( "/plugins/altium/issue22943/" );
+
+    SETTINGS_MANAGER           settings;
+    std::unique_ptr<SCHEMATIC> read = load( directory + wxS( "1_cover.SchDoc" ), settings, false );
+    int                        parts = 0;
+    int                        leftOut = 0;
+
+    for( const SCH_SHEET_PATH& path : read->Hierarchy() )
+    {
+        for( SCH_ITEM* item : path.LastScreen()->Items().OfType( SCH_SYMBOL_T ) )
+        {
+            parts++;
+            leftOut += static_cast<SCH_SYMBOL*>( item )->GetExcludedFromBOM();
+        }
+    }
+
+    BOOST_CHECK_EQUAL( parts, 13 );
+    BOOST_CHECK_EQUAL( leftOut, 13 );
+
+    SCH_IO_ALTIUM            plugin;
+    std::vector<LIB_SYMBOL*> symbols;
+    plugin.EnumerateSymbolLib( symbols, directory + wxS( "mounting_holes.SchLib" ) );
+
+    BOOST_CHECK_EQUAL( std::count_if( symbols.begin(), symbols.end(),
+                                      []( const LIB_SYMBOL* aSymbol )
+                                      {
+                                          return aSymbol->GetExcludedFromBOM();
+                                      } ),
+                       2 );
+}
+
+
 // Altium drops the spaces at the ends of a parameter on its board when it next saves it, so neither document holds any
 BOOST_AUTO_TEST_CASE( ParametersHaveNoSpacesAtTheirEnds )
 {

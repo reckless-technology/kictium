@@ -581,6 +581,7 @@ struct ACOMPONENT6
     wxString     pattern;
     wxString     sourcecomponentlibrary;
     wxString     sourcelibreference;
+    int          componentkind; ///< Altium's ComponentKind (ALTIUM_COMPONENT_KIND)
 
     ALTIUM_TEXT_POSITION nameautoposition;
     ALTIUM_TEXT_POSITION commentautoposition;
