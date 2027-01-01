@@ -377,11 +377,12 @@ def mapped_modules( pid ):
 
 # What a run may write below the home directory: Kictium's own settings, caches and data, and what the libraries that
 # every GTK program uses keep there (fonts, shaders, GSettings, the list of recent files). The directories themselves
-# may be made.
+# may be made. GLib writes the list under a name with six more characters and then renames it: a program stopped
+# at that moment leaves that file behind.
 ALLOWED_HOME_WRITES = re.compile( r'(\.config|\.cache|\.local|\.local/share)/?|'
                                   r'(\.config|\.cache|\.local/share)/kictium(/.*)?|'
                                   r'\.cache/(fontconfig|mesa_shader_cache|dconf)(/.*)?|'
-                                  r'\.local/share/recently-used\.xbel' )
+                                  r'\.local/share/recently-used\.xbel(\.[0-9A-Za-z]{6})?' )
 
 
 def home_state( home ):
