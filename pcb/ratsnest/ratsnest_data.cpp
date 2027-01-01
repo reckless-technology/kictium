@@ -235,12 +235,6 @@ public:
             if( chain.size() < 2 )
                 continue;
 
-            std::sort( chain.begin(), chain.end(),
-                       []( const std::shared_ptr<CN_ANCHOR>& a, const std::shared_ptr<CN_ANCHOR>& b )
-                       {
-                           return a->GetCluster().get() < b->GetCluster().get();
-                       } );
-
             for( unsigned int j = 1; j < chain.size(); j++ )
             {
                 const std::shared_ptr<CN_ANCHOR>& prevNode = chain[j - 1];
