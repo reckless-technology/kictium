@@ -22,6 +22,8 @@
 
 #include <string>
 
+#include <wx/string.h>
+
 /**
  * Names for ngspice in ASCII (#1297).  ngspice turns every byte above 127 of a node or device name into an underscore,
  * so that different names become one node, and under a character set which is not UTF-8 it changes the case of single
@@ -39,6 +41,14 @@ std::string EncodeCircuitLine( const std::string& aLine );
 
 /// A command for ngspice: one which takes a file name is left alone
 std::string EncodeCommand( const std::string& aCommand );
+
+/**
+ * ngspice reads an included file by itself, so a name there would not match the encoded one of the line which uses it.
+ * For an ".include" or ".lib" line whose file, or one which that includes, has such names, write encoded copies into
+ * @p aCopyDir and return the line naming the copy.  Relative paths in a copy are made absolute.  Any other line, and
+ * the line of a library which needs no copy, is returned as it is.
+ */
+std::string EncodeInclude( const std::string& aLine, const wxString& aCopyDir );
 } // namespace SPICE_NAME_CODEC
 
 #endif // SPICE_NAME_CODEC_H

@@ -326,6 +326,11 @@ bool NGSPICE::LoadNetlist( const std::string& aNetlist )
 
     resetStderrSeverity();
 
+    // Where libraries with names beyond ASCII are copied to, beside the IBIS cache
+    wxFileName copyDir;
+    copyDir.AssignDir( PATHS::GetUserCachePath() );
+    copyDir.AppendDir( wxS( "spice" ) );
+
     // Own the deck as strings so a bad_alloc mid-build cannot leak or leave m_netlist
     // half-populated.  ngSpice_Circ only reads the array during the call, so plain string
     // storage is sufficient and avoids manual strdup/free.
@@ -337,7 +342,8 @@ bool NGSPICE::LoadNetlist( const std::string& aNetlist )
         netlist += line;
         netlist += '\n';
         // The text kept for display is the user's; ngspice gets names in ASCII
-        ownedLines.push_back( SPICE_NAME_CODEC::EncodeCircuitLine( line ) );
+        ownedLines.push_back(
+                SPICE_NAME_CODEC::EncodeCircuitLine( SPICE_NAME_CODEC::EncodeInclude( line, copyDir.GetPath() ) ) );
     }
 
     std::vector<char*> lines;

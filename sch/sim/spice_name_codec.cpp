@@ -21,9 +21,14 @@
 
 #include <algorithm>
 #include <cctype>
+#include <functional>
+#include <map>
 #include <string_view>
+#include <vector>
 
-#include <wx/string.h>
+#include <wx/ffile.h>
+#include <wx/filename.h>
+#include <wx/log.h>
 
 namespace
 {
@@ -108,6 +113,142 @@ std::string encode( const std::string& aText, bool aKeepQuotedValues )
     return result.utf8_string();
 }
 
+
+/// An ".include" line, or a ".lib" line which reads a section of a file
+struct INCLUDE_LINE
+{
+    size_t      begin = 0; ///< where the path starts, its quote included
+    size_t      end = 0;   ///< one past where it ends
+    std::string path;
+};
+
+
+bool parseInclude( const std::string& aLine, INCLUDE_LINE& aInclude )
+{
+    const std::string word = firstWord( aLine );
+    const bool        isLib = word == ".lib";
+
+    if( !isLib && word != ".include" && word != ".inc" )
+        return false;
+
+    const size_t begin = aLine.find_first_not_of( " \t", aLine.find_first_not_of( " \t" ) + word.size() );
+
+    if( begin == std::string::npos )
+        return false;
+
+    const char quote = aLine[begin];
+    size_t     end = 0;
+
+    if( quote == '"' || quote == '\'' )
+    {
+        end = aLine.find( quote, begin + 1 );
+
+        if( end == std::string::npos )
+            return false;
+
+        aInclude.path = aLine.substr( begin + 1, end - begin - 1 );
+        ++end;
+    }
+    else
+    {
+        // A library's path ends at the section name; an included one is the rest of the line, less a comment
+        end = isLib ? aLine.find_first_of( " \t", begin ) : std::min( aLine.find( ';' ), aLine.find( " $" ) );
+        end = std::min( end, aLine.size() );
+        end = aLine.find_last_not_of( " \t\r", end - 1 ) + 1;
+        aInclude.path = aLine.substr( begin, end - begin );
+    }
+
+    // ".lib name" alone starts a section: it names no file
+    if( isLib && aLine.find_first_not_of( " \t\r", end ) == std::string::npos )
+        return false;
+
+    aInclude.begin = begin;
+    aInclude.end = end;
+    return true;
+}
+
+
+/// The file an include names, as ngspice finds it: relative to the folder of the file which names it
+wxString includedFile( const std::string& aPath, const wxString& aFolder )
+{
+    wxFileName file( wxString::FromUTF8( aPath ) );
+
+    if( !file.IsAbsolute() )
+        file.MakeAbsolute( aFolder );
+
+    return file.FileExists() ? file.GetFullPath() : wxString();
+}
+
+
+struct LIBRARY_FILE
+{
+    std::vector<std::string> lines; ///< in UTF-8
+    wxString                 folder;
+    bool                     needsCopy = false;
+};
+
+
+/// Read @p aPath and every file it includes
+void readLibraries( const wxString& aPath, std::map<wxString, LIBRARY_FILE>& aFiles )
+{
+    if( aFiles.count( aPath ) )
+        return;
+
+    LIBRARY_FILE& library = aFiles[aPath];
+    wxFFile       file( aPath, wxS( "rb" ) );
+
+    if( !file.IsOpened() || file.Length() <= 0 )
+        return;
+
+    std::string bytes( file.Length(), '\0' );
+    bytes.resize( file.Read( bytes.data(), bytes.size() ) );
+
+    // A library which is not UTF-8 is read as Latin-1
+    if( wxString::FromUTF8( bytes ).IsEmpty() )
+        bytes = wxString( bytes.data(), wxConvISO8859_1, bytes.size() ).utf8_string();
+
+    library.folder = wxFileName( aPath ).GetPath();
+
+    for( size_t start = 0; start < bytes.size(); )
+    {
+        const size_t end = std::min( bytes.find( '\n', start ), bytes.size() );
+        std::string  line = bytes.substr( start, end - start );
+        start = end + 1;
+
+        INCLUDE_LINE include;
+
+        if( parseInclude( line, include ) )
+        {
+            if( const wxString child = includedFile( include.path, library.folder ); !child.IsEmpty() )
+                readLibraries( child, aFiles );
+        }
+        else if( line.find_first_not_of( " \t" ) != std::string::npos && line[line.find_first_not_of( " \t" )] != '*' )
+        {
+            // Comments are nothing to ngspice
+            const std::string code = line.substr( 0, std::min( line.find( ';' ), line.find( " $" ) ) );
+
+            if( SPICE_NAME_CODEC::EncodeCircuitLine( code ) != code )
+                library.needsCopy = true;
+        }
+
+        library.lines.push_back( std::move( line ) );
+    }
+}
+
+
+wxString copyName( const wxString& aPath, const wxString& aCopyDir )
+{
+    const wxFileName source( aPath );
+    wxFileName       copy( aCopyDir, wxEmptyString );
+
+    // Files of one name in different folders get different copies
+    copy.SetName( source.GetName()
+                  + wxString::Format( wxS( "-%zx" ), std::hash<std::string>()( aPath.utf8_string() ) ) );
+    copy.SetExt( source.GetExt() );
+
+    return copy.GetFullPath();
+}
+
 } // namespace
 
 
@@ -156,6 +297,92 @@ std::string SPICE_NAME_CODEC::Decode( const std::string& aText )
 std::string SPICE_NAME_CODEC::EncodeCircuitLine( const std::string& aLine )
 {
     return takesFileName( firstWord( aLine ) ) ? aLine : encode( aLine, true );
+}
+
+
+std::string SPICE_NAME_CODEC::EncodeInclude( const std::string& aLine, const wxString& aCopyDir )
+{
+    INCLUDE_LINE include;
+
+    if( !parseInclude( aLine, include ) )
+        return aLine;
+
+    const wxString root = includedFile( include.path, wxFileName::GetCwd() );
+
+    if( root.IsEmpty() )
+        return aLine;
+
+    std::map<wxString, LIBRARY_FILE> files;
+    readLibraries( root, files );
+
+    // A file which includes one to be copied is copied too, to name the copy
+    for( bool hasChanged = true; hasChanged; )
+    {
+        hasChanged = false;
+
+        for( auto& [path, library] : files )
+        {
+            for( const std::string& line : library.lines )
+            {
+                INCLUDE_LINE child;
+
+                if( library.needsCopy || !parseInclude( line, child ) )
+                    continue;
+
+                const auto it = files.find( includedFile( child.path, library.folder ) );
+
+                if( it != files.end() && it->second.needsCopy )
+                    library.needsCopy = hasChanged = true;
+            }
+        }
+    }
+
+    if( !files[root].needsCopy )
+        return aLine;
+
+    auto renamed = []( const std::string& aText, const INCLUDE_LINE& aInclude, const wxString& aPath )
+    {
+        return aText.substr( 0, aInclude.begin ) + "\"" + aPath.utf8_string() + "\"" + aText.substr( aInclude.end );
+    };
+
+    wxFileName::Mkdir( aCopyDir, wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL );
+
+    for( const auto& [path, library] : files )
+    {
+        if( !library.needsCopy )
+            continue;
+
+        std::string text;
+
+        for( const std::string& line : library.lines )
+        {
+            INCLUDE_LINE child;
+
+            if( parseInclude( line, child ) )
+            {
+                const wxString childPath = includedFile( child.path, library.folder );
+
+                if( !childPath.IsEmpty() )
+                {
+                    const bool isCopied = files[childPath].needsCopy;
+                    text += renamed( line, child, isCopied ? copyName( childPath, aCopyDir ) : childPath ) + "\n";
+                    continue;
+                }
+            }
+
+            text += EncodeCircuitLine( line ) + "\n";
+        }
+
+        wxFFile copy( copyName( path, aCopyDir ), wxS( "wb" ) );
+
+        if( !copy.IsOpened() || copy.Write( text.data(), text.size() ) != text.size() )
+        {
+            wxLogError( wxS( "Could not write '%s'" ), copyName( path, aCopyDir ) );
+            return aLine;
+        }
+    }
+
+    return renamed( aLine, include, copyName( root, aCopyDir ) );
 }
 
 
