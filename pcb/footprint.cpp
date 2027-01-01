@@ -816,6 +816,15 @@ bool FOOTPRINT::DeserializeDefinition( const kiapi::board::types::Footprint& aIn
             continue;
         }
 
+        // A dimension arrives as the generic type, which names no class of its own
+        if( *type == PCB_DIMENSION_T )
+        {
+            types::Dimension dimension;
+
+            if( itemMsg.UnpackTo( &dimension ) )
+                type = DimensionTypeFromProto( dimension );
+        }
+
         std::unique_ptr<BOARD_ITEM> item = CreateItemForType( *type, this );
 
         if( item && item->Deserialize( itemMsg ) )
