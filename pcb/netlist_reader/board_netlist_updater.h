@@ -39,6 +39,7 @@ class PCB_GROUP;
 class PCBNEW_SETTINGS;
 class TOOL_MANAGER;
 
+#include <optional>
 #include <board_commit.h>
 #include <eco/eco_change_order.h>
 
@@ -174,6 +175,19 @@ private:
 
     bool updateFootprintParameters( FOOTPRINT* aFootprint, COMPONENT* aNetlistComponent );
 
+    /**
+     * Whether an update that finds the symbol silent may clear an attribute the board's footprint carries.  The
+     * netlist cannot tell a symbol that says "include" from one that says nothing, so a footprint whose library
+     * footprint carries the attribute keeps whatever the board has, as does one whose library footprint cannot be
+     * loaded, which is noted for reportUnloadableFootprints().  aFpid is the footprint's library footprint, or the one
+     * that is about to replace it.
+     */
+    bool mayClearAttribute( const wxString& aReference, const LIB_ID& aFpid, int aAttribute,
+                            const wxString& aAttributeName );
+
+    /// One warning for each library footprint that could not be loaded and so left attributes as they were
+    void reportUnloadableFootprints();
+
     bool updateFootprintGroup( FOOTPRINT* aPcbFootprint, COMPONENT* aNetlistComponent );
 
     bool updateComponentPadConnections( FOOTPRINT* aFootprint, COMPONENT* aNewComponent );
@@ -224,6 +238,21 @@ private:
     std::set<wxString>                 m_schematicNetNames;
     std::set<wxString>                 m_blockedNets; ///< nets whose Add Net row is disabled
     ECO_CHANGE_ORDER*                  m_changeOrder = nullptr;
+
+    /// What an unloadable library footprint held back: the parts and the names of the attributes kept
+    struct KEPT_ATTRIBUTES
+    {
+        std::set<wxString> m_references;
+        std::set<wxString> m_attributeNames;
+    };
+
+    std::map<LIB_ID, KEPT_ATTRIBUTES> m_keptForUnloadable;
+
+    /// The attributes of the library footprints asked for in this update, empty where one could not be loaded
+    std::map<LIB_ID, std::optional<int>> m_libraryAttributes;
+
+    /// A dry run replaces nothing: the library ID and attributes a footprint would have had after its replacement
+    std::map<const FOOTPRINT*, std::pair<LIB_ID, int>> m_dryRunReplacements;
 
     bool m_deleteUnusedFootprints = false;
     bool m_isDryRun = false;
