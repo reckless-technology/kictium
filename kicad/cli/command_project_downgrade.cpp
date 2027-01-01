@@ -34,6 +34,7 @@
 
 #include <downgrade_target.h>
 #include <cli_output.h>
+#include <string_utils.h>
 
 #define ARG_TARGET "--target"
 #define ARG_FORCE "--force"
@@ -228,7 +229,7 @@ int CLI::PROJECT_DOWNGRADE_COMMAND::doPerform( KIWAY& aKiway )
         return EXIT_CODES::ERR_UNKNOWN;
     }
 
-    wxFileName outDir( m_argOutput, wxEmptyString );
+    wxFileName outDir( ExpandVariantOutputPath( m_argOutput, GetVariantFileToken( variant ) ), wxEmptyString );
     outDir.MakeAbsolute();
 
     if( !ExportProjectForDowngrade( aKiway, projectDir, projectName, targetName, outDir.GetPath(), error, variant,

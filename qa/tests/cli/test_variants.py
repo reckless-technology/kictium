@@ -464,3 +464,15 @@ def test_jobset_variants_of_one_file_name_are_refused(tmp_path):
     text, exitcode, written = _run_jobset(work, jobs)
     assert exitcode > 0 and text.count(CLASH) == len(jobs), text
     assert not written, written
+
+
+def test_project_downgrade_output_takes_the_variant(tmp_path):
+    work = tmp_path / "project"
+    shutil.copytree(BOTH[0], work)
+    _rename_variants(work, {"Variant1": "A/B"})
+
+    stdout, stderr, exitcode = utils.run_and_capture(
+        [utils.kicad_cli(), "project", "downgrade", "--target", "9.0", "--force", "--variant", "A/B",
+         "--output", str(tmp_path / "output" / "old-${VARIANT}"), str(work / "TestProject.kicad_pro")])
+    assert exitcode == 0, stdout + stderr
+    assert [path.name for path in (tmp_path / "output").iterdir()] == ["old-A_B"]
