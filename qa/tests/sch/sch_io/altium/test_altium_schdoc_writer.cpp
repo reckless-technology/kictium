@@ -5773,4 +5773,61 @@ BOOST_AUTO_TEST_CASE( BusLabelsKeepOffTheCornersOfTheirBuses )
 }
 
 
+/// Altium leaves a sheet entry with a range on a harness line unconnected: the entry gets a bus of its own
+BOOST_AUTO_TEST_CASE( ASheetEntryWithARangeOnAGroupBusGetsABusOfItsOwn )
+{
+    const wxString path =
+            wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() ) + wxS( "issue23840/BusAndVectors.kicad_sch" );
+    std::unique_ptr<SCHEMATIC> schematic( EESCHEMA_HELPERS::LoadSchematic( path, true, false ) );
+    BOOST_REQUIRE( schematic );
+
+    const LINKED_EXPORT written( *schematic );
+
+    // the texts of the net labels, by how often each is there
+    std::map<wxString, int> labels;
+
+    for( const auto& [document, records] : written.m_records )
+    {
+        for( const SCHDOC_RECORD& label : recordsOfKind( records, 25 ) )
+            labels[valueOf( label, wxS( "TEXT" ) )]++;
+    }
+
+    BOOST_CHECK_EQUAL( labels[wxS( "LED_B_LEDs[0..7]" )], 1 );
+
+    // each member's wire has both names, in the order the group lists its members
+    const wxString nets[] = { wxS( "CON_B_7" ), wxS( "CON_B_8" ), wxS( "CON_B_1" ), wxS( "CON_B_2" ),
+                              wxS( "CON_B_3" ), wxS( "CON_B_4" ), wxS( "CON_B_5" ), wxS( "CON_B_6" ) };
+
+    for( int member = 0; member < 8; member++ )
+    {
+        const wxString added = wxString::Format( wxS( "LED_B_LEDs%d" ), member );
+        int            wires = 0;
+
+        for( const auto& [document, records] : written.m_records )
+        {
+            const std::vector<SCHDOC_RECORD> netLabels = recordsOfKind( records, 25 );
+
+            for( const SCHDOC_RECORD& ours : netLabels )
+            {
+                if( valueOf( ours, wxS( "TEXT" ) ) != added )
+                    continue;
+
+                wires += std::count_if( netLabels.begin(), netLabels.end(),
+                                        [&]( const SCHDOC_RECORD& aOther )
+                                        {
+                                            return valueOf( aOther, wxS( "TEXT" ) ) == nets[member]
+                                                   && valueOf( aOther, wxS( "LOCATION.Y" ) )
+                                                              == valueOf( ours, wxS( "LOCATION.Y" ) );
+                                        } );
+            }
+        }
+
+        BOOST_CHECK_MESSAGE( wires >= 1, added + wxS( " beside " ) + nets[member] );
+    }
+
+    BOOST_CHECK( !written.Reports( wxS( "does not join" ) ) );
+    BOOST_CHECK( written.Reports( wxS( "Altium names these nets after the bus LED_B_LEDs[0..7]" ) ) );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()

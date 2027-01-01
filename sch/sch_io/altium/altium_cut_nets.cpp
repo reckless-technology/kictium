@@ -152,7 +152,7 @@ std::vector<wxString> AltiumCutNets( const SCH_SHEET_LIST& aHierarchy, const SCH
     {
         const SCH_SHEET_PATH& path = aHierarchy[ii];
         const SCH_SCREEN*     screen = path.LastScreen();
-        const ALTIUM_DRAWING  drawing( *screen, aLinks.AddedTo( *screen ) );
+        const ALTIUM_DRAWING  drawing( *screen, aLinks.AddedTo( *screen ), aLinks.LeftOutOf( *screen ) );
 
         std::vector<const SCH_ITEM*> portLabels;
 

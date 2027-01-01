@@ -53,7 +53,10 @@ std::vector<SCH_ITEM*> ALTIUM_DRAWING::Items() const
     std::vector<SCH_ITEM*> items;
 
     for( SCH_ITEM* item : m_screen.Items() )
-        items.push_back( item );
+    {
+        if( !m_leftOut.count( item ) )
+            items.push_back( item );
+    }
 
     items.insert( items.end(), m_added.begin(), m_added.end() );
     return items;
@@ -65,7 +68,10 @@ std::vector<SCH_ITEM*> ALTIUM_DRAWING::OfType( KICAD_T aType ) const
     std::vector<SCH_ITEM*> items;
 
     for( SCH_ITEM* item : m_screen.Items().OfType( aType ) )
-        items.push_back( item );
+    {
+        if( !m_leftOut.count( item ) )
+            items.push_back( item );
+    }
 
     for( SCH_ITEM* item : m_added )
     {
@@ -82,7 +88,10 @@ std::vector<SCH_ITEM*> ALTIUM_DRAWING::Overlapping( const BOX2I& aBox ) const
     std::vector<SCH_ITEM*> items;
 
     for( SCH_ITEM* item : m_screen.Items().Overlapping( aBox ) )
-        items.push_back( item );
+    {
+        if( !m_leftOut.count( item ) )
+            items.push_back( item );
+    }
 
     for( SCH_ITEM* item : m_added )
     {
@@ -1382,6 +1391,12 @@ static void setPortWidths( ALTIUM_SHEET_HARNESSES& aHarnesses, const ALTIUM_DRAW
 }
 
 
+VECTOR2I AltiumFreeArea( const ALTIUM_DRAWING& aScreen, const VECTOR2I& aSize, const VECTOR2I& aNear )
+{
+    return CONNECTOR_ROOM( aScreen ).Place( aSize, aNear );
+}
+
+
 ALTIUM_SHEET_HARNESSES AltiumSheetHarnesses( const ALTIUM_DRAWING& aScreen, const SCHEMATIC& aSchematic,
                                              const std::vector<const SCH_ITEM*>& aPortLabels,
                                              ALTIUM_HARNESS_TYPES&               aTypes )
@@ -1609,6 +1624,12 @@ ALTIUM_SHEET_HARNESSES AltiumSheetHarnesses( const ALTIUM_DRAWING& aScreen, cons
         {
             if( prefix != chosen.m_prefix )
                 others.push_back( name );
+        }
+
+        for( const NAMED* name : bus )
+        {
+            for( const wxString& entry : name->m_name.m_entries )
+                harnesses.m_members[name->m_item].push_back( name->m_name.netName( entry ) );
         }
 
         const bool needsConnectors = !used.empty() || byPiece.size() > 1;
