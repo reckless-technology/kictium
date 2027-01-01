@@ -18,9 +18,10 @@
 
 /**
  * @file
- * R20 (#521, #1095): Tab idle is Select Next, a stage a press in a cycle, as in Altium: the selected track's whole
- * routed connection, then the pads at its ends, then the selection the cycle began with. With no copper selected it
- * does nothing. The key is in test_routing_keys_profile.cpp.
+ * R20 (#521, #1095, #1101): Tab idle is Select Next, a stage a press in a cycle, as in Altium: every track of the
+ * selected track's route, through each pad and junction where a track continues; then its pads and the pours it
+ * touches; then the pours dropped; then the selection the cycle began with. With no copper selected it does nothing.
+ * The key is in test_routing_keys_profile.cpp.
  */
 
 #include <qa_utils/wx_utils/unit_test_utils.h>
@@ -36,6 +37,7 @@
 #include <pcb_group.h>
 #include <pcb_shape.h>
 #include <pcb_track.h>
+#include <zone.h>
 #include <pcb_view.h>
 #include <tool/tool_manager.h>
 #include <tools/pcb_selection_tool.h>
@@ -50,7 +52,7 @@ int mm( double aMillimeters )
 
 /**
  * One net on the front copper, from pad A along a run of two segments to a junction, where a stub leaves and a segment
- * goes on to pad B, and on past pad B to pad C:
+ * goes on to pad B, and on through pad B to pad C:
  *
  *     A ==run1== ==run2== J ==onward== B ==beyond== C
  *                         |
@@ -118,6 +120,47 @@ struct SELECT_NEXT_FIXTURE
         return track;
     }
 
+    /// A square pour of a net on the front copper, with its fill as the board has it after a refill
+    ZONE* addPour( NETINFO_ITEM* aNet, const VECTOR2I& aCenter, int aSize )
+    {
+        ZONE* zone = new ZONE( &m_board );
+        zone->SetLayer( F_Cu );
+        zone->SetNet( aNet );
+
+        const int      half = aSize / 2;
+        SHAPE_POLY_SET fill;
+        fill.NewOutline();
+
+        for( const VECTOR2I& corner :
+             { VECTOR2I( -half, -half ), VECTOR2I( half, -half ), VECTOR2I( half, half ), VECTOR2I( -half, half ) } )
+        {
+            zone->AppendCorner( aCenter + corner, -1 );
+            fill.Append( aCenter + corner );
+        }
+
+        zone->SetFilledPolysList( F_Cu, fill );
+        zone->SetIsFilled( true );
+        m_board.Add( zone );
+        m_view.Add( zone );
+        m_zones.push_back( zone );
+        m_board.BuildConnectivity();
+        return zone;
+    }
+
+    /// The pours selected now
+    std::set<ZONE*> selectedPours()
+    {
+        std::set<ZONE*> zones;
+
+        for( ZONE* zone : m_zones )
+        {
+            if( zone->IsSelected() )
+                zones.insert( zone );
+        }
+
+        return zones;
+    }
+
     /// The tracks selected now
     std::set<PCB_TRACK*> selectedTracks()
     {
@@ -146,8 +189,10 @@ struct SELECT_NEXT_FIXTURE
         return pads;
     }
 
-    /// The connection from pad A to pad B through the junction, with the stub: what the first press selects
-    std::set<PCB_TRACK*> connection() { return { m_run1, m_run2, m_stub, m_onward }; }
+    /// The route from pad A through the junction and pad B to pad C, with the stub: what the first press selects
+    std::set<PCB_TRACK*> connection() { return { m_run1, m_run2, m_stub, m_onward, m_beyond }; }
+
+    std::set<PAD*> routePads() { return { m_pads[0], m_pads[1], m_pads[2] }; }
 
     // The view outlives the board, so the board's items leave a live view when it goes
     KIGFX::PCB_VIEW     m_view;
@@ -163,6 +208,7 @@ struct SELECT_NEXT_FIXTURE
     PCB_TRACK*          m_beyond = nullptr;
     PCB_TRACK*          m_neighbor = nullptr;
     std::vector<PAD*>   m_pads; ///< A, B and C, in order
+    std::vector<ZONE*>  m_zones;
 };
 } // namespace
 
@@ -201,15 +247,15 @@ BOOST_AUTO_TEST_CASE( EachPressIsAStageAndTheThirdReturnsToTheStart )
 {
     m_tool->AddItemToSel( m_run1, true );
 
-    // First press: the whole routed connection, through the junction to the pads, none of them selected
+    // First press: the whole route, through the junction and through pad B, no pad selected
     BOOST_CHECK( m_tool->SelectNextConnected() );
     BOOST_CHECK( selectedTracks() == connection() );
     BOOST_CHECK( selectedPads().empty() );
 
-    // Second: the pads at its ends are added; pad C, past pad B, is not
+    // Second: its pads are added
     BOOST_CHECK( m_tool->SelectNextConnected() );
     BOOST_CHECK( selectedTracks() == connection() );
-    BOOST_CHECK( selectedPads() == std::set<PAD*>( { m_pads[0], m_pads[1] } ) );
+    BOOST_CHECK( selectedPads() == routePads() );
 
     // Third: back to the one segment it began with
     BOOST_CHECK( m_tool->SelectNextConnected() );
@@ -221,8 +267,7 @@ BOOST_AUTO_TEST_CASE( EachPressIsAStageAndTheThirdReturnsToTheStart )
     BOOST_CHECK( m_tool->SelectNextConnected() );
     BOOST_CHECK( selectedTracks() == connection() );
 
-    // Neither the track past pad B nor the other net is ever reached: the whole net is not a stage
-    BOOST_CHECK( !m_beyond->IsSelected() );
+    // The other net is never reached
     BOOST_CHECK( !m_neighbor->IsSelected() );
 }
 
@@ -252,7 +297,7 @@ BOOST_AUTO_TEST_CASE( AStageThatChangesNothingIsPassedOver )
 
     BOOST_CHECK( m_tool->SelectNextConnected() );
     BOOST_CHECK( selectedTracks() == connection() );
-    BOOST_CHECK( selectedPads() == std::set<PAD*>( { m_pads[0], m_pads[1] } ) );
+    BOOST_CHECK( selectedPads() == routePads() );
 }
 
 
@@ -320,17 +365,163 @@ BOOST_AUTO_TEST_CASE( APressAfterTheStartingTrackIsRemovedBeginsANewCycle )
     m_run1 = nullptr;
     m_board.BuildConnectivity();
 
-    // The selection is not the one the last press left: a new cycle begins from it. Its connection is itself, so the
-    // first press adds pad B, the one pad it still reaches, and the next returns to it, not to the track that is gone
-    const std::set<PCB_TRACK*> remaining = { m_run2, m_stub, m_onward };
+    // The selection is not the one the last press left: a new cycle begins from it. Its route is itself, so the
+    // first press adds the pads it still reaches, and the next returns to it, not to the track that is gone
+    const std::set<PCB_TRACK*> remaining = { m_run2, m_stub, m_onward, m_beyond };
 
     BOOST_CHECK( m_tool->SelectNextConnected() );
     BOOST_CHECK( selectedTracks() == remaining );
-    BOOST_CHECK( selectedPads() == std::set<PAD*>( { m_pads[1] } ) );
+    BOOST_CHECK( selectedPads() == std::set<PAD*>( { m_pads[1], m_pads[2] } ) );
 
     BOOST_CHECK( m_tool->SelectNextConnected() );
     BOOST_CHECK( selectedTracks() == remaining );
     BOOST_CHECK( selectedPads().empty() );
+}
+
+
+BOOST_AUTO_TEST_CASE( APourTheRouteLeadsIntoIsAStageOfItsOwn )
+{
+    ZONE* pour = addPour( m_net, VECTOR2I( mm( 10 ), mm( 11 ) ), mm( 4 ) );
+
+    m_tool->AddItemToSel( m_run1, true );
+
+    // the tracks, ending at the pour
+    BOOST_CHECK( m_tool->SelectNextConnected() );
+    BOOST_CHECK( selectedTracks() == connection() );
+    BOOST_CHECK( selectedPads().empty() );
+    BOOST_CHECK( selectedPours().empty() );
+
+    // the pads and the pour
+    BOOST_CHECK( m_tool->SelectNextConnected() );
+    BOOST_CHECK( selectedTracks() == connection() );
+    BOOST_CHECK( selectedPads() == routePads() );
+    BOOST_CHECK( selectedPours() == std::set<ZONE*>( { pour } ) );
+
+    // the pour dropped
+    BOOST_CHECK( m_tool->SelectNextConnected() );
+    BOOST_CHECK( selectedTracks() == connection() );
+    BOOST_CHECK( selectedPads() == routePads() );
+    BOOST_CHECK( selectedPours().empty() );
+
+    // back
+    BOOST_CHECK( m_tool->SelectNextConnected() );
+    BOOST_CHECK( selectedTracks() == std::set<PCB_TRACK*>( { m_run1 } ) );
+    BOOST_CHECK_EQUAL( m_tool->GetSelection().GetSize(), 1 );
+
+    // and round again
+    BOOST_CHECK( m_tool->SelectNextConnected() );
+    BOOST_CHECK( selectedTracks() == connection() );
+}
+
+
+BOOST_AUTO_TEST_CASE( APourOfTheNetWhichTheRouteDoesNotTouchIsLeftAlone )
+{
+    addPour( m_net, VECTOR2I( mm( 50 ), mm( 50 ) ), mm( 4 ) );
+    addPour( m_other, VECTOR2I( mm( 15 ), mm( -5 ) ), mm( 4 ) );
+
+    m_tool->AddItemToSel( m_run1, true );
+    BOOST_CHECK( m_tool->SelectNextConnected() );
+    BOOST_CHECK( m_tool->SelectNextConnected() );
+    BOOST_CHECK( selectedPads() == routePads() );
+    BOOST_CHECK( selectedPours().empty() );
+
+    // no empty stage: the next press goes back
+    BOOST_CHECK( m_tool->SelectNextConnected() );
+    BOOST_CHECK( selectedTracks() == std::set<PCB_TRACK*>( { m_run1 } ) );
+    BOOST_CHECK( selectedPads().empty() );
+}
+
+
+BOOST_AUTO_TEST_CASE( APourWhichOnlyAPadOfTheRouteSitsInIsNotTaken )
+{
+    // touching pad C's far corner, clear of the track which ends at the pad's middle
+    addPour( m_net, VECTOR2I( mm( 30.7 ), mm( 0.7 ) ), mm( 0.6 ) );
+
+    m_tool->AddItemToSel( m_run1, true );
+    BOOST_CHECK( m_tool->SelectNextConnected() );
+    BOOST_CHECK( m_tool->SelectNextConnected() );
+    BOOST_CHECK( selectedPads() == routePads() );
+    BOOST_CHECK( selectedPours().empty() );
+}
+
+
+BOOST_AUTO_TEST_CASE( APourSelectedAtTheStartStaysThroughTheCycle )
+{
+    ZONE* pour = addPour( m_net, VECTOR2I( mm( 10 ), mm( 11 ) ), mm( 4 ) );
+
+    m_tool->AddItemToSel( m_run1, true );
+    m_tool->AddItemToSel( pour, true );
+
+    for( int press = 0; press < 2; ++press )
+    {
+        BOOST_CHECK( m_tool->SelectNextConnected() );
+        BOOST_CHECK( selectedPours() == std::set<ZONE*>( { pour } ) );
+    }
+
+    BOOST_CHECK( m_tool->SelectNextConnected() );
+    BOOST_CHECK( selectedTracks() == std::set<PCB_TRACK*>( { m_run1 } ) );
+    BOOST_CHECK( selectedPours() == std::set<ZONE*>( { pour } ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( ARouteBranchesAtAPad )
+{
+    PCB_TRACK* branch = addTrack( m_net, VECTOR2I( mm( 20 ), 0 ), VECTOR2I( mm( 20 ), mm( 8 ) ) );
+    m_board.BuildConnectivity();
+
+    m_tool->AddItemToSel( m_run1, true );
+    BOOST_CHECK( m_tool->SelectNextConnected() );
+
+    std::set<PCB_TRACK*> expected = connection();
+    expected.insert( branch );
+    BOOST_CHECK( selectedTracks() == expected );
+}
+
+
+BOOST_AUTO_TEST_CASE( ATrackWhichEndsInsideAPadOffItsCentreContinuesThePadsRoute )
+{
+    // the track on from pad C begins inside it, off its centre
+    PCB_TRACK* onFromC = addTrack( m_net, VECTOR2I( mm( 30.3 ), mm( 0.3 ) ), VECTOR2I( mm( 40 ), mm( 0.3 ) ) );
+    m_board.BuildConnectivity();
+
+    m_tool->AddItemToSel( m_run1, true );
+    BOOST_CHECK( m_tool->SelectNextConnected() );
+    BOOST_CHECK( onFromC->IsSelected() );
+}
+
+
+BOOST_AUTO_TEST_CASE( PadsWhichTheFilterLeavesOutDoNotEndTheRoute )
+{
+    m_tool->GetFilter().pads = false;
+    m_tool->AddItemToSel( m_run1, true );
+
+    BOOST_CHECK( m_tool->SelectNextConnected() );
+    BOOST_CHECK( selectedTracks() == connection() );
+
+    // with no pad to add and no pour, the next press goes back
+    BOOST_CHECK( m_tool->SelectNextConnected() );
+    BOOST_CHECK( selectedTracks() == std::set<PCB_TRACK*>( { m_run1 } ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( ARouteWhichFormsALoopIsTakenOnce )
+{
+    // round from the stub's far end back to the start of the route
+    PCB_TRACK* across = addTrack( m_net, VECTOR2I( mm( 10 ), mm( 10 ) ), VECTOR2I( 0, mm( 10 ) ) );
+    PCB_TRACK* up = addTrack( m_net, VECTOR2I( 0, mm( 10 ) ), VECTOR2I( 0, 0 ) );
+    m_board.BuildConnectivity();
+
+    m_tool->AddItemToSel( m_stub, true );
+    BOOST_CHECK( m_tool->SelectNextConnected() );
+
+    std::set<PCB_TRACK*> expected = connection();
+    expected.insert( across );
+    expected.insert( up );
+    BOOST_CHECK( selectedTracks() == expected );
+
+    BOOST_CHECK( m_tool->SelectNextConnected() );
+    BOOST_CHECK( m_tool->SelectNextConnected() );
+    BOOST_CHECK( selectedTracks() == std::set<PCB_TRACK*>( { m_stub } ) );
 }
 
 

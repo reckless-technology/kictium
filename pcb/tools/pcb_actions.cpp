@@ -3415,7 +3415,8 @@ TOOL_ACTION PCB_ACTIONS::selectNext( TOOL_ACTION_ARGS()
         .Name( "pcb.InteractiveSelection.SelectNext" )
         .Scope( AS_GLOBAL )
         .FriendlyName( _( "Select Next" ) )
-        .Tooltip( _( "Selects the selected track's whole connection, then its end pads, then the track again" ) )
+        .Tooltip( _( "Selects the selected track's whole route, then its pads and the pours it leads into, "
+                     "then the track again" ) )
         .Icon( BITMAPS::add_tracks ) );
 
 TOOL_ACTION PCB_ACTIONS::unrouteSelected( TOOL_ACTION_ARGS()

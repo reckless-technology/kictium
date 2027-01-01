@@ -45,6 +45,7 @@ using namespace std::placeholders;
 #include <pcb_base_edit_frame.h>
 #include <zone.h>
 #include <collectors.h>
+#include <connectivity/connectivity_algo.h>
 #include <dialog_filter_selection.h>
 #include <view/view_controls.h>
 #include <gal/graphics_abstraction_layer.h>
@@ -3126,10 +3127,10 @@ bool PCB_SELECTION_TOOL::SelectNextConnected()
             m_selectNextCycle.start.push_back( item->m_Uuid );
     }
 
-    // The next stage that changes the selection; after all three in turn, none can
-    for( int tries = 0; tries < 3; ++tries )
+    // The next stage that changes the selection; after all four in turn, none can
+    for( int tries = 0; tries < 4; ++tries )
     {
-        m_selectNextCycle.stage = m_selectNextCycle.stage % 3 + 1;
+        m_selectNextCycle.stage = m_selectNextCycle.stage % 4 + 1;
 
         if( selectNextStage( m_selectNextCycle.stage ) )
         {
@@ -3149,29 +3150,29 @@ bool PCB_SELECTION_TOOL::selectNextStage( int aStage )
 
     if( aStage == 1 )
     {
-        // The whole routed connection of the copper the cycle began with
-        selectAllConnectedTracks( connectedStartItems(), tabConnectionStop() );
+        // Every track of the route of the copper the cycle began with
+        selectAllConnectedTracks( connectedStartItems(), STOP_AT_ROUTE_END );
     }
     else if( aStage == 2 )
     {
-        // The pads at the selected copper's ends
-        std::shared_ptr<CONNECTIVITY_DATA> connectivity = board()->GetConnectivity();
-        std::set<PAD*>                     pads;
+        selectRoutePadsAndPours();
+    }
+    else if( aStage == 3 )
+    {
+        // The pours the second press added; one which was selected when the cycle began stays
+        std::vector<EDA_ITEM*> pours;
 
         for( EDA_ITEM* item : m_selection.GetItems() )
         {
-            if( item->IsType( { PCB_TRACE_T, PCB_ARC_T, PCB_VIA_T } ) )
-                connectivity->GetConnectedPads( static_cast<BOARD_CONNECTED_ITEM*>( item ), &pads );
-        }
-
-        for( PAD* pad : pads )
-        {
-            if( !pad->IsSelected() && itemPassesFilter( pad, true )
-                && itemIsSelectableAsConnected( *pad, m_enteredGroup, m_isFootprintEditor ) )
+            if( item->Type() == PCB_ZONE_T
+                && std::ranges::find( m_selectNextCycle.start, item->m_Uuid ) == m_selectNextCycle.start.end() )
             {
-                select( pad );
+                pours.push_back( item );
             }
         }
+
+        for( EDA_ITEM* pour : pours )
+            unselect( pour );
     }
     else
     {
@@ -3186,6 +3187,51 @@ bool PCB_SELECTION_TOOL::selectNextStage( int aStage )
     }
 
     return selectedIds() != before;
+}
+
+
+void PCB_SELECTION_TOOL::selectRoutePadsAndPours()
+{
+    std::shared_ptr<CONNECTIVITY_DATA> connectivity = board()->GetConnectivity();
+    std::set<PAD*>                     pads;
+    std::set<ZONE*>                    pours;
+
+    for( EDA_ITEM* item : m_selection.GetItems() )
+    {
+        if( !item->IsType( { PCB_TRACE_T, PCB_ARC_T, PCB_VIA_T } ) )
+            continue;
+
+        BOARD_CONNECTED_ITEM* routed = static_cast<BOARD_CONNECTED_ITEM*>( item );
+        connectivity->GetConnectedPads( routed, &pads );
+
+        // The pours whose fill touches the route's copper. Not through a pad: a through-hole ground pin alone would
+        // bring in every plane it sits in. Nor another pour of the net, nor a teardrop
+        for( CN_ITEM* entry : connectivity->GetConnectivityAlgo()->ItemEntry( routed ).GetItems() )
+        {
+            for( CN_ITEM* connected : entry->ConnectedItems() )
+            {
+                if( connected->Valid() && connected->Parent()->Type() == PCB_ZONE_T )
+                {
+                    ZONE* zone = static_cast<ZONE*>( connected->Parent() );
+
+                    if( !zone->IsTeardropArea() )
+                        pours.insert( zone );
+                }
+            }
+        }
+    }
+
+    std::vector<BOARD_CONNECTED_ITEM*> added( pads.begin(), pads.end() );
+    added.insert( added.end(), pours.begin(), pours.end() );
+
+    for( BOARD_CONNECTED_ITEM* item : added )
+    {
+        if( !item->IsSelected() && itemPassesFilter( item, true )
+            && itemIsSelectableAsConnected( *item, m_enteredGroup, m_isFootprintEditor ) )
+        {
+            select( item );
+        }
+    }
 }
 
 
@@ -3357,6 +3403,46 @@ void PCB_SELECTION_TOOL::selectAllConnectedTracks( const std::vector<BOARD_CONNE
             }
         }
 
+        // For a route: the pad each track end lies in, and the ends in each pad. Only the tracks connected to a pad
+        // are hit-tested against it, as a large net has thousands of each
+        std::map<VECTOR2I, PAD*>              padAtEnd;
+        std::map<PAD*, std::vector<VECTOR2I>> endsInPad;
+
+        if( aStopCondition == STOP_AT_ROUTE_END )
+        {
+            for( BOARD_CONNECTED_ITEM* item : connectedItems )
+            {
+                if( item->Type() != PCB_PAD_T )
+                    continue;
+
+                PAD* pad = static_cast<PAD*>( item );
+
+                for( CN_ITEM* entry : connectivity->GetConnectivityAlgo()->ItemEntry( pad ).GetItems() )
+                {
+                    for( CN_ITEM* connected : entry->ConnectedItems() )
+                    {
+                        if( !connected->Valid()
+                            || ( connected->Parent()->Type() != PCB_TRACE_T
+                                 && connected->Parent()->Type() != PCB_ARC_T ) )
+                        {
+                            continue;
+                        }
+
+                        PCB_TRACK* track = static_cast<PCB_TRACK*>( connected->Parent() );
+
+                        for( const VECTOR2I& end : { track->GetStart(), track->GetEnd() } )
+                        {
+                            if( pad->HitTest( end ) )
+                            {
+                                padAtEnd[end] = pad;
+                                endsInPad[pad].push_back( end );
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         // Set up the initial active points
         switch( startItem->Type() )
         {
@@ -3463,18 +3549,32 @@ void PCB_SELECTION_TOOL::selectAllConnectedTracks( const std::vector<BOARD_CONNE
                 }
 
                 auto padIt = padMap.find( pt );
+                PAD* hitPad = padIt != padMap.end() ? padIt->second : nullptr;
+
+                if( hitPad && !( hitPad->GetLayerSet() & layerSetCu ).any() )
+                    hitPad = nullptr;
+
+                // A route's track may end anywhere inside a pad, not only at the pad's position
+                if( !hitPad && aStopCondition == STOP_AT_ROUTE_END )
+                {
+                    if( auto end = padAtEnd.find( pt );
+                        end != padAtEnd.end() && ( end->second->GetLayerSet() & layerSetCu ).any() )
+                    {
+                        hitPad = end->second;
+                    }
+                }
 
                 bool gotVia = hitVia != nullptr;
-                bool gotPad = padIt != padMap.end() && ( padIt->second->GetLayerSet() & layerSetCu ).any();
-                bool gotNonStartPad = gotPad && ( startPadSet.find( padIt->second ) == startPadSet.end() );
+                bool gotPad = hitPad != nullptr;
+                bool gotNonStartPad = gotPad && ( startPadSet.find( hitPad ) == startPadSet.end() );
 
-                if( gotPad && !itemPassesFilter( padIt->second, true ) )
+                if( gotPad && aStopCondition != STOP_AT_ROUTE_END && !itemPassesFilter( hitPad, true ) )
                 {
                     activePts.erase( activePts.begin() + i );
                     continue;
                 }
 
-                if( gotVia && !itemPassesFilter( hitVia, true ) )
+                if( gotVia && aStopCondition != STOP_AT_ROUTE_END && !itemPassesFilter( hitVia, true ) )
                 {
                     activePts.erase( activePts.begin() + i );
                     continue;
@@ -3507,7 +3607,7 @@ void PCB_SELECTION_TOOL::selectAllConnectedTracks( const std::vector<BOARD_CONNE
 
                 if( gotPad )
                 {
-                    PAD* pad = padIt->second;
+                    PAD* pad = hitPad;
 
                     if( !pad->HasFlag( SKIP_STRUCT ) )
                     {
@@ -3515,6 +3615,17 @@ void PCB_SELECTION_TOOL::selectAllConnectedTracks( const std::vector<BOARD_CONNE
                         cleanupItems.push_back( pad );
 
                         activePts.push_back( { pad->GetPosition(), pad->GetLayerSet() } );
+
+                        // and every other place in the pad where a route's track ends
+                        if( aStopCondition == STOP_AT_ROUTE_END )
+                        {
+                            for( const VECTOR2I& end : endsInPad[pad] )
+                            {
+                                if( end != pad->GetPosition() )
+                                    activePts.push_back( { end, pad->GetLayerSet() } );
+                            }
+                        }
+
                         expand = true;
                     }
                 }
@@ -3576,8 +3687,11 @@ void PCB_SELECTION_TOOL::selectAllConnectedTracks( const std::vector<BOARD_CONNE
 
                 if( hitVia )
                 {
-                    if( !hitVia->IsSelected() && inScope( hitVia ) )
+                    if( !hitVia->IsSelected() && inScope( hitVia )
+                        && ( aStopCondition != STOP_AT_ROUTE_END || itemPassesFilter( hitVia, true ) ) )
+                    {
                         select( hitVia );
+                    }
 
                     if( !hitVia->HasFlag( SKIP_STRUCT ) )
                     {
@@ -4720,7 +4834,7 @@ bool PCB_SELECTION_TOOL::itemPassesFilter( BOARD_ITEM* aItem, bool aMultiSelect,
         // m_SolderMaskBridges zone is a special zone, only used to showsolder mask briges
         // after running DRC. it is not really a board item.
         // Never select it or delete by a Commit.
-        if( zone == m_frame->GetBoard()->m_SolderMaskBridges )
+        if( zone == board()->m_SolderMaskBridges )
             return false;
 
         break;
