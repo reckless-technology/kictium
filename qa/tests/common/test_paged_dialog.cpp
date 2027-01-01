@@ -51,12 +51,6 @@ bool isBuilt( wxWindow* aPage )
 }
 
 
-bool canRunDisplayTests( boost::unit_test::test_unit_id )
-{
-    return KI_TEST::CanDoDisplayTests();
-}
-
-
 class TEST_SEARCH_DIALOG : public PAGED_DIALOG
 {
 public:
@@ -277,7 +271,9 @@ private:
 } // namespace
 
 
-BOOST_AUTO_TEST_SUITE( PagedDialogSearch, *boost::unit_test::precondition( canRunDisplayTests ) )
+// Each case has an application object, which a dialog needs and the test program does not have
+BOOST_FIXTURE_TEST_SUITE( PagedDialogSearch, KI_TEST::WINDOW_APP_FIXTURE,
+                          *boost::unit_test::precondition( KI_TEST::HasDisplay ) )
 
 
 BOOST_AUTO_TEST_CASE( ReopeningReusesLabelsWithoutBuildingTheLazyPage )

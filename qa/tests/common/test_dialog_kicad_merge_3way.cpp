@@ -57,7 +57,8 @@ public:
 };
 
 
-struct MERGE_DIALOG_FIXTURE
+/// With an application object, which a dialog needs and the test program does not have
+struct MERGE_DIALOG_FIXTURE : public KI_TEST::WINDOW_APP_FIXTURE
 {
     KI_TEST::SCOPED_PROCESS_ENV_VAR autoResolution{ wxS( "KICAD_MERGETOOL_AUTO" ), std::nullopt };
     TEST_MERGE_DIALOG*              dialog = nullptr;
