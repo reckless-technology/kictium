@@ -2364,6 +2364,15 @@ int EESCHEMA_JOBS_HANDLER::JobDowngrade( JOB* aJob )
         if( changed )
             sch->SetTopLevelSheets( topLevelSheets );
 
+        // Older formats keep in the root file what this one keeps with each sheet: the page numbers, and before
+        // 20221002 the reference, unit, value and footprint of every symbol.  As the schematic loader hands them out
+        SCH_SHEET_LIST sheetList = sch->BuildSheetListSortedByPageNumbers();
+
+        if( sch->RootScreen()->GetFileFormatVersionAtLoad() < 20221002 )
+            sheetList.UpdateSymbolInstanceData( sch->RootScreen()->GetSymbolInstances() );
+
+        sheetList.UpdateSheetInstanceData( sch->RootScreen()->GetSheetInstances() );
+
         sch->LoadVariants();
     }
     catch( const IO_ERROR& ioe )
