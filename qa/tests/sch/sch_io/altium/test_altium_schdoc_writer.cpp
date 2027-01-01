@@ -4000,6 +4000,63 @@ BOOST_AUTO_TEST_CASE( GroupBusUsedAsAVectorBusIsBrokenOut )
 }
 
 
+BOOST_AUTO_TEST_CASE( PortsKeepClearOfWhatTheyWouldMeet )
+{
+    constexpr int MIL_100 = 25400;
+
+    auto prepare = []( SCHEMATIC& aSchematic )
+    {
+        SCH_SCREEN* screen = aSchematic.GetTopLevelSheets()[0]->GetScreen();
+
+        // far from what the synthetic sheet holds
+        auto at = []( int aX, int aY )
+        {
+            return VECTOR2I( ( 200 + aX ) * MIL_100, ( 100 + aY ) * MIL_100 );
+        };
+
+        auto port = [&]( const VECTOR2I& aAt, const wxString& aName )
+        {
+            SCH_HIERLABEL* label = new SCH_HIERLABEL( aAt, aName );
+            label->SetSpinStyle( SPIN_STYLE::RIGHT );
+            screen->Append( label );
+        };
+
+        // two ports end to end: FIRST_PORT takes 900 mil, and SECOND starts there
+        port( at( 0, 0 ), wxS( "FIRST_PORT" ) );
+        addLine( screen, at( -5, 0 ), at( 0, 0 ), LAYER_WIRE );
+        port( at( 9, 0 ), wxS( "SECOND" ) );
+        addLine( screen, at( 9, 0 ), at( 9, 5 ), LAYER_WIRE );
+
+        // CROSSED takes 700 mil, where a wire runs past
+        port( at( 0, 8 ), wxS( "CROSSED" ) );
+        addLine( screen, at( -5, 8 ), at( 0, 8 ), LAYER_WIRE );
+        addLine( screen, at( 7, 6 ), at( 7, 10 ), LAYER_WIRE );
+
+        // two harness ports of one type end to end: ONE takes 400 mil, and TWO starts there
+        port( at( 0, 14 ), wxS( "ONE{SCL SDA}" ) );
+        addLine( screen, at( 0, 14 ), at( 0, 18 ), LAYER_BUS );
+        port( at( 4, 14 ), wxS( "TWO{SCL SDA}" ) );
+        addLine( screen, at( 4, 14 ), at( 4, 18 ), LAYER_BUS );
+
+        aSchematic.RebuildConnectivity();
+    };
+
+    WRITTEN_DESIGN written( {}, wxEmptyString, prepare );
+
+    std::map<wxString, wxString> widths;
+
+    for( const SCHDOC_RECORD& record : recordsOfKind( written.Records( wxS( "synthetic.SchDoc" ) ), 18 ) )
+        widths[valueOf( record, wxS( "NAME" ) )] = valueOf( record, wxS( "WIDTH" ) );
+
+    // in Altium's units of 10 mil
+    BOOST_CHECK_EQUAL( widths[wxS( "FIRST_PORT" )], wxS( "80" ) );
+    BOOST_CHECK_EQUAL( widths[wxS( "SECOND" )], wxS( "60" ) );
+    BOOST_CHECK_EQUAL( widths[wxS( "CROSSED" )], wxS( "80" ) );
+    BOOST_CHECK_EQUAL( widths[wxS( "ONE" )], wxS( "30" ) );
+    BOOST_CHECK_EQUAL( widths[wxS( "TWO" )], wxS( "40" ) );
+}
+
+
 BOOST_AUTO_TEST_CASE( HarnessFileWritesOverbarsAsTheRecordsDo )
 {
     ALTIUM_HARNESS_TYPES types;

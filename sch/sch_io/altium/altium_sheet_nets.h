@@ -153,12 +153,16 @@ struct ALTIUM_SHEET_HARNESSES
     std::vector<ALTIUM_HARNESS_CONNECTOR>      m_connectors;
     std::map<wxString, int>                    m_notKept;      ///< what a harness cannot hold, by name
     std::set<const SCH_ITEM*>                  m_memberNamers; ///< ports and sheet entries that name a member's wire
+    std::vector<ALTIUM_JOIN_LABEL>             m_joinLabels;   ///< of the sheet, harness or not
+    std::map<const SCH_ITEM*, int>             m_portWidths;   ///< of each port of the sheet, in internal units
 };
 
 
 /**
  * The signal harnesses of a sheet: each group bus that leaves or enters it through a port or sheet entry, with a
- * connector where its members are used on the sheet, placed where there is room.
+ * connector where its members are used on the sheet, placed where there is room. With them what depends on them: the
+ * net labels that AltiumJoinLabels() adds, and the width of each port, so that Altium joins nothing to it by its
+ * drawing.
  *
  * @param aPortLabels are the labels of the screen which are written as ports.
  * @param aTypes collects the types the sheet uses.
