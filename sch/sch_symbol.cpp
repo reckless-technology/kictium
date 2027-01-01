@@ -3600,6 +3600,36 @@ bool SCH_SYMBOL::ResolveTextVar( const SCH_SHEET_PATH* aPath, wxString* token, c
             }
         }
 
+        if( !property )
+        {
+            // As a rule spells a name, with an underscore for whatever is neither a letter nor a digit
+            auto spelled = []( const wxString& aName )
+            {
+                wxString name;
+
+                for( wxUniChar ch : aName )
+                    name += wxIsalnum( ch ) ? ch : wxUniChar( '_' );
+
+                return name;
+            };
+
+            const wxString wanted = spelled( token->AfterFirst( '.' ) );
+
+            std::vector<PROPERTY_BASE*> candidates = GetDynamicProperties( aPath );
+
+            for( PROPERTY_BASE* candidate : propMgr.GetProperties( TYPE_HASH( *this ) ) )
+                candidates.push_back( candidate );
+
+            for( PROPERTY_BASE* candidate : candidates )
+            {
+                if( wanted.CmpNoCase( spelled( candidate->Name() ) ) == 0 )
+                {
+                    property = candidate;
+                    break;
+                }
+            }
+        }
+
         if( !property || property->IsHiddenFromPropertiesManager() )
             return false;
 
