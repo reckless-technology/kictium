@@ -153,6 +153,13 @@ public:
     /// Whether both lines of the pair, fitting, end on the target pair which the last Move() found
     bool HasReached( const VECTOR2I& aTarget ) override;
 
+    /// Which of the two the last Move() laid with a collision, empty if neither
+    wxString FixRefusal() const override;
+
+    /// The two texts FixRefusal() gives, each short enough for one row of the routing line
+    static wxString GapRefusal();
+    static wxString CollisionRefusal();
+
     /**
      * Perform on-the-fly update of the width, via diameter & drill size from a settings class.
      *
@@ -212,8 +219,16 @@ private:
     void setInitialDirection( const DIRECTION_45& aDirection );
 
 
+    /// What the pair as last laid collides with
+    enum class CLASH
+    {
+        NONE,
+        GAP,   ///< its two lines, and the gap in hand is below what the rules ask between its nets
+        COPPER ///< anything else, its two lines included
+    };
+
     /// Whether either line of the pair as laid collides with anything of another net, the pair's other line included
-    bool pairCollides();
+    CLASH pairCollides();
 
     bool routeHead( const VECTOR2I& aP );
     bool tryWalkDp( NODE* aNode, DIFF_PAIR& aPair, bool aSolidsOnly );
@@ -252,6 +267,9 @@ private:
     bool m_startDiagonal;
     bool m_keptStartDiagonal = false; ///< KeepPosture()
     bool m_fitOk;
+
+    /// Why m_fitOk was withheld after the mode's own search had given it
+    CLASH m_clash = CLASH::NONE;
 
     NET_HANDLE m_netP, m_netN;
 

@@ -23,6 +23,7 @@
 #define __PNS_PLACEMENT_ALGO_H
 
 #include <math/vector2d.h>
+#include <wx/string.h>
 
 #include "pns_algo_base.h"
 #include "pns_sizes_settings.h"
@@ -118,6 +119,10 @@ public:
 
     /// Whether what the last Move() laid gets to @a aTarget: what a fix there would connect (#1084)
     virtual bool HasReached( const VECTOR2I& aTarget ) { return CurrentEnd() == aTarget; }
+
+    /// Why a fix of what the last Move() laid is refused, as the routing line says it; empty where the placer has
+    /// nothing to say (#1352)
+    virtual wxString FixRefusal() const { return wxEmptyString; }
 
     /**
      * Returns the net(s) of currently routed track(s).
