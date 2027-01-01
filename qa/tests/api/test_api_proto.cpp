@@ -197,6 +197,33 @@ BOOST_AUTO_TEST_CASE( FootprintExcludeFromSimulationRoundTrip )
 }
 
 
+BOOST_AUTO_TEST_CASE( FootprintTextAnglesRoundTrip )
+{
+    BOARD     board;
+    FOOTPRINT footprint( &board );
+
+    footprint.SetOrientation( EDA_ANGLE( 30, DEGREES_T ) );
+    footprint.Reference().SetTextAngle( EDA_ANGLE( 120, DEGREES_T ) );
+
+    PCB_TEXT* text = new PCB_TEXT( &footprint );
+    text->SetText( wxS( "note" ) );
+    text->SetTextAngle( EDA_ANGLE( 75, DEGREES_T ) );
+    footprint.Add( text );
+
+    google::protobuf::Any proto;
+    footprint.Serialize( proto );
+
+    FOOTPRINT restored( &board );
+    BOOST_REQUIRE( restored.Deserialize( proto ) );
+
+    // Comparing the messages misses this, as the angle which was not updated is not the one serialized
+    BOOST_CHECK_EQUAL( restored.Reference().GetTextAngle().AsDegrees(), 120.0 );
+
+    BOOST_REQUIRE_EQUAL( restored.GraphicalItems().size(), 1 );
+    BOOST_CHECK_EQUAL( static_cast<PCB_TEXT*>( restored.GraphicalItems().front() )->GetTextAngle().AsDegrees(), 75.0 );
+}
+
+
 BOOST_AUTO_TEST_CASE( FootprintNetTieEscapedPadRoundTrip )
 {
     BOARD     board;

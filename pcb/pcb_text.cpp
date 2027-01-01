@@ -159,6 +159,10 @@ bool PCB_TEXT::Deserialize( const kiapi::board::types::BoardText& boardText )
 
     const types::Text& text = boardText.text();
 
+    // The angle read above is the board's; a footprint's text holds its own in the footprint's frame
+    if( text.has_attributes() )
+        SetTextAngle( EDA_TEXT::GetTextAngle() );
+
     SetPosition( UnpackVector2( text.position() ) );
     kiapi::common::UnpackCustomProperties( boardText.custom_properties(), *this );
 
