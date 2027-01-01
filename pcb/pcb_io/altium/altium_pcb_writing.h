@@ -167,8 +167,8 @@ std::string longTextProperty( const std::string& aKey, const wxString& aValue );
 /// A text property, in the encodings the reader looks for: Latin-1 as it is, anything else as UTF-8
 std::string textProperty( const std::string& aKey, const wxString& aValue );
 
-/// A property the reader reads as a Unicode string, of any length: the Latin-1 text and, if the text needs more, its
-/// UTF-16 units, with aHasUnicode set so that the record says it has them
+/// A property the reader reads as a Unicode string, of any length: the Latin-1 text and, if the text needs more or
+/// holds a "|", its UTF-16 units, with aHasUnicode set so that the record says it has them
 std::string unicodeProperty( const std::string& aKey, const wxString& aValue, bool& aHasUnicode );
 
 
