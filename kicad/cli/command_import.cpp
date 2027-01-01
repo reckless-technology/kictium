@@ -190,6 +190,14 @@ int CLI::IMPORT_COMMAND::doPerform( KIWAY& aKiway )
         altiumProjectFn.MakeAbsolute();
 
         altiumProject = ReadAltiumProjectFiles( altiumProjectFn );
+
+        if( altiumProject->m_schematics.empty() && altiumProject->m_board.empty() )
+        {
+            CliPrintf( stderr, _( "The project file '%s' lists no schematic or board document\n" ),
+                       altiumProjectFn.GetFullPath() );
+            return EXIT_CODES::ERR_INVALID_INPUT_FILE;
+        }
+
         projectProperties = AltiumProjectImportProperties( *altiumProject, altiumProjectFn, stem );
         sourceProjectDir = altiumProjectFn.GetPath();
 

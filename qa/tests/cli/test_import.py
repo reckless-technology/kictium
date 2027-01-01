@@ -133,6 +133,19 @@ class TestImportErrors:
         assert return_code != 0
         assert not stem.with_suffix( ".kicad_pro" ).exists()
 
+    def test_altium_project_without_documents( self, kitest: KiTestFixture ):
+        """An Altium project file which lists no schematic or board is named as the fault"""
+        stem = get_project_stem( kitest, "errors", "altium_no_documents" )
+        project = ( Path( __file__ ).resolve().parents[2] / "data" / "pcb" / "plugins" / "altium" / "issue24456"
+                    / "Fastino_Ground_Isolator.PrjPcb" )
+
+        command = [ utils.kicad_cli(), "import", str( project ), "-o", str( stem ) ]
+
+        _, stderr, return_code = utils.run_and_capture( command )
+
+        assert return_code != 0
+        assert "lists no schematic or board document" in stderr
+
 
 @pytest.mark.skipif( get_pads_test_file() is None,
                      reason="PADS test files not available" )
