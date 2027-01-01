@@ -42,6 +42,7 @@
 #include <eeschema_helpers.h>
 #include <compoundfilereader.h>
 #include <io/altium/altium_binary_parser.h>
+#include <io/altium/compound_file_writer.h>
 #include <io/altium/altium_design_links.h>
 #include <lib_id.h>
 #include <lib_symbol.h>
@@ -5635,6 +5636,75 @@ BOOST_AUTO_TEST_CASE( ASheetOfSymbolsAloneWhichIsNotOursStays )
 
     BOOST_REQUIRE_EQUAL( back->GetTopLevelSheets().size(), 1u );
     BOOST_CHECK_EQUAL( back->Hierarchy().size(), 3u );
+}
+
+
+/// Writes a document again with one record more, as if it had been drawn on in Altium
+static void appendRecord( const wxString& aDocument, const std::string& aRecord )
+{
+    std::map<std::string, std::vector<uint8_t>> streams;
+
+    {
+        ALTIUM_COMPOUND_FILE file( aDocument );
+
+        for( const std::string name : { "FileHeader", "Storage", "Additional" } )
+        {
+            const CFB::COMPOUND_FILE_ENTRY* entry = file.FindStream( { name } );
+
+            if( !entry )
+                continue;
+
+            std::vector<uint8_t>& bytes = streams[name];
+            bytes.resize( file.GetValidatedStreamSize( entry ) );
+            file.GetCompoundFileReader().ReadFile( entry, 0, reinterpret_cast<char*>( bytes.data() ), bytes.size() );
+        }
+    }
+
+    // a record is its length, its text and a closing zero, which the length counts
+    std::vector<uint8_t>& records = streams.at( "FileHeader" );
+    const uint32_t        length = static_cast<uint32_t>( aRecord.size() + 1 );
+
+    for( int byte = 0; byte < 4; byte++ )
+        records.push_back( static_cast<uint8_t>( length >> ( 8 * byte ) ) );
+
+    records.insert( records.end(), aRecord.begin(), aRecord.end() );
+    records.push_back( 0 );
+
+    COMPOUND_FILE_WRITER writer;
+
+    for( const auto& [name, bytes] : streams )
+        writer.AddStream( name, bytes );
+
+    writer.Write( aDocument );
+}
+
+
+BOOST_AUTO_TEST_CASE( TheSheetAboveWhichWasDrawnOnStays )
+{
+    const EXPORTED_PROJECT exported( wxS( "three_tops" ), wxS( "three_tops" ) );
+
+    appendRecord( exported.m_directory + wxS( "/three_tops_top.SchDoc" ),
+                  "|RECORD=27|OwnerPartId=-1|LineWidth=1|Color=8388608|LocationCount=2|X1=100|Y1=100|X2=200|Y2=100" );
+
+    SETTINGS_MANAGER           settings;
+    std::unique_ptr<SCHEMATIC> back = load( exported.m_project, settings, true );
+
+    BOOST_REQUIRE_EQUAL( back->GetTopLevelSheets().size(), 1u );
+    BOOST_CHECK_EQUAL( wxFileName( back->GetTopLevelSheets().front()->GetFileName() ).GetName(),
+                       wxString( wxS( "three_tops_top" ) ) );
+
+    // every sheet of the design, below the added one
+    BOOST_CHECK_EQUAL( back->Hierarchy().size(), exported.m_source->Hierarchy().size() + 1 );
+
+    size_t wires = 0;
+
+    for( const SCH_ITEM* item : back->GetTopLevelSheets().front()->GetScreen()->Items().OfType( SCH_LINE_T ) )
+    {
+        if( static_cast<const SCH_LINE*>( item )->IsWire() )
+            wires++;
+    }
+
+    BOOST_CHECK_EQUAL( wires, 1u );
 }
 
 
