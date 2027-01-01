@@ -4333,9 +4333,9 @@ BOOST_AUTO_TEST_CASE( AShortBusKeepsClearOfTheOthersAndOfPorts )
         return int64_t( whole ) * 100000 + fraction;
     };
 
-    using POINT = std::pair<int64_t, int64_t>;
+    using PLACE = std::pair<int64_t, int64_t>;
 
-    auto isOn = []( const POINT& aStart, const POINT& aEnd, const POINT& aPoint )
+    auto isOn = []( const PLACE& aStart, const PLACE& aEnd, const PLACE& aPoint )
     {
         return aPoint.first >= std::min( aStart.first, aEnd.first )
                && aPoint.first <= std::max( aStart.first, aEnd.first )
@@ -4344,7 +4344,7 @@ BOOST_AUTO_TEST_CASE( AShortBusKeepsClearOfTheOthersAndOfPorts )
                && ( aStart.first == aEnd.first || aStart.second == aEnd.second );
     };
 
-    std::vector<std::pair<POINT, POINT>> buses;
+    std::vector<std::pair<PLACE, PLACE>> buses;
 
     for( const SCHDOC_RECORD& record : recordsOfKind( records, 26 ) )
     {
@@ -4374,8 +4374,8 @@ BOOST_AUTO_TEST_CASE( AShortBusKeepsClearOfTheOthersAndOfPorts )
 
         crossed++;
 
-        const POINT anchor{ number( record, wxS( "LOCATION.X" ) ), number( record, wxS( "LOCATION.Y" ) ) };
-        const POINT end{ anchor.first, anchor.second + number( record, wxS( "WIDTH" ) ) };
+        const PLACE anchor{ number( record, wxS( "LOCATION.X" ) ), number( record, wxS( "LOCATION.Y" ) ) };
+        const PLACE end{ anchor.first, anchor.second + number( record, wxS( "WIDTH" ) ) };
 
         for( const auto& [first, second] : buses )
             BOOST_CHECK_MESSAGE( !isOn( first, second, end ), "the far end of CROSSED is on a bus" );
@@ -4687,7 +4687,7 @@ struct LINKED_EXPORT
         if( aText.IsEmpty() )
             aText = aName;
 
-        using POINT = std::pair<long long, long long>;
+        using PLACE = std::pair<long long, long long>;
 
         const auto coordinate = []( const SCHDOC_RECORD& aRecord, const wxString& aKey )
         {
@@ -4700,11 +4700,11 @@ struct LINKED_EXPORT
 
         const auto location = [&]( const SCHDOC_RECORD& aRecord )
         {
-            return POINT( coordinate( aRecord, wxS( "LOCATION.X" ) ), coordinate( aRecord, wxS( "LOCATION.Y" ) ) );
+            return PLACE( coordinate( aRecord, wxS( "LOCATION.X" ) ), coordinate( aRecord, wxS( "LOCATION.Y" ) ) );
         };
 
-        std::set<POINT>                      reached;
-        std::vector<std::pair<POINT, POINT>> segments;
+        std::set<PLACE>                      reached;
+        std::vector<std::pair<PLACE, PLACE>> segments;
         std::vector<const SCHDOC_RECORD*>    ports;
 
         for( const SCHDOC_RECORD& record : m_records.at( aSheet ) )
@@ -4726,7 +4726,7 @@ struct LINKED_EXPORT
                 {
                     const auto at = [&]( int aCorner )
                     {
-                        return POINT( coordinate( record, wxString::Format( wxS( "X%d" ), aCorner ) ),
+                        return PLACE( coordinate( record, wxString::Format( wxS( "X%d" ), aCorner ) ),
                                       coordinate( record, wxString::Format( wxS( "Y%d" ), aCorner ) ) );
                     };
 
@@ -4735,7 +4735,7 @@ struct LINKED_EXPORT
             }
         }
 
-        const auto isOn = []( const POINT& aPoint, const std::pair<POINT, POINT>& aSegment )
+        const auto isOn = []( const PLACE& aPoint, const std::pair<PLACE, PLACE>& aSegment )
         {
             const auto& [first, second] = aSegment;
 
@@ -4751,7 +4751,7 @@ struct LINKED_EXPORT
             for( const auto& segment : segments )
             {
                 if( std::any_of( reached.begin(), reached.end(),
-                                 [&]( const POINT& aPoint )
+                                 [&]( const PLACE& aPoint )
                                  {
                                      return isOn( aPoint, segment );
                                  } ) )
@@ -4766,13 +4766,13 @@ struct LINKED_EXPORT
         return std::count_if( ports.begin(), ports.end(),
                               [&]( const SCHDOC_RECORD* aPort )
                               {
-                                  const POINT     from = location( *aPort );
+                                  const PLACE     from = location( *aPort );
                                   const long long width = coordinate( *aPort, wxS( "WIDTH" ) );
                                   long            style = 0;
                                   valueOf( *aPort, wxS( "STYLE" ) ).ToLong( &style );
 
-                                  const POINT to = style >= 4 ? POINT( from.first, from.second + width )
-                                                              : POINT( from.first + width, from.second );
+                                  const PLACE to = style >= 4 ? PLACE( from.first, from.second + width )
+                                                              : PLACE( from.first + width, from.second );
 
                                   return reached.count( from ) || reached.count( to );
                               } );
@@ -4954,7 +4954,7 @@ BOOST_AUTO_TEST_CASE( AnEntryThatIsThereAndWiredIsNoLoss )
         SCH_SHEET*     leaf = leafPath.Last();
         SCH_SCREEN*    mid = linksPath( *schematic, wxS( "first" ) ).LastScreen();
         const VECTOR2I pinAt = leaf->GetPosition() + VECTOR2I( 0, 3 * LINKS_G );
-        const VECTOR2I far = pinAt - VECTOR2I( 6 * LINKS_G, 0 );
+        const VECTOR2I farEnd = pinAt - VECTOR2I( 6 * LINKS_G, 0 );
 
         SCH_SHEET_PIN* pin = new SCH_SHEET_PIN( leaf, pinAt, wxS( "SIG" ) );
         pin->SetSide( SHEET_SIDE::LEFT );
@@ -4963,8 +4963,8 @@ BOOST_AUTO_TEST_CASE( AnEntryThatIsThereAndWiredIsNoLoss )
 
         if( isWired )
         {
-            addWire( mid, far, pinAt );
-            mid->Append( new SCH_GLOBALLABEL( far, wxS( "SIG" ) ) );
+            addWire( mid, farEnd, pinAt );
+            mid->Append( new SCH_GLOBALLABEL( farEnd, wxS( "SIG" ) ) );
         }
 
         // the port below, on the net of the global label there

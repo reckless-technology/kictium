@@ -18,19 +18,20 @@
 #include <qa_utils/wx_utils/unit_test_utils.h>
 #include <qa_utils/file_utils.h>
 
-#include <BRepCheck_Analyzer.hxx>
-#include <BRepGProp.hxx>
-#include <GProp_GProps.hxx>
-#include <STEPControl_Reader.hxx>
-#include <TopExp_Explorer.hxx>
-#include <TopoDS_Shape.hxx>
-
 #include <board.h>
 #include <exporters/step/exporter_step.h>
 #include <gestfich.h>
 #include <pcb_shape.h>
 #include <reporter.h>
 #include <zone.h>
+
+// After the board's headers: OpenCASCADE's leave out a part of windows.h which the thread pool needs
+#include <BRepCheck_Analyzer.hxx>
+#include <BRepGProp.hxx>
+#include <GProp_GProps.hxx>
+#include <STEPControl_Reader.hxx>
+#include <TopExp_Explorer.hxx>
+#include <TopoDS_Shape.hxx>
 
 
 BOOST_AUTO_TEST_SUITE( StepExportClippedCopper )

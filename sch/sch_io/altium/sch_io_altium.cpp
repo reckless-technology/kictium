@@ -729,7 +729,7 @@ SCH_SHEET* SCH_IO_ALTIUM::LoadSchematicFile( const wxString& aFileName, SCHEMATI
         wxString projectFile;
 
         if( aProperties->count( "project_file" ) )
-            projectFile = aProperties->at( "project_file" );
+            projectFile = aProperties->at( "project_file" ).wx_str();
 
         ApplyNetScope( projectFile, topLevelSheets );
     }
