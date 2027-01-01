@@ -78,7 +78,8 @@ static std::string headerText( const ALTIUM_PROJECT_FILE::ERC_LEVELS& aLevels )
     line( "UserID=0xFFFFFFFF" );
     line( "DefaultPcbProtel=1" );
     line( "ReorderDocumentsOnCompile=1" );
-    line( "NameNetsHierarchically=0" );
+    // nets by their sheet path: otherwise Altium gives some nets of a hierarchy another net's name
+    line( "NameNetsHierarchically=1" );
     line( "PowerPortNamesTakePriority=0" );
     line( "" );
     line( "[Preferences]" );
