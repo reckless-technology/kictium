@@ -24,17 +24,16 @@
 #include <vector>
 #include <sch_edit_frame.h>
 #include <dialog_migrate_buses_base.h>
-
-class CONNECTION_SUBGRAPH;
+#include <schematic.h>
 
 
 struct BUS_MIGRATION_STATUS
 {
-    const CONNECTION_SUBGRAPH* subgraph;
-    std::vector<wxString>      labels;
-    std::vector<wxString>      possible_labels;
-    wxString                   approved_label;
-    bool                       approved;
+    BUS_LABEL_CONFLICT    bus;
+    std::vector<wxString> labels;
+    std::vector<wxString> possible_labels;
+    wxString              approved_label;
+    bool                  approved;
 };
 
 class DIALOG_MIGRATE_BUSES : public DIALOG_MIGRATE_BUSES_BASE

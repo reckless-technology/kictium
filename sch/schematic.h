@@ -54,6 +54,7 @@ class SCH_SCREEN;
 class SCH_SHEET;
 class SCH_SHEET_LIST;
 class SCH_GLOBALLABEL;
+class SCH_LABEL_BASE;
 class SCH_REFERENCE;
 class PROGRESS_REPORTER;
 class TOOL_MANAGER;
@@ -151,6 +152,14 @@ struct SCHEMATIC_CONTENT
     std::optional<EMBEDDED_FILES> embeddedFiles;
     wxString                      drawingSheetFileName;
 };
+
+/// A bus of one sheet instance which carries vector bus labels with different names
+struct BUS_LABEL_CONFLICT
+{
+    SCH_SHEET_PATH               sheet;
+    std::vector<SCH_LABEL_BASE*> labels;
+};
+
 
 /**
  * Holds all the data relating to one schematic.
@@ -420,6 +429,12 @@ public:
 
     EMBEDDED_FILES*       GetEmbeddedFiles() override;
     const EMBEDDED_FILES* GetEmbeddedFiles() const;
+
+    /**
+     * Find the buses which carry two or more vector bus labels with different names.  Files from before KiCad 6 may
+     * hold them, and the user is asked which name to keep.  The connections are rebuilt first.
+     */
+    std::vector<BUS_LABEL_CONFLICT> GetBusesNeedingMigration();
 
     /**
      * Return a pointer to a bus alias object for the given label, or null if one

@@ -92,20 +92,15 @@ DIALOG_MIGRATE_BUSES::~DIALOG_MIGRATE_BUSES()
 void DIALOG_MIGRATE_BUSES::loadGraphData()
 {
     m_items.clear();
-    auto subgraphs = m_frame->Schematic().ConnectionGraph()->GetBusesNeedingMigration();
-
-    for( const CONNECTION_SUBGRAPH* subgraph : subgraphs )
+    for( const BUS_LABEL_CONFLICT& bus : m_frame->Schematic().GetBusesNeedingMigration() )
     {
         BUS_MIGRATION_STATUS status;
 
-        status.subgraph = subgraph;
+        status.bus = bus;
         status.approved = false;
 
-        std::vector<SCH_ITEM*> labels = subgraph->GetVectorBusLabels();
-        wxASSERT( labels.size() > 1 );
-
-        for( SCH_ITEM* label : labels )
-            status.labels.push_back( static_cast<SCH_LABEL_BASE*>( label )->GetText() );
+        for( SCH_LABEL_BASE* label : bus.labels )
+            status.labels.push_back( label->GetText() );
 
         status.possible_labels = getProposedLabels( status.labels );
         m_items.push_back( status );
@@ -131,7 +126,7 @@ void DIALOG_MIGRATE_BUSES::updateUi()
 
         auto i = m_migration_list->InsertItem( m_migration_list->GetItemCount(), wxEmptyString );
 
-        m_migration_list->SetItem( i, 0, item.subgraph->GetSheet().PathHumanReadable() );
+        m_migration_list->SetItem( i, 0, item.bus.sheet.PathHumanReadable() );
         m_migration_list->SetItem( i, 1, old );
         m_migration_list->SetItem( i, 2, item.possible_labels[0] );
         m_migration_list->SetItem( i, 3, "" );
@@ -188,9 +183,7 @@ void DIALOG_MIGRATE_BUSES::onItemSelected( wxListEvent& aEvent )
 
     m_selected_index = sel;
 
-    const CONNECTION_SUBGRAPH* subgraph = m_items[sel].subgraph;
-    const SCH_SHEET_PATH&      sheet = subgraph->GetSheet();
-    const SCH_ITEM*            driver = subgraph->GetDriver();
+    const SCH_SHEET_PATH& sheet = m_items[sel].bus.sheet;
 
     if( sheet != m_frame->GetCurrentSheet() )
     {
@@ -199,7 +192,7 @@ void DIALOG_MIGRATE_BUSES::onItemSelected( wxListEvent& aEvent )
         m_frame->TestDanglingEnds();
     }
 
-    VECTOR2I pos = driver->GetPosition();
+    VECTOR2I pos = m_items[sel].bus.labels.front()->GetPosition();
 
     m_frame->GetCanvas()->GetViewControls()->SetCrossHairCursorPosition( pos, false );
     m_frame->RedrawScreen( pos, false );
@@ -222,11 +215,9 @@ void DIALOG_MIGRATE_BUSES::onAcceptClicked( wxCommandEvent& aEvent [[maybe_unuse
     m_items[sel].approved_label = m_cb_new_name->GetStringSelection();
     m_items[sel].approved = true;
 
-    std::vector<SCH_ITEM*> labels = m_items[sel].subgraph->GetVectorBusLabels();
-
-    for( SCH_ITEM* label : labels )
+    for( SCH_LABEL_BASE* label : m_items[sel].bus.labels )
     {
-        static_cast<SCH_LABEL_BASE*>( label )->SetText( m_items[sel].approved_label );
+        label->SetText( m_items[sel].approved_label );
         label->SetConnectivityDirty();
     }
 
