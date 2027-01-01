@@ -940,6 +940,37 @@ BOOST_AUTO_TEST_CASE( AmbiguousSpellingInDirective )
 }
 
 
+// A root sheet's label "/x" is "/root/x" in the netlist, as is the net of a sheet named "root" (#1325).  The second of
+// these is the global label "/root/x", and "//y" meets nothing, so stays "/root/y".
+BOOST_AUTO_TEST_CASE( RootLabelBeginningWithSlash )
+{
+    LOCALE_IO dummy;
+
+    TestNetlist( "root_label" );
+
+    TestOpPoint( 5.0 / 2, "V(//x)" );
+    TestOpPoint( 5.0 * 2 / 3, "V(/root/x)" );
+    TestOpPoint( 5.0 * 3 / 4, "V(/root/y)" );
+
+    // The voltages which the schematic shows, by the names of its nets
+    NGSPICE* ngspice = static_cast<NGSPICE*>( m_simulator.get() );
+
+    m_schematic->ClearOperatingPoints();
+
+    for( const std::string& vector : ngspice->AllVectors() )
+    {
+        const std::vector<double> value = ngspice->GetRealVector( vector, 1 );
+
+        BOOST_REQUIRE( !value.empty() );
+        m_schematic->SetOperatingPoint( wxString::FromUTF8( vector ), value[0] );
+    }
+
+    BOOST_CHECK_EQUAL( m_schematic->GetOperatingPoint( wxS( "/{slash}x" ), 3, wxS( "V" ) ), wxS( "2.50V" ) );
+    BOOST_CHECK_EQUAL( m_schematic->GetOperatingPoint( wxS( "{slash}root{slash}x" ), 3, wxS( "V" ) ), wxS( "3.33V" ) );
+    BOOST_CHECK_EQUAL( m_schematic->GetOperatingPoint( wxS( "/{slash}y" ), 3, wxS( "V" ) ), wxS( "3.75V" ) );
+}
+
+
 BOOST_AUTO_TEST_CASE( LibraryModelBeyondAscii )
 {
     LOCALE_IO         dummy;

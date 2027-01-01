@@ -890,6 +890,18 @@ int SCH_EDITOR_CONTROL::SimProbe( const TOOL_EVENT& aEvent )
                         wxString spiceNet = *name;
                         NETLIST_EXPORTER_SPICE::ConvertToSpiceMarkup( &spiceNet );
 
+                        // A root sheet's label "/x" is the net "//x" where another net is "/root/x"
+                        const wxString ownName = UnescapeString( *name );
+
+                        if( simFrame && ownName.StartsWith( wxS( "//" ) ) )
+                        {
+                            for( const wxString& net : simFrame->Netnames() )
+                            {
+                                if( net == ownName )
+                                    spiceNet = ownName;
+                            }
+                        }
+
                         if( simFrame )
                             simFrame->AddVoltageTrace( wxString::Format( "V(%s)", spiceNet ) );
                     }

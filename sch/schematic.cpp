@@ -2434,6 +2434,18 @@ wxString SCHEMATIC::GetOperatingPoint( const wxString& aNetName, int aPrecision,
     // The results of nets whose names differ only in case are kept as spelled; ngspice lower-cases the rest
     auto it = m_operatingPoints.find( spiceNetName );
 
+    // A root sheet's label "/x" is kept as "//x" where another net is "/root/x"
+    if( const wxString ownName = UnescapeString( aNetName ); ownName.StartsWith( wxS( "//" ) ) )
+    {
+        auto own = m_operatingPoints.find( ownName );
+
+        if( own == m_operatingPoints.end() )
+            own = m_operatingPoints.find( ownName.Lower() );
+
+        if( own != m_operatingPoints.end() )
+            it = own;
+    }
+
     spiceNetName.MakeLower();
 
     if( spiceNetName == wxS( "gnd" ) || spiceNetName == wxS( "0" ) )
