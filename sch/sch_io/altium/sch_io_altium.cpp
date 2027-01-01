@@ -861,8 +861,23 @@ SCH_SHEET* SCH_IO_ALTIUM::LoadSchematicFile( const wxString& aFileName, SCHEMATI
             symbol->GetField( FIELD_T::VALUE )->SetText( wxEmptyString );
     }
 
-    // symbols carry their own definitions, so a library that lacks them is not an error worth reporting
-    allSheets.UpdateSymbolLinks();
+    // Each symbol keeps the definition drawn in the design.  Linking to the libraries would swap in whatever a source
+    // library of the project holds under the name now, which may have changed since the part was placed, so only
+    // the screens' own copies are made
+    for( SCH_SCREEN* screen = allSheets.GetFirst(); screen; screen = allSheets.GetNext() )
+    {
+        std::vector<SCH_SYMBOL*> symbols;
+
+        for( SCH_ITEM* item : screen->Items().OfType( SCH_SYMBOL_T ) )
+            symbols.push_back( static_cast<SCH_SYMBOL*>( item ) );
+
+        for( SCH_SYMBOL* symbol : symbols )
+        {
+            screen->Remove( symbol );
+            screen->Append( symbol );
+        }
+    }
+
     allSheets.ClearEditFlags();
 
     // Apply Altium project variants to schematic symbols
