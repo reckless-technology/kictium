@@ -52,6 +52,26 @@
 #define LINE_WIDTH ( pcbIUScale.mmToIU( 0.1 ) )
 
 
+/**
+ * Whether two closed outlines cover the same ground: every corner of each lies on the other, within @p aTolerance
+ * internal units.  Where an outline begins does not matter.
+ */
+static bool isSameShape( const SHAPE_LINE_CHAIN& aFirst, const SHAPE_LINE_CHAIN& aSecond, int aTolerance )
+{
+    auto liesOn = [&]( const SHAPE_LINE_CHAIN& aCorners, const SHAPE_LINE_CHAIN& aOutline )
+    {
+        return std::all_of( aCorners.CPoints().begin(), aCorners.CPoints().end(),
+                            [&]( const VECTOR2I& aCorner )
+                            {
+                                return aOutline.SquaredDistance( aCorner, true )
+                                       <= static_cast<SEG::ecoord>( aTolerance ) * aTolerance;
+                            } );
+    };
+
+    return liesOn( aFirst, aSecond ) && liesOn( aSecond, aFirst );
+}
+
+
 IDF_EXPORTER::IDF_EXPORTER( BOARD* aBoard, FILENAME_RESOLVER* aResolver, JOB_EXPORT_PCB_IDF* aSettings,
                             REPORTER* aReporter ) :
         m_board( aBoard ),
@@ -566,9 +586,46 @@ IDF3_COMP_OUTLINE* IDF_EXPORTER::createOutlineFromExtrudedBody( const FOOTPRINT*
                                                                 const EXTRUDED_3D_BODY& aBody,
                                                                 const std::string&      aNameSuffix ) const
 {
-    SHAPE_POLY_SET outline;
+    // The outline in the component's own frame, from the footprint as it stands or from a copy turned back by
+    // aTurnedBack, which is turned again before the body's transform: that is about the board's axes
+    auto inPartFrame = [&]( const FOOTPRINT& aPart, const PCB_3D_BODY* aItem, const EDA_ANGLE& aTurnedBack,
+                            SHAPE_POLY_SET& aOutline )
+    {
+        if( !GetBodyOutline( &aPart, aItem, aOutline ) || aOutline.OutlineCount() < 1 )
+            return false;
 
-    if( !GetBodyOutline( aFootprint, aBodyItem, outline ) || outline.OutlineCount() < 1 )
+        aOutline.Rotate( aTurnedBack, aFootprint->GetPosition() );
+        ApplyExtrusionTransform( aOutline, &aBody, aFootprint->GetPosition() );
+        aOutline.Move( -aFootprint->GetPosition() );
+        aOutline.Rotate( -aFootprint->GetOrientation() );
+
+        // A part on the bottom is flipped about its own Y axis (IDF 3.0, section 3.12), and flipping a footprint
+        // mirrored it about its X axis: undone here, and made up by turning the component half a turn (see
+        // exportFootprint)
+        if( aFootprint->GetLayer() == B_Cu )
+            aOutline.Mirror( VECTOR2I( 0, 0 ), FLIP_DIRECTION::TOP_BOTTOM );
+
+        aOutline.Simplify();
+        return true;
+    };
+
+    std::unique_ptr<FOOTPRINT> unturned( static_cast<FOOTPRINT*>( aFootprint->Clone() ) );
+    unturned->SetOrientation( ANGLE_0 );
+    unturned->BuildCourtyardCaches();
+
+    const PCB_3D_BODY* unturnedBody = unturned->GetBody();
+
+    for( size_t ii = 0; ii < aFootprint->Bodies().size(); ++ii )
+    {
+        if( aFootprint->Bodies()[ii] == aBodyItem )
+            unturnedBody = unturned->Bodies()[ii];
+    }
+
+    SHAPE_POLY_SET outline;
+    SHAPE_POLY_SET ownShape;
+
+    if( !inPartFrame( *aFootprint, aBodyItem, ANGLE_0, outline )
+        || !inPartFrame( *unturned, unturnedBody, aFootprint->GetOrientation(), ownShape ) )
     {
         if( m_reporter )
         {
@@ -579,11 +636,6 @@ IDF3_COMP_OUTLINE* IDF_EXPORTER::createOutlineFromExtrudedBody( const FOOTPRINT*
 
         return nullptr;
     }
-
-    ApplyExtrusionTransform( outline, &aBody, aFootprint->GetPosition() );
-    outline.Move( -aFootprint->GetPosition() );
-    outline.Rotate( -aFootprint->GetOrientation() );
-    outline.Simplify();
 
     double scale = m_settings->m_units == IDF_SETTINGS::UNITS::MILS ? pcbIUScale.MILS_PER_IU : pcbIUScale.MM_PER_IU;
 
@@ -634,52 +686,37 @@ IDF3_COMP_OUTLINE* IDF_EXPORTER::createOutlineFromExtrudedBody( const FOOTPRINT*
     if( !field )
         field = &aFootprint->Value();
 
-    IDF3_COMP_OUTLINE* libOutline =
-            aIDFBoard.GetComponentOutline( std::string( aFootprint->GetFPID().Format() ) + aNameSuffix,
-                                           std::string( field->GetShownText( RESOLVED ) ) );
+    auto idfOutline = std::make_unique<IDF_OUTLINE>();
+    IDF3::GetOutline( lines, *idfOutline );
+    cleanup();
 
-    if( !libOutline )
-    {
-        if( m_reporter )
-        {
-            m_reporter->Report(
-                    wxString::Format( _( "Could not generate extruded body for %s" ), aFootprint->GetReference() ),
-                    RPT_SEVERITY_ERROR );
-        }
-
-        cleanup();
+    if( idfOutline->empty() )
         return nullptr;
-    }
 
-    if( libOutline->OutlinesSize() == 0 )
+    const std::string geometry = std::string( aFootprint->GetFPID().Format() ) + aNameSuffix;
+    const std::string partName( field->GetShownText( RESOLVED ) );
+    const double      height = std::max( 0.0, aBody.m_height * aBody.m_scale.z * scale );
+    const bool        isInMils = m_settings->m_units == IDF_SETTINGS::UNITS::MILS;
+
+    // The last digit the library file writes, in the units of the points
+    const double precision = isInMils ? 0.1 : 0.00001;
+
+    // Outlines are compared to the accuracy curves are broken into segments with, as one curve is not always broken at
+    // the same points (a part mirrored or stored the other way round); a file written in less than that sets it
+    const int tolerance = std::max( KiROUND( precision / scale ), m_board->GetDesignSettings().m_MaxError );
+
+    IDF3_COMP_OUTLINE* libOutline = nullptr;
+
+    // Footprints of one name and part number share an entry only when their outlines and heights are equal: each
+    // different one has the name with a number of its own
+    for( int variant = 1; !libOutline; ++variant )
     {
-        IDF_OUTLINE* idfOutline = new IDF_OUTLINE;
-        IDF3::GetOutline( lines, *idfOutline );
+        const std::string name = variant == 1 ? geometry : geometry + "~" + std::to_string( variant );
 
-        if( idfOutline->empty() )
+        IDF3_COMP_OUTLINE* candidate = aIDFBoard.GetComponentOutline( name, partName );
+
+        if( !candidate )
         {
-            delete idfOutline;
-            cleanup();
-            return nullptr;
-        }
-
-        IDF3::COMP_TYPE compType =
-                ( aFootprint->GetAttributes() & FP_THROUGH_HOLE || aFootprint->GetAttributes() & FP_SMD )
-                        ? IDF3::COMP_TYPE::COMP_ELEC
-                        : IDF3::COMP_TYPE::COMP_MECH;
-
-        libOutline->SetComponentClass( compType );
-        libOutline->SetUnit( m_settings->m_units == IDF_SETTINGS::UNITS::MILS ? IDF3::IDF_UNIT::UNIT_THOU
-                                                                              : IDF3::IDF_UNIT::UNIT_MM );
-
-        double height = std::max( 0.0, aBody.m_height * aBody.m_scale.z * scale );
-
-        libOutline->SetThickness( height );
-
-        if( !libOutline->AddOutline( idfOutline ) )
-        {
-            delete idfOutline;
-
             if( m_reporter )
             {
                 m_reporter->Report(
@@ -687,13 +724,41 @@ IDF3_COMP_OUTLINE* IDF_EXPORTER::createOutlineFromExtrudedBody( const FOOTPRINT*
                         RPT_SEVERITY_ERROR );
             }
 
-            cleanup();
             return nullptr;
         }
-    }
-    else
-    {
-        // The outline is shared with another footprint; reuse its geometry
+
+        if( candidate->OutlinesSize() == 0 )
+        {
+            IDF3::COMP_TYPE compType =
+                    ( aFootprint->GetAttributes() & FP_THROUGH_HOLE || aFootprint->GetAttributes() & FP_SMD )
+                            ? IDF3::COMP_TYPE::COMP_ELEC
+                            : IDF3::COMP_TYPE::COMP_MECH;
+
+            candidate->SetComponentClass( compType );
+            candidate->SetUnit( isInMils ? IDF3::IDF_UNIT::UNIT_THOU : IDF3::IDF_UNIT::UNIT_MM );
+            candidate->SetThickness( height );
+
+            if( !candidate->AddOutline( idfOutline.get() ) )
+            {
+                if( m_reporter )
+                {
+                    m_reporter->Report( wxString::Format( _( "Could not generate extruded body for %s" ),
+                                                          aFootprint->GetReference() ),
+                                        RPT_SEVERITY_ERROR );
+                }
+
+                return nullptr;
+            }
+
+            idfOutline.release();
+            m_entryShapes[candidate] = ownShape.COutline( 0 );
+            libOutline = candidate;
+        }
+        else if( m_entryShapes.contains( candidate ) && std::abs( candidate->GetThickness() - height ) <= precision
+                 && isSameShape( m_entryShapes.at( candidate ), ownShape.COutline( 0 ), tolerance ) )
+        {
+            libOutline = candidate;
+        }
     }
 
     return libOutline;
@@ -992,6 +1057,10 @@ void IDF_EXPORTER::exportFootprint( FOOTPRINT* aFootprint, IDF3_BOARD& aIDFBoard
             double          rotz = aFootprint->GetOrientation().AsDegrees();
             bool            top = ( aFootprint->GetLayer() != B_Cu );
 
+            // As for a footprint's IDF models: half a turn makes up for the two formats flipping about different axes
+            if( !top )
+                rotz = std::fmod( 180.0 - rotz, 360.0 );
+
             if( comp == nullptr )
             {
                 comp = new IDF3_COMPONENT( &aIDFBoard );
@@ -1105,6 +1174,8 @@ bool IDF_EXPORTER::Export( const wxString& aFullFileName ) const
     wxCHECK( m_board, false );
     wxCHECK( m_resolver, false );
     wxCHECK( m_settings, false );
+
+    m_entryShapes.clear();
 
     IDF3_BOARD idfBoard( IDF3::CAD_TYPE::CAD_ELEC );
 
