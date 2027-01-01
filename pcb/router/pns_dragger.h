@@ -159,6 +159,9 @@ private:
     bool dragMarkObstacles( const VECTOR2I& aP );
     bool dragShove( const VECTOR2I& aP );
     bool dragWalkaround( const VECTOR2I& aP );
+    /// Whether a point of the dragged line is one of its ends and a pad, via or other track of its net holds it
+    bool isHeldEnd( int aIndex ) const;
+
     bool startDragSegment( const VECTOR2D& aP, SEGMENT* aSeg );
 
     /// Splits the segment of the dragged line at BREAK_POINT_FRACTION from each end and drags the middle piece

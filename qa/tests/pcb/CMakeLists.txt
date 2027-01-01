@@ -242,6 +242,7 @@ set( QA_PCBNEW_SRCS
     test_heads_up_drag.cpp
     test_heads_up_via_type.cpp
     test_pns_center_break.cpp
+    test_pns_free_angle_drag.cpp
     test_pns_multi_drag_connectivity.cpp
     test_pns_component_drag.cpp
     test_pns_virtual_vias.cpp
