@@ -57,14 +57,6 @@ def save( session ):
     session.wait_idle()
 
 
-def press_key( session, key ):
-    """
-    Press a key without session.key(): its --clearmodifiers also releases a held mouse button and presses it again,
-    which ends the drag the key is meant to arrive during.
-    """
-    session._run( [ 'xdotool', 'key', key ] )
-
-
 def barrier( session ):
     """
     Toggle the units and wait until the status bar shows the new ones.  The editor handles its input in order, so
@@ -72,7 +64,7 @@ def barrier( session ):
     """
     units = session.region( 'pcb_units' )
     before = session.capture( 'units', units )
-    press_key( session, 'q' )
+    session.key( 'q', refocus = False )
     session.wait_for_change( units, before, timeout = 60 )
 
 
@@ -104,7 +96,7 @@ def cancel_table_cell( session, editor ):
     session.click( *cell )
     barrier( session )
     press_and_move( session, handle, ( handle[0], handle[1] + 50 ) )
-    press_key( session, 'Escape' )
+    session.key( 'Escape', refocus = False )
     barrier( session )
     release( session )
     # A move after the revert, so that whatever still holds a pointer to the old cell uses it
@@ -121,7 +113,7 @@ def command_during_drag( session, editor, key ):
     session.click( *edge )
     barrier( session )
     press_and_move( session, corner, ( corner[0] + 30, corner[1] - 20 ) )
-    press_key( session, key )
+    session.key( key, refocus = False )
     barrier( session )
     session.move( corner[0] + 50, corner[1] - 30 )
     barrier( session )
