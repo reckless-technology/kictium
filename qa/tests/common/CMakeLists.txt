@@ -53,6 +53,7 @@ set( QA_COMMON_SRCS
     test_design_block_library_adapter.cpp
     test_desktop_app_id.cpp
     test_dialog_kicad_merge_3way.cpp
+    test_dialog_configure_paths.cpp
     test_dialog_shim.cpp
     test_eda_item.cpp
     test_eda_shape.cpp
@@ -427,6 +428,11 @@ add_test( NAME reckless_icon_set_is_current
           COMMAND ${PYTHON_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/reckless/reckless_icon_recolor.py generate --check )
 
 setup_qa_env( qa_common )
+
+# Alone in its process: it opens a display and keeps it, which the rest of qa_common must not see
+add_test( NAME qa_common_dialog_paths
+          COMMAND qa_common --run_test=DialogConfigurePaths --log_level=message --log_sink=stderr )
+setup_qa_env( qa_common_dialog_paths )
 
 
 kicad_add_shaders( TARGET qa_common SHADERS
