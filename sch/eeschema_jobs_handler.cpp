@@ -1810,6 +1810,39 @@ int EESCHEMA_JOBS_HANDLER::JobUpgrade( JOB* aJob )
     schPath.MakeAbsolute();
     const wxString schFullPath = schPath.GetFullPath();
 
+    // Newer formats keep bus aliases in the project file, not in the sheet which held them until now.  The loader has
+    // gathered them, and they are gone if the sheet is saved and the project is not
+    PROJECT_FILE& projectFile = sch->Project().GetProjectFile();
+
+    if( !sch->GetAllBusAliases().empty() && !sch->HasProjectBusAliases() )
+    {
+        wxFileName projectPath = schPath;
+        projectPath.SetExt( FILEEXT::ProjectFileExtension );
+
+        // A sheet given without its project may be a sub-sheet, whose project would never see a file made here
+        if( !projectPath.FileExists() )
+        {
+            m_reporter->Report( wxString::Format( _( "Nothing was saved: the bus aliases of the schematic move to the "
+                                                     "project file, and there is no '%s'.  Upgrade the project's root "
+                                                     "schematic.\n" ),
+                                                  projectPath.GetFullPath() ),
+                                RPT_SEVERITY_ERROR );
+            return CLI::EXIT_CODES::ERR_INVALID_INPUT_FILE;
+        }
+
+        // First, so that the sheet does not lose its aliases if the project cannot be written
+        if( projectPath.IsFileWritable() )
+            projectFile.SaveToFile( sch->Project().GetProjectPath() );
+
+        if( !projectPath.IsFileWritable() || projectFile.LastSaveFailed() )
+        {
+            m_reporter->Report(
+                    wxString::Format( _( "Nothing was saved: could not write '%s'.\n" ), projectPath.GetFullPath() ),
+                    RPT_SEVERITY_ERROR );
+            return CLI::EXIT_CODES::ERR_UNKNOWN;
+        }
+    }
+
     try
     {
         IO_RELEASER<SCH_IO> pi( SCH_IO_MGR::FindPlugin( SCH_IO_MGR::SCH_KICAD ) );
