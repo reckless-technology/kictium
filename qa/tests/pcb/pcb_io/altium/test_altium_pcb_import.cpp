@@ -518,6 +518,50 @@ BOOST_AUTO_TEST_CASE( ImportedZonesReportFilledArea )
 }
 
 
+// Zones of one priority are poured in the order of their identifiers, which every import makes anew, so split planes
+// that lie over one another need priorities of their own: the one inside above the one around it (#1258)
+BOOST_AUTO_TEST_CASE( NestedSplitPlanesPourAlikeOnEveryImport )
+{
+    const std::string path =
+            KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/eDP_adapter_dvt1_source/eDP_adapter_dvt1.PcbDoc";
+
+    auto pour = [&]()
+    {
+        PCB_IO_ALTIUM_DESIGNER plugin;
+        std::unique_ptr<BOARD> board = plugin.LoadBoard( path, nullptr );
+        BOOST_REQUIRE( board );
+        board->BuildConnectivity();
+
+        ZONE_FILLER filler( board.get(), nullptr );
+        filler.Fill( plugin.GetZonesToFill() );
+
+        std::map<wxString, std::pair<unsigned, double>> planes;
+
+        for( ZONE* zone : board->Zones() )
+        {
+            if( zone->GetIsRuleArea() || zone->GetFirstLayer() != In2_Cu )
+                continue;
+
+            zone->CalculateFilledArea();
+            planes[zone->GetNetname()] = { zone->GetAssignedPriority(), zone->GetFilledArea() };
+        }
+
+        return planes;
+    };
+
+    const auto first = pour();
+    BOOST_REQUIRE_EQUAL( first.size(), 3 );
+
+    // P1.8VA lies inside P1.8VD, and both inside P3.3V
+    BOOST_CHECK_GT( first.at( wxS( "P1.8VA" ) ).first, first.at( wxS( "P1.8VD" ) ).first );
+    BOOST_CHECK_GT( first.at( wxS( "P1.8VD" ) ).first, first.at( wxS( "P3.3V" ) ).first );
+
+    // Left to the identifiers, each import takes either side, so eight agree once in a hundred runs
+    for( int i = 0; i < 7; ++i )
+        BOOST_REQUIRE( pour() == first );
+}
+
+
 // A board outline with jogs from rounding in the file must still build into one closed shape
 BOOST_AUTO_TEST_CASE( OutlineBuilds )
 {

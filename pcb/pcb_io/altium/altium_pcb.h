@@ -539,9 +539,9 @@ private:
     std::vector<PENDING_COMPONENT_COPPER>     m_pendingComponentCopper;
     std::vector<std::pair<FOOTPRINT*, AVIA6>> m_pendingComponentVias;
 
-    std::map<ALTIUM_LAYER, ZONE*> m_outer_plane;
-    std::map<ALTIUM_LAYER, int>   m_planePullbacks;
-    std::vector<ZONE*>            m_zonesToFill;
+    std::map<ALTIUM_LAYER, std::vector<ZONE*>> m_splitPlanes; ///< each plane's splits, in the order of the file
+    std::map<ALTIUM_LAYER, int>                m_planePullbacks;
+    std::vector<ZONE*>                         m_zonesToFill;
 
     LAYER_MAPPING_HANDLER m_layerMappingHandler;
 

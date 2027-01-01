@@ -1019,9 +1019,20 @@ void ALTIUM_PCB::Parse( const ALTIUM_PCB_COMPOUND_FILE&              altiumPcbFi
         zone->SetAssignedPriority( priority >= 0 ? priority : 0 );
     }
 
-    // change priority of outer zone to zero
-    for( std::pair<const ALTIUM_LAYER, ZONE*>& zone : m_outer_plane )
-        zone.second->SetAssignedPriority( 0 );
+    // The splits of a plane share one pour index, and equal priorities are settled by identifiers which every
+    // import makes anew. A split inside another is poured first, as Altium carves it out of the outer one: the
+    // larger the split the lower its priority, and two of one size keep the order of the file
+    for( auto& [layer, splits] : m_splitPlanes )
+    {
+        std::stable_sort( splits.begin(), splits.end(),
+                          []( ZONE* aFirst, ZONE* aSecond )
+                          {
+                              return aFirst->Outline()->Area() > aSecond->Outline()->Area();
+                          } );
+
+        for( size_t rank = 0; rank < splits.size(); ++rank )
+            splits[rank]->SetAssignedPriority( rank );
+    }
 
     HelperSetZonePrioritiesFromFills();
 
@@ -4059,18 +4070,7 @@ void ALTIUM_PCB::ParsePolygons6Data( const ALTIUM_PCB_COMPOUND_FILE& aAltiumPcbF
         }
 
         if( IsAltiumLayerAPlane( elem.layer ) )
-        {
-            // outer zone will be set to priority 0 later.
-            zone->SetAssignedPriority( 1 );
-
-            // check if this is the outer zone by simply comparing the BBOX
-            const auto& outer_plane = m_outer_plane.find( elem.layer );
-            if( outer_plane == m_outer_plane.end()
-                || zone->GetBoundingBox().Contains( outer_plane->second->GetBoundingBox() ) )
-            {
-                m_outer_plane[elem.layer] = zone.get();
-            }
-        }
+            m_splitPlanes[elem.layer].push_back( zone.get() );
 
         // A hatch whose tracks are as wide as its grid leaves no gap: Altium pours it solid, and
         // a zero hatch gap would have KiCad's filler draw an endless grid
