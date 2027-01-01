@@ -195,6 +195,9 @@ private:
     void                  refadeSearchMisses();
     void                  updateSearch( SEARCH_ACTION aAction );
 
+    /// Close the sections the search opened in which nothing matches any longer
+    void closeUnmatchedSections();
+
     /**
      * Bold the pages matching the search box and grey out the rest.
      * @return the page to show: the current page if it matches, else the first matching page with controls,
@@ -221,6 +224,9 @@ private:
 
     /// Sections collapsed before the query, restored when it is cleared
     std::optional<std::set<wxString>> m_collapsedBeforeSearch;
+
+    /// Pages under which the query matches something
+    std::set<int> m_matchingSections;
 
     wxBoxSizer* m_buttonsSizer;
 

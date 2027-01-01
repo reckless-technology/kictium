@@ -1211,6 +1211,8 @@ int PAGED_DIALOG::applySearch()
         matches[ii] = foundEveryTerm();
     }
 
+    m_matchingSections.clear();
+
     for( size_t ii = 0; ii < count; ++ii )
     {
         if( !matches[ii] )
@@ -1220,6 +1222,7 @@ int PAGED_DIALOG::applySearch()
              parent = m_treebook->GetPageParent( parent ) )
         {
             matches[parent] = true;
+            m_matchingSections.insert( parent );
             m_treebook->ExpandNode( parent );
         }
     }
@@ -1242,6 +1245,35 @@ int PAGED_DIALOG::applySearch()
     }
 
     return target;
+}
+
+
+void PAGED_DIALOG::closeUnmatchedSections()
+{
+    if( !m_collapsedBeforeSearch )
+        return;
+
+    // Collapsing the section holding the open page would select the section instead
+    std::set<int> openAncestors;
+
+    for( int parent = m_treebook->GetSelection(); parent != wxNOT_FOUND; )
+    {
+        parent = m_treebook->GetPageParent( static_cast<size_t>( parent ) );
+
+        if( parent != wxNOT_FOUND )
+            openAncestors.insert( parent );
+    }
+
+    for( size_t node : treeNodes( m_treebook ) )
+    {
+        const int page = static_cast<int>( node );
+
+        if( !m_matchingSections.contains( page ) && !openAncestors.contains( page )
+            && m_collapsedBeforeSearch->contains( pagePath( node ) ) )
+        {
+            m_treebook->CollapseNode( node );
+        }
+    }
 }
 
 
@@ -1320,6 +1352,11 @@ void PAGED_DIALOG::updateSearch( SEARCH_ACTION aAction )
         SCOPED_SET_RESET selecting( m_selectingSearchMatch, true );
         m_treebook->SetSelection( target );
     }
+
+    // After the change of page, which may leave a section free to close. Only as the query changes: a section the
+    // user opens afterwards stays as it is
+    if( aAction == SEARCH_ACTION::SELECT_PAGE )
+        closeUnmatchedSections();
 
     if( aAction == SEARCH_ACTION::FOCUS_TREE && target != wxNOT_FOUND && target == m_treebook->GetSelection() )
     {

@@ -698,6 +698,69 @@ BOOST_AUTO_TEST_CASE( ClearingTheQueryRestoresCollapsedSections )
 }
 
 
+BOOST_AUTO_TEST_CASE( ASectionClosesWhenNothingInItMatchesAnyLonger )
+{
+    TEST_TREE_DIALOG* dialog = new TEST_TREE_DIALOG();
+    WX_TREEBOOK*      book = dialog->GetTreebook();
+
+    book->CollapseNode( TEST_TREE_DIALOG::GROUP );
+
+    // the leaf matches these letters, and not the ones that follow
+    dialog->SetQuery( wxS( "s" ) );
+    dialog->SetQuery( wxS( "sh" ) );
+    dialog->FinishSearch();
+    BOOST_CHECK( book->IsNodeExpanded( TEST_TREE_DIALOG::GROUP ) );
+
+    dialog->SetQuery( wxS( "setting" ) );
+    dialog->FinishSearch();
+    BOOST_CHECK( !book->IsNodeExpanded( TEST_TREE_DIALOG::GROUP ) );
+    BOOST_CHECK_EQUAL( book->GetSelection(), static_cast<int>( TEST_TREE_DIALOG::BETA ) );
+
+    dialog->SetQuery( wxEmptyString );
+    BOOST_CHECK( !book->IsNodeExpanded( TEST_TREE_DIALOG::GROUP ) );
+    dialog->Destroy();
+}
+
+
+BOOST_AUTO_TEST_CASE( ASectionOpenBeforeTheSearchStaysOpen )
+{
+    TEST_TREE_DIALOG* dialog = new TEST_TREE_DIALOG();
+    WX_TREEBOOK*      book = dialog->GetTreebook();
+
+    book->ExpandNode( TEST_TREE_DIALOG::GROUP );
+    dialog->SetQuery( wxS( "setting" ) );
+    dialog->FinishSearch();
+    BOOST_CHECK( book->IsNodeExpanded( TEST_TREE_DIALOG::GROUP ) );
+
+    dialog->SetQuery( wxEmptyString );
+    BOOST_CHECK( book->IsNodeExpanded( TEST_TREE_DIALOG::GROUP ) );
+    dialog->Destroy();
+}
+
+
+BOOST_AUTO_TEST_CASE( TheSectionOfTheShownPageStaysOpenWhenNothingMatches )
+{
+    TEST_TREE_DIALOG* dialog = new TEST_TREE_DIALOG();
+    WX_TREEBOOK*      book = dialog->GetTreebook();
+    const int         leaf = static_cast<int>( TEST_TREE_DIALOG::GROUP ) + 1;
+
+    book->CollapseNode( TEST_TREE_DIALOG::GROUP );
+    dialog->SetQuery( wxS( "shared" ) );
+    dialog->FinishSearch();
+    book->SetSelection( leaf );
+
+    // closing the section would change the page
+    dialog->SetQuery( wxS( "sharedzz" ) );
+    dialog->FinishSearch();
+    BOOST_CHECK( book->IsNodeExpanded( TEST_TREE_DIALOG::GROUP ) );
+    BOOST_CHECK_EQUAL( book->GetSelection(), leaf );
+
+    dialog->SetQuery( wxEmptyString );
+    BOOST_CHECK_EQUAL( book->GetSelection(), leaf );
+    dialog->Destroy();
+}
+
+
 BOOST_AUTO_TEST_CASE( PageChosenWhileIndexingIsKeptWhenIndexingFinishes )
 {
     TEST_TREE_DIALOG* control = new TEST_TREE_DIALOG();
