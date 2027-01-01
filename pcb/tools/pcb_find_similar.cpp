@@ -136,11 +136,17 @@ wxString literalFor( const FIND_SIMILAR::ROW& aRow, EDA_ITEM* aTemplate )
     const bool isLength =
             property->Display() == PROPERTY_DISPLAY::PT_COORD || property->Display() == PROPERTY_DISPLAY::PT_SIZE;
 
+    // The evaluator reads an angle held in tenths of a degree in degrees
+    const bool isDecidegrees = property->Display() == PROPERTY_DISPLAY::PT_DECIDEGREE;
+
     switch( PCBEXPR_VAR_REF::ClassifyProperty( property ) )
     {
     case PCBEXPR_PROPERTY_KIND::INT_KIND:
     {
         double value = aTemplate->Get<int>( property );
+
+        if( isDecidegrees )
+            return numberText( value / 10.0 ) + wxS( "deg" );
 
         return isLength ? lengthText( value ) : numberText( value );
     }
