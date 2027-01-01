@@ -29,8 +29,8 @@ import kicad_ui_harness as harness
 
 # The footprint on the zoomed board, in window coordinates
 FOOTPRINT = ( 527, 505 )
-# Places in the dialog, from its top left corner.  Its width differs by some pixels from run to run, and it is centered,
-# so nothing of it can be named in window coordinates
+# Places in the dialog, from its top left corner.  It is centered, so where it lies in the window follows from its size,
+# which the fonts decide
 TAB_3D_MODELS = ( 428, 29 )
 FIRST_MODEL_ROW = ( 224, 92 )
 SECOND_MODEL_ROW = ( 224, 123 )
