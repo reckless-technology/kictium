@@ -23,9 +23,14 @@
 #   2. apt-get install --no-install-recommends of the packages alone, then every library every program needs found, and
 #      owned by a package that Depends names, and everything loaded at run time present and working;
 #   3. (full mode) Recommends and the test tools, tools/reckless/check_kictium_install.py --run on the installed
-#      programs, the menu entries, which program a desktop opens each file type with (alone, and beside KiCad's own
-#      packages in either install order, with gerbv, and after a choice of the user's), then removal, which must leave
-#      nothing of Kictium behind.
+#      programs (each shows its own window with its file, the About box says what it must, nothing is written outside
+#      Kictium's folders), the third-party list against what the programs need, an install that changes nothing but its
+#      own files, the menu entries; then KiCad's own packages beside it: KiCad opens its files, reads what Kictium saved
+#      of a project it wrote, and keeps its settings; which program a desktop opens each file type with (alone, and
+#      beside KiCad in either install order, with gerbv, and after a choice of the user's); then removal, which must
+#      leave nothing of Kictium behind and KiCad still working.
+#
+# Mode "prove" (test-debs-selftest.sh) breaks each thing those checks look for and holds them to fail.
 #
 # Every failure of a stage is printed before the stage ends the run.
 set -euo pipefail
@@ -38,6 +43,10 @@ stage_end() {
     if [ "$failures" -ne 0 ]; then echo "test-debs: FAILED ($failures) in stage: $1"; exit 1; fi
     echo "test-debs: passed stage: $1"
 }
+# The unmodified KiCad the packages are held beside, from KiCad's own archive: the one place its version is named. It
+# has to read the file formats Kictium writes, which no KiCad before 11 does.
+kicad_version=11.0
+kicad_ppa=ppa:kicad/kicad-$kicad_version-releases
 multiarch=x86_64-linux-gnu
 private_libraries=/usr/lib/$multiarch/kictium
 
@@ -231,16 +240,50 @@ fi
 
 # ---- 3. the programs, and removal -----------------------------------------------------------------------------------
 
-apt-get install -y -qq "${debs[@]}" xvfb xdotool desktop-file-utils appstream > /tmp/apt-tools.log 2>&1 ||
+apt-get install -y -qq "${debs[@]}" xvfb xdotool desktop-file-utils appstream imagemagick tesseract-ocr \
+    > /tmp/apt-tools.log 2>&1 ||
     { tail -30 /tmp/apt-tools.log; fail "apt cannot install the recommended packages"; }
 stage_end "recommended packages and test tools"
 
+# The version the About box must give: the package's own, and the KiCad version the tree says it is based on.
+about_versions=
 if [ -n "${deb_of[kictium]:-}" ]; then
-    useradd -m tester
-    demo=
-    [ -n "${deb_of[kictium-demos]:-}" ] || demo='--demo /repo/demos/pic_programmer'
+    base=$(sed -n 's/^set( KICAD_SEMANTIC_VERSION "\([0-9]*\.[0-9]*\).*/\1/p' /repo/cmake/KiCadVersion.cmake)
+    [ -n "$base" ] || fail "cannot read the KiCad version from cmake/KiCadVersion.cmake"
+    about_versions="--version $(dpkg-deb -f "${deb_of[kictium]}" Version | cut -d~ -f1) --base-version $base"
+fi
+
+# The installed programs, in a home of their own, or in the one named
+run_installed() { # [<home>]
     su tester -c "python3 /repo/tools/reckless/check_kictium_install.py --kictium-prefix $extracted/usr \
-        --run-prefix /usr --run $demo" || fail "check_kictium_install.py"
+        --run-prefix /usr --run $demo $about_versions ${1:+--home $1}"
+}
+checks=/repo/packaging/linux/check_installed.py
+
+# KiCad from its own archive, beside whatever is installed. A failure here is the archive's or the network's, and says so.
+kicad_packages=(kicad kicad-symbols kicad-footprints kicad-templates kicad-demos)
+install_kicad() {
+    apt-get install -y -qq --no-install-recommends software-properties-common > /tmp/apt-kicad.log 2>&1 &&
+        add-apt-repository -y "$kicad_ppa" >> /tmp/apt-kicad.log 2>&1 &&
+        apt-get install -y -qq --no-install-recommends "${kicad_packages[@]/%/=$kicad_version*}" \
+            >> /tmp/apt-kicad.log 2>&1 ||
+        { tail -30 /tmp/apt-kicad.log
+          echo "test-debs: could not fetch KiCad $kicad_version from $kicad_ppa: nothing is said about the packages"
+          exit 1; }
+}
+
+useradd -m tester
+demo=
+[ -n "${deb_of[kictium-demos]:-}" ] || demo='--demo /repo/demos/pic_programmer'
+if [ "$mode" = prove ]; then
+    . /repo/packaging/linux/prove-checks.sh
+    exit 0
+fi
+
+if [ -n "${deb_of[kictium]:-}" ]; then
+    run_installed || fail "check_kictium_install.py"
+    python3 $checks libraries /tmp/files-kictium "$extracted/usr/share/doc/kictium/THIRD-PARTY-LICENSES.txt" ||
+        fail "the third-party list"
     for entry in /usr/share/applications/com.recklesstechnology.kictium*.desktop; do
         desktop-file-validate "$entry" || fail "desktop-file-validate $entry"
     done
@@ -249,6 +292,18 @@ if [ -n "${deb_of[kictium]:-}" ]; then
 fi
 dpkg --verify "${!deb_of[@]}" | grep . && fail "installed files differ from the packages" || true
 stage_end "the programs"
+
+# ---- what installing changes ----------------------------------------------------------------------------------------
+
+# The dependencies are in place, so an install of the package alone may make its own files and nothing else.
+if [ -n "${deb_of[kictium]:-}" ]; then
+    apt-get remove -y -qq kictium > /tmp/apt-again.log 2>&1 || fail "apt cannot remove kictium"
+    python3 $checks snapshot /tmp/before.json
+    apt-get install -y -qq "${deb_of[kictium]}" >> /tmp/apt-again.log 2>&1 || fail "apt cannot install kictium again"
+    python3 $checks snapshot /tmp/after.json
+    python3 $checks changed /tmp/before.json /tmp/after.json /tmp/files-kictium || fail "installing kictium"
+    stage_end "installing changes nothing else"
+fi
 
 # ---- the stock libraries, read by the program -----------------------------------------------------------------------
 
@@ -316,13 +371,10 @@ fi
 # ---- beside KiCad's own packages ------------------------------------------------------------------------------------
 
 if [ -n "${deb_of[kictium]:-}" ]; then
-    # Ubuntu's KiCad with its libraries, templates and demos (not its 3D models, which share no directory and are
-    # gigabytes). apt refuses a file two packages hold, and dpkg --verify sees one either of them overwrote or removed.
-    kicad_packages=(kicad kicad-symbols kicad-footprints kicad-templates kicad-demos)
-    apt-get install -y -qq --no-install-recommends "${kicad_packages[@]}" > /tmp/apt-kicad.log 2>&1 ||
-        { tail -30 /tmp/apt-kicad.log; fail "apt cannot install KiCad beside Kictium"; }
-    stage_end "KiCad installed beside Kictium"
-    echo "KiCad $(dpkg-query -W -f '${Version}' kicad) from Ubuntu"
+    # KiCad with its libraries, templates and demos (not its 3D models, which share no directory and are gigabytes).
+    # apt refuses a file two packages hold, and dpkg --verify sees one either of them overwrote or removed.
+    install_kicad
+    echo "KiCad $(dpkg-query -W -f '${Version}' kicad) from $kicad_ppa"
     files_of() { dpkg -L "$@" | while IFS= read -r path; do [ -d "$path" ] || echo "$path"; done | sort -u; }
     common=$(comm -12 <(files_of "${!deb_of[@]}") <(files_of "${kicad_packages[@]}"))
     [ -z "$common" ] || fail "files in both Kictium's and KiCad's packages: $(echo "$common" | head -10)"
@@ -330,6 +382,17 @@ if [ -n "${deb_of[kictium]:-}" ]; then
     [ -z "$changed" ] || fail "files changed by installing both: $(echo "$changed" | head -10)"
     su tester -c 'kicad-cli version && kictium-cli version' || fail "one of the two command line programs does not run"
     stage_end "beside KiCad"
+
+    # KiCad opens a project of its own, and reads what Kictium saved of it; Kictium then runs in the home that holds
+    # KiCad's settings and must leave them as they are.
+    install -d -o tester /tmp/kicad
+    cp -r /usr/share/kicad/demos/pic_programmer /tmp/kicad/demo
+    chown -R tester /tmp/kicad
+    su tester -c "python3 $checks kicad-starts /tmp/kicad/demo /tmp/kicad" || fail "KiCad beside Kictium"
+    su tester -c "python3 $checks round-trip /usr/share/kicad/demos/pic_programmer /tmp/kicad" ||
+        fail "KiCad and a project Kictium saved"
+    run_installed /home/tester || fail "Kictium in a home with KiCad's settings"
+    stage_end "KiCad beside Kictium"
 
     # An installed KiCad keeps its files, in whichever order the two were installed, and Kictium is offered (#1190).
     check_file_types "KiCad installed after Kictium" kicad_opens
@@ -351,8 +414,8 @@ if [ -n "${deb_of[kictium]:-}" ]; then
 
     apt-get remove -y -qq "${kicad_packages[@]}" > /tmp/apt-kicad.log 2>&1 || fail "apt cannot remove KiCad"
     check_file_types "KiCad removed" kictium_opens
-    apt-get install -y -qq --no-install-recommends "${kicad_packages[@]}" > /tmp/apt-kicad.log 2>&1 ||
-        fail "apt cannot install KiCad again"
+    apt-get install -y -qq --no-install-recommends "${kicad_packages[@]/%/=$kicad_version*}" \
+        > /tmp/apt-kicad.log 2>&1 || fail "apt cannot install KiCad again"
 fi
 
 apt-get remove -y -qq "${!deb_of[@]}" > /tmp/apt-remove.log 2>&1 || fail "apt cannot remove the packages"
@@ -362,10 +425,11 @@ left=$(find /usr /etc /opt /var/lib /var/cache -iname '*kictium*' ! -path '/var/
 while IFS= read -r file; do
     [ ! -e "/$file" ] && [ ! -L "/$file" ] || fail "removal left /$file"
 done < <(cat /tmp/files-* | head -100000)
-if [ -n "${kicad_packages:-}" ]; then
+if [ -n "${deb_of[kictium]:-}" ]; then
     changed=$(dpkg --verify "${kicad_packages[@]}")
     [ -z "$changed" ] || fail "removing Kictium changed KiCad's files: $(echo "$changed" | head -10)"
-    su tester -c 'kicad-cli version' > /dev/null || fail "KiCad does not run once Kictium is removed"
+    su tester -c "python3 $checks kicad-starts /tmp/kicad/demo /tmp/kicad" ||
+        fail "KiCad does not open its files once Kictium is removed"
 fi
 stale=$(grep -sl -i kictium /usr/share/applications/mimeinfo.cache /usr/share/mime/globs2 /usr/share/mime/icons \
     /usr/share/mime/generic-icons /usr/share/icons/hicolor/icon-theme.cache || true)
