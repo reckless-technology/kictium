@@ -580,7 +580,7 @@ IDF3_COMP_OUTLINE* IDF_EXPORTER::createOutlineFromExtrudedBody( const FOOTPRINT*
         return nullptr;
     }
 
-    ApplyExtrusionTransform( outline, &aBody, VECTOR2D() );
+    ApplyExtrusionTransform( outline, &aBody, aFootprint->GetPosition() );
     outline.Move( -aFootprint->GetPosition() );
     outline.Rotate( -aFootprint->GetOrientation() );
     outline.Simplify();
