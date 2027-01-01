@@ -40,7 +40,9 @@
 #include <boost/test/unit_test.hpp>
 
 #include <pcb_utils/board_file_utils.h>
+#include <geometry/shape_segment.h>
 #include <exporters/export_idf.h>
+#include <exporters/step/step_pcb_model.h>
 #include <base_units.h>
 #include <board.h>
 #include <filename_resolver.h>
@@ -54,6 +56,9 @@
 #include <reporter.h>
 
 #include <wx/string.h>
+
+#include <TopLoc_Location.hxx>
+#include <gp_Pnt.hxx>
 
 
 namespace
@@ -621,6 +626,109 @@ BOOST_AUTO_TEST_CASE( OnlyEqualOutlinesShareAnEntry )
     {
         if( footprint->GetValue() != wxS( "round" ) )
             CheckPlacedAsStep( exported, footprint );
+    }
+}
+
+
+// A footprint's own IDF model, read back, covers the board where STEP export puts that model: its offset is about the
+// footprint and its rotation clockwise, on either side (#1354)
+BOOST_AUTO_TEST_CASE( IdfModelsLandWhereStepExportPutsThem )
+{
+    KI_TEST::SCOPED_TEMP_DIR modelDir( wxS( "kicad_idf_model_test" ) );
+
+    // An outline with no symmetry, in the model's own millimeters
+    const std::vector<VECTOR2D> model = { { 0, 0 }, { 4, 0 }, { 4, 1 }, { 1, 3 } };
+    const std::filesystem::path modelPath = modelDir.Path() / "lopsided.idf";
+
+    {
+        std::ofstream file( modelPath );
+
+        file << ".ELECTRICAL\n\"lopsided\" \"lopsided\" MM 1.0\n";
+
+        for( const VECTOR2D& corner : model )
+            file << "0 " << corner.x << " " << corner.y << " 0\n";
+
+        file << "0 0 0 0\n.END_ELECTRICAL\n";
+    }
+
+    BOARD board;
+    AddBoardEdge( board );
+
+    std::vector<const FOOTPRINT*> footprints;
+
+    for( bool isBottom : { false, true } )
+    {
+        for( double degrees : { 0.0, 37.0 } )
+        {
+            for( double turn : { 0.0, 30.0 } )
+            {
+                const int  index = static_cast<int>( footprints.size() );
+                FOOTPRINT* footprint = new FOOTPRINT( &board );
+
+                footprint->SetReference( wxString::Format( wxS( "M%d" ), index + 1 ) );
+                footprint->SetAttributes( FP_SMD );
+                footprint->SetPosition( VECTOR2I( pcbIUScale.mmToIU( 10 + 10 * index ), pcbIUScale.mmToIU( 30 ) ) );
+                board.Add( footprint );
+
+                if( isBottom )
+                    footprint->Flip( footprint->GetPosition(), FLIP_DIRECTION::TOP_BOTTOM );
+
+                footprint->SetOrientation( EDA_ANGLE( degrees, DEGREES_T ) );
+
+                FP_3DMODEL fpModel;
+                fpModel.m_Filename = KI_TEST::ToWxPath( modelPath );
+                fpModel.m_Offset = VECTOR3D( 2.0, 1.0, 0.0 );
+                fpModel.m_Rotation = VECTOR3D( 0.0, 0.0, turn );
+                footprint->Models().push_back( fpModel );
+                footprints.push_back( footprint );
+            }
+        }
+    }
+
+    const EXPORTED exported = Export( board );
+
+    NULL_REPORTER  reporter;
+    STEP_PCB_MODEL step( wxS( "test" ), &reporter );
+
+    for( const FOOTPRINT* footprint : footprints )
+    {
+        const std::string reference = footprint->GetReference().ToStdString();
+        const FP_3DMODEL& fpModel = footprint->Models().front();
+
+        BOOST_TEST_CONTEXT( reference << ( footprint->IsFlipped() ? " bottom, " : " top, " )
+                                      << footprint->GetOrientation().AsDegrees() << " degrees, model turned "
+                                      << fpModel.m_Rotation.z )
+        {
+            VECTOR3D rotation = fpModel.m_Rotation; // degrees, and getModelLocation() takes radians
+            rotation *= M_PI;
+            rotation /= 180.0;
+
+            TopLoc_Location location;
+            const VECTOR2D  position( pcbIUScale.IUTomm( footprint->GetPosition().x ),
+                                      pcbIUScale.IUTomm( footprint->GetPosition().y ) );
+
+            BOOST_REQUIRE( step.getModelLocation( footprint->IsFlipped(), position,
+                                                  footprint->GetOrientation().AsRadians(), fpModel.m_Offset, rotation,
+                                                  location ) );
+
+            BOOST_REQUIRE( exported.parts.contains( reference ) );
+            const EXPORTED::PART& part = exported.parts.at( reference );
+
+            BOOST_CHECK_EQUAL( part.isBottom, footprint->IsFlipped() );
+
+            for( const VECTOR2D& corner : model )
+            {
+                const gp_Pnt   placed = gp_Pnt( corner.x, corner.y, 0.0 ).Transformed( location.Transformation() );
+                const VECTOR2D expected( placed.X(), placed.Y() );
+                const bool     isFound = std::any_of( part.corners.begin(), part.corners.end(),
+                                                      [&]( const VECTOR2D& aPoint )
+                                                      {
+                                                      return ( aPoint - expected ).EuclideanNorm() < 0.001;
+                                                      } );
+
+                BOOST_CHECK_MESSAGE( isFound, "corner " << expected.x << ", " << expected.y << " is not covered" );
+            }
+        }
     }
 }
 
