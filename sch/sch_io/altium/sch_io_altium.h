@@ -316,16 +316,24 @@ private:
     /**
      * Make ports, net labels and power symbols reach as far as the project's Net Identifier Scope says.
      *
-     * Power symbols are global, and local to their sheet in the Strict Hierarchical scope.
+     * Power symbols are global.  In the Hierarchical scope one with a port on its own wire is local to its sheet,
+     * and in the Strict Hierarchical scope every one is.
      *
      * A hierarchical label joins only the sheet pin of its name above it, as Altium's ports do in the Hierarchical
-     * scopes.  In the Flat and Global scopes ports join by name, so they become global labels, and on top-level
-     * sheets, which have no parent, they always do.
+     * scopes.  A top-level sheet has no parent, so there it becomes a global label, or a net label where a global one
+     * would join it to another net by name.  In the Flat and Global scopes ports join by name, so they become global
+     * labels.
      *
      * @param aProjectFile is the Altium project (.PrjPcb) the sheets were imported from, or empty.
      * @param aTopLevelSheets are the sheets no sheet symbol places.
      */
     void ApplyNetScope( const wxString& aProjectFile, const std::vector<SCH_SHEET*>& aTopLevelSheets );
+
+    /// The names for which a top-level sheet's port must not become a global label in a hierarchical scope
+    std::set<wxString> namesTopPortsMustNotJoin( const std::vector<SCH_SHEET*>& aTopLevelSheets ) const;
+
+    /// Make local the power symbols of each name with a port on the wire of one of them, or all power symbols
+    void localizePowerSymbols( bool aAreAllLocal );
 
     /**
      * Net labels reach other sheets in Altium's Global scope, which KiCad's global labels do: those naming a net of

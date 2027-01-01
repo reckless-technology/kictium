@@ -2415,8 +2415,9 @@ void SCH_IO_ALTIUM::StyleLibraryText( EDA_TEXT* aText, TEXT_KIND aKind, const VE
 }
 
 
-// A sheet's ports as global labels, which join by name across the design, or as net labels, which keep to the sheet
-static void replaceHierLabels( SCH_SCREEN* aScreen, bool aAreGlobal )
+// A sheet's ports as global labels, which join by name across the design, but as net labels, which keep to the
+// sheet, those of the names given
+static void replaceHierLabels( SCH_SCREEN* aScreen, const std::set<wxString>& aLocalNames = {} )
 {
     std::vector<SCH_HIERLABEL*> hierLabels;
 
@@ -2427,7 +2428,7 @@ static void replaceHierLabels( SCH_SCREEN* aScreen, bool aAreGlobal )
     {
         SCH_LABEL_BASE* label;
 
-        if( aAreGlobal )
+        if( !aLocalNames.count( hierLabel->GetText() ) )
         {
             SCH_GLOBALLABEL* globalLabel = new SCH_GLOBALLABEL( hierLabel->GetPosition(), hierLabel->GetText() );
             globalLabel->GetField( FIELD_T::INTERSHEET_REFS )->SetVisible( false );
@@ -2503,30 +2504,24 @@ void SCH_IO_ALTIUM::ApplyNetScope( const wxString& aProjectFile, const std::vect
     if( scope == AUTOMATIC )
         scope = m_hasSheetEntries ? HIERARCHICAL : m_hasPorts ? FLAT : GLOBAL;
 
-    // Strict Hierarchical keeps every power object on its sheet
-    if( scope == STRICT_HIERARCHICAL )
-    {
-        SCH_SCREENS screens( m_rootSheet );
+    const bool isHierarchical = !aProjectFile.IsEmpty() && ( scope == HIERARCHICAL || scope == STRICT_HIERARCHICAL );
 
-        for( SCH_SCREEN* screen = screens.GetFirst(); screen; screen = screens.GetNext() )
-        {
-            for( SCH_ITEM* item : screen->Items().OfType( SCH_SYMBOL_T ) )
-            {
-                SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( item );
+    // Before the ports change, as they tell which power objects are local
+    if( isHierarchical )
+        localizePowerSymbols( scope == STRICT_HIERARCHICAL );
 
-                if( symbol->IsPower() )
-                    makePowerLocal( *symbol );
-                else if( hasHiddenPowerPin( *symbol ) )
-                    m_errorMessages.emplace( hiddenPowerPinWarning(), RPT_SEVERITY_WARNING );
-            }
-        }
-    }
+    // A top-level sheet has no parent, so its hierarchical labels cannot stay.  In the hierarchical scopes a port
+    // joins only the sheet entry above it, and there is none, so where a global label would join it to another net by
+    // its name it becomes a net label of its own sheet
+    std::set<wxString> localNames;
 
-    // A top-level sheet has no parent, so its hierarchical labels cannot stay
+    if( isHierarchical )
+        localNames = namesTopPortsMustNotJoin( aTopLevelSheets );
+
     for( SCH_SHEET* sheet : aTopLevelSheets )
     {
         if( SCH_SCREEN* screen = sheet->GetScreen() )
-            replaceHierLabels( screen, true );
+            replaceHierLabels( screen, localNames );
     }
 
     // The scope is the project's, so a caller without a project file has none to follow
@@ -2546,7 +2541,7 @@ void SCH_IO_ALTIUM::ApplyNetScope( const wxString& aProjectFile, const std::vect
         {
             if( screen && count == 1 )
             {
-                replaceHierLabels( screen, true );
+                replaceHierLabels( screen );
             }
             else if( screen )
             {
@@ -2562,6 +2557,108 @@ void SCH_IO_ALTIUM::ApplyNetScope( const wxString& aProjectFile, const std::vect
 
     if( scope == GLOBAL )
         JoinNetLabelsAcrossSheets();
+}
+
+
+std::set<wxString> SCH_IO_ALTIUM::namesTopPortsMustNotJoin( const std::vector<SCH_SHEET*>& aTopLevelSheets ) const
+{
+    std::set<wxString> names;
+    std::set<wxString> onEarlierSheets;
+
+    // Names which ports of several top-level sheets have
+    for( SCH_SHEET* sheet : aTopLevelSheets )
+    {
+        std::set<wxString> here;
+
+        if( !sheet->GetScreen() )
+            continue;
+
+        for( SCH_ITEM* item : sheet->GetScreen()->Items().OfType( SCH_HIER_LABEL_T ) )
+            here.insert( static_cast<SCH_HIERLABEL*>( item )->GetText() );
+
+        for( const wxString& name : here )
+        {
+            if( !onEarlierSheets.insert( name ).second )
+                names.insert( name );
+        }
+    }
+
+    // and the names of power objects, which a port does not join by name either
+    SCH_SCREENS screens( m_rootSheet );
+
+    for( SCH_SCREEN* screen = screens.GetFirst(); screen; screen = screens.GetNext() )
+    {
+        for( SCH_ITEM* item : screen->Items().OfType( SCH_SYMBOL_T ) )
+        {
+            SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( item );
+
+            if( symbol->IsPower() )
+                names.insert( symbol->GetField( FIELD_T::VALUE )->GetText() );
+        }
+    }
+
+    return names;
+}
+
+
+void SCH_IO_ALTIUM::localizePowerSymbols( bool aAreAllLocal )
+{
+    // The names of the power objects of each sheet which have a port on their own wire.  A net label which joins that
+    // wire to another with a port does not count, so this follows what is drawn touching, not the nets
+    std::map<SCH_SCREEN*, std::set<wxString>> localNames;
+
+    if( !aAreAllLocal )
+    {
+        SCH_SHEET_LIST sheets = m_schematic->Hierarchy();
+        m_schematic->ConnectionGraph()->Recalculate( sheets, true );
+
+        for( const SCH_SHEET_PATH& sheet : sheets )
+        {
+            std::vector<SCH_ITEM*> drawn;
+            std::set<SCH_ITEM*>    seen;
+
+            for( SCH_ITEM* item : sheet.LastScreen()->Items().OfType( SCH_HIER_LABEL_T ) )
+                drawn.push_back( item );
+
+            seen.insert( drawn.begin(), drawn.end() );
+
+            for( size_t ii = 0; ii < drawn.size(); ++ii )
+            {
+                if( drawn[ii]->Type() == SCH_PIN_T && static_cast<SCH_PIN*>( drawn[ii] )->IsGlobalPower() )
+                {
+                    SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( drawn[ii]->GetParentSymbol() );
+                    localNames[sheet.LastScreen()].insert( symbol->GetField( FIELD_T::VALUE )->GetText() );
+                }
+
+                for( SCH_ITEM* next : drawn[ii]->ConnectedItems( sheet ) )
+                {
+                    if( seen.insert( next ).second )
+                        drawn.push_back( next );
+                }
+            }
+        }
+    }
+
+    SCH_SCREENS screens( m_rootSheet );
+
+    for( SCH_SCREEN* screen = screens.GetFirst(); screen; screen = screens.GetNext() )
+    {
+        for( SCH_ITEM* item : screen->Items().OfType( SCH_SYMBOL_T ) )
+        {
+            SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( item );
+
+            // Every object of the name on the sheet, as they are one net there
+            if( symbol->IsPower() )
+            {
+                if( aAreAllLocal || localNames[screen].count( symbol->GetField( FIELD_T::VALUE )->GetText() ) )
+                    makePowerLocal( *symbol );
+            }
+            else if( aAreAllLocal && hasHiddenPowerPin( *symbol ) )
+            {
+                m_errorMessages.emplace( hiddenPowerPinWarning(), RPT_SEVERITY_WARNING );
+            }
+        }
+    }
 }
 
 
