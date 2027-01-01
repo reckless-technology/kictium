@@ -82,6 +82,8 @@ constexpr int RECORD_PIN = 2;
 /// What a library's export reports of the hidden pins it has to show: see SYMBOL_WRITER
 inline const wxString HIDDEN_PIN_LOSS =
         wxS( "hidden pins (written as pins of no length, as Altium connects nothing to a hidden pin)" );
+inline const wxString RENAMED_FIELD_LOSS =
+        wxS( "fields named Comment or Designator (written as KiCad_<name>, as Altium keeps those names)" );
 constexpr int RECORD_LABEL = 4;
 constexpr int RECORD_BEZIER = 5;
 constexpr int RECORD_POLYLINE = 6;
@@ -1473,8 +1475,15 @@ private:
 
         for( const SCH_FIELD* field : fields )
         {
-            if( field->GetId() == FIELD_T::USER )
+            if( field->GetId() == FIELD_T::USER && IsAltiumReservedParameter( field->GetName() ) )
+            {
+                m_losses[RENAMED_FIELD_LOSS]++;
+                addParameter( ALTIUM_RENAMED_FIELD_PREFIX + field->GetName(), *field );
+            }
+            else if( field->GetId() == FIELD_T::USER )
+            {
                 addParameter( field->GetName(), *field );
+            }
             else if( field->GetId() == FIELD_T::DATASHEET && !field->GetText().IsEmpty() )
                 addParameter( wxS( "Datasheet" ), *field );
         }

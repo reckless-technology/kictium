@@ -58,6 +58,8 @@ static wxString omissionName( const std::string& aKind )
         { "directiveLabel", wxS( "directive labels (not written)" ) },
         { "pin.hidden", wxS( "hidden pins (written as pins of no length, as Altium connects nothing to a hidden "
                              "pin)" ) },
+        { "field.renamed", wxS( "fields named Comment or Designator (written as KiCad_<name>, as Altium keeps those "
+                                "names)" ) },
         { "drawingSheet.image", wxS( "drawing sheet images, such as a logo (not written)" ) },
         { "drawingSheet.shape", wxS( "drawing sheet shapes (not written)" ) },
         { "harness.busEntry", wxS( "bus entries of group buses (not drawn: their nets are joined by name at a "

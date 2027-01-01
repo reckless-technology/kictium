@@ -7143,6 +7143,10 @@ void SCH_IO_ALTIUM::ParseParameter( const std::map<wxString, wxString>& aPropert
             {
                 fieldName = "ALTIUM_VALUE";
             }
+            else if( wxString renamed = AltiumRenamedField( elem.name ); !renamed.IsEmpty() )
+            {
+                fieldName = renamed;
+            }
 
             field = symbol->AddField( SCH_FIELD( symbol, FIELD_T::USER, fieldName ) );
         }
@@ -7218,6 +7222,11 @@ void SCH_IO_ALTIUM::ParseLibParameter( const std::map<wxString, wxString>& aProp
             {
                 fieldNameStem = "ALTIUM_VALUE";
                 fieldName = "ALTIUM_VALUE";
+            }
+            else if( wxString renamed = AltiumRenamedField( elem.name ); !renamed.IsEmpty() )
+            {
+                fieldNameStem = renamed;
+                fieldName = renamed;
             }
 
             // Avoid adding duplicate fields
