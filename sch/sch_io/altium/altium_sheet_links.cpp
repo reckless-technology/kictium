@@ -549,7 +549,7 @@ ALTIUM_SHEET_LINKS::ALTIUM_SHEET_LINKS( const SCH_SHEET_LIST& aHierarchy )
             continue;
         }
 
-        if( SCH_CONNECTION::IsBusLabel( text ) && text.Contains( wxS( "{" ) ) )
+        if( AltiumIsBusName( text ) && text.Contains( wxS( "{" ) ) )
         {
             m_notKept.push_back( wxString::Format( wxS( "global group bus %s (Altium does not join it across "
                                                         "sheets)" ),
@@ -693,7 +693,7 @@ ALTIUM_SHEET_LINKS::ALTIUM_SHEET_LINKS( const SCH_SHEET_LIST& aHierarchy )
     // true where the entry a sheet symbol has is wired to the net of the name
     const auto isWired = [&]( SCH_SCREEN* aScreen, const SCH_SHEET& aSheet, const wxString& aText )
     {
-        const SHEET_NETS nets( *aScreen, aHierarchy[pathOf.at( aScreen )], SCH_CONNECTION::IsBusLabel( aText ) );
+        const SHEET_NETS nets( *aScreen, aHierarchy[pathOf.at( aScreen )], AltiumIsBusName( aText ) );
 
         return std::any_of( aSheet.GetPins().begin(), aSheet.GetPins().end(),
                             [&]( const SCH_SHEET_PIN* aPin )
@@ -751,7 +751,7 @@ ALTIUM_SHEET_LINKS::ALTIUM_SHEET_LINKS( const SCH_SHEET_LIST& aHierarchy )
         if( isRefused( screen, text ) || isRefused( child, text ) )
             continue;
 
-        const bool isBus = SCH_CONNECTION::IsBusLabel( text );
+        const bool isBus = AltiumIsBusName( text );
         const int  length = lengthOf( UnescapeString( text ) );
         bool       isPlaced = false;
 
@@ -845,7 +845,7 @@ ALTIUM_SHEET_LINKS::ALTIUM_SHEET_LINKS( const SCH_SHEET_LIST& aHierarchy )
         const VECTOR2I start( room->x, room->y + STEP );
         const VECTOR2I end( start.x + length, start.y );
 
-        line( screen, start, end, SCH_CONNECTION::IsBusLabel( text ) );
+        line( screen, start, end, AltiumIsBusName( text ) );
         label( screen, start, text );
 
         auto port = std::make_unique<SCH_HIERLABEL>( end, text );

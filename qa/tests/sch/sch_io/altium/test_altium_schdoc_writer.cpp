@@ -4908,6 +4908,15 @@ BOOST_AUTO_TEST_CASE( AHierarchicalScopeKeepsTheNetsOfADesignWithoutEntries )
     BOOST_CHECK_EQUAL( written.Count( wxS( "c" ), wxS( "18" ), wxS( "V${#}" ) ), 1u );
     BOOST_CHECK_EQUAL( written.Count( wxS( "c" ), wxS( "25" ), wxS( "='OUT'+SHEETNUMBER" ) ), 1u );
     BOOST_CHECK( written.Reports( wxS( "power net V${#} (a name with a variable" ) ) );
+
+    // its braces are a variable's, not a group bus's: the stubs of that sheet are wires, as a bus (record 26) would
+    // leave the port off the net
+    BOOST_CHECK_EQUAL( std::count_if( written.m_records["c"].begin(), written.m_records["c"].end(),
+                                      []( const SCHDOC_RECORD& aRecord )
+                                      {
+                                          return valueOf( aRecord, wxS( "RECORD" ) ) == wxS( "26" );
+                                      } ),
+                       0 );
     BOOST_CHECK( written.Reports( wxS( "global net OUT${#} (a name with a variable" ) ) );
 
     BOOST_CHECK( written.Reports( wxS( "pins 1 and 2 of U1 (at one point" ) ) );

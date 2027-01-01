@@ -129,6 +129,10 @@ struct ALTIUM_JOIN_LABEL
 };
 
 
+/// True for the name of a bus, a vector or a group; the braces of a text variable are not a group's
+bool AltiumIsBusName( const wxString& aText );
+
+
 /**
  * A bus name as Altium is to read it: the range of a vector bus ascending. Altium matches the members of two names
  * first to first, so a reversed range joins the wrong nets, where KiCad reads it as the ascending one.

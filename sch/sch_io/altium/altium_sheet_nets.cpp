@@ -374,6 +374,31 @@ static std::vector<wxString> membersOf( const wxString& aText )
 }
 
 
+/// A name without its text variables, whose braces are not those of a group bus
+static wxString withoutVariables( const wxString& aText )
+{
+    wxString plain = aText;
+
+    for( size_t start = plain.find( wxS( "${" ) ); start != wxString::npos; start = plain.find( wxS( "${" ) ) )
+    {
+        const size_t end = plain.find( '}', start );
+
+        if( end == wxString::npos )
+            break;
+
+        plain.erase( start, end + 1 - start );
+    }
+
+    return plain;
+}
+
+
+bool AltiumIsBusName( const wxString& aText )
+{
+    return SCH_CONNECTION::IsBusLabel( withoutVariables( aText ) );
+}
+
+
 wxString AltiumBusName( const wxString& aText )
 {
     static const wxRegEx range( wxS( "^(.*\\[)([0-9]+)(\\.\\.)([0-9]+)(\\].*)$" ) );
@@ -649,7 +674,7 @@ std::vector<ALTIUM_JOIN_LABEL> AltiumJoinLabels( const ALTIUM_DRAWING&          
             const int      piece = pieces.PieceOf( port );
 
             // a bus is its own piece of the sheet, and one that reads as no bus is a wire's
-            if( SCH_CONNECTION::IsBusLabel( text ) != isBus || labelled.count( { piece, text } ) )
+            if( AltiumIsBusName( text ) != isBus || labelled.count( { piece, text } ) )
                 continue;
 
             // KiCad makes one net of one name on a sheet, whatever kinds of label carry it
@@ -746,25 +771,6 @@ struct GROUP_NAME
         return m_prefix.IsEmpty() ? aEntry : m_prefix + wxS( "." ) + aEntry;
     }
 };
-
-
-/// A name without its text variables, whose braces are not those of a group bus
-static wxString withoutVariables( const wxString& aText )
-{
-    wxString plain = aText;
-
-    for( size_t start = plain.find( wxS( "${" ) ); start != wxString::npos; start = plain.find( wxS( "${" ) ) )
-    {
-        const size_t end = plain.find( '}', start );
-
-        if( end == wxString::npos )
-            break;
-
-        plain.erase( start, end + 1 - start );
-    }
-
-    return plain;
-}
 
 
 /// The group bus a label names, or nothing for one that names none, a vector bus among them
@@ -1258,7 +1264,7 @@ static void setPortWidths( ALTIUM_SHEET_HARNESSES& aHarnesses, const ALTIUM_DRAW
         const wxString name =
                 found == aHarnesses.m_names.end() ? textOf( port ) : UnescapeString( found->second.m_name );
         const VECTOR2I anchor = port->GetPosition();
-        const bool     isBus = SCH_CONNECTION::IsBusLabel( textOf( port ) );
+        const bool     isBus = AltiumIsBusName( textOf( port ) );
 
         // the port's own piece of the drawing, of its kind of line
         const ALTIUM_SHEET_PIECES& pieces = isBus ? aBuses : aWires;
@@ -1640,13 +1646,13 @@ ALTIUM_SHEET_HARNESSES AltiumSheetHarnesses( const ALTIUM_DRAWING& aScreen, cons
 
     for( const ALTIUM_JOIN_LABEL& label : harnesses.m_joinLabels )
     {
-        if( SCH_CONNECTION::IsBusLabel( label.m_text ) )
+        if( AltiumIsBusName( label.m_text ) )
             busNames[pieces.PieceOf( label.m_port )].insert( AltiumBusName( label.m_text ) );
     }
 
     for( const SCH_ITEM* name : pieces.Names() )
     {
-        if( harnesses.m_names.count( name ) || !SCH_CONNECTION::IsBusLabel( textOf( name ) ) )
+        if( harnesses.m_names.count( name ) || !AltiumIsBusName( textOf( name ) ) )
             continue;
 
         const bool isConnector = name->Type() == SCH_SHEET_PIN_T
