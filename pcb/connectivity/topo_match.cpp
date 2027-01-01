@@ -42,6 +42,7 @@
 #include <wx/log.h>
 
 #include "topo_match.h"
+#include <connectivity/connectivity_task_wait.h>
 
 
 static const wxString traceTopoMatch = wxT( "TOPO_MATCH" );
@@ -868,8 +869,7 @@ bool CONNECTION_GRAPH::FindIsomorphism( CONNECTION_GRAPH* aTarget, COMPONENT_MAT
                     } ) );
         }
 
-        for( auto& f : futures )
-            f.wait();
+        WaitForConnectivityTasks( futures );
     }
     timerPrecompute.Stop();
 
@@ -1057,8 +1057,7 @@ bool CONNECTION_GRAPH::FindIsomorphism( CONNECTION_GRAPH* aTarget, COMPONENT_MAT
                         } ) );
             }
 
-            for( auto& f : futures )
-                f.wait();
+            WaitForConnectivityTasks( futures );
         }
         else
         {

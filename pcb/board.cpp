@@ -369,8 +369,17 @@ BOARD::~BOARD()
 
 bool BOARD::BuildConnectivity( PROGRESS_REPORTER* aReporter )
 {
-    if( !GetConnectivity()->Build( this, aReporter ) )
-        return false;
+    try
+    {
+        if( !GetConnectivity()->Build( this, aReporter ) )
+            return false;
+    }
+    catch( ... )
+    {
+        // What could be built is in place, and its exclusions still apply
+        UpdateRatsnestExclusions();
+        throw;
+    }
 
     UpdateRatsnestExclusions();
     return true;

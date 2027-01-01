@@ -1390,7 +1390,17 @@ bool ZONE_FILLER::Fill( const std::vector<ZONE*>& aRequestedZones, bool aCheck, 
     }
 
     connectivity->SetProgressReporter( m_progressReporter );
-    connectivity->FillIsolatedIslandsMap( isolatedIslandsMap, false, m_commit );
+    try
+    {
+        connectivity->FillIsolatedIslandsMap( isolatedIslandsMap, false, m_commit );
+    }
+    catch( const std::exception& e )
+    {
+        // A fill made from connections which are incomplete is not kept
+        wxLogError( _( "Zone fill failed: %s" ), e.what() );
+        connectivity->SetProgressReporter( nullptr );
+        return false;
+    }
     connectivity->SetProgressReporter( nullptr );
 
     if( m_progressReporter && m_progressReporter->IsCancelled() )
@@ -1708,7 +1718,17 @@ bool ZONE_FILLER::Fill( const std::vector<ZONE*>& aRequestedZones, bool aCheck, 
                 refillIslandsMap[zone][layer] = ISOLATED_ISLANDS();
             }
 
-            connectivity->FillIsolatedIslandsMap( refillIslandsMap, false, m_commit );
+            try
+            {
+                connectivity->FillIsolatedIslandsMap( refillIslandsMap, false, m_commit );
+            }
+            catch( const std::exception& e )
+            {
+                // A fill made from connections which are incomplete is not kept
+                wxLogError( _( "Zone fill failed: %s" ), e.what() );
+                connectivity->SetProgressReporter( nullptr );
+                return false;
+            }
 
             for( const auto& [zone, zoneIslands] : refillIslandsMap )
             {

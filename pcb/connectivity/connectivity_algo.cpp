@@ -23,11 +23,13 @@
 
 #include <algorithm>
 #include <chrono>
+#include <exception>
 #include <limits>
 #include <mutex>
 #include <ranges>
 
 #include <connectivity/connectivity_algo.h>
+#include <connectivity/connectivity_task_wait.h>
 #include <core/union_find.h>
 #include <progress_reporter.h>
 #include <geometry/geometry_utils.h>
@@ -323,10 +325,28 @@ void CN_CONNECTIVITY_ALGO::searchConnections( COMMIT* aCommit )
                                        } );
 
         // Here we balance returns with a 250ms timeout to allow UI updating
-        while( !returns.wait_for( std::chrono::milliseconds( 250 ) ) )
+        try
         {
-            if( m_progressReporter )
-                m_progressReporter->KeepRefreshing();
+            while( !returns.wait_for( std::chrono::milliseconds( 250 ) ) )
+            {
+                if( m_progressReporter )
+                    m_progressReporter->KeepRefreshing();
+            }
+
+            WaitForConnectivityTasks( returns );
+        }
+        catch( ... )
+        {
+            // Workers must release this frame's locals before it unwinds, and what they did not search is searched again
+            AbandonConnectivityTasks( returns );
+
+            for( CN_ITEM* item : dirtyItems )
+                item->SetDirty( true );
+
+            for( CN_ITEM* via : zoneVias )
+                via->SetDirty( true );
+
+            throw;
         }
 
         // A canceled search found only some contacts, so leave everything for the retry
@@ -592,26 +612,44 @@ void CN_CONNECTIVITY_ALGO::Build( BOARD* aBoard, PROGRESS_REPORTER* aReporter )
 
     // Generate RTrees for CN_ZONE_LAYER items (in parallel)
     //
+    // An island which cannot be indexed is left out, and the next build tries it again.  Everything else is still
+    // added, and the first failure is rethrown once it has been.
+    std::exception_ptr failure;
+    std::mutex         failureLock;
+    std::vector<char>  hasFailed( zitems.size(), 0 );
+
+    auto noteFailure = [&]()
+    {
+        std::lock_guard<std::mutex> guard( failureLock );
+
+        if( !failure )
+            failure = std::current_exception();
+    };
+
     thread_pool& tp = GetKiCadThreadPool();
     // Extra blocks let the pool balance islands with different fill sizes
     auto returns = tp.submit_loop(
             size_t( 0 ), zitems.size(),
-            [aReporter, &zitems]( const size_t ii )
+            [aReporter, &zitems, &hasFailed, &noteFailure]( const size_t ii )
             {
+                if( aReporter && aReporter->IsCancelled() )
+                    return;
+
                 try
                 {
-                    if( aReporter && aReporter->IsCancelled() )
-                        return;
+                    if( g_connectivityIslandProbeForTests )
+                        g_connectivityIslandProbeForTests();
 
                     zitems[ii]->BuildIndexes();
-
-                    if( aReporter )
-                        aReporter->AdvanceProgress();
                 }
                 catch( ... )
                 {
-                    // Preserve per-island failure isolation within a shared task
+                    hasFailed[ii] = 1;
+                    noteFailure();
                 }
+
+                if( aReporter )
+                    aReporter->AdvanceProgress();
             },
             4 * tp.get_thread_count() );
 
@@ -622,22 +660,34 @@ void CN_CONNECTIVITY_ALGO::Build( BOARD* aBoard, PROGRESS_REPORTER* aReporter )
             if( aReporter )
                 aReporter->KeepRefreshing();
         }
+
+        WaitForConnectivityTasks( returns );
     }
     catch( ... )
     {
-        // Workers must release zitems before this frame unwinds
-        returns.wait();
-        throw;
+        // Workers must release this frame's locals before it goes on
+        AbandonConnectivityTasks( returns );
+        noteFailure();
     }
 
     // Add CN_ZONE_LAYERS, tracks, and pads to connectivity
     //
     int ii = zitems.size();
 
-    for( CN_ZONE_LAYER* zitem : zitems )
+    for( size_t island = 0; island < zitems.size(); ++island )
     {
-        m_itemList.Add( zitem );
-        m_itemMap[zitem->Parent()].Link( zitem );
+        CN_ZONE_LAYER* zitem = zitems[island];
+
+        if( hasFailed[island] )
+        {
+            delete zitem;
+        }
+        else
+        {
+            m_itemList.Add( zitem );
+            m_itemMap[zitem->Parent()].Link( zitem );
+        }
+
         report( ++ii );
     }
 
@@ -672,6 +722,9 @@ void CN_CONNECTIVITY_ALGO::Build( BOARD* aBoard, PROGRESS_REPORTER* aReporter )
         aReporter->SetCurrentProgress( (double) ii / (double) size );
         aReporter->KeepRefreshing( false );
     }
+
+    if( failure )
+        std::rethrow_exception( failure );
 }
 
 

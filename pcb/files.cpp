@@ -965,7 +965,19 @@ bool PCB_EDIT_FRAME::OpenProjectFiles( const std::vector<wxString>& aFileSet, in
 
     // Rebuild list of nets (full ratsnest rebuild)
     PROF_TIMER connectivityTimer;
-    GetBoard()->BuildConnectivity( &progressReporter );
+    try
+    {
+        GetBoard()->BuildConnectivity( &progressReporter );
+    }
+    catch( const std::exception& e )
+    {
+        // The board is read: open it, and say what it lacks
+        GetInfoBar()->QueueShowMessage( wxString::Format( _( "The connections could not be worked out, so nets and "
+                                                             "the ratsnest may be incomplete: %s" ),
+                                                          e.what() ),
+                                        wxICON_ERROR );
+    }
+
     wxLogTrace( traceAllegroPerf, wxT( "Post-load BuildConnectivity: %.3f ms" ), connectivityTimer.msecs( true ) );
 
     // Load project settings after setting up board; some of them depend on the nets list

@@ -300,6 +300,9 @@ private:
     /// Used to suppress ratsnest calculations on dynamic ratsnests
     bool m_skipRatsnestUpdate;
 
+    /// Set once a drag has said that its ratsnest failed, until the drag ends
+    bool m_isLocalRatsnestFailureReported = false;
+
     KISPINLOCK m_lock;
 
     PROGRESS_REPORTER* m_progressReporter;

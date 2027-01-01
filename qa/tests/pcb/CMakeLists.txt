@@ -64,6 +64,7 @@ set( QA_PCBNEW_SRCS
     test_component_classes.cpp
     test_connectivity_clusters.cpp
     test_connectivity_rebuild_parity.cpp
+    test_connectivity_task_throws.cpp
     test_via_validation.cpp
     test_convert_tool.cpp
     test_from_to_cache.cpp
