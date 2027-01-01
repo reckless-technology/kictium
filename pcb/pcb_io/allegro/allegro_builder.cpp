@@ -26,6 +26,7 @@
 #include <cmath>
 #include <limits>
 #include <regex>
+#include <map>
 #include <set>
 #include <string>
 #include <tuple>
@@ -922,7 +923,8 @@ private:
     std::unordered_map<const BLK_0x2A_LAYER_LIST*, std::vector<CUSTOM_LAYER>> m_Lists;
 
     // Which classes point to which layer lists (more than one class can point to one list.
-    std::unordered_map<uint8_t, std::vector<CUSTOM_LAYER>*> m_ClassCustomLayerLists;
+    // Ordered: custom layers take user layers in this order, which must be the same on every platform
+    std::map<uint8_t, std::vector<CUSTOM_LAYER>*> m_ClassCustomLayerLists;
 
     /**
      * The main map from CLASS:SUBCLASS custom mappings to KiCadLayers

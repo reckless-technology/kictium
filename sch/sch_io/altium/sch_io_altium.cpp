@@ -2930,10 +2930,13 @@ void SCH_IO_ALTIUM::ParseAltiumSch( const wxString& aFileName )
 
         for( const wxFileName& member : members )
         {
-            std::set<SCH_ITEM*> before;
+            // Moved in the screen's order, not by address: moving an item reorders the screen's tree
+            std::vector<SCH_ITEM*> read;
 
             for( SCH_ITEM* screenItem : screen->Items() )
-                before.insert( screenItem );
+                read.push_back( screenItem );
+
+            const std::set<SCH_ITEM*> before( read.begin(), read.end() );
 
             // Every file is drawn about the same origin, and reading one looks at what lies where its ports and net
             // labels are, so the files already read stand far aside meanwhile
@@ -2941,7 +2944,7 @@ void SCH_IO_ALTIUM::ParseAltiumSch( const wxString& aFileName )
 
             auto moveRead = [&]( const VECTOR2I& aBy )
             {
-                for( SCH_ITEM* readItem : before )
+                for( SCH_ITEM* readItem : read )
                 {
                     readItem->Move( aBy );
                     screen->Update( readItem );
