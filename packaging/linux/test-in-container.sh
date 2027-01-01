@@ -22,13 +22,14 @@
 #   1. each package's control fields, its files (only in its own places) and its notices, before anything is installed;
 #   2. apt-get install --no-install-recommends of the packages alone, then every library every program needs found, and
 #      owned by a package that Depends names, and everything loaded at run time present and working;
-#   3. (full mode) Recommends and the test tools, tools/reckless/check_kictium_install.py --run on the installed
-#      programs (each shows its own window with its file, the About box says what it must, nothing is written outside
-#      Kictium's folders), the third-party list against what the programs need, an install that changes nothing but its
-#      own files, the menu entries; then KiCad's own packages beside it: KiCad opens its files, reads what Kictium saved
-#      of a project it wrote, and keeps its settings; which program a desktop opens each file type with (alone, and
-#      beside KiCad in either install order, with gerbv, and after a choice of the user's); then removal, which must
-#      leave nothing of Kictium behind and KiCad still working.
+#   3. (full mode) every recommended package, by name, and the test tools; tools/reckless/check_kictium_install.py
+#      --run on the installed programs (each shows its own window with its file, the About box says what it must,
+#      nothing is written outside Kictium's folders), a bill of materials through xsltproc, the third-party list against
+#      what the programs need, an install that changes nothing but its own files, the menu entries; then KiCad's own
+#      packages beside it: KiCad opens its files, reads what Kictium saved of a project it wrote, and keeps its
+#      settings; which program a desktop opens each file type with (alone, and beside KiCad in either install order,
+#      with gerbv, and after a choice of the user's); then removal, which must leave nothing of Kictium behind and KiCad
+#      still working.
 #
 # Mode "prove" (test-debs-selftest.sh) breaks each thing those checks look for and holds them to fail.
 #
@@ -240,9 +241,29 @@ fi
 
 # ---- 3. the programs, and removal -----------------------------------------------------------------------------------
 
-apt-get install -y -qq "${debs[@]}" xvfb xdotool desktop-file-utils appstream imagemagick tesseract-ocr \
-    > /tmp/apt-tools.log 2>&1 ||
-    { tail -30 /tmp/apt-tools.log; fail "apt cannot install the recommended packages"; }
+# apt does not go back for the Recommends of a package installed without them, so each is installed by its name. The
+# fork's own data packages come from no archive: one that was not given is not checked, and said to be.
+check_recommended() { # <name>...
+    local package
+    for package in "$@"; do
+        case "$package" in
+        kictium-demos | kictium-libraries | kictium-3dmodels)
+            [ -n "${deb_of[$package]:-}" ] || { echo "recommended $package: not given to this test"; continue; } ;;
+        esac
+        apt-get install -y -qq "$package" > /tmp/apt-recommended.log 2>&1 ||
+            {
+                tail -15 /tmp/apt-recommended.log
+                fail "the recommended package $package cannot be installed"
+                continue
+            }
+        [ "$(dpkg-query -W -f '${db:Status-Status}' "$package" 2> /dev/null)" = installed ] ||
+            fail "the recommended package $package is not installed"
+    done
+}
+# shellcheck disable=SC2086 # one name a word
+check_recommended ${recommends:-}
+apt-get install -y -qq xvfb xdotool desktop-file-utils appstream imagemagick tesseract-ocr > /tmp/apt-tools.log 2>&1 ||
+    { tail -30 /tmp/apt-tools.log; fail "apt cannot install the test tools"; }
 stage_end "recommended packages and test tools"
 
 # The version the About box must give: the package's own, and the KiCad version the tree says it is based on.
@@ -275,7 +296,15 @@ install_kicad() {
 
 useradd -m tester
 demo=
-[ -n "${deb_of[kictium-demos]:-}" ] || demo='--demo /repo/demos/pic_programmer'
+demo_project=/usr/share/kictium/demos/pic_programmer
+[ -n "${deb_of[kictium-demos]:-}" ] ||
+    { demo='--demo /repo/demos/pic_programmer'; demo_project=/repo/demos/pic_programmer; }
+# A bill of materials as the netlist dialog's XSLT generators make one. In a home and folder that are thrown away.
+bill_of_materials() {
+    rm -rf /tmp/bom
+    install -d -o tester /tmp/bom
+    su tester -c "HOME=/tmp/bom python3 $checks bom $demo_project /tmp/bom"
+}
 if [ "$mode" = prove ]; then
     . /repo/packaging/linux/prove-checks.sh
     exit 0
@@ -285,6 +314,7 @@ if [ -n "${deb_of[kictium]:-}" ]; then
     run_installed || fail "check_kictium_install.py"
     python3 $checks libraries /tmp/files-kictium "$extracted/usr/share/doc/kictium/THIRD-PARTY-LICENSES.txt" ||
         fail "the third-party list"
+    bill_of_materials || fail "the bill of materials"
     for entry in /usr/share/applications/com.recklesstechnology.kictium*.desktop; do
         desktop-file-validate "$entry" || fail "desktop-file-validate $entry"
     done
