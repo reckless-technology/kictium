@@ -443,6 +443,23 @@ constexpr int COMPONENT_KIND_MECHANICAL = 1;
 constexpr const char* OFF_BOARD_PARAMETER = "KiCad_ExcludedFromBoard";
 
 
+/// A parameter's value as it is written. Altium drops the spaces at its ends on a board when it next saves it, so
+/// neither document holds any
+inline wxString altiumParameterValue( const wxString& aText )
+{
+    size_t first = 0;
+    size_t last = aText.length();
+
+    while( first < last && aText[first].GetValue() <= ' ' )
+        first++;
+
+    while( last > first && aText[last - 1].GetValue() <= ' ' )
+        last--;
+
+    return aText.Mid( first, last - first );
+}
+
+
 /// KiCad's "~{OE}" is Altium's "O\E\": every character struck over is followed by a backslash
 inline wxString overbarToAltium( const wxString& aName )
 {
@@ -1505,7 +1522,10 @@ private:
         TEXT_RECORD record( RECORD_PARAMETER );
         addFieldPlacement( record, aField );
         record.AddBool( "IsHidden", !aField.IsVisible() );
-        record.AddSpecialText( "Text", UnescapeString( aField.GetText() ) );
+        const wxString text = UnescapeString( aField.GetText() );
+
+        // the Comment is the part's value, which the board keeps as its footprint's
+        record.AddSpecialText( "Text", aName == wxS( "Comment" ) ? text : altiumParameterValue( text ) );
         record.AddString( "Name", UnescapeString( aName ) );
         addFieldStyle( record, aField );
         addRecord( record );

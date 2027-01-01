@@ -98,7 +98,7 @@ static ALTIUM_PART_SOURCE partSource( const SCH_SYMBOL& aSymbol )
     {
         source.m_parameters.emplace_back(
                 altiumStringValue( UnescapeString( name ) ),
-                altiumStringValue( altiumSpecialText( UnescapeString( field->GetText() ) ) ) );
+                altiumStringValue( altiumSpecialText( altiumParameterValue( UnescapeString( field->GetText() ) ) ) ) );
     }
 
     return source;
