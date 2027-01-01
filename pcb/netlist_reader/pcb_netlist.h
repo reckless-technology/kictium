@@ -581,6 +581,11 @@ public:
      */
     int LinkFootprintsByReference( const std::deque<FOOTPRINT*>& aFootprints );
 
+    /**
+     * Give a footprint the sheet name and sheet file of the part it stands for, as linking it does.
+     */
+    static void SetFootprintSheet( FOOTPRINT& aFootprint, const COMPONENT& aComponent );
+
 private:
     boost::ptr_vector<COMPONENT>                                   m_components; // Components found in the netlist.
     boost::ptr_vector<NETLIST_GROUP>                               m_groups;     // Groups found in the netlist.
