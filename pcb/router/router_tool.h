@@ -133,6 +133,7 @@ public:
     /// The differential pair's gap alone, and its width and gap together, through the sizes on offer (Altium-style
     /// note, #routing)
     int CycleDiffPairGap( const TOOL_EVENT& aEvent );
+    int StepCornerRadius( const TOOL_EVENT& aEvent );
     int CycleDiffPairSizes( const TOOL_EVENT& aEvent );
 
     /// Pop up the track widths or the via sizes at the cursor

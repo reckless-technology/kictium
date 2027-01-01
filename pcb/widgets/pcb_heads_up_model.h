@@ -239,11 +239,16 @@ struct HEADS_UP_ROUTE
     std::optional<HEADS_UP_LENGTH_RULE> lengthRule;        ///< the net's length rule, when one applies (#519)
     std::optional<HEADS_UP_PAIR_SKEW>   pairSkew;          ///< a pair's two members and their skew (#519)
     std::optional<HEADS_UP_LENGTH_RULE> coupledLengthRule; ///< a pair's other member against its own length rule
-    wxString notice;         ///< why the last Ctrl+click did not finish the route (#518), until the route moves on
-    wxString coupledNetName; ///< that member's net
+    wxString           notice; ///< why the last Ctrl+click did not finish the route (#518), until the route moves on
+    wxString           coupledNetName;      ///< that member's net
+    std::optional<int> cornerRadius;        ///< the radius set for rounded corners' arcs, internal units
+    std::optional<int> largestCornerRadius; ///< the largest that fits the corner on the cursor, if it has one
 
     bool operator==( const HEADS_UP_ROUTE& aOther ) const = default;
 };
+
+/// "radius 10mil", and what is shown instead when that does not fit the corner
+wxString HeadsUpCornerRadiusText( int aRadius, std::optional<int> aLargest, EDA_UNITS aUnits );
 
 /// How long the route being laid is, as the router has it now
 struct HEADS_UP_ROUTE_LENGTHS

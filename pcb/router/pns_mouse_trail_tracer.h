@@ -52,6 +52,14 @@ public:
 
     void FlipPosture();
 
+    /// Keep to one posture, whatever the trail says, as after FlipPosture()
+    void HoldPosture( DIRECTION_45 aDirection )
+    {
+        m_direction = aDirection;
+        m_forced = true;
+        m_manuallyForced = true;
+    }
+
     /**
      * Disables the mouse-trail portion of the posture solver; leaving only the manual posture
      * switch and the previous-segment posture algorithm

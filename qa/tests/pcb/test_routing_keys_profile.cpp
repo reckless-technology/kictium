@@ -174,6 +174,10 @@ BOOST_AUTO_TEST_CASE( EveryNewActionIsRegisteredBoundUnderTheProfileAndUnboundIn
         { PCB_ACTIONS::routerSwapTargetSubnet, MD_SHIFT + 'T', 0 },
         { PCB_ACTIONS::routerCycleDiffPairGap, MD_SHIFT + '6', 0 },
         { PCB_ACTIONS::routerCycleDiffPairSizes, MD_SHIFT + 'B', 0 },
+        { PCB_ACTIONS::routerCornerRadiusDecrease, ',', 0 },
+        { PCB_ACTIONS::routerCornerRadiusIncrease, '.', 0 },
+        { PCB_ACTIONS::routerCornerRadiusDecreaseCoarse, '<', 0 },
+        { PCB_ACTIONS::routerCornerRadiusIncreaseCoarse, '>', 0 },
     };
 
     for( const EXPECTED& entry : expected )
@@ -293,6 +297,10 @@ BOOST_AUTO_TEST_CASE( EachRoutingKeyReachesItsActionWhileTheRouterIsOnTheStack )
                  { NUMPAD_MINUS, "pcb.Control.layerPrev" },
                  { '-', "pcb.Control.layerPrev" },
                  { WXK_TAB, "pcb.InteractiveRouter.CustomTrackViaSize" },
+                 { ',', "pcb.InteractiveRouter.CornerRadiusDecrease" },
+                 { '.', "pcb.InteractiveRouter.CornerRadiusIncrease" },
+                 { '<', "pcb.InteractiveRouter.CornerRadiusDecreaseCoarse" },
+                 { '>', "pcb.InteractiveRouter.CornerRadiusIncreaseCoarse" },
          } ) )
     {
         BOOST_TEST_CONTEXT( KeyNameFromKeyCode( entry.key ) )

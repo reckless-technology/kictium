@@ -368,6 +368,12 @@ public:
     static TOOL_ACTION routerToggleSubnetSwapping;
     static TOOL_ACTION routerSwapTargetSubnet;
     static TOOL_ACTION routerCycleDiffPairGap;
+
+    /// The radius of the arcs of rounded corners, a step and ten steps at a time
+    static TOOL_ACTION routerCornerRadiusDecrease;
+    static TOOL_ACTION routerCornerRadiusIncrease;
+    static TOOL_ACTION routerCornerRadiusDecreaseCoarse;
+    static TOOL_ACTION routerCornerRadiusIncreaseCoarse;
     static TOOL_ACTION routerCycleDiffPairSizes;
     static TOOL_ACTION routerShowTrackWidthMenu;
     static TOOL_ACTION routerShowViaSizeMenu;

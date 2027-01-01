@@ -1266,6 +1266,17 @@ void LINE_PLACER::FlipPosture()
     }
 
     m_mouseTrailTracer.FlipPosture();
+
+    const DIRECTION_45::CORNER_MODE cornerMode = Settings().GetCornerMode();
+
+    // With a radius of its own the leg before the arc is merged into the tail, whose direction the head goes on in: lay
+    // the unfixed part again, in the posture just asked for
+    if( Settings().GetCornerRadius()
+        && ( cornerMode == DIRECTION_45::ROUNDED_45 || cornerMode == DIRECTION_45::ROUNDED_90 ) )
+    {
+        ForgetUnfixedPart();
+        m_isFlippingPosture = m_isForgettingUnfixedPart;
+    }
 }
 
 
@@ -1314,6 +1325,8 @@ bool LINE_PLACER::Start( const VECTOR2I& aP, ITEM* aStartItem )
 {
     m_placementCorrect = false;
     m_isForgettingUnfixedPart = false;
+    m_isKeepingPosture = false;
+    m_isFlippingPosture = false;
     m_currentStart = VECTOR2I( aP );
     m_fixStart = VECTOR2I( aP );
     m_currentEnd = VECTOR2I( aP );
@@ -1381,6 +1394,8 @@ void LINE_PLACER::keepFixStart()
 {
     // A fixed point is where the unfixed part begins anyway: nothing is left to lay again
     m_isForgettingUnfixedPart = false;
+    m_isKeepingPosture = false;
+    m_isFlippingPosture = false;
 
     m_directionAtFixStart = m_direction;
     m_trailAtFixStart = m_mouseTrailTracer;
@@ -1440,8 +1455,20 @@ void LINE_PLACER::BeginStep()
 {
     wxCHECK_RET( !m_step, wxT( "BeginStep() inside a step" ) );
 
-    m_step = STEP{ m_head,     m_tail,    m_direction,  m_p_start,      m_last_p_end,       m_currentNode,
-                   m_lastNode, m_endItem, m_currentEnd, m_currentTrace, m_mouseTrailTracer, m_isForgettingUnfixedPart };
+    m_step = STEP{ m_head,
+                   m_tail,
+                   m_direction,
+                   m_p_start,
+                   m_last_p_end,
+                   m_currentNode,
+                   m_lastNode,
+                   m_endItem,
+                   m_currentEnd,
+                   m_currentTrace,
+                   m_mouseTrailTracer,
+                   m_isForgettingUnfixedPart,
+                   m_isKeepingPosture,
+                   m_isFlippingPosture };
 
     // The step's own node replaces this one; it is kept until the step is committed, in case it is taken back
     m_lastNode = nullptr;
@@ -1486,6 +1513,8 @@ void LINE_PLACER::RollbackStep()
     m_currentTrace = std::move( step.m_currentTrace );
     m_mouseTrailTracer = std::move( step.m_mouseTrailTracer );
     m_isForgettingUnfixedPart = step.m_isForgettingUnfixedPart;
+    m_isKeepingPosture = step.m_isKeepingPosture;
+    m_isFlippingPosture = step.m_isFlippingPosture;
 
     if( m_shove )
         m_shove->RollbackStep();
@@ -1501,13 +1530,34 @@ bool LINE_PLACER::Move( const VECTOR2I& aP, ITEM* aEndItem )
     if( isOwnStep )
         BeginStep();
 
+    // The trail to go on with after a lay in the posture shown
+    std::optional<MOUSE_TRAIL_TRACER> trail;
+
     // Inside the step, so a step taken back puts the route back as it was (as SetLayer() lays it again)
     if( m_isForgettingUnfixedPart )
     {
+        const LINE shown = Trace();
+
         m_isForgettingUnfixedPart = false;
         m_p_start = m_currentStart;
         m_direction = m_directionAtFixStart;
-        m_mouseTrailTracer = m_trailAtFixStart;
+
+        // A flip has set the trail's posture already, so the trail stays as it is
+        if( !m_isKeepingPosture && !m_isFlippingPosture )
+        {
+            m_mouseTrailTracer = m_trailAtFixStart;
+        }
+        else if( !m_isFlippingPosture && shown.SegmentCount() > 0 )
+        {
+            const SHAPE_LINE_CHAIN& chain = shown.CLine();
+
+            trail = m_mouseTrailTracer;
+            m_mouseTrailTracer.HoldPosture( chain.IsPtOnArc( 0 ) ? DIRECTION_45( chain.CArcs()[chain.ArcIndex( 0 )] )
+                                                                 : DIRECTION_45( chain.CSegment( 0 ) ) );
+        }
+
+        m_isKeepingPosture = false;
+        m_isFlippingPosture = false;
 
         // From the node the fixed part left, not one a shove of the unfixed part made: shoving sets the current node to
         // the shove's, and the other modes would lay the route beside copper it had pushed aside
@@ -1531,6 +1581,9 @@ bool LINE_PLACER::Move( const VECTOR2I& aP, ITEM* aEndItem )
     m_endItem = aEndItem;
 
     bool reachesEnd = route( aP );
+
+    if( trail )
+        m_mouseTrailTracer = std::move( *trail );
 
     // When the user enables via placement (e.g. pressing 'V') and the cursor has not moved
     // from the routing start, the pushout-force algorithm in buildInitialLine cannot resolve
@@ -2102,9 +2155,12 @@ bool LINE_PLACER::buildInitialLine( const VECTOR2I& aP, LINE& aHead, PNS::PNS_MO
         else
         {
             if( !m_tail.PointCount() )
-                l = guessedDir.BuildInitialTrace( m_p_start, aP, false, cornerMode );
+                l = guessedDir.BuildInitialTrace( m_p_start, aP, false, cornerMode, Settings().GetCornerRadius() );
             else
-                l = m_direction.BuildInitialTrace( m_p_start, aP, false, cornerMode );
+                l = m_direction.BuildInitialTrace( m_p_start, aP, false, cornerMode, Settings().GetCornerRadius() );
+
+            const DIRECTION_45& direction = m_tail.PointCount() ? m_direction : guessedDir;
+            m_largestCornerRadius = direction.LargestCornerRadius( m_p_start, aP, false, cornerMode );
         }
 
         if( l.SegmentCount() > 1 && m_orthoMode )
@@ -2147,7 +2203,8 @@ bool LINE_PLACER::buildInitialLine( const VECTOR2I& aP, LINE& aHead, PNS::PNS_MO
 
         if( v.PushoutForce( m_currentNode, lead, force, collMask, iterLimit ) )
         {
-            SHAPE_LINE_CHAIN line = guessedDir.BuildInitialTrace( m_p_start, aP + force, false, cornerMode );
+            SHAPE_LINE_CHAIN line = guessedDir.BuildInitialTrace( m_p_start, aP + force, false, cornerMode,
+                                                                  Settings().GetCornerRadius() );
             aHead = LINE( aHead, line );
 
             v.SetPos( v.Pos() + force );

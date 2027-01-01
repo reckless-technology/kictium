@@ -103,6 +103,7 @@ using namespace std::placeholders;
 #include "pns_router.h"
 #include "pns_itemset.h"
 #include "pns_line.h"
+#include "pns_line_placer.h"
 #include "pns_linked_item.h"
 #include "pns_logger.h"
 #include "pns_node.h"
@@ -1155,9 +1156,12 @@ int ROUTER_TOOL::handlePnSCornerModeChange( const TOOL_EVENT& aEvent )
 
     if( asChanged )
     {
+        // What the routing line said of the mode before does not hold for this one
+        m_routeNotice.clear();
         UpdateMessagePanel();
         updateEndItem( aEvent );
         m_router->Move( m_endSnapPoint, m_endItem ); // refresh
+        updateHeadsUpRoute();
     }
 
     return 0;
@@ -2559,6 +2563,49 @@ int ROUTER_TOOL::SwapTargetSubnet( const TOOL_EVENT& aEvent [[maybe_unused]] )
     updateEndItem( aEvent );
     m_router->Move( m_endSnapPoint, m_endItem );
     UpdateMessagePanel();
+
+    return 0;
+}
+
+
+int ROUTER_TOOL::StepCornerRadius( const TOOL_EVENT& aEvent )
+{
+    if( !m_router->RoutingInProgress() )
+        return 0;
+
+    PNS::ROUTING_SETTINGS&          settings = m_router->Settings();
+    const DIRECTION_45::CORNER_MODE cornerMode = settings.GetCornerMode();
+    PNS::LINE_PLACER*               placer = dynamic_cast<PNS::LINE_PLACER*>( m_router->Placer() );
+
+    if( !placer || settings.GetFreeAngleMode()
+        || ( cornerMode != DIRECTION_45::ROUNDED_45 && cornerMode != DIRECTION_45::ROUNDED_90 ) )
+    {
+        m_routeNotice = placer ? _( "Only the rounded corner modes have a corner radius" )
+                               : _( "A differential pair's corners have no radius to set" );
+        updateHeadsUpRoute();
+        return 0;
+    }
+
+    // Steps of 1 mil or 0.025 mm, and ten of them with Shift
+    const bool isCoarse = aEvent.IsAction( &PCB_ACTIONS::routerCornerRadiusDecreaseCoarse )
+                          || aEvent.IsAction( &PCB_ACTIONS::routerCornerRadiusIncreaseCoarse );
+    const bool isUp = aEvent.IsAction( &PCB_ACTIONS::routerCornerRadiusIncrease )
+                      || aEvent.IsAction( &PCB_ACTIONS::routerCornerRadiusIncreaseCoarse );
+    const int  step = ( EDA_UNIT_UTILS::IsMetricUnit( frame()->GetUserUnits() ) ? pcbIUScale.mmToIU( 0.025 )
+                                                                                : pcbIUScale.MilsToIU( 1 ) )
+                      * ( isCoarse ? 10 : 1 );
+
+    settings.SetCornerRadius(
+            PNS::StepCornerRadius( settings.GetCornerRadius(), placer->LargestCornerRadius(), isUp, step ) );
+
+    m_routeNotice.clear();
+    updateEndItem( aEvent );
+
+    // The head is merged into the tail as the route is laid, so the arcs behind it would keep the radius of before
+    placer->ForgetUnfixedCorners();
+    m_router->Move( m_endSnapPoint, m_endItem );
+    UpdateMessagePanel();
+    updateHeadsUpRoute();
 
     return 0;
 }
@@ -4775,6 +4822,12 @@ void ROUTER_TOOL::updateHeadsUpRoute()
     route.pairSkew = pairSkew;
     route.coupledLengthRule = coupledLengthRule;
     route.notice = m_routeNotice;
+
+    // A pair's corners take no radius
+    if( const auto* placer = dynamic_cast<const PNS::LINE_PLACER*>( m_router->Placer() ) )
+        route.largestCornerRadius = placer->LargestCornerRadius();
+    else
+        route.cornerRadius.reset();
     route.coupledNetName = coupledNetName;
 
     frame()->SetHeadsUpRoute( route );
@@ -4933,6 +4986,17 @@ void ROUTER_TOOL::UpdateMessagePanel()
             }
         }
 
+        const auto* placer = dynamic_cast<const PNS::LINE_PLACER*>( m_router->Placer() );
+        const auto  mode45or90 = m_router->Settings().GetCornerMode();
+
+        if( placer && !m_router->Settings().GetFreeAngleMode() && m_router->Settings().GetCornerRadius()
+            && ( mode45or90 == DIRECTION_45::ROUNDED_45 || mode45or90 == DIRECTION_45::ROUNDED_90 ) )
+        {
+            cornerMode << wxS( ", " )
+                       << HeadsUpCornerRadiusText( *m_router->Settings().GetCornerRadius(),
+                                                   placer->LargestCornerRadius(), frame()->GetUserUnits() );
+        }
+
         items.emplace_back( _( "Corner Style" ), cornerMode );
 
         switch( m_router->Settings().Mode() )
@@ -5021,6 +5085,10 @@ void ROUTER_TOOL::setTransitions()
     Go( &ROUTER_TOOL::ToggleSubnetSwapping, PCB_ACTIONS::routerToggleSubnetSwapping.MakeEvent() );
     Go( &ROUTER_TOOL::SwapTargetSubnet, PCB_ACTIONS::routerSwapTargetSubnet.MakeEvent() );
     Go( &ROUTER_TOOL::CycleDiffPairGap, PCB_ACTIONS::routerCycleDiffPairGap.MakeEvent() );
+    Go( &ROUTER_TOOL::StepCornerRadius, PCB_ACTIONS::routerCornerRadiusDecrease.MakeEvent() );
+    Go( &ROUTER_TOOL::StepCornerRadius, PCB_ACTIONS::routerCornerRadiusIncrease.MakeEvent() );
+    Go( &ROUTER_TOOL::StepCornerRadius, PCB_ACTIONS::routerCornerRadiusDecreaseCoarse.MakeEvent() );
+    Go( &ROUTER_TOOL::StepCornerRadius, PCB_ACTIONS::routerCornerRadiusIncreaseCoarse.MakeEvent() );
     Go( &ROUTER_TOOL::CycleDiffPairSizes, PCB_ACTIONS::routerCycleDiffPairSizes.MakeEvent() );
     Go( &ROUTER_TOOL::ShowTrackWidthMenu, PCB_ACTIONS::routerShowTrackWidthMenu.MakeEvent() );
     Go( &ROUTER_TOOL::ShowViaSizeMenu, PCB_ACTIONS::routerShowViaSizeMenu.MakeEvent() );

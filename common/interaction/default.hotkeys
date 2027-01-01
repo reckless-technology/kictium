@@ -244,6 +244,11 @@ pcb.InteractiveRouter.ToggleSubnetSwapping	Shift+C
 pcb.InteractiveRouter.SwapTargetSubnet	Shift+T
 pcb.InteractiveRouter.CycleDiffPairGap	Shift+6
 pcb.InteractiveRouter.CycleDiffPairSizes	Shift+B
+# The radius of rounded corners' arcs: `,` and `.` a step, and with Shift, where they type `<` and `>`, ten steps
+pcb.InteractiveRouter.CornerRadiusDecrease	,
+pcb.InteractiveRouter.CornerRadiusIncrease	.
+pcb.InteractiveRouter.CornerRadiusDecreaseCoarse	<
+pcb.InteractiveRouter.CornerRadiusIncreaseCoarse	>
 pcb.InteractiveRouter.cycleRouterModeWhileRouting	Shift+R
 pcb.InteractiveRouter.snapOptionsWhileDragging	Ctrl+E
 pcb.InteractiveRouter.trackWidthIncWhileRouting	3
