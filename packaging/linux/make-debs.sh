@@ -55,7 +55,7 @@ while [ $# -gt 0 ]; do
     *) sed -n '/^# One command/,/^# with its reason/p' "$0" >&2; exit 2 ;;
     esac
 done
-for tool in cmake ninja dpkg-deb dpkg-shlibdeps strip git; do
+for tool in cmake ninja dpkg-deb dpkg-shlibdeps strip git python3 objdump ldd; do
     command -v "$tool" > /dev/null || { echo "make-debs.sh: $tool is not on the PATH" >&2; exit 1; }
 done
 . "$here/deb-functions.sh"
@@ -169,6 +169,10 @@ while IFS= read -r -d '' file; do
         elves+=("${file#"$work/"}")
     fi
 done < <(find "$stage" -type f -print0)
+# What is linked, loaded or compiled in, as the build says it (#228): the configure's list knows only what it looked
+# for.
+python3 "$root/tools/reckless/linked_components.py" --stage "$stage" --build "$build" --source "$root" \
+    --list "$documents/THIRD-PARTY-LICENSES.txt"
 normalize_modes "$stage"
 
 mkdir -p "$work/debian"

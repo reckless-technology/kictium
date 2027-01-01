@@ -1341,6 +1341,9 @@ add_test( NAME reckless_kictium_notices
         --notices ${CMAKE_BINARY_DIR}/kictium-notices --source ${PROJECT_SOURCE_DIR}
         --cmake ${CMAKE_COMMAND} --sentry $<IF:$<BOOL:${KICAD_USE_SENTRY}>,ON,OFF>
         --house-fonts $<IF:$<BOOL:${KICAD_HOUSE_FONTS}>,ON,OFF> )
+# The Linux package's list takes what is linked and compiled in from the build (packaging/linux/make-debs.sh, #228)
+add_test( NAME reckless_linked_components
+    COMMAND ${PYTHON_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/reckless/test_linked_components.py )
 add_test( NAME reckless_product_names
     COMMAND ${PYTHON_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/reckless/product_names.py --check )
 add_test( NAME reckless_check_format_only
