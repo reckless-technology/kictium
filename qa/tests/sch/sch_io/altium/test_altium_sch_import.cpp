@@ -1962,6 +1962,182 @@ BOOST_AUTO_TEST_CASE( AltiumNetIdentifierScope )
 }
 
 
+// An Altium sheet written record by record, for projects the test data does not hold. Coordinates are in 10 mil units
+class ALTIUM_TEXT_SHEET
+{
+public:
+    ALTIUM_TEXT_SHEET()
+    {
+        add( wxS( "|RECORD=31|FONTIDCOUNT=1|SIZE1=10|FONTNAME1=Times New Roman|USECUSTOMSHEET=T|CUSTOMX=1000"
+                  "|CUSTOMY=800|SHEETSTYLE=0|SYSTEMFONT=1" ) );
+    }
+
+    /// A one pin part whose pin connects at aX, aY
+    void Part( const wxString& aReference, int aX, int aY )
+    {
+        const int owner = add( wxString::Format( wxS( "|RECORD=1|LIBREFERENCE=Resistor|PARTCOUNT=2|DISPLAYMODECOUNT=1"
+                                                      "|CURRENTPARTID=1|LOCATION.X=%d|LOCATION.Y=%d|ORIENTATION=0" ),
+                                                 aX + 50, aY ) );
+
+        add( wxString::Format( wxS( "|RECORD=2|OWNERINDEX=%d|OWNERPARTID=1|NAME=1|DESIGNATOR=1|ELECTRICAL=4"
+                                    "|PINCONGLOMERATE=58|PINLENGTH=20|LOCATION.X=%d|LOCATION.Y=%d" ),
+                               owner, aX + 20, aY ) );
+        add( wxString::Format( wxS( "|RECORD=34|OWNERINDEX=%d|OWNERPARTID=-1|NAME=Designator|TEXT=%s"
+                                    "|LOCATION.X=%d|LOCATION.Y=%d|FONTID=1" ),
+                               owner, aReference, aX + 40, aY + 10 ) );
+    }
+
+    void Wire( int aX1, int aY1, int aX2, int aY2 ) { line( 27, aX1, aY1, aX2, aY2 ); }
+    void Bus( int aX1, int aY1, int aX2, int aY2 ) { line( 26, aX1, aY1, aX2, aY2 ); }
+
+    void Label( const wxString& aName, int aX, int aY )
+    {
+        add( wxString::Format( wxS( "|RECORD=25|LOCATION.X=%d|LOCATION.Y=%d|TEXT=%s|FONTID=1" ), aX, aY, aName ) );
+    }
+
+    void Port( const wxString& aName, int aX, int aY )
+    {
+        add( wxString::Format( wxS( "|RECORD=18|LOCATION.X=%d|LOCATION.Y=%d|WIDTH=50|HEIGHT=10|STYLE=3|NAME=%s" ), aX,
+                               aY, aName ) );
+    }
+
+    void Power( const wxString& aName, int aX, int aY )
+    {
+        add( wxString::Format( wxS( "|RECORD=17|STYLE=2|ORIENTATION=1|LOCATION.X=%d|LOCATION.Y=%d|TEXT=%s" ), aX, aY,
+                               aName ) );
+    }
+
+    /// A sheet symbol of aFile, its top left at aX, aY, with an entry 50 below it on the left side if named
+    void Sheet( const wxString& aFile, int aX, int aY, const wxString& aEntry = wxEmptyString )
+    {
+        const int owner =
+                add( wxString::Format( wxS( "|RECORD=15|LOCATION.X=%d|LOCATION.Y=%d|XSIZE=100|YSIZE=100" ), aX, aY ) );
+
+        add( wxString::Format( wxS( "|RECORD=33|OWNERINDEX=%d|TEXT=%s|LOCATION.X=%d|LOCATION.Y=%d" ), owner, aFile, aX,
+                               aY - 110 ) );
+
+        if( !aEntry.IsEmpty() )
+        {
+            add( wxString::Format( wxS( "|RECORD=16|OWNERINDEX=%d|SIDE=0|DISTANCEFROMTOP=5|NAME=%s" ), owner,
+                                   aEntry ) );
+        }
+    }
+
+    void Write( const wxString& aPath ) const
+    {
+        wxString text = wxS( "|HEADER=Protel for Windows - Schematic Capture Ascii File Version 5.0|WEIGHT=1\n" );
+
+        for( const wxString& record : m_records )
+            text << record << wxS( "\n" );
+
+        wxFFile file( aPath, wxS( "wb" ) );
+        BOOST_REQUIRE( file.Write( text ) );
+    }
+
+private:
+    int add( const wxString& aRecord )
+    {
+        m_records.push_back( aRecord );
+        return static_cast<int>( m_records.size() ) - 1;
+    }
+
+    void line( int aRecord, int aX1, int aY1, int aX2, int aY2 )
+    {
+        add( wxString::Format( wxS( "|RECORD=%d|LOCATIONCOUNT=2|X1=%d|Y1=%d|X2=%d|Y2=%d|LINEWIDTH=1" ), aRecord, aX1,
+                               aY1, aX2, aY2 ) );
+    }
+
+    std::vector<wxString> m_records;
+};
+
+
+// Import a project of the given sheets, all listed as its documents, and give the net of each part's pin
+static std::map<wxString, wxString> importedPinNets( SETTINGS_MANAGER& aSettings, int aHierarchyMode,
+                                                     const std::map<wxString, ALTIUM_TEXT_SHEET>& aSheets )
+{
+    KI_TEST::SCOPED_TEMP_DIR    directory( "altium-scope-project" );
+    const wxString              root = directory.PathStr() + wxS( "/" );
+    std::map<std::string, UTF8> properties;
+    int                         index = 0;
+
+    wxFFile project( root + wxS( "scope.PrjPcb" ), wxS( "w" ) );
+    BOOST_REQUIRE( project.Write( wxString::Format( wxS( "[Design]\nHierarchyMode=%d\n" ), aHierarchyMode ) ) );
+    project.Close();
+    properties.emplace( "project_file", UTF8( root + wxS( "scope.PrjPcb" ) ) );
+
+    for( const auto& [name, sheet] : aSheets )
+    {
+        sheet.Write( root + name );
+        properties.emplace( "sch" + std::to_string( index++ ), UTF8( root + name ) );
+    }
+
+    SCHEMATIC schematic( &aSettings.Prj() );
+    schematic.Reset();
+
+    SCH_IO_ALTIUM plugin;
+    BOOST_REQUIRE( plugin.LoadSchematicFile( wxEmptyString, &schematic, nullptr, &properties ) );
+    schematic.RefreshHierarchy();
+
+    SCH_SHEET_LIST sheets = schematic.BuildSheetListSortedByPageNumbers();
+    schematic.ConnectionGraph()->Recalculate( sheets, true );
+
+    std::map<wxString, wxString> nets;
+
+    for( const SCH_SHEET_PATH& path : sheets )
+    {
+        for( SCH_ITEM* item : path.LastScreen()->Items().OfType( SCH_SYMBOL_T ) )
+        {
+            SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( item );
+
+            if( symbol->IsPower() )
+                continue;
+
+            for( SCH_PIN* pin : symbol->GetPins( &path ) )
+            {
+                if( SCH_CONNECTION* connection = pin->Connection( &path ) )
+                    nets[symbol->GetRef( &path )] = connection->Name();
+            }
+        }
+    }
+
+    schematic.Reset();
+    return nets;
+}
+
+
+// The files of one sheet symbol are read at the same coordinates before each is moved below the last, so what one
+// holds must not settle a port's side or a label's form on another (#1220)
+BOOST_AUTO_TEST_CASE( AltiumFilesOfOneSheetSymbolDoNotShapeEachOther )
+{
+    std::map<wxString, ALTIUM_TEXT_SHEET> sheets;
+    ALTIUM_TEXT_SHEET&                    top = sheets[wxS( "top.SchDoc" )];
+
+    top.Sheet( wxS( "one.SchDoc;two.SchDoc" ), 400, 600, wxS( "P" ) );
+    top.Part( wxS( "R3" ), 300, 550 );
+    top.Wire( 300, 550, 400, 550 );
+
+    // buses of the first page where the second has its port's other end and its net labels
+    sheets[wxS( "one.SchDoc" )].Bus( 100, 500, 200, 500 );
+    sheets[wxS( "one.SchDoc" )].Bus( 100, 300, 200, 300 );
+
+    ALTIUM_TEXT_SHEET& two = sheets[wxS( "two.SchDoc" )];
+    two.Part( wxS( "R1" ), 300, 500 );
+    two.Wire( 250, 500, 300, 500 );
+    two.Port( wxS( "P" ), 200, 500 );
+
+    two.Part( wxS( "R4" ), 200, 300 );
+    two.Wire( 100, 300, 200, 300 );
+    two.Label( wxS( "N" ), 150, 300 );
+    two.Part( wxS( "R5" ), 200, 200 );
+    two.Wire( 100, 200, 200, 200 );
+    two.Label( wxS( "N" ), 150, 200 );
+
+    std::map<wxString, wxString> nets = importedPinNets( m_settingsManager, 2, sheets );
+    BOOST_CHECK_EQUAL( nets[wxS( "R1" )], nets[wxS( "R3" )] );
+    BOOST_CHECK_EQUAL( nets[wxS( "R4" )], nets[wxS( "R5" )] );
+}
+
+
 // The design's own drawing of a part stays, whatever the project's source library has under its name (#1220)
 BOOST_AUTO_TEST_CASE( AltiumSourceLibraryDoesNotReplaceAPlacedPart )
 {

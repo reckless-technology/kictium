@@ -2716,12 +2716,27 @@ void SCH_IO_ALTIUM::ParseAltiumSch( const wxString& aFileName )
 
         for( const wxFileName& member : members )
         {
-            std::set<const SCH_ITEM*> before;
+            std::set<SCH_ITEM*> before;
 
             for( SCH_ITEM* screenItem : screen->Items() )
                 before.insert( screenItem );
 
+            // Every file is drawn about the same origin, and reading one looks at what lies where its ports and net
+            // labels are, so the files already read stand far aside meanwhile
+            const VECTOR2I aside( schIUScale.MilsToIU( 1000000 ), 0 );
+
+            auto moveRead = [&]( const VECTOR2I& aBy )
+            {
+                for( SCH_ITEM* readItem : before )
+                {
+                    readItem->Move( aBy );
+                    screen->Update( readItem );
+                }
+            };
+
+            moveRead( aside );
             ParseAltiumSch( member.GetFullPath() );
+            moveRead( -aside );
 
             std::vector<SCH_ITEM*> added;
             BOX2I                  addedBox;
