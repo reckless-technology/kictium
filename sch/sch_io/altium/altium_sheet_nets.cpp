@@ -185,6 +185,24 @@ int ALTIUM_SHEET_PIECES::PieceOf( const SCH_ITEM* aItem ) const
 }
 
 
+int ALTIUM_SHEET_PIECES::PieceAt( const VECTOR2I& aPoint ) const
+{
+    for( const SCH_LINE* line : m_lines )
+    {
+        if( IsPointOnSegment( line->GetStartPoint(), line->GetEndPoint(), aPoint ) )
+            return find( m_nodes.at( line ) );
+    }
+
+    for( const auto& [point, node] : m_points )
+    {
+        if( point == aPoint )
+            return find( node );
+    }
+
+    return -1;
+}
+
+
 const std::vector<const SCH_LINE*>& ALTIUM_SHEET_PIECES::LinesOf( int aPiece ) const
 {
     return m_linesOfPiece[aPiece];

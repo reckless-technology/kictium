@@ -27,6 +27,8 @@
  */
 
 #include <qa_utils/wx_utils/unit_test_utils.h>
+#include <schematic_utils/schematic_file_util.h>
+#include <settings/settings_manager.h>
 
 #include <sch/sch_io/altium/altium_schdoc_writer.h>
 #include <sch/sch_io/altium/altium_sheet_nets.h>
@@ -927,6 +929,15 @@ struct SCHDOC_FIXTURE
         // A group bus comes back drawn as the importer draws a signal harness, not as it was drawn
         if( hasHarnesses )
             result.MarkAsHarness( { "bus.", "busEntry.", "label.local." } );
+
+        // These two designs have power objects on a sheet whose port is on their net: Altium keeps such a name to its
+        // sheet, and the import joins it over all of them. The export writes what the import made, and joins it in
+        // Altium by sheet entries, which come back as sheet pins
+        if( aFile.Contains( wxS( "issue16903" ) ) || aFile.Contains( wxS( "issue19" ) ) )
+        {
+            result.m_differences.erase( "sheetSymbol.pins" );
+            result.m_differences.erase( "power.extra" );
+        }
 
         return result;
     }
@@ -4450,6 +4461,85 @@ BOOST_AUTO_TEST_CASE( FieldsNamedAsAltiumsOwnParametersKeepTheirNames )
     }
 
     BOOST_CHECK( isFound );
+}
+
+
+/**
+ * A power object whose net has a port on it stays on its sheet in Altium: such a net is joined by sheet entries up to
+ * the top sheet.
+ */
+BOOST_AUTO_TEST_CASE( LocalPowerNetsGetSheetEntries )
+{
+    // the entries, ports and power objects of each sheet as written, and that the design is left as it was
+    auto write = []( const wxString& aDesign )
+    {
+        SETTINGS_MANAGER           settings;
+        std::unique_ptr<SCHEMATIC> schematic;
+        KI_TEST::LoadSchematic( settings, aDesign, schematic );
+
+        auto countOf = [&]()
+        {
+            size_t count = 0;
+
+            for( const SCH_SHEET_PATH& path : schematic->Hierarchy() )
+            {
+                for( const SCH_ITEM* item : path.LastScreen()->Items() )
+                {
+                    count++;
+
+                    if( item->Type() == SCH_SHEET_T )
+                        count += static_cast<const SCH_SHEET*>( item )->GetPins().size();
+                }
+            }
+
+            return count;
+        };
+
+        const size_t before = countOf();
+
+        wxString directory = wxFileName::CreateTempFileName( wxS( "kictium_schdoc_links" ) );
+        wxRemoveFile( directory );
+        wxFileName::Mkdir( directory, wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL );
+
+        const std::vector<wxString> written = ALTIUM_SCHDOC_WRITER().WriteHierarchy(
+                directory + wxS( "/top.SchDoc" ), schematic->GetTopLevelSheets()[0], *schematic );
+
+        BOOST_CHECK_EQUAL( countOf(), before );
+
+        std::map<wxString, std::multiset<wxString>> sheets;
+
+        for( const wxString& file : written )
+        {
+            if( wxFileName( file ).GetExt() != wxS( "SchDoc" ) )
+                continue;
+
+            std::multiset<wxString>& names = sheets[wxFileName( file ).GetName()];
+
+            for( const SCHDOC_RECORD& record : recordsOf( file ) )
+            {
+                const wxString kind = valueOf( record, wxS( "RECORD" ) );
+
+                if( kind == wxS( "16" ) )
+                    names.insert( wxS( "entry " ) + valueOf( record, wxS( "NAME" ) ) );
+                else if( kind == wxS( "18" ) )
+                    names.insert( wxS( "port " ) + valueOf( record, wxS( "NAME" ) ) );
+                else if( kind == wxS( "17" ) )
+                    names.insert( wxS( "power " ) + valueOf( record, wxS( "TEXT" ) ) );
+            }
+        }
+
+        wxFileName::Rmdir( directory, wxPATH_RMDIR_RECURSIVE );
+        return sheets;
+    };
+
+    // a power net with a port on one of its sheets
+    auto   sheets = write( wxS( "issue15792/bustests" ) );
+    size_t linked = 0;
+
+    for( const auto& [name, names] : sheets )
+        linked += names.count( wxS( "entry GND" ) );
+
+    BOOST_CHECK_EQUAL( linked, 1u );
 }
 
 
