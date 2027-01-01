@@ -6944,7 +6944,9 @@ BOOST_AUTO_TEST_CASE( ALinkedPartHasWhatTheSchematicSaysOfIt )
     BOOST_CHECK_EQUAL( records[3].at( "NAME" ), "Tolerance" );
     BOOST_CHECK_EQUAL( records[3].at( "ISIMPORTED" ), "TRUE" );
     BOOST_CHECK( records[3].count( "UNICODE__VALUE" ) == 0 ); // Latin-1 holds it
+    // a line end is a space in the plain value and its own code beside it, which Altium shows as the schematic does
     BOOST_CHECK_EQUAL( records[4].at( "VALUE" ), "two lines" );
+    BOOST_CHECK_EQUAL( records[4].at( "UNICODE__VALUE" ), "116,119,111,10,108,105,110,101,115" );
     BOOST_CHECK_EQUAL( records[5].at( "NAME" ), "Empty" );
 }
 

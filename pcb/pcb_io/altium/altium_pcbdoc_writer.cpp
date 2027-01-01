@@ -102,19 +102,19 @@ uint32_t addParameters( BYTES& aStream, const std::string& aUniqueId, uint16_t a
 
     aStream.Raw( propertyBlock( head + "|VARIANTGUID=|COUNT=" + std::to_string( aPart.m_parameters.size() ) ) );
 
-    // a record of one line, as every record here
-    const auto oneLine = []( wxString aText )
+    // a line end is the one byte 10, as the schematic document has it
+    const auto lineEnds = []( wxString aText )
     {
-        aText.Replace( wxS( "\n" ), wxS( " " ) );
-        aText.Replace( wxS( "\r" ), wxS( " " ) );
+        aText.Replace( wxS( "\r\n" ), wxS( "\n" ) );
+        aText.Replace( wxS( "\r" ), wxS( "\n" ) );
         return aText;
     };
 
     for( const auto& [name, value] : aPart.m_parameters )
     {
         bool        hasUnicode = false;
-        std::string text = unicodeProperty( "NAME", oneLine( name ), hasUnicode )
-                           + unicodeProperty( "VALUE", oneLine( value ), hasUnicode ) + "|ISIMPORTED=TRUE";
+        std::string text = unicodeProperty( "NAME", lineEnds( name ), hasUnicode )
+                           + unicodeProperty( "VALUE", lineEnds( value ), hasUnicode ) + "|ISIMPORTED=TRUE";
 
         if( hasUnicode )
             text = "|UNICODE=EXISTS" + text + "|UNICODE=EXISTS";
