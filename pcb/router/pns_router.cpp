@@ -19,6 +19,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <algorithm>
 #include <wx/log.h>
 #include <chrono>
 #include <cstdio>
@@ -721,11 +722,11 @@ wxString ROUTER::FinishRefusal( FINISH_REFUSAL aWhy )
 bool ROUTER::finishByWayRound( const VECTOR2I& aTarget, ITEM* aTargetItem )
 {
     // R4 (#518): the route is laid to the target from its last fixed point in the mode in force, in both postures; if
-    // neither reaches it, or the mode only marks obstacles, in Walk around, which tries both sides of what is in the
-    // way, in both postures. The shortest way that reaches the target is fixed. The mode in force goes first and Walk
-    // around is not tried once it has reached the target: the person chose the mode. With no way, the route is laid
-    // back to where it was. No way is started once the search has run for FINISH_TIME_LIMIT; a way started in time
-    // runs to its end.
+    // neither gets it there with a fix accepted, or the mode only marks obstacles, in Walk around, which tries both
+    // sides of what is in the way, in both postures. Of the ways of a group that reach the target, the shortest is
+    // fixed, or the next one if its fix is refused (#1084). The mode in force goes first and Walk around is not tried
+    // once it has fixed the route: the person chose the mode. With no way, the route is laid back to where it was. No
+    // way is started once the search has run for FINISH_TIME_LIMIT; a way started in time runs to its end.
     PLACEMENT_ALGO*   placer = Placer();
     ROUTING_SETTINGS& settings = Settings();
     const PNS_MODE    mode = settings.Mode();
@@ -795,38 +796,61 @@ bool ROUTER::finishByWayRound( const VECTOR2I& aTarget, ITEM* aTargetItem )
         return length;
     };
 
-    std::optional<size_t>    best;
-    std::optional<long long> bestLength;
-    std::optional<size_t>    lastLaid;
-    bool                     isOutOfTime = false;
-
-    for( size_t ii = 0; ii < ways.size(); ii++ )
+    struct REACHED
     {
-        // Walk around only if the mode in force did not get there
-        if( ii == inForce && best )
-            break;
+        long long length;
+        size_t    way;
+    };
 
-        if( std::chrono::steady_clock::now() - started > m_finishTimeLimit )
+    std::optional<size_t> lastLaid;
+    bool                  hasReached = false;
+    bool                  isOutOfTime = false;
+    bool                  isFixed = false;
+
+    // The ways in the mode in force, then those in Walk around
+    for( const auto& [first, last] : { std::pair( size_t( 0 ), inForce ), std::pair( inForce, ways.size() ) } )
+    {
+        std::vector<REACHED> reached;
+
+        for( size_t ii = first; ii < last && !isOutOfTime; ii++ )
         {
-            isOutOfTime = true;
-            break;
+            if( std::chrono::steady_clock::now() - started > m_finishTimeLimit )
+            {
+                isOutOfTime = true;
+                break;
+            }
+
+            const std::optional<long long> length = layTo( ways[ii] );
+            lastLaid = ii;
+
+            if( length )
+                reached.push_back( { *length, ii } );
         }
 
-        const std::optional<long long> length = layTo( ways[ii] );
-        lastLaid = ii;
+        // The shortest first, and of two as long the one tried first
+        std::ranges::stable_sort( reached, {}, &REACHED::length );
+        hasReached |= !reached.empty();
 
-        if( length && ( !bestLength || *length < *bestLength ) )
+        for( const REACHED& candidate : reached )
         {
-            best = ii;
-            bestLength = length;
+            // The way laid last is in hand already
+            if( lastLaid != candidate.way )
+            {
+                lastLaid = candidate.way;
+
+                if( !layTo( ways[candidate.way] ) )
+                    continue;
+            }
+
+            isFixed = ( !m_finishFixFilter || m_finishFixFilter() ) && FixRoute( aTarget, aTargetItem, false, false );
+
+            if( isFixed )
+                break;
         }
+
+        if( isFixed )
+            break;
     }
-
-    bool isFixed = false;
-
-    // The way laid last is in hand already
-    if( best && ( best == lastLaid || layTo( ways[*best] ) ) )
-        isFixed = ( !m_finishFixFilter || m_finishFixFilter() ) && FixRoute( aTarget, aTargetItem, false, false );
 
     if( !isFixed )
     {
@@ -836,7 +860,7 @@ bool ROUTER::finishByWayRound( const VECTOR2I& aTarget, ITEM* aTargetItem )
         placer->ForgetUnfixedPart();
         Move( wasAt, nullptr );
 
-        SetFailureReason( FinishRefusal( best          ? FINISH_REFUSAL::NOT_FIXED
+        SetFailureReason( FinishRefusal( hasReached    ? FINISH_REFUSAL::NOT_FIXED
                                          : isOutOfTime ? FINISH_REFUSAL::OUT_OF_TIME
                                                        : FINISH_REFUSAL::NO_WAY ) );
     }

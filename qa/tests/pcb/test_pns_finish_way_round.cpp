@@ -25,6 +25,7 @@
 
 #include <qa_utils/wx_utils/unit_test_utils.h>
 
+#include <algorithm>
 #include <chrono>
 #include <memory>
 #include <set>
@@ -113,7 +114,7 @@ struct FINISH_FIXTURE
     }
 
     /// Start the route at the start pad in the conflict mode, and lay it a little way towards the target
-    void startRoute( PNS::CONFLICT_MODE aMode = PNS::CONFLICT_MODE::SHOVE )
+    void startRoute( PNS::CONFLICT_MODE aMode = PNS::CONFLICT_MODE::SHOVE, bool aIsMoved = true )
     {
         m_board.BuildConnectivity();
         m_iface.SetBoard( &m_board );
@@ -137,7 +138,8 @@ struct FINISH_FIXTURE
         BOOST_REQUIRE(
                 m_router.StartRouting( m_start->GetPosition(), start, m_iface.GetPNSLayerFromBoardLayer( F_Cu ) ) );
 
-        m_router.Move( VECTOR2I( mm( 8 ), mm( 10 ) ), nullptr );
+        if( aIsMoved )
+            m_router.Move( VECTOR2I( mm( 8 ), mm( 10 ) ), nullptr );
     }
 
     /// Ctrl+click: the router's attempt to finish, timed
@@ -229,6 +231,48 @@ struct FINISH_FIXTURE
                 m_router.StartRouting( aStart->GetPosition(), start, m_iface.GetPNSLayerFromBoardLayer( F_Cu ) ),
                 m_router.FailureReason() );
         m_router.Move( VECTOR2I( mm( 9 ), mm( 40.25 ) ), nullptr );
+    }
+
+    /// Where the other net's tracks lie in a node, as pairs of ends in order
+    std::vector<std::pair<std::pair<int, int>, std::pair<int, int>>> otherTracks( PNS::NODE* aNode ) const
+    {
+        std::vector<std::pair<std::pair<int, int>, std::pair<int, int>>> tracks;
+        std::set<PNS::ITEM*>                                             items;
+
+        aNode->AllItemsInNet( m_other, items, PNS::ITEM::SEGMENT_T );
+
+        for( PNS::ITEM* item : items )
+        {
+            const SEG seg = static_cast<const PNS::SEGMENT*>( item )->Seg();
+            tracks.push_back( std::minmax( std::pair( seg.A.x, seg.A.y ), std::pair( seg.B.x, seg.B.y ) ) );
+        }
+
+        std::sort( tracks.begin(), tracks.end() );
+        return tracks;
+    }
+
+    /// A track of the other net between two pads of its own, with a V which dips into the way to (35, 10)
+    void addShovableTrack()
+    {
+        const std::vector<VECTOR2I> points = { { mm( 12 ), mm( 7 ) },
+                                               { mm( 17 ), mm( 7 ) },
+                                               { mm( 20 ), mm( 10 ) },
+                                               { mm( 23 ), mm( 7 ) },
+                                               { mm( 28 ), mm( 7 ) } };
+
+        addPad( m_other, points.front(), VECTOR2I( mm( 0.5 ), mm( 0.5 ) ), F_Cu );
+        addPad( m_other, points.back(), VECTOR2I( mm( 0.5 ), mm( 0.5 ) ), F_Cu );
+
+        for( size_t ii = 1; ii < points.size(); ii++ )
+        {
+            PCB_TRACK* track = new PCB_TRACK( &m_board );
+            track->SetStart( points[ii - 1] );
+            track->SetEnd( points[ii] );
+            track->SetWidth( mm( 0.25 ) );
+            track->SetLayer( F_Cu );
+            track->SetNet( m_other );
+            m_board.Add( track );
+        }
     }
 
     std::vector<PAD*>     m_pairTargets;
@@ -326,6 +370,86 @@ BOOST_AUTO_TEST_CASE( ATargetInAPocketOpenOnTheFarSide )
         checkRoutedLegallyTo( target );
         BOOST_CHECK( PNS::ConflictModeOf( m_settings ) == mode );
     }
+}
+
+
+BOOST_AUTO_TEST_CASE( ARefusedFixGoesOnToTheNextWay )
+{
+    const PAD* target = addPad( m_net, VECTOR2I( mm( 35 ), mm( 10 ) ), VECTOR2I( mm( 1.5 ), mm( 1.5 ) ), F_Cu );
+    addShovableTrack();
+
+    startRoute();
+
+    // Every way in Shove is refused at its fix, after it has reached the target and pushed the other net's track
+    int refusals = 0;
+    m_router.SetFinishFixFilter(
+            [&]()
+            {
+                const bool isRefused = m_settings.Mode() == PNS::RM_Shove;
+                refusals += isRefused ? 1 : 0;
+                return !isRefused;
+            } );
+
+    const auto before = otherTracks( m_router.GetWorld() );
+
+    BOOST_REQUIRE( finish() );
+    BOOST_CHECK_GT( refusals, 0 );
+    checkRoutedLegallyTo( target );
+
+    // What the refused ways pushed is not in what was committed: Walk around pushes nothing
+    BOOST_CHECK( otherTracks( m_router.GetWorld() ) == before );
+    BOOST_CHECK_EQUAL( m_iface.m_commits, 1 );
+    BOOST_CHECK( PNS::ConflictModeOf( m_settings ) == PNS::CONFLICT_MODE::SHOVE );
+}
+
+
+BOOST_AUTO_TEST_CASE( EveryFixRefusedLeavesNothingBehind )
+{
+    addPad( m_net, VECTOR2I( mm( 35 ), mm( 10 ) ), VECTOR2I( mm( 1.5 ), mm( 1.5 ) ), F_Cu );
+    addShovableTrack();
+
+    startRoute();
+
+    int asked = 0;
+    m_router.SetFinishFixFilter(
+            [&]()
+            {
+                asked++;
+                return false;
+            } );
+
+    const VECTOR2I wasAt = m_router.Placer()->CurrentEnd();
+    const auto     before = otherTracks( m_router.GetWorld() );
+
+    BOOST_CHECK( !finish() );
+    BOOST_CHECK_GT( asked, 1 ); // both postures of each mode which reached
+    BOOST_CHECK( m_router.RoutingInProgress() );
+    BOOST_CHECK( m_router.Placer()->CurrentEnd() == wasAt );
+    BOOST_CHECK( otherTracks( m_router.Placer()->CurrentNode( false ) ) == before );
+    BOOST_CHECK( otherTracks( m_router.GetWorld() ) == before );
+    BOOST_CHECK_EQUAL( m_iface.m_commits, 0 );
+    BOOST_CHECK( m_router.FailureReason() == PNS::ROUTER::FinishRefusal( PNS::ROUTER::FINISH_REFUSAL::NOT_FIXED ) );
+}
+
+
+/// A Ctrl+click before the route has moved: the first push of the first way tried must not stay either
+BOOST_AUTO_TEST_CASE( AFixRefusedBeforeTheRouteMovedLeavesNothingBehind )
+{
+    addPad( m_net, VECTOR2I( mm( 35 ), mm( 10 ) ), VECTOR2I( mm( 1.5 ), mm( 1.5 ) ), F_Cu );
+    addShovableTrack();
+
+    startRoute( PNS::CONFLICT_MODE::SHOVE, false );
+    m_router.SetFinishFixFilter(
+            []()
+            {
+                return false;
+            } );
+
+    const auto before = otherTracks( m_router.GetWorld() );
+
+    BOOST_CHECK( !finish() );
+    BOOST_CHECK( otherTracks( m_router.Placer()->CurrentNode( false ) ) == before );
+    BOOST_CHECK( otherTracks( m_router.GetWorld() ) == before );
 }
 
 
