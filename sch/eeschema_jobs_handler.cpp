@@ -71,6 +71,7 @@
 #include <project/project_file.h>
 #include <wx/dir.h>
 #include <wx/file.h>
+#include <wx_filename.h> // For ::ResolvePossibleSymlinks
 #include <memory>
 #include <connection_graph.h>
 #include "eeschema_helpers.h"
@@ -1789,15 +1790,86 @@ int EESCHEMA_JOBS_HANDLER::JobUpgrade( JOB* aJob )
     if( aUpgradeJob == nullptr )
         return CLI::EXIT_CODES::ERR_UNKNOWN;
 
-    SCHEMATIC* sch = getSchematic( aUpgradeJob->m_filename, false );
+    // needs an absolute path
+    wxFileName schPath( aUpgradeJob->m_filename );
+    schPath.MakeAbsolute();
+    const wxString schFullPath = schPath.GetFullPath();
+
+    // A schematic of our own, never the editor's: this command writes what it loads
+    wxString   loadErrors;
+    SCHEMATIC* sch = EESCHEMA_HELPERS::LoadSchematic( schFullPath, SCH_IO_MGR::SCH_KICAD, true, false, nullptr, true,
+                                                      nullptr, &loadErrors );
 
     if( !sch )
+    {
+        m_reporter->Report( _( "Failed to load schematic\n" ), RPT_SEVERITY_ERROR );
         return CLI::EXIT_CODES::ERR_INVALID_INPUT_FILE;
+    }
 
-    bool shouldSave = aUpgradeJob->m_force;
+    // A sheet which did not load, wholly or in part, must not be written over with what there is of it
+    if( !loadErrors.IsEmpty() )
+    {
+        m_reporter->Report(
+                wxString::Format( _( "Nothing was saved: the schematic did not load completely.\n%s\n" ), loadErrors ),
+                RPT_SEVERITY_ERROR );
+        return CLI::EXIT_CODES::ERR_INVALID_INPUT_FILE;
+    }
 
-    if( sch->RootScreen()->GetFileFormatVersionAtLoad() < SEXPR_SCHEMATIC_FILE_VERSION )
-        shouldSave = true;
+    // The loader passes over a top-level sheet of the project whose file is not there
+    for( const TOP_LEVEL_SHEET_INFO& info : sch->Project().GetProjectFile().GetTopLevelSheets() )
+    {
+        wxFileName sheetPath( info.filename );
+        sheetPath.MakeAbsolute( sch->Project().GetProjectPath() );
+
+        if( !info.filename.IsEmpty() && !sheetPath.FileExists() )
+        {
+            m_reporter->Report( wxString::Format( _( "Nothing was saved: top-level schematic '%s' is missing.\n" ),
+                                                  sheetPath.GetFullPath() ),
+                                RPT_SEVERITY_ERROR );
+            return CLI::EXIT_CODES::ERR_INVALID_INPUT_FILE;
+        }
+    }
+
+    // The editor's Save walks the screens: one for each sheet file, however many sheets use it
+    SCH_SCREENS                                  screens( sch->Root() );
+    std::vector<std::pair<unsigned, wxFileName>> files;
+    std::set<wxString>                           paths;
+    bool                                         shouldSave = aUpgradeJob->m_force;
+    wxString                                     locked;
+
+    for( unsigned i = 0; i < screens.GetCount(); i++ )
+    {
+        SCH_SCREEN* screen = screens.GetScreen( i );
+
+        // The virtual root, which holds the top-level sheets, has no file
+        if( screen->GetFileName().IsEmpty() )
+            continue;
+
+        wxFileName file( screen->GetFileName() );
+        WX_FILENAME::ResolvePossibleSymlinks( file );
+
+        if( !paths.insert( file.GetFullPath() ).second )
+            continue;
+
+        files.emplace_back( i, file );
+
+        if( screen->GetFileFormatVersionAtLoad() < SEXPR_SCHEMATIC_FILE_VERSION )
+            shouldSave = true;
+
+        if( !file.IsFileWritable() || !file.IsDirWritable() )
+            locked += wxS( "\n" ) + file.GetFullPath();
+    }
+
+    // Newer formats keep bus aliases in the project file, not in the sheets which held them until now.  The loader has
+    // gathered them, and they are gone if the sheets are saved and the project is not
+    PROJECT_FILE& projectFile = sch->Project().GetProjectFile();
+    wxFileName    projectPath = schPath;
+    projectPath.SetExt( FILEEXT::ProjectFileExtension );
+
+    const bool hasAliasesToMove = !sch->GetAllBusAliases().empty() && !sch->HasProjectBusAliases();
+
+    if( hasAliasesToMove && projectPath.FileExists() && !projectPath.IsFileWritable() )
+        locked += wxS( "\n" ) + projectPath.GetFullPath();
 
     if( !shouldSave )
     {
@@ -1805,24 +1877,20 @@ int EESCHEMA_JOBS_HANDLER::JobUpgrade( JOB* aJob )
         return CLI::EXIT_CODES::SUCCESS;
     }
 
-    // needs an absolute path
-    wxFileName schPath( aUpgradeJob->m_filename );
-    schPath.MakeAbsolute();
-    const wxString schFullPath = schPath.GetFullPath();
-
-    // Newer formats keep bus aliases in the project file, not in the sheet which held them until now.  The loader has
-    // gathered them, and they are gone if the sheet is saved and the project is not
-    PROJECT_FILE& projectFile = sch->Project().GetProjectFile();
-
-    if( !sch->GetAllBusAliases().empty() && !sch->HasProjectBusAliases() )
+    // Refuse before writing any, or the hierarchy is left half in one format and half in the other
+    if( !locked.IsEmpty() )
     {
-        wxFileName projectPath = schPath;
-        projectPath.SetExt( FILEEXT::ProjectFileExtension );
+        m_reporter->Report( wxString::Format( _( "Nothing was saved: no permission to write:%s\n" ), locked ),
+                            RPT_SEVERITY_ERROR );
+        return CLI::EXIT_CODES::ERR_UNKNOWN;
+    }
 
+    if( hasAliasesToMove )
+    {
         // A sheet given without its project may be a sub-sheet, whose project would never see a file made here
         if( !projectPath.FileExists() )
         {
-            m_reporter->Report( wxString::Format( _( "Nothing was saved: the bus aliases of the schematic move to the "
+            m_reporter->Report( wxString::Format( _( "Nothing was saved: the bus aliases of these sheets move to the "
                                                      "project file, and there is no '%s'.  Upgrade the project's root "
                                                      "schematic.\n" ),
                                                   projectPath.GetFullPath() ),
@@ -1830,31 +1898,45 @@ int EESCHEMA_JOBS_HANDLER::JobUpgrade( JOB* aJob )
             return CLI::EXIT_CODES::ERR_INVALID_INPUT_FILE;
         }
 
-        // First, so that the sheet does not lose its aliases if the project cannot be written
-        if( projectPath.IsFileWritable() )
-            projectFile.SaveToFile( sch->Project().GetProjectPath() );
+        // First, so that no sheet loses its aliases if the project cannot be written
+        projectFile.SaveToFile( sch->Project().GetProjectPath() );
 
-        if( !projectPath.IsFileWritable() || projectFile.LastSaveFailed() )
+        if( projectFile.LastSaveFailed() )
         {
             m_reporter->Report(
                     wxString::Format( _( "Nothing was saved: could not write '%s'.\n" ), projectPath.GetFullPath() ),
                     RPT_SEVERITY_ERROR );
             return CLI::EXIT_CODES::ERR_UNKNOWN;
         }
+
+        m_reporter->Report( wxString::Format( _( "Saved '%s'\n" ), projectPath.GetFullPath() ), RPT_SEVERITY_INFO );
     }
 
-    try
+    screens.BuildClientSheetPathList();
+
+    IO_RELEASER<SCH_IO> pi( SCH_IO_MGR::FindPlugin( SCH_IO_MGR::SCH_KICAD ) );
+
+    for( const auto& [index, file] : files )
     {
-        IO_RELEASER<SCH_IO> pi( SCH_IO_MGR::FindPlugin( SCH_IO_MGR::SCH_KICAD ) );
-        SCH_SHEET*          loadedSheet = pi->LoadSchematicFile( schFullPath, sch );
-        pi->SaveSchematicFile( schFullPath, loadedSheet, sch );
-    }
-    catch( const IO_ERROR& ioe )
-    {
-        wxString msg =
-                wxString::Format( _( "Error saving schematic file '%s'.\n%s" ), schFullPath, ioe.What().GetData() );
-        m_reporter->Report( msg, RPT_SEVERITY_ERROR );
-        return CLI::EXIT_CODES::ERR_UNKNOWN;
+        SCH_SCREEN* screen = screens.GetScreen( index );
+
+        // As the editor does: a sheet used more than once has no one page number to store
+        screen->SetVirtualPageNumber( screen->GetClientSheetPaths().size() == 1 ? 1 : 0 );
+
+        try
+        {
+            pi->SaveSchematicFile( file.GetFullPath(), screens.GetSheet( index ), sch );
+        }
+        catch( const IO_ERROR& ioe )
+        {
+            m_reporter->Report( wxString::Format( _( "Error saving schematic file '%s'.\n%s\n"
+                                                     "It and the sheets not listed as saved are unchanged.\n" ),
+                                                  file.GetFullPath(), ioe.What() ),
+                                RPT_SEVERITY_ERROR );
+            return CLI::EXIT_CODES::ERR_UNKNOWN;
+        }
+
+        m_reporter->Report( wxString::Format( _( "Saved '%s'\n" ), file.GetFullPath() ), RPT_SEVERITY_INFO );
     }
 
     m_reporter->Report( _( "Successfully saved schematic file using the latest format\n" ), RPT_SEVERITY_INFO );
