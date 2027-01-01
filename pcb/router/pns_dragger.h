@@ -24,6 +24,7 @@
 
 #include <memory>
 #include <optional>
+#include <set>
 #include <math/vector2d.h>
 
 #include "pns_node.h"
@@ -159,8 +160,12 @@ private:
     bool dragMarkObstacles( const VECTOR2I& aP );
     bool dragShove( const VECTOR2I& aP );
     bool dragWalkaround( const VECTOR2I& aP );
-    /// Whether a point of the dragged line is one of its ends and a pad, via or other track of its net holds it
-    bool isHeldEnd( int aIndex ) const;
+    /// The pads, vias and tracks of the dragged line's net which it would join at a point, its own segments aside
+    std::set<const ITEM*> copperAt( const VECTOR2I& aPoint ) const;
+
+    /// Whether dragging a corner of the dragged line could open its net: an end on copper of its net, or a corner
+    /// which alone touches a pad, via or track
+    bool isHeldCorner( int aIndex ) const;
 
     bool startDragSegment( const VECTOR2D& aP, SEGMENT* aSeg );
 

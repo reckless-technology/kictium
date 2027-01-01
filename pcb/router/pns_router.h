@@ -169,6 +169,9 @@ public:
     {
     }
 
+    /** Whether the fill of a copper zone of @a aItem's net touches it, which joins them on the board. */
+    virtual bool TouchesZoneFill( const ITEM* aItem [[maybe_unused]] ) const { return false; }
+
     /** Copper zones are absent from NODE joints, so tail pruning must keep items that touch one. */
     virtual bool TouchesCopperZone( const ITEM* aItem [[maybe_unused]] ) const { return true; }
 

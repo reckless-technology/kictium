@@ -142,6 +142,7 @@ public:
     void         RemoveBoardConnected( const std::vector<const PNS::ITEM*>& aJoined,
                                        std::set<PNS::ITEM*>&                aItems ) const override;
     bool         TouchesCopperZone( const PNS::ITEM* aItem ) const override;
+    bool         TouchesZoneFill( const PNS::ITEM* aItem ) const override;
 
     void SetStartLayerFromPCBNew( PCB_LAYER_ID aLayer );
     void SetStartLayerFromPNS( int aLayer ) { m_startLayer = aLayer; }
