@@ -25,6 +25,7 @@ import shutil
 from pathlib import Path
 import pytest
 from typing import List
+from xml.etree import ElementTree
 
 from conftest import KiTestFixture
 
@@ -451,3 +452,25 @@ def test_sch_child_input_validation( kitest: KiTestFixture, tmp_path: Path, monk
         [utils.kicad_cli(), "sch", "upgrade", str(child)] )
 
     assert exitcode == 0
+
+
+def test_sch_export_netlist_keeps_pins_without_pads( kitest: KiTestFixture, tmp_path: Path ):
+    """A footprint which lacks a pad must not take the pin out of the netlist, or nothing can report it (#1242)."""
+    source = kitest.get_data_file_path( "cli/pin_without_pad/pin_without_pad.kicad_sch" )
+    project = tmp_path / "project"
+    shutil.copytree( Path( source ).parent, project )
+    output = tmp_path / "netlist.xml"
+
+    stdout, stderr, exitcode = utils.run_and_capture(
+        [utils.kicad_cli(), "sch", "export", "netlist", "--format=kicadxml", "-o", str( output ),
+         str( project / "pin_without_pad.kicad_sch" )] )
+
+    assert exitcode == 0
+    assert stderr == ''
+
+    nets = { node.get( "pin" ): net.get( "name" )
+             for net in ElementTree.parse( output ).getroot().iter( "net" ) for node in net.iter( "node" ) }
+
+    # The footprint has pads 1 and 2 only
+    assert nets == { "1": "unconnected-(J1-A-Pad1)", "2": "GROUND", "G": "GROUND",
+                     "N": "unconnected-(J1-SPARE-PadN)" }

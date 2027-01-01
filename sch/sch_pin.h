@@ -36,6 +36,7 @@ class LIB_SYMBOL;
 class TRANSFORM;
 class SCH_SYMBOL;
 class LIB_ID;
+class PIN_MAP;
 class SCH_SHEET_PATH;
 class PIN_LAYOUT_CACHE;
 
@@ -191,6 +192,12 @@ public:
     wxString GetEffectivePadNumber( const SCH_SHEET_PATH& aSheet, const wxString& aVariantName,
                                     const LIB_ID& aFootprintLibId, const std::set<wxString>* aFootprintPadNumbers,
                                     PAD_RESOLUTION* aState = nullptr ) const;
+
+    /**
+     * @return true if a pin map applies to this symbol with this footprint, so that a pin may rightly have no pad.
+     *         Without one a pin stands for the pad of its own number, whether the footprint has that pad or not.
+     */
+    bool HasPinMap( const SCH_SHEET_PATH& aSheet, const wxString& aVariantName, const LIB_ID& aFootprintLibId ) const;
 
     /// Convenience overload using the parent symbol's current (variant-scoped) Footprint field
     /// and no loaded footprint (two-state form).
@@ -442,6 +449,10 @@ protected:
     std::ostream& operator<<( std::ostream& aStream );
 
 private:
+    /// The pin map which applies with this footprint, or null where the pins resolve by their own numbers
+    const PIN_MAP* getPinMap( const SCH_SHEET_PATH& aSheet, const wxString& aVariantName,
+                              const LIB_ID& aFootprintLibId ) const;
+
     /**
      * The pin specific sort order is as follows:
      *      - The result of #SCH_ITEM::compare()

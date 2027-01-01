@@ -743,34 +743,52 @@ wxString SCH_PIN::GetSmallestStackedPadNumber() const
 }
 
 
+const PIN_MAP* SCH_PIN::getPinMap( const SCH_SHEET_PATH& aSheet, const wxString& aVariantName,
+                                   const LIB_ID& aFootprintLibId ) const
+{
+    const SCH_SYMBOL* symbol = dynamic_cast<const SCH_SYMBOL*>( GetParentSymbol() );
+    const LIB_SYMBOL* lib = symbol ? symbol->GetLibSymbolRef().get() : nullptr;
+
+    if( !lib )
+        return nullptr;
+
+    PIN_MAP_INSTANCE_OVERRIDE ovr = symbol->GetPinMapOverride( &aSheet, aVariantName );
+    const PIN_MAP*            map = nullptr;
+
+    if( ovr.m_Mode == PIN_MAP_OVERRIDE_MODE::USE_NAMED_MAP )
+        map = lib->GetEffectivePinMaps().FindByName( ovr.m_ActiveMapName );
+
+    // Library default, or a named map that no longer exists, resolves through the footprint.
+    if( !map && ovr.m_Mode != PIN_MAP_OVERRIDE_MODE::FORCE_IDENTITY )
+    {
+        for( const ASSOCIATED_FOOTPRINT& assoc : lib->GetEffectiveAssociatedFootprints() )
+        {
+            if( assoc.m_FootprintLibId == aFootprintLibId )
+                return lib->GetEffectivePinMaps().FindByName( assoc.m_MapName );
+        }
+    }
+
+    return map;
+}
+
+
+bool SCH_PIN::HasPinMap( const SCH_SHEET_PATH& aSheet, const wxString& aVariantName,
+                         const LIB_ID& aFootprintLibId ) const
+{
+    return getPinMap( aSheet, aVariantName, aFootprintLibId ) != nullptr;
+}
+
+
 wxString SCH_PIN::GetEffectivePadNumber( const SCH_SHEET_PATH& aSheet, const wxString& aVariantName,
                                          const LIB_ID& aFootprintLibId, const std::set<wxString>* aFootprintPadNumbers,
                                          PAD_RESOLUTION* aState ) const
 {
     const wxString& pinNumber = GetNumber();
-    const PIN_MAP*  map = nullptr;
+    const PIN_MAP*  map = getPinMap( aSheet, aVariantName, aFootprintLibId );
 
     if( const SCH_SYMBOL* symbol = dynamic_cast<const SCH_SYMBOL*>( GetParentSymbol() ) )
     {
         PIN_MAP_INSTANCE_OVERRIDE ovr = symbol->GetPinMapOverride( &aSheet, aVariantName );
-
-        const LIB_SYMBOL* lib = symbol->GetLibSymbolRef().get();
-
-        if( ovr.m_Mode == PIN_MAP_OVERRIDE_MODE::USE_NAMED_MAP && lib )
-            map = lib->GetEffectivePinMaps().FindByName( ovr.m_ActiveMapName );
-
-        // Library default, or a named map that no longer exists, resolves through the footprint.
-        if( !map && ovr.m_Mode != PIN_MAP_OVERRIDE_MODE::FORCE_IDENTITY && lib )
-        {
-            for( const ASSOCIATED_FOOTPRINT& assoc : lib->GetEffectiveAssociatedFootprints() )
-            {
-                if( assoc.m_FootprintLibId == aFootprintLibId )
-                {
-                    map = lib->GetEffectivePinMaps().FindByName( assoc.m_MapName );
-                    break;
-                }
-            }
-        }
 
         // Instance-local sparse edits patch the resolved map, but are ignored under forced
         // identity per the PIN_MAP_INSTANCE_OVERRIDE contract.

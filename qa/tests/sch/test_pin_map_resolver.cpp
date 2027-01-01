@@ -151,6 +151,21 @@ BOOST_AUTO_TEST_CASE( NoFootprintPathAssumesIdentity )
 }
 
 
+// A netlist drops a pin without a pad only where a pin map says that it may have none (#1242)
+BOOST_AUTO_TEST_CASE( PinMapAppliesOnlyToItsFootprint )
+{
+    const LIB_ID other = makeFp( wxS( "Package_SO" ), wxS( "SOIC-8" ) );
+
+    BOOST_CHECK( pin( wxS( "8" ) )->HasPinMap( m_sheet, wxEmptyString, m_dfn ) );
+    BOOST_CHECK( !pin( wxS( "8" ) )->HasPinMap( m_sheet, wxEmptyString, other ) );
+
+    PIN_MAP_INSTANCE_OVERRIDE forceIdentity;
+    forceIdentity.m_Mode = PIN_MAP_OVERRIDE_MODE::FORCE_IDENTITY;
+    m_symbol->SetPinMapOverride( forceIdentity );
+    BOOST_CHECK( !pin( wxS( "8" ) )->HasPinMap( m_sheet, wxEmptyString, m_dfn ) );
+}
+
+
 BOOST_AUTO_TEST_CASE( OverridePrecedence )
 {
     PAD_RESOLUTION state;
