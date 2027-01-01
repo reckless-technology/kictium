@@ -111,6 +111,8 @@ int CLI::PCB_EXPORT_GERBER_COMMAND::populateJob( JOB_EXPORT_PCB_GERBER* aJob )
     aJob->m_crossoutDNPFPsOnFabLayers = m_argParser.get<bool>( ARG_CROSSOUT_DNP_FPS_ON_FAB_LAYERS );
     aJob->SetVarOverrides( m_argDefineVars );
 
+    aJob->SetNamedVariants( m_argVariantNames );
+
     if( !m_argVariantNames.empty() )
         aJob->m_variant = m_argVariantNames.front();
 

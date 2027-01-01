@@ -34,6 +34,7 @@
 #include <wx_filename.h>
 #include <fmt/chrono.h>
 #include <harfbuzz/hb.h>
+#include <wx/intl.h>
 #include <wx/log.h>
 #include <wx/regex.h>
 #include <wx/tokenzr.h>
@@ -2179,6 +2180,45 @@ wxString ExpandVariantOutputPath( const wxString& aPath, const wxString& aVarian
     wxString expanded = aPath;
     expanded.Replace( wxS( "${VARIANT}" ), aVariantToken );
     return expanded;
+}
+
+
+std::optional<wxString> FindRequestedVariant( const wxString& aName, const std::vector<wxString>& aDesignNames )
+{
+    if( aName.IsEmpty() || aName.CmpNoCase( GetDefaultVariantName() ) == 0 )
+        return wxString();
+
+    for( const wxString& designName : aDesignNames )
+    {
+        if( designName.CmpNoCase( aName ) == 0 )
+            return designName;
+    }
+
+    return std::nullopt;
+}
+
+
+wxString UnknownVariantMessage( const wxString& aName, std::vector<wxString> aDesignNames, bool aIsBoard )
+{
+    wxString message = wxString::Format( aIsBoard ? _( "The board has no variant named '%s'." )
+                                                  : _( "The schematic has no variant named '%s'." ),
+                                         aName );
+
+    if( aDesignNames.empty() )
+        return message + wxS( " " ) + _( "It has no variants." );
+
+    std::sort( aDesignNames.begin(), aDesignNames.end(),
+               []( const wxString& aLhs, const wxString& aRhs )
+               {
+                   return SortVariantNames( aLhs, aRhs ) < 0;
+               } );
+
+    wxString names;
+
+    for( const wxString& name : aDesignNames )
+        names << ( names.IsEmpty() ? wxS( "'" ) : wxS( ", '" ) ) << name << wxS( "'" );
+
+    return message + wxS( " " ) + wxString::Format( _( "Its variants are %s." ), names );
 }
 
 

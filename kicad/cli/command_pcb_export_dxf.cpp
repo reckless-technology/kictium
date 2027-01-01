@@ -135,6 +135,8 @@ int CLI::PCB_EXPORT_DXF_COMMAND::doPerform( KIWAY& aKiway )
     dxfJob->m_crossoutDNPFPsOnFabLayers = m_argParser.get<bool>( ARG_CROSSOUT_DNP_FPS_ON_FAB_LAYERS );
     dxfJob->SetVarOverrides( m_argDefineVars );
 
+    dxfJob->SetNamedVariants( m_argVariantNames );
+
     if( !m_argVariantNames.empty() )
         dxfJob->m_variant = m_argVariantNames.front();
 

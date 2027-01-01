@@ -350,6 +350,30 @@ void EESCHEMA_JOBS_HANDLER::InitRenderSettings( SCH_RENDER_SETTINGS* aRenderSett
 }
 
 
+bool EESCHEMA_JOBS_HANDLER::resolveJobVariants( const SCHEMATIC& aSchematic, const JOB& aJob,
+                                                std::vector<wxString>& aNames )
+{
+    const std::vector<wxString> designNames( aSchematic.GetVariantNames().begin(), aSchematic.GetVariantNames().end() );
+
+    std::vector<wxString> allNames = aNames;
+    allNames.insert( allNames.end(), aJob.GetNamedVariants().begin(), aJob.GetNamedVariants().end() );
+
+    for( const wxString& name : allNames )
+    {
+        if( !FindRequestedVariant( name, designNames ) )
+        {
+            m_reporter->Report( UnknownVariantMessage( name, designNames, false ) + wxS( "\n" ), RPT_SEVERITY_ERROR );
+            return false;
+        }
+    }
+
+    for( wxString& name : aNames )
+        name = *FindRequestedVariant( name, designNames );
+
+    return true;
+}
+
+
 int EESCHEMA_JOBS_HANDLER::JobExportPlot( JOB* aJob )
 {
     JOB_EXPORT_SCH_PLOT* aPlotJob = dynamic_cast<JOB_EXPORT_SCH_PLOT*>( aJob );
@@ -373,16 +397,19 @@ int EESCHEMA_JOBS_HANDLER::JobExportPlot( JOB* aJob )
     // Determine the variant to use.  The dialog edit path writes m_variant (the scalar),
     // while the CLI path populates m_variantNames directly.  Prefer the scalar so a
     // dialog-edited selection always wins over a stale list left over from CLI input.
-    wxString variantName;
+    std::vector<wxString> variantNames = aPlotJob->m_variantNames;
 
     if( !aPlotJob->m_variant.IsEmpty() )
-        variantName = aPlotJob->m_variant;
-    else if( !aPlotJob->m_variantNames.empty() )
-        variantName = aPlotJob->m_variantNames.front();
+        variantNames = { aPlotJob->m_variant };
+
+    if( !resolveJobVariants( *sch, *aPlotJob, variantNames ) )
+        return CLI::EXIT_CODES::ERR_ARGS;
+
+    const wxString variantName = variantNames.empty() ? wxString() : variantNames.front();
 
     SCOPED_SCHEMATIC_VARIANT variantScope( *sch );
 
-    if( !variantName.IsEmpty() && variantName != wxS( "all" ) )
+    if( !variantName.IsEmpty() )
         variantScope.Select( variantName );
 
     std::unique_ptr<SCH_RENDER_SETTINGS> renderSettings = std::make_unique<SCH_RENDER_SETTINGS>();
@@ -522,17 +549,16 @@ int EESCHEMA_JOBS_HANDLER::JobExportNetlist( JOB* aJob )
     aJob->SetTitleBlock( sch->RootScreen()->GetTitleBlock() );
     sch->Project().ApplyTextVars( aJob->GetVarOverrides() );
 
+    std::vector<wxString> variantNames = aNetJob->m_variantNames;
+
+    if( !resolveJobVariants( *sch, *aNetJob, variantNames ) )
+        return CLI::EXIT_CODES::ERR_ARGS;
+
     SCOPED_SCHEMATIC_VARIANT variantScope( *sch );
 
-    // Apply variant if specified
-    if( !aNetJob->m_variantNames.empty() )
-    {
-        // For netlist export, we use the first variant name from the set
-        wxString variantName = *aNetJob->m_variantNames.begin();
-
-        if( variantName != wxS( "all" ) )
-            variantScope.Select( variantName );
-    }
+    // For netlist export, we use the first variant name from the set
+    if( !variantNames.empty() )
+        variantScope.Select( variantNames.front() );
 
     // Annotation warning check
     SCH_REFERENCE_LIST referenceList;
@@ -652,11 +678,16 @@ int EESCHEMA_JOBS_HANDLER::JobExportBom( JOB* aJob )
     aJob->SetTitleBlock( sch->RootScreen()->GetTitleBlock() );
     sch->Project().ApplyTextVars( aJob->GetVarOverrides() );
 
-    wxString currentVariant = aBomJob->GetSelectedVariant();
+    std::vector<wxString> variantNames = aBomJob->m_variantNames;
+
+    if( !resolveJobVariants( *sch, *aBomJob, variantNames ) )
+        return CLI::EXIT_CODES::ERR_ARGS;
+
+    const wxString currentVariant = variantNames.empty() ? wxString() : variantNames.front();
 
     SCOPED_SCHEMATIC_VARIANT variantScope( *sch );
 
-    if( !currentVariant.IsEmpty() && currentVariant != wxS( "all" ) )
+    if( !currentVariant.IsEmpty() )
         variantScope.Select( currentVariant );
 
     // Annotation warning check
@@ -965,9 +996,9 @@ int EESCHEMA_JOBS_HANDLER::JobExportBom( JOB* aJob )
     // Determine which variants to process
     std::vector<wxString> variantsToProcess;
 
-    if( aBomJob->m_variantNames.size() > 1 && hasVariantPlaceholder )
+    if( variantNames.size() > 1 && hasVariantPlaceholder )
     {
-        variantsToProcess = aBomJob->m_variantNames;
+        variantsToProcess = variantNames;
     }
     else
     {
@@ -2249,16 +2280,15 @@ int EESCHEMA_JOBS_HANDLER::JobDowngrade( JOB* aJob )
             return CLI::EXIT_CODES::ERR_ARGS;
         }
 
-        if( !sch->GetVariantNames().count( job->m_variant ) )
-        {
-            m_reporter->Report( wxString::Format( _( "The schematic has no variant named '%s'.\n" ), job->m_variant ),
-                                RPT_SEVERITY_ERROR );
+        std::vector<wxString> variantNames = { job->m_variant };
+
+        if( !resolveJobVariants( *sch, *job, variantNames ) )
             return CLI::EXIT_CODES::ERR_ARGS;
-        }
 
         wxString conflict;
 
-        if( !FlattenSchematicVariant( *sch, job->m_variant, &conflict ) )
+        // The base design has nothing to flatten
+        if( !variantNames.front().IsEmpty() && !FlattenSchematicVariant( *sch, variantNames.front(), &conflict ) )
         {
             m_reporter->Report(
                     wxString::Format( _( "Cannot export selected variant '%s': %s" ), job->m_variant, conflict )

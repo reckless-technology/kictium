@@ -153,6 +153,8 @@ int CLI::PCB_EXPORT_PNG_COMMAND::doPerform( KIWAY& aKiway )
 
     pngJob->SetVarOverrides( m_argDefineVars );
 
+    pngJob->SetNamedVariants( m_argVariantNames );
+
     if( !m_argVariantNames.empty() )
         pngJob->m_variant = m_argVariantNames.front();
 

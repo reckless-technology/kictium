@@ -169,6 +169,8 @@ int CLI::PCB_EXPORT_SVG_COMMAND::doPerform( KIWAY& aKiway )
     svgJob->m_plotDrawingSheet = !m_argParser.get<bool>( ARG_EXCLUDE_DRAWING_SHEET );
     svgJob->SetVarOverrides( m_argDefineVars );
 
+    svgJob->SetNamedVariants( m_argVariantNames );
+
     if( !m_argVariantNames.empty() )
         svgJob->m_variant = m_argVariantNames.front();
 

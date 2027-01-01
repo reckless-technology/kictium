@@ -133,6 +133,14 @@ private:
 
     TOOL_MANAGER* getToolManager( BOARD* aBrd );
 
+    /**
+     * False, with a message, when a job names a variant the board does not have.  Every job which takes a variant
+     * asks this before it writes anything.
+     *
+     * @param aNames are the names in the job's own settings.
+     */
+    bool checkJobVariants( const BOARD& aBoard, const JOB& aJob, std::vector<wxString> aNames );
+
     std::unique_ptr<BOARD>        m_cliBoard;
     std::unique_ptr<TOOL_MANAGER> m_toolManager;
 };

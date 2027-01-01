@@ -137,6 +137,8 @@ int CLI::PCB_EXPORT_PDF_COMMAND::doPerform( KIWAY& aKiway )
     pdfJob->m_drawingSheet = m_argDrawingSheet;
     pdfJob->SetVarOverrides( m_argDefineVars );
 
+    pdfJob->SetNamedVariants( m_argVariantNames );
+
     if( !m_argVariantNames.empty() )
         pdfJob->m_variant = m_argVariantNames.front();
 

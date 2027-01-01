@@ -178,6 +178,8 @@ int CLI::PCB_DRC_COMMAND::doPerform( KIWAY& aKiway )
     drcJob->m_refillZones = m_argParser.get<bool>( ARG_ZONE_FILL );
     drcJob->m_saveBoard = m_argParser.get<bool>( ARG_SAVE_BOARD );
 
+    drcJob->SetNamedVariants( m_argVariantNames );
+
     if( !m_argVariantNames.empty() )
         drcJob->m_variant = m_argVariantNames.front();
 

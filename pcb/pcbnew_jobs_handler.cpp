@@ -27,6 +27,7 @@
 #include <string_utils.h>
 #include <wx/crt.h>
 #include <wx/dir.h>
+#include <wx/ffile.h>
 #include <wx/filedlg.h>
 #include <wx/zipstrm.h>
 #include <wx/filename.h>
@@ -628,6 +629,60 @@ TOOL_MANAGER* PCBNEW_JOBS_HANDLER::getToolManager( BOARD* aBrd )
 }
 
 
+/// The variants the project file of aBoard holds for its schematic
+static std::vector<wxString> schematicVariantNames( const BOARD& aBoard )
+{
+    std::vector<wxString> names;
+    wxFileName            projectFile( aBoard.GetFileName() );
+    projectFile.SetExt( FILEEXT::ProjectFileExtension );
+
+    wxString contents;
+    wxFFile  file;
+
+    if( !projectFile.FileExists() || !file.Open( projectFile.GetFullPath(), wxS( "rb" ) )
+        || !file.ReadAll( &contents, wxConvUTF8 ) )
+    {
+        return names;
+    }
+
+    const nlohmann::json json = nlohmann::json::parse( contents.ToStdString( wxConvUTF8 ), nullptr, false );
+    const nlohmann::json::json_pointer pointer( "/schematic/variants" );
+
+    if( !json.is_object() || !json.contains( pointer ) || !json.at( pointer ).is_array() )
+        return names;
+
+    for( const nlohmann::json& variant : json.at( pointer ) )
+    {
+        if( variant.is_object() && variant.contains( "name" ) && variant.at( "name" ).is_string() )
+            names.emplace_back( wxString::FromUTF8( variant.at( "name" ).get<std::string>() ) );
+    }
+
+    return names;
+}
+
+
+bool PCBNEW_JOBS_HANDLER::checkJobVariants( const BOARD& aBoard, const JOB& aJob, std::vector<wxString> aNames )
+{
+    aNames.insert( aNames.end(), aJob.GetNamedVariants().begin(), aJob.GetNamedVariants().end() );
+
+    for( const wxString& name : aNames )
+    {
+        if( FindRequestedVariant( name, aBoard.GetVariantNames() ) )
+            continue;
+
+        wxString message = UnknownVariantMessage( name, aBoard.GetVariantNames(), true );
+
+        if( FindRequestedVariant( name, schematicVariantNames( aBoard ) ) )
+            message << wxS( " " ) << _( "The schematic has it: update the board from the schematic." );
+
+        m_reporter->Report( message + wxS( "\n" ), RPT_SEVERITY_ERROR );
+        return false;
+    }
+
+    return true;
+}
+
+
 BOARD* PCBNEW_JOBS_HANDLER::getBoard( const wxString& aPath )
 {
     BOARD*            brd = nullptr;
@@ -798,15 +853,16 @@ int PCBNEW_JOBS_HANDLER::JobExportBom( JOB* aJob )
     if( !board )
         return CLI::EXIT_CODES::ERR_INVALID_INPUT_FILE;
 
+    if( !checkJobVariants( *board, *aBomJob, aBomJob->m_variantNames ) )
+        return CLI::EXIT_CODES::ERR_ARGS;
+
     aJob->SetTitleBlock( board->GetTitleBlock() );
     board->GetProject()->ApplyTextVars( aJob->GetVarOverrides() );
 
     wxString currentVariant = aBomJob->GetSelectedVariant();
 
     SCOPED_BOARD_VARIANT variantScope( *board );
-
-    if( currentVariant != wxS( "all" ) )
-        variantScope.Select( currentVariant );
+    variantScope.Select( currentVariant );
 
     FOOTPRINT_REFERENCE_LIST referenceList;
 
@@ -1162,6 +1218,9 @@ int PCBNEW_JOBS_HANDLER::JobExportStep( JOB* aJob )
     if( !brd )
         return CLI::EXIT_CODES::ERR_INVALID_INPUT_FILE;
 
+    if( !checkJobVariants( *brd, *aStepJob, { aStepJob->m_variant } ) )
+        return CLI::EXIT_CODES::ERR_ARGS;
+
     SCOPED_BOARD_VARIANT variantScope( *brd );
     variantScope.Select( aStepJob->m_variant );
 
@@ -1287,6 +1346,9 @@ int PCBNEW_JOBS_HANDLER::JobExportRender( JOB* aJob )
 
     if( !brd )
         return CLI::EXIT_CODES::ERR_INVALID_INPUT_FILE;
+
+    if( !checkJobVariants( *brd, *aRenderJob, { aRenderJob->m_variant } ) )
+        return CLI::EXIT_CODES::ERR_ARGS;
 
     SCOPED_BOARD_VARIANT variantScope( *brd );
     variantScope.Select( aRenderJob->m_variant );
@@ -1641,6 +1703,9 @@ int PCBNEW_JOBS_HANDLER::JobExportSvg( JOB* aJob )
     if( !brd )
         return CLI::EXIT_CODES::ERR_INVALID_INPUT_FILE;
 
+    if( !checkJobVariants( *brd, *aSvgJob, { aSvgJob->m_variant } ) )
+        return CLI::EXIT_CODES::ERR_ARGS;
+
     SCOPED_BOARD_VARIANT variantScope( *brd );
     variantScope.Select( aSvgJob->m_variant );
 
@@ -1680,6 +1745,9 @@ int PCBNEW_JOBS_HANDLER::JobExportDxf( JOB* aJob )
 
     if( !brd )
         return CLI::EXIT_CODES::ERR_INVALID_INPUT_FILE;
+
+    if( !checkJobVariants( *brd, *aDxfJob, { aDxfJob->m_variant } ) )
+        return CLI::EXIT_CODES::ERR_ARGS;
 
     SCOPED_BOARD_VARIANT variantScope( *brd );
     variantScope.Select( aDxfJob->m_variant );
@@ -1722,6 +1790,9 @@ int PCBNEW_JOBS_HANDLER::JobExportPdf( JOB* aJob )
 
     if( !brd )
         return CLI::EXIT_CODES::ERR_INVALID_INPUT_FILE;
+
+    if( !checkJobVariants( *brd, *pdfJob, { pdfJob->m_variant } ) )
+        return CLI::EXIT_CODES::ERR_ARGS;
 
     SCOPED_BOARD_VARIANT variantScope( *brd );
     variantScope.Select( pdfJob->m_variant );
@@ -1776,6 +1847,9 @@ int PCBNEW_JOBS_HANDLER::JobExportPng( JOB* aJob )
     if( !brd )
         return CLI::EXIT_CODES::ERR_INVALID_INPUT_FILE;
 
+    if( !checkJobVariants( *brd, *pngJob, { pngJob->m_variant } ) )
+        return CLI::EXIT_CODES::ERR_ARGS;
+
     SCOPED_BOARD_VARIANT variantScope( *brd );
     variantScope.Select( pngJob->m_variant );
 
@@ -1817,6 +1891,9 @@ int PCBNEW_JOBS_HANDLER::JobExportPs( JOB* aJob )
 
     if( !brd )
         return CLI::EXIT_CODES::ERR_INVALID_INPUT_FILE;
+
+    if( !checkJobVariants( *brd, *psJob, { psJob->m_variant } ) )
+        return CLI::EXIT_CODES::ERR_ARGS;
 
     SCOPED_BOARD_VARIANT variantScope( *brd );
     variantScope.Select( psJob->m_variant );
@@ -1860,6 +1937,9 @@ int PCBNEW_JOBS_HANDLER::JobExportGerbers( JOB* aJob )
 
     if( !brd )
         return CLI::EXIT_CODES::ERR_INVALID_INPUT_FILE;
+
+    if( !checkJobVariants( *brd, *aGerberJob, { aGerberJob->m_variant } ) )
+        return CLI::EXIT_CODES::ERR_ARGS;
 
     SCOPED_BOARD_VARIANT variantScope( *brd );
     variantScope.Select( aGerberJob->m_variant );
@@ -2501,6 +2581,9 @@ int PCBNEW_JOBS_HANDLER::JobExportGerber( JOB* aJob )
     if( !brd )
         return CLI::EXIT_CODES::ERR_INVALID_INPUT_FILE;
 
+    if( !checkJobVariants( *brd, *aGerberJob, { aGerberJob->m_variant } ) )
+        return CLI::EXIT_CODES::ERR_ARGS;
+
     SCOPED_BOARD_VARIANT variantScope( *brd );
     variantScope.Select( aGerberJob->m_variant );
 
@@ -2767,6 +2850,9 @@ int PCBNEW_JOBS_HANDLER::JobExportPos( JOB* aJob )
 
     if( !brd )
         return CLI::EXIT_CODES::ERR_INVALID_INPUT_FILE;
+
+    if( !checkJobVariants( *brd, *aPosJob, { aPosJob->m_variant } ) )
+        return CLI::EXIT_CODES::ERR_ARGS;
 
     if( aPosJob->GetConfiguredOutputPath().IsEmpty() )
     {
@@ -3145,13 +3231,8 @@ int PCBNEW_JOBS_HANDLER::JobExportDrc( JOB* aJob )
     if( !brd )
         return CLI::EXIT_CODES::ERR_INVALID_INPUT_FILE;
 
-    if( !drcJob->m_variant.IsEmpty() && drcJob->m_variant.CmpNoCase( GetDefaultVariantName() ) != 0
-        && !brd->HasVariant( drcJob->m_variant ) )
-    {
-        m_reporter->Report( wxString::Format( _( "The board has no variant named '%s'.\n" ), drcJob->m_variant ),
-                            RPT_SEVERITY_ERROR );
+    if( !checkJobVariants( *brd, *drcJob, { drcJob->m_variant } ) )
         return CLI::EXIT_CODES::ERR_ARGS;
-    }
 
     // The board is cached across jobs, so put its variant back, along with rules compiled for it
     const wxString savedVariant = brd->GetCurrentVariant();
@@ -3474,6 +3555,9 @@ int PCBNEW_JOBS_HANDLER::JobExportIpc2581( JOB* aJob )
     if( !brd )
         return CLI::EXIT_CODES::ERR_INVALID_INPUT_FILE;
 
+    if( !checkJobVariants( *brd, *job, job->m_variantNames ) )
+        return CLI::EXIT_CODES::ERR_ARGS;
+
     SCOPED_BOARD_VARIANT variantScope( *brd );
 
     if( !job->m_variantNames.empty() )
@@ -3652,6 +3736,9 @@ int PCBNEW_JOBS_HANDLER::JobExportOdb( JOB* aJob )
 
     if( !brd )
         return CLI::EXIT_CODES::ERR_INVALID_INPUT_FILE;
+
+    if( !checkJobVariants( *brd, *job, job->m_variantNames ) )
+        return CLI::EXIT_CODES::ERR_ARGS;
 
     if( job->GetConfiguredOutputPath().IsEmpty() )
     {
@@ -3886,30 +3973,13 @@ int PCBNEW_JOBS_HANDLER::JobDowngrade( JOB* aJob )
             if( !brd )
                 return CLI::EXIT_CODES::ERR_INVALID_INPUT_FILE;
 
-            if( !job->m_variant.IsEmpty() )
-            {
-                const std::vector<wxString>& names = brd->GetVariantNames();
+            if( !checkJobVariants( *brd, *job, { job->m_variant } ) )
+                return CLI::EXIT_CODES::ERR_ARGS;
 
-                if( names.empty() )
-                {
-                    // A board only learns variants from the netlist updater. Without any, the
-                    // flatten is vacuous, so a project export must not fail here after the
-                    // schematic side accepted the name.
-                    m_reporter->Report( _( "The board has no variant data. The base board is exported.\n" ),
-                                        RPT_SEVERITY_WARNING );
-                }
-                else if( std::find( names.begin(), names.end(), job->m_variant ) == names.end() )
-                {
-                    m_reporter->Report(
-                            wxString::Format( _( "The board has no variant named '%s'.\n" ), job->m_variant ),
-                            RPT_SEVERITY_ERROR );
-                    return CLI::EXIT_CODES::ERR_ARGS;
-                }
-                else
-                {
-                    FlattenBoardVariant( brd.get(), job->m_variant );
-                }
-            }
+            const std::optional<wxString> variant = FindRequestedVariant( job->m_variant, brd->GetVariantNames() );
+
+            if( !variant->IsEmpty() )
+                FlattenBoardVariant( brd.get(), *variant );
 
             COMPATIBILITY_REPORT report =
                     ClassifyBoardForDowngrade( brd.get(), *target, job->m_dropInsteadOfApproximate );
@@ -3977,7 +4047,7 @@ int PCBNEW_JOBS_HANDLER::JobDowngrade( JOB* aJob )
             // The real export loads its own fresh copy and fails closed on any uncovered token.
             wxString badToken;
 
-            if( !ExportBoardToOlderVersion( job->m_filename, stagedBoard, *target, report, &badToken, job->m_variant,
+            if( !ExportBoardToOlderVersion( job->m_filename, stagedBoard, *target, report, &badToken, *variant,
                                             job->m_dropInsteadOfApproximate ) )
             {
                 if( !badToken.IsEmpty() )

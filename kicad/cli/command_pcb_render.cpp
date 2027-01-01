@@ -333,6 +333,8 @@ int CLI::PCB_RENDER_COMMAND::doPerform( KIWAY& aKiway )
     renderJob->m_filename = m_argInput;
     renderJob->SetVarOverrides( m_argDefineVars );
 
+    renderJob->SetNamedVariants( m_argVariantNames );
+
     if( !m_argVariantNames.empty() )
         renderJob->m_variant = m_argVariantNames.front();
 
