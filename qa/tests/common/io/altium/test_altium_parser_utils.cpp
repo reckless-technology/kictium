@@ -193,11 +193,18 @@ static const std::vector<SPECIAL_STRINGS_TO_KICAD> pcb_special_string_to_kicad_p
     // Some special cases we do not know yet how to handle correctly. But we should not crash ;)
     { "''", "''", {} },
     { " .", " .", {} },
-    { ". ", "${ }", {} },
-    { ". A", "${ A}", {} },
-    { ".A ", "${A }", {} },
+    // A name neither Altium nor the project has stays as written, as Altium keeps and shows it (#1322)
+    { ". ", ". ", {} },
+    { ". A", ". A", {} },
+    { ".A ", ".A ", {} },
     { " .A", " .A", {} },
-    { "...", "${..}", {} },
+    { "...", "...", {} },
+    { ".5 mm", ".5 mm", {} },
+    { ".x", ".x", {} },
+    { "TOL '.x'", "TOL '.x'", {} },
+    { ".MYVAR", ".MYVAR", {} },
+    { "use '.5' on '.Layer_Name'", "use '.5' on ${LAYER_NAME}", {} },
+    { ".Print_Date", "${PRINT_DATE}", {} },
     { ".", ".", {} }, // a lone point names no special string
 };
 
@@ -208,7 +215,10 @@ static const std::vector<SPECIAL_STRINGS_TO_KICAD> pcb_special_string_to_kicad_p
 BOOST_DATA_TEST_CASE( AltiumPcbSpecialStringsToKiCadStringsProperties,
                       boost::unit_test::data::make( pcb_special_string_to_kicad_property ), data )
 {
-    wxString result = AltiumPcbSpecialStringsToKiCadStrings( data.input, data.override );
+    // The parameters of the project these are read with
+    const std::set<wxString> parameters = { wxS( "A" ), wxS( "B" ), wxS( "A_B" ), wxS( "AB" ) };
+
+    wxString result = AltiumPcbSpecialStringsToKiCadStrings( data.input, data.override, parameters );
 
     // These are all valid
     BOOST_CHECK_EQUAL( result, data.exp_result );

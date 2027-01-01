@@ -6129,7 +6129,8 @@ BOOST_AUTO_TEST_CASE( TextVariablesAreSpecialStrings )
     }
 
     BOOST_CHECK_EQUAL( texts.count( wxS( "${LEGEND}" ) ), 1u );
-    BOOST_CHECK_EQUAL( texts.count( wxS( "REV ${REVISION} ${LAYER}" ) ), 1u );
+    // Read without a project, .REVISION is no name Altium has of its own, and stays as written (#1322)
+    BOOST_CHECK_EQUAL( texts.count( wxS( "REV '.REVISION' ${LAYER}" ) ), 1u );
 
     // Altium's spelling of them, which only a read of the file's strings can tell
     BOOST_CHECK_EQUAL( AltiumPcbKiCadStringsToSpecialStrings( wxS( "${LEGEND}" ) ), wxString( wxS( ".LEGEND" ) ) );
@@ -6632,6 +6633,107 @@ BOOST_AUTO_TEST_CASE( ComponentShowsOnlyTheTextsWritten )
     }
 
     BOOST_CHECK_EQUAL( index, std::size( cases ) );
+}
+
+/// A text is a special string on import only where Altium would fill it in: a name of its own, or a parameter of the
+/// project. Every other stays as written, point and quotes included (#1322)
+BOOST_AUTO_TEST_CASE( TextsWithAPointStayAsWritten )
+{
+    const std::vector<wxString> contents = { wxS( ".5 mm" ), wxS( ".x" ), wxS( "..." ), wxS( "TOL '.x'" ),
+                                             wxS( ".MYVAR" ) };
+    BOARD                       board;
+    board.SetCopperLayerCount( 2 );
+    int row = 0;
+
+    for( const wxString& content : contents )
+    {
+        PCB_TEXT* text = new PCB_TEXT( &board );
+        text->SetLayer( F_SilkS );
+        text->SetText( content );
+        text->SetTextSize( VECTOR2I( MM, MM ) );
+        text->SetTextPos( VECTOR2I( 10 * MM, ( 10 + 3 * row++ ) * MM ) );
+        board.Add( text );
+    }
+
+    const wxFileName     path = tempBoard( wxS( "kictium_pcbdoc_points" ) );
+    ALTIUM_PCBDOC_WRITER writer;
+    writer.Write( path.GetFullPath(), board );
+    BOOST_CHECK( writer.GetLosses().empty()
+                 || !writer.GetLosses().count( AltiumPcbLossText( ALTIUM_PCB_LOSS::TEXT_TAKEN_AS_SPECIAL_STRING ) ) );
+
+    wxFileName project( path );
+    project.SetExt( wxS( "PrjPcb" ) );
+    wxFFile file( project.GetFullPath(), wxS( "w" ) );
+    file.Write( wxS( "[Design]\nVersion=1.0\n\n[Parameter1]\nName=MyVar\nValue=HELLO\n" ) );
+    file.Close();
+
+    auto texts = [&]( bool aHasProject, wxString& aReport )
+    {
+        PCB_IO_ALTIUM_DESIGNER plugin;
+        WX_STRING_REPORTER     reporter;
+        plugin.SetReporter( &reporter );
+
+        std::map<std::string, UTF8> properties;
+
+        if( aHasProject )
+            properties["project_file"] = project.GetFullPath().ToStdString();
+
+        std::unique_ptr<BOARD> read( plugin.LoadBoard( path.GetFullPath(), &properties ) );
+        std::set<wxString>     found;
+
+        for( const BOARD_ITEM* item : read->Drawings() )
+        {
+            if( const PCB_TEXT* text = dynamic_cast<const PCB_TEXT*>( item ) )
+                found.insert( text->GetText() );
+        }
+
+        aReport = reporter.GetMessages();
+        return found;
+    };
+
+    wxString           report;
+    std::set<wxString> found = texts( false, report );
+
+    for( const wxString& content : contents )
+        BOOST_CHECK_MESSAGE( found.count( content ), content << " did not come back as written" );
+
+    BOOST_CHECK_MESSAGE( report.Contains( wxS( "5 texts name no special string" ) ), report );
+
+    found = texts( true, report );
+
+    for( const wxString& content : contents )
+    {
+        const wxString expected = content == wxS( ".MYVAR" ) ? wxString( wxS( "${MYVAR}" ) ) : content;
+        BOOST_CHECK_MESSAGE( found.count( expected ), expected << " was not read with the project" );
+    }
+
+    BOOST_CHECK_MESSAGE( !report.Contains( wxS( "name no special string" ) ), report );
+
+    wxRemoveFile( path.GetFullPath() );
+    wxRemoveFile( project.GetFullPath() );
+}
+
+
+/// A literal text that is one of Altium's special strings is read as one, by Altium too: the export says so (#1322)
+BOOST_AUTO_TEST_CASE( LiteralSpecialStringIsReported )
+{
+    BOARD board;
+    board.SetCopperLayerCount( 2 );
+
+    for( const wxString& content : { wxString( wxS( ".Layer_Name" ) ), wxString( wxS( "ON '.Layer_Name'" ) ) } )
+    {
+        PCB_TEXT* text = new PCB_TEXT( &board );
+        text->SetLayer( F_SilkS );
+        text->SetText( content );
+        text->SetTextSize( VECTOR2I( MM, MM ) );
+        board.Add( text );
+    }
+
+    std::map<wxString, int> losses;
+    std::unique_ptr<BOARD>  back;
+    roundTripBoard( board, wxS( "kictium_pcbdoc_literal" ), &losses, &back );
+
+    BOOST_CHECK_EQUAL( losses[AltiumPcbLossText( ALTIUM_PCB_LOSS::TEXT_TAKEN_AS_SPECIAL_STRING )], 2 );
 }
 
 

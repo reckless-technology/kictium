@@ -745,7 +745,18 @@ void ALTIUM_PCB::Parse( const ALTIUM_PCB_COMPOUND_FILE&              altiumPcbFi
                         const std::map<std::string, UTF8>*           aProperties )
 {
     if( aProperties )
+    {
         MapSchematicNetNames( *aProperties );
+
+        // The texts name the project's parameters, which only the project lists
+        if( auto it = aProperties->find( "project_file" ); it != aProperties->end() )
+        {
+            m_hasProject = true;
+
+            for( const auto& [name, value] : ParseAltiumProjectParameters( it->second.wx_str() ) )
+                m_projectParameters.insert( name );
+        }
+    }
 
     // this vector simply declares in which order which functions to call.
     const std::vector<std::tuple<bool, ALTIUM_PCB_DIR, PARSE_FUNCTION_POINTER_fp>> parserOrder = {
@@ -1069,6 +1080,16 @@ void ALTIUM_PCB::Parse( const ALTIUM_PCB_COMPOUND_FILE&              altiumPcbFi
         zone->CalculateFilledArea();
 
     HelperFinishBoardOutline();
+
+    // With the project a name that is no parameter of it is what Altium shows too
+    if( !m_hasProject && m_keptTextCount > 0 && m_reporter )
+    {
+        m_reporter->Report( wxString::Format( _( "%d texts name no special string of Altium's and are kept as "
+                                                 "written. To have parameters of the Altium project filled in, import "
+                                                 "the project." ),
+                                              m_keptTextCount ),
+                            RPT_SEVERITY_WARNING );
+    }
 
     HelperPrepareUnfilledPlanes();
     for( FOOTPRINT* footprint : m_board->Footprints() )
@@ -7198,8 +7219,14 @@ void ALTIUM_PCB::ConvertTexts6ToBoardItem( const ATEXT6& aElem )
         return;
     }
 
+    m_hasKeptName = false;
+
     for( PCB_LAYER_ID klayer : GetKicadLayersToIterate( aElem.layer ) )
         ConvertTexts6ToBoardItemOnLayer( aElem, klayer );
+
+    // Counted once a text, on however many layers it is drawn
+    if( m_hasKeptName )
+        m_keptTextCount++;
 }
 
 
@@ -7212,8 +7239,14 @@ void ALTIUM_PCB::ConvertTexts6ToFootprintItem( FOOTPRINT* aFootprint, const ATEX
         return;
     }
 
+    m_hasKeptName = false;
+
     for( PCB_LAYER_ID klayer : GetKicadLayersToIterate( aElem.layer ) )
         ConvertTexts6ToFootprintItemOnLayer( aFootprint, aElem, klayer );
+
+    // Counted once a text, on however many layers it is drawn
+    if( m_hasKeptName )
+        m_keptTextCount++;
 }
 
 
@@ -7280,7 +7313,8 @@ void ALTIUM_PCB::ConvertTexts6ToBoardItemOnLayer( const ATEXT6& aElem, PCB_LAYER
         { "PCB_FILE_NAME_NO_PATH", "FILENAME" },
     };
 
-    wxString kicadText = AltiumPcbSpecialStringsToKiCadStrings( aElem.text, variableMap, &m_specialStrings );
+    wxString kicadText = AltiumPcbSpecialStringsToKiCadStrings( aElem.text, variableMap, m_projectParameters,
+                                                                &m_specialStrings, &m_hasKeptName );
 
     // Textbox knockout is not supported
     bool        isTextbox = aElem.isFrame && !aElem.isInverted && !IsFrameOfTextLines( aElem, kicadText, aLayer );
@@ -7354,7 +7388,8 @@ void ALTIUM_PCB::ConvertTexts6ToFootprintItemOnLayer( FOOTPRINT* aFootprint, con
         { "PCB_FILE_NAME_NO_PATH", "FILENAME" },
     };
 
-    wxString kicadText = AltiumPcbSpecialStringsToKiCadStrings( aElem.text, variableMap, &m_specialStrings );
+    wxString kicadText = AltiumPcbSpecialStringsToKiCadStrings( aElem.text, variableMap, m_projectParameters,
+                                                                &m_specialStrings, &m_hasKeptName );
 
     // Textbox knockout is not supported
     bool isTextbox = aElem.isFrame && !aElem.isInverted && !isField && !IsFrameOfTextLines( aElem, kicadText, aLayer );

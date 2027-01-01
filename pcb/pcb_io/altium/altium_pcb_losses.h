@@ -54,6 +54,7 @@ enum class ALTIUM_PCB_LOSS
     TEXTBOX_KNOCKOUT,
     TEXT_VARIABLE_NOT_SUBSTITUTED,
     TEXT_VARIABLE_NEEDS_PARAMETER,
+    TEXT_TAKEN_AS_SPECIAL_STRING,
     HIDDEN_REFERENCE_OR_VALUE,
     FOOTPRINT_ZONE,
     TRACK_ON_UNMAPPED_LAYER,
@@ -141,6 +142,8 @@ inline wxString AltiumPcbLossText( ALTIUM_PCB_LOSS aKind )
         return wxS( "text variable Altium has no special string for (shown as written)" );
     case ALTIUM_PCB_LOSS::TEXT_VARIABLE_NEEDS_PARAMETER:
         return wxS( "text variable Altium fills in only if its project has a parameter of that name" );
+    case ALTIUM_PCB_LOSS::TEXT_TAKEN_AS_SPECIAL_STRING:
+        return wxS( "literal text that Altium reads as one of its special strings" );
     case ALTIUM_PCB_LOSS::TEXTBOX_KNOCKOUT: return wxS( "knockout text box written without knockout" );
     case ALTIUM_PCB_LOSS::HIDDEN_REFERENCE_OR_VALUE: return wxS( "hidden reference or value" );
     case ALTIUM_PCB_LOSS::FOOTPRINT_ZONE: return wxS( "copper or other zone" );

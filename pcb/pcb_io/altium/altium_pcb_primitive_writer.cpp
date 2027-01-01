@@ -1327,6 +1327,10 @@ void WRITER::writeShape( const PCB_SHAPE& aShape )
 
 wxString WRITER::specialStrings( const wxString& aText )
 {
+    // A text already written as Altium writes a special string is one to Altium, whatever was meant
+    if( AltiumPcbSpecialStringsToKiCadStrings( aText, {} ) != aText )
+        loss( ALTIUM_PCB_LOSS::TEXT_TAKEN_AS_SPECIAL_STRING );
+
     std::set<wxString> needParameter;
     const wxString     text = AltiumPcbKiCadStringsToSpecialStrings( aText, &needParameter );
 

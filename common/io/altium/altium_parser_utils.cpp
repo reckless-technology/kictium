@@ -192,7 +192,7 @@ wxString AltiumSchSpecialStringsToKiCadVariables( const wxString&               
 }
 
 
-wxString AltiumPcbKiCadStringsToSpecialStrings( const wxString& aString, std::set<wxString>* aNeedParameter )
+bool IsAltiumPcbSpecialString( const wxString& aName )
 {
     // Altium's predefined PCB special strings, from "Working with Text Objects",
     // https://www.altium.com/documentation/altium-designer/pcb/text-objects (read 2027-01-01). In capitals, as they
@@ -262,6 +262,12 @@ wxString AltiumPcbKiCadStringsToSpecialStrings( const wxString& aString, std::se
                                                  "VERSIONCONTROL_REVNUMBERSHORT",
                                                  "VIA_COUNT" };
 
+    return builtIns.count( aName.Upper() ) > 0;
+}
+
+
+wxString AltiumPcbKiCadStringsToSpecialStrings( const wxString& aString, std::set<wxString>* aNeedParameter )
+{
     // The variables Altium names otherwise; the reader maps them back
     static const std::map<wxString, wxString> names = {
         { "LAYER", "Layer_Name" },
@@ -298,7 +304,7 @@ wxString AltiumPcbKiCadStringsToSpecialStrings( const wxString& aString, std::se
         if( auto it = names.find( name ); it != names.end() )
             name = it->second;
 
-        if( aNeedParameter && !builtIns.count( name.Upper() ) )
+        if( aNeedParameter && !IsAltiumPcbSpecialString( name ) )
             aNeedParameter->insert( name );
 
         if( start == 0 && done == aString.length() )
@@ -313,10 +319,23 @@ wxString AltiumPcbKiCadStringsToSpecialStrings( const wxString& aString, std::se
 
 // https://www.altium.com/documentation/altium-designer/text-objects-pcb
 wxString AltiumPcbSpecialStringsToKiCadStrings( const wxString& aString, const std::map<wxString, wxString>& aOverrides,
-                                                std::set<wxString>* aUnmapped )
+                                                const std::set<wxString>& aParameters, std::set<wxString>* aUnmapped,
+                                                bool* aHasKeptName )
 {
     if( aString.IsEmpty() )
         return aString;
+
+    // Whether the name is one Altium fills in; one that is not stays as written
+    const auto isSpecialString = [&]( const wxString& aName )
+    {
+        const wxString name = aName.Upper();
+        const bool isKnown = aOverrides.count( name ) || aParameters.count( name ) || IsAltiumPcbSpecialString( name );
+
+        if( !isKnown && aHasKeptName )
+            *aHasKeptName = true;
+
+        return isKnown;
+    };
 
     // Convert a 'special string' to a KiCad variable, substituting any override.
     const auto getVariable = [&]( const wxString& aSpecialString )
@@ -340,7 +359,7 @@ wxString AltiumPcbSpecialStringsToKiCadStrings( const wxString& aString, const s
     {
         wxString specialString = aString.substr( 1 );
 
-        if( specialString.Contains( '=' ) )
+        if( specialString.Contains( '=' ) || !isSpecialString( specialString ) )
             return aString;
 
         return getVariable( specialString );
@@ -375,6 +394,10 @@ wxString AltiumPcbSpecialStringsToKiCadStrings( const wxString& aString, const s
 
         // Extract the special string
         wxString specialString = aStr.substr( aDotPos + 1, apostrophePos - aDotPos - 1 );
+
+        if( !isSpecialString( specialString ) )
+            return;
+
         wxString replacement = getVariable( specialString );
 
         aStr.replace( aDotPos - 1, apostrophePos - aDotPos + 2, replacement );
