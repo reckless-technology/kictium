@@ -56,6 +56,7 @@
 #include <libraries/library_table.h>
 #include <pgm_base.h>
 
+#include <wx/ffile.h>
 #include <wx/wfstream.h>
 
 #include <cstring>
@@ -2324,6 +2325,46 @@ BOOST_AUTO_TEST_CASE( RepeatedChannelsOfTwoSheetsAreNumberedAlikeOnEveryImport )
     }
 
     wxFileName::Rmdir( directory.GetFullPath(), wxPATH_RMDIR_RECURSIVE );
+}
+
+
+// A signal harness which only passes through a sheet has no connector there: its net label takes the type of the
+// port and the sheet entry at its ends (#1247)
+BOOST_AUTO_TEST_CASE( HarnessPassingThroughASheetKeepsItsType )
+{
+    KI_TEST::SCOPED_TEMP_DIR directory( "altium-harness-through" );
+
+    const wxString header = wxS( "|HEADER=Protel for Windows - Schematic Capture Ascii File Version 5.0|WEIGHT=1\n"
+                                 "|RECORD=31|FONTIDCOUNT=1|SIZE1=10|FONTNAME1=Times New Roman|USECUSTOMSHEET=T"
+                                 "|CUSTOMX=1000|CUSTOMY=800|SHEETSTYLE=0|SYSTEMFONT=1\n" );
+
+    auto write = [&]( const wxString& aName, const wxString& aRecords )
+    {
+        wxFFile file( directory.PathStr() + wxS( "/" ) + aName, wxS( "wb" ) );
+        BOOST_REQUIRE( file.Write( header + aRecords ) );
+    };
+
+    write( wxS( "child.SchDoc" ), wxEmptyString );
+    write( wxS( "top.SchDoc" ),
+           wxS( "|RECORD=15|LOCATION.X=400|LOCATION.Y=500|XSIZE=100|YSIZE=100|UNIQUEID=BBBBBBBB\n"
+                "|RECORD=33|OWNERINDEX=1|TEXT=child.SchDoc|LOCATION.X=400|LOCATION.Y=390\n"
+                "|RECORD=16|OWNERINDEX=1|SIDE=0|DISTANCEFROMTOP=5|NAME=SFP1|HARNESSTYPE=SFP\n"
+                "|RECORD=18|LOCATION.X=200|LOCATION.Y=450|WIDTH=100|HEIGHT=10|STYLE=3|NAME=SFP1|HARNESSTYPE=SFP\n"
+                "|RECORD=218|LOCATIONCOUNT=2|X1=300|Y1=450|X2=350|Y2=450\n"
+                "|RECORD=218|LOCATIONCOUNT=2|X1=350|Y1=450|X2=400|Y2=450\n"
+                "|RECORD=25|LOCATION.X=320|LOCATION.Y=450|TEXT=SFP1\n" ) );
+
+    SCH_IO_ALTIUM plugin;
+    SCH_SHEET*    root = plugin.LoadSchematicFile( directory.PathStr() + wxS( "/top.SchDoc" ), &m_schematic );
+    BOOST_REQUIRE( root );
+
+    std::vector<wxString> labels;
+
+    for( SCH_ITEM* item : root->GetScreen()->Items().OfType( SCH_LABEL_T ) )
+        labels.push_back( static_cast<SCH_LABEL*>( item )->GetText() );
+
+    BOOST_REQUIRE_EQUAL( labels.size(), 1 );
+    BOOST_CHECK_EQUAL( labels.front(), wxString( wxS( "SFP1{SFP}" ) ) );
 }
 
 

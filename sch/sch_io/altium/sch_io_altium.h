@@ -37,6 +37,7 @@
 class SYMBOL;
 class SCH_SYMBOL;
 class SCH_SHEET;
+class SCH_LINE;
 class EDA_TEXT;
 class SCH_DIRECTIVE_LABEL;
 class TITLE_BLOCK;
@@ -204,6 +205,7 @@ private:
     bool                     ShouldPutItemOnSheet( int aOwnerindex );
     const ASCH_STORAGE_FILE* GetFileFromStorage( const wxString& aFilename ) const;
     void                     CreateAliases();
+    void                     NameHarnessLabels();
     void                     PostProcessBusLabels();
     void                     EnsureSheetSymbolNames();
 
@@ -523,6 +525,9 @@ private:
     // parse harness ports after "FileHeader" was parsed, in 2nd run.
     std::vector<ASCH_PORT> m_altiumHarnessPortsCurrentSheet;
     std::map<int, HARNESS> m_altiumHarnesses;
+
+    // the signal harness lines of the current sheet, drawn as buses
+    std::vector<SCH_LINE*> m_signalHarnessLines;
 
     // Add offset to all harness ownerIndex'es after parsing FileHeader.
     int m_harnessOwnerIndexOffset;
