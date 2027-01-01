@@ -537,6 +537,11 @@ public:
      */
     void SetOperatingPoint( const wxString& aNetChain, double aValue ) { m_operatingPoints[aNetChain] = aValue; }
 
+    /**
+     * Give the names under which the operating points of these nets are, see NETLIST_EXPORTER_SPICE::GetNetNames().
+     */
+    void SetSimulationNetNames( const std::map<wxString, wxString>& aNames ) { m_simulationNetNames = aNames; }
+
     wxString GetOperatingPoint( const wxString& aNetName, int aPrecision, const wxString& aRange );
 
     /**
@@ -922,7 +927,8 @@ private:
     /**
      * Simulation operating points for text variable substitution.
      */
-    std::map<wxString, double> m_operatingPoints;
+    std::map<wxString, double>   m_operatingPoints;
+    std::map<wxString, wxString> m_simulationNetNames;
 
     /**
      * Cache of the entire schematic hierarchy sorted by sheet page number.

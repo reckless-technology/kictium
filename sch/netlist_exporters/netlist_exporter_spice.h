@@ -113,6 +113,16 @@ public:
     std::set<wxString> GetNets() const { return m_nets; }
 
     /**
+     * @return the netlist's name for the net which the schematic calls @p aNetName.
+     */
+    wxString SpiceNetName( const wxString& aNetName ) const;
+
+    /**
+     * @return by the schematic's name, the nets whose netlist name is not the one ConvertToSpiceMarkup() gives.
+     */
+    const std::map<wxString, wxString>& GetNetNames() const { return m_netNames; }
+
+    /**
      * Return name of Spice device corresponding to a schematic symbol.
      *
      * @param aRefName is the component reference.
@@ -139,10 +149,16 @@ protected:
     void ReadDirectives( unsigned aNetlistOptions );
 
     /// Give the items' pins the names of their nets which ngspice is to have, once every net has been read
-    void         nameNodes( REPORTER& aReporter );
+    void nameNodes( REPORTER& aReporter );
+
+    /// Number apart the nets which ConvertToSpiceMarkup() has given one name, as it does "a b" and "a_b"
+    void         separateNets();
     virtual void WriteDirectives( const wxString& aSimCommand, unsigned aSimOptions, OUTPUTFORMATTER& candidate ) const;
 
     virtual wxString GenerateItemPinNetName( const wxString& aNetName, int& aNcCounter ) const;
+
+    /// Whether the schematic's net @p aNetName is a port of the top sheet of a subcircuit being exported
+    virtual bool isTopPort( const wxString& aNetName [[maybe_unused]] ) const { return false; }
 
     /**
      * Return the paths of exported sheets (either all or the current one).
@@ -208,9 +224,10 @@ private:
     SIM_LIB_MGR    m_libMgr;             ///< Holds libraries and models
     NAME_GENERATOR m_modelNameGenerator; ///< Generates unique model names
 
-    std::vector<wxString> m_directives;  ///< Spice directives found in the schematic sheet
-    std::set<wxString>    m_rawIncludes; ///< include directives found in symbols
-    std::set<wxString>    m_nets;
+    std::vector<wxString>        m_directives;  ///< Spice directives found in the schematic sheet
+    std::set<wxString>           m_rawIncludes; ///< include directives found in symbols
+    std::set<wxString>           m_nets;
+    std::map<wxString, wxString> m_netNames; ///< see GetNetNames()
 
     /// Items representing schematic symbols in Spice world.
     std::list<SPICE_ITEM> m_items;

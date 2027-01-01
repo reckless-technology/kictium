@@ -70,7 +70,6 @@
 #include <string_utils.h>
 #include <kiway.h>
 #include <kiplatform/ui.h>
-#include <netlist_exporters/netlist_exporter_spice.h>
 #include <paths.h>
 #include <pgm_base.h>
 #include <project/project_file.h>
@@ -887,23 +886,11 @@ int SCH_EDITOR_CONTROL::SimProbe( const TOOL_EVENT& aEvent )
 
                     if( const auto name = schItem->GetConnectionName( &sheet ); name && !name->IsEmpty() )
                     {
-                        wxString spiceNet = *name;
-                        NETLIST_EXPORTER_SPICE::ConvertToSpiceMarkup( &spiceNet );
-
-                        // A root sheet's label "/x" is the net "//x" where another net is "/root/x"
-                        const wxString ownName = UnescapeString( *name );
-
-                        if( simFrame && ownName.StartsWith( wxS( "//" ) ) )
-                        {
-                            for( const wxString& net : simFrame->Netnames() )
-                            {
-                                if( net == ownName )
-                                    spiceNet = ownName;
-                            }
-                        }
-
                         if( simFrame )
+                        {
+                            const wxString spiceNet = simFrame->SpiceNetName( *name );
                             simFrame->AddVoltageTrace( wxString::Format( "V(%s)", spiceNet ) );
+                        }
                     }
                 }
 

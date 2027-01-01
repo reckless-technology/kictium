@@ -55,8 +55,13 @@ void NETLIST_EXPORTER_SPICE_MODEL::WriteHead( OUTPUTFORMATTER& aFormatter, unsig
         }
 
         // The port as the body names its node
-        wxString netName = port.m_name;
-        ConvertToSpiceMarkup( &netName );
+        const auto renamed = GetNetNames().find( key );
+        wxString   netName = port.m_name;
+
+        if( renamed != GetNetNames().end() )
+            netName = renamed->second;
+        else
+            ConvertToSpiceMarkup( &netName );
 
         const auto        it = spiceNames.find( netName.utf8_string() );
         const std::string node =
@@ -96,6 +101,14 @@ wxString NETLIST_EXPORTER_SPICE_MODEL::GenerateItemPinNetName( const wxString& a
 }
 
 
+bool NETLIST_EXPORTER_SPICE_MODEL::isTopPort( const wxString& aNetName ) const
+{
+    const auto port = m_ports.find( aNetName );
+
+    return port != m_ports.end() && port->second.m_isTop;
+}
+
+
 void NETLIST_EXPORTER_SPICE_MODEL::readPorts( unsigned aNetlistOptions )
 {
     for( const SCH_SHEET_PATH& sheet : BuildSheetList( aNetlistOptions ) )
@@ -106,8 +119,11 @@ void NETLIST_EXPORTER_SPICE_MODEL::readPorts( unsigned aNetlistOptions )
 
             if( const auto netName = itemNetName( *label, sheet ) )
             {
-                wxString labelText = label->GetShownText( &sheet, FOR_NETNAME );
-                m_ports.insert( { *netName, PORT_INFO{ labelText, label->GetShape() } } );
+                wxString   labelText = label->GetShownText( &sheet, FOR_NETNAME );
+                const auto port =
+                        m_ports.try_emplace( *netName, PORT_INFO{ labelText, label->GetShape(), false } ).first;
+
+                port->second.m_isTop |= sheet.size() == 1;
             }
         }
     }

@@ -605,6 +605,12 @@ const std::vector<wxString>& SIMULATOR_FRAME::NativeSignals()
 }
 
 
+wxString SIMULATOR_FRAME::SpiceNetName( const wxString& aNetName ) const
+{
+    return m_circuitModel->SpiceNetName( aNetName );
+}
+
+
 const std::vector<wxString>& SIMULATOR_FRAME::Netnames()
 {
     return m_ui->Netnames();
