@@ -313,6 +313,7 @@ kicad_add_ui_test( ui_footprint_editor_focus_keys case_footprint_editor_focus_ke
 kicad_add_ui_test( ui_sheet_unloadable_file case_sheet_unloadable_file.py )
 kicad_add_ui_test( ui_symbol_editor_focus_keys  case_symbol_editor_focus_keys.py )
 kicad_add_ui_test( ui_symbol_tab_keys           case_symbol_tab_keys.py )
+kicad_add_ui_test( ui_symbol_saved_under_properties case_symbol_saved_under_properties.py )
 foreach( scenario copy folder add-project update-row )
     kicad_add_ui_test( ui_save_library_as_${scenario} case_save_library_as.py --scenario ${scenario} )
 endforeach()
