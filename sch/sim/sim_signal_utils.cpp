@@ -436,8 +436,14 @@ wxString EncodeDirectiveReferences( const wxString& aText, const std::vector<wxS
     if( nets.IsEmpty() )
         return aText;
 
-    wxString result;
-    int      depth = 0; // within ".subckt" or ".control", whose words are not the circuit's nets
+    struct WORD
+    {
+        wxString text;
+        size_t   place; ///< in aText
+    };
+
+    // An element or a command, with the "+" lines which continue it
+    std::vector<std::vector<WORD>> statements;
 
     for( size_t start = 0; start <= aText.length(); )
     {
@@ -446,33 +452,59 @@ wxString EncodeDirectiveReferences( const wxString& aText, const std::vector<wxS
         if( end == wxString::npos )
             end = aText.length();
 
-        wxString                               line = aText.Mid( start, end - start );
-        std::vector<wxString>                  words;
-        std::vector<std::pair<size_t, size_t>> places;
+        bool isFirstWord = true;
+        bool isContinuation = false;
 
-        for( size_t ii = 0; ii < line.length(); )
+        for( size_t ii = start; ii < end; )
         {
-            if( wxIsspace( line[ii] ) )
+            if( wxIsspace( aText[ii] ) )
             {
+                ++ii;
+                continue;
+            }
+
+            if( isFirstWord && aText[ii] == '+' && !statements.empty() )
+            {
+                isFirstWord = false;
+                isContinuation = true;
                 ++ii;
                 continue;
             }
 
             size_t stop = ii;
 
-            while( stop < line.length() && !wxIsspace( line[stop] ) )
+            while( stop < end && !wxIsspace( aText[stop] ) )
                 ++stop;
 
-            const wxString word = line.Mid( ii, stop - ii );
+            const wxString word = aText.Mid( ii, stop - ii );
 
-            // The rest of the line is a comment
-            if( word.StartsWith( wxS( "$" ) ) || word.StartsWith( wxS( ";" ) ) )
+            // The rest of the line is a comment, as is a whole line which begins with "*"
+            if( word.StartsWith( wxS( "$" ) ) || word.StartsWith( wxS( ";" ) )
+                || ( isFirstWord && word.StartsWith( wxS( "*" ) ) ) )
+            {
                 break;
+            }
 
-            words.push_back( word );
-            places.emplace_back( ii, stop - ii );
+            if( isFirstWord && !isContinuation )
+                statements.emplace_back();
+
+            isFirstWord = false;
+            statements.back().push_back( { word, ii } );
             ii = stop;
         }
+
+        start = end + 1;
+    }
+
+    std::vector<std::pair<WORD, wxString>> replacements;
+    int                                    depth = 0; // within ".subckt" or ".control", not the circuit's nets
+
+    for( const std::vector<WORD>& statement : statements )
+    {
+        std::vector<wxString> words;
+
+        for( const WORD& word : statement )
+            words.push_back( word.text );
 
         const wxString first = words.empty() ? wxString() : words[0].Lower();
 
@@ -486,21 +518,19 @@ wxString EncodeDirectiveReferences( const wxString& aText, const std::vector<wxS
         }
         else if( depth == 0 && !first.IsEmpty() && wxIsalpha( first[0] ) && !first.Contains( wxS( "(" ) ) )
         {
-            // From the last, so that the places of those before stay as they are
-            for( size_t ii = nodeCount( words ); ii > 0; --ii )
+            for( size_t ii = 1; ii <= nodeCount( words ); ++ii )
             {
                 if( const wxString* spiceName = nets.Find( words[ii], aAmbiguous ) )
-                    line.replace( places[ii].first, places[ii].second, *spiceName );
+                    replacements.emplace_back( statement[ii], *spiceName );
             }
         }
-
-        result << line;
-
-        if( end < aText.length() )
-            result << '\n';
-
-        start = end + 1;
     }
+
+    wxString result = aText;
+
+    // From the last, so that the places of those before stay as they are
+    for( auto it = replacements.rbegin(); it != replacements.rend(); ++it )
+        result.replace( it->first.place, it->first.text.length(), it->second );
 
     return EncodeNetReferences( result, aNetnames, aAmbiguous );
 }
