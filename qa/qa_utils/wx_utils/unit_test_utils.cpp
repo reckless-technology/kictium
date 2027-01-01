@@ -20,11 +20,16 @@
 #include "qa_utils/wx_utils/unit_test_utils.h"
 
 #include <fstream>
+#include <iostream>
 
 #include <wx/app.h>
 #include <wx/display.h>
 #include <wx/filename.h>
 #include <wx/utils.h>
+
+#include <boost/cstdlib.hpp>
+#include <boost/test/tree/traverse.hpp>
+#include <boost/test/tree/visitor.hpp>
 
 #if defined( __WXGTK__ )
 #include <gdk/gdk.h> // For gdk_display_get_default()
@@ -126,19 +131,92 @@ std::string KI_TEST::LoadStringData( const wxString& aPath )
 }
 
 
+namespace
+{
+/// The test cases which have been skipped for want of a display
+std::set<boost::unit_test::test_unit_id> s_skippedForDisplay;
+
+
+/// Whether there is a display to make widgets on, opening the one the environment names if none is open yet
+bool openDisplay()
+{
+#ifdef __WXGTK__
+    // The test programs start wxWidgets without an application object, so GTK is not initialized.  The display opened
+    // here is kept until the program ends: GTK's renderer makes widgets which it keeps, and wx crashes destroying them
+    // at exit if their display has gone.
+    if( !gdk_display_get_default() )
+    {
+        gtk_init_check( nullptr, nullptr );
+
+        if( !gdk_display_get_default() )
+        {
+            if( GdkDisplay* display = gdk_display_open( nullptr ) )
+                gdk_display_manager_set_default_display( gdk_display_manager_get(), display );
+        }
+
+        if( gdk_display_get_default() )
+            wxDisplay::InvalidateCache();
+    }
+
+    return gdk_display_get_default() != nullptr;
+#else
+    // Other platforms always have one to give
+    return true;
+#endif
+}
+} // namespace
+
+
 bool KI_TEST::CanDoDisplayTests()
 {
-    // On Linux/GTK, clipboard operations require a display connection.
-    // This function checks if a display is available without spamming GDK-Critical errors
-    // like wxDisplay::GetCount() does
-    // (see https://github.com/wxWidgets/wxWidgets/issues/26967)
-#ifdef __WXGTK__
-    GdkDisplay* display = gdk_display_get_default();
-    return display != nullptr;
-#endif
+    if( openDisplay() )
+        return true;
 
-    // Other platforms don't have this restriction, so always return true
-    return true;
+    const boost::unit_test::test_unit_id current = boost::unit_test::framework::current_test_case_id();
+
+    if( current != boost::unit_test::INV_TEST_UNIT_ID )
+        s_skippedForDisplay.insert( current );
+
+    return false;
+}
+
+
+boost::test_tools::assertion_result KI_TEST::HasDisplay( boost::unit_test::test_unit_id aUnit )
+{
+    if( openDisplay() )
+        return true;
+
+    // The precondition of a suite stands for every case in it
+    struct CASES : public boost::unit_test::test_tree_visitor
+    {
+        void visit( const boost::unit_test::test_case& aCase ) override { s_skippedForDisplay.insert( aCase.p_id ); }
+    } cases;
+
+    boost::unit_test::traverse_test_tree( aUnit, cases );
+
+    boost::test_tools::assertion_result result( false );
+    result.message() << "no display";
+    return result;
+}
+
+
+int KI_TEST::ReportDisplaySkips( int aResult )
+{
+    if( s_skippedForDisplay.empty() )
+        return aResult;
+
+    std::cerr << s_skippedForDisplay.size() << " test cases were skipped for want of a display" << std::endl;
+
+    // On CI there is a display, or one was meant to be there: a skip would pass for a run
+    wxString ci;
+
+    if( aResult == boost::exit_success && wxGetEnv( wxS( "CI" ), &ci ) && !ci.IsEmpty() )
+    {
+        std::cerr << "This fails the run, as CI is set" << std::endl;
+        return boost::exit_test_failure;
+    }
+
+    return aResult;
 }
 
 
@@ -183,43 +261,7 @@ KI_TEST::WINDOW_APP_FIXTURE::~WINDOW_APP_FIXTURE()
 }
 
 
-KI_TEST::DISPLAY_FOR_WIDGETS::DISPLAY_FOR_WIDGETS()
+KI_TEST::DISPLAY_FOR_WIDGETS::DISPLAY_FOR_WIDGETS() :
+        m_isAvailable( CanDoDisplayTests() )
 {
-#ifdef __WXGTK__
-    // The test programs start wxWidgets without an application object, so GTK is not initialized and menus and windows
-    // cannot be made. Open the display for the test, and close it again in the destructor, so the tests that skip
-    // themselves for want of a display keep skipping.
-    if( !gdk_display_get_default() )
-    {
-        gtk_init_check( nullptr, nullptr );
-
-        if( !gdk_display_get_default() )
-        {
-            if( GdkDisplay* display = gdk_display_open( nullptr ) )
-                gdk_display_manager_set_default_display( gdk_display_manager_get(), display );
-        }
-
-        m_isOpenedHere = gdk_display_get_default() != nullptr;
-
-        // wxDisplay keeps the screen it first saw: one from a display an earlier test closed is freed
-        if( m_isOpenedHere )
-            wxDisplay::InvalidateCache();
-    }
-
-    m_isAvailable = gdk_display_get_default() != nullptr;
-#else
-    m_isAvailable = true;
-#endif
-}
-
-
-KI_TEST::DISPLAY_FOR_WIDGETS::~DISPLAY_FOR_WIDGETS()
-{
-#ifdef __WXGTK__
-    if( m_isOpenedHere && gdk_display_get_default() )
-    {
-        wxDisplay::InvalidateCache();
-        gdk_display_close( gdk_display_get_default() );
-    }
-#endif
 }

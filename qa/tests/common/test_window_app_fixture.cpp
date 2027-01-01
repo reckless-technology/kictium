@@ -27,10 +27,6 @@
 
 namespace
 {
-bool canRunDisplayTests( boost::unit_test::test_unit_id )
-{
-    return KI_TEST::CanDoDisplayTests();
-}
 } // namespace
 
 
@@ -42,7 +38,7 @@ BOOST_AUTO_TEST_SUITE( WindowAppFixture )
 // module's next pass over its list read the freed window: PDFUnicodePlot crashed after the RowChoiceControl suite on
 // macOS (#760).
 BOOST_AUTO_TEST_CASE( AHandlerDeletedInAWindowTestIsOffTheModulesListOfPendingEvents,
-                      *boost::unit_test::precondition( canRunDisplayTests ) )
+                      *boost::unit_test::precondition( KI_TEST::HasDisplay ) )
 {
     wxAppConsole* moduleApp = wxApp::GetInstance();
     BOOST_REQUIRE( moduleApp );

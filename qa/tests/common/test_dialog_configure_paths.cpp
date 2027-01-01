@@ -32,27 +32,14 @@
 #include <wx/ffile.h>
 
 
-// Disabled in the run of all of qa_common, and run by name in a process of its own (qa_common_dialog_paths): it has to
-// open a display and leave it open, which would wake the later tests that skip themselves for want of one
-BOOST_AUTO_TEST_SUITE( DialogConfigurePaths, *boost::unit_test::disabled() )
+BOOST_AUTO_TEST_SUITE( DialogConfigurePaths )
 
 
 /// A variable which only a library table names is shown with what it resolves to now.  Saving that would pin it to a
 /// path which goes stale when KiCad moves, so a row the user did not change is not saved (#1298).
-BOOST_AUTO_TEST_CASE( AnUntouchedLibraryTableVariableIsNotSaved )
+BOOST_FIXTURE_TEST_CASE( AnUntouchedLibraryTableVariableIsNotSaved, KI_TEST::WINDOW_APP_FIXTURE,
+                         *boost::unit_test::precondition( KI_TEST::HasDisplay ) )
 {
-    // Opened once and never closed: the dialog's grid has GTK's renderer make widgets which it keeps, and wx crashes
-    // destroying them at exit if their display has gone
-    static const KI_TEST::DISPLAY_FOR_WIDGETS display;
-
-    if( !display.IsAvailable() )
-    {
-        BOOST_TEST_MESSAGE( "no display: skipped" );
-        return;
-    }
-
-    KI_TEST::WINDOW_APP_FIXTURE app;
-
     // An old name resolves to what the current one holds in the process environment
     KI_TEST::SCOPED_PROCESS_ENV_VAR process( ENV_VAR::GetVersionedEnvVarName( wxS( "FOOTPRINT_DIR" ) ),
                                              wxString( wxS( "/qa/footprints" ) ) );

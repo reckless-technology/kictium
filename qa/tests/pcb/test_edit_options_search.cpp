@@ -42,12 +42,6 @@
 
 namespace
 {
-bool canRunDisplayTests( boost::unit_test::test_unit_id )
-{
-    return KI_TEST::CanDoDisplayTests();
-}
-
-
 /// A Preferences dialog of three pages: a bare one, and the PCB editor's and the footprint editor's Editing Options
 class EDIT_OPTIONS_SEARCH_DIALOG : public PAGED_DIALOG
 {
@@ -110,7 +104,7 @@ private:
 } // namespace
 
 
-BOOST_AUTO_TEST_SUITE( EditOptionsSearch, *boost::unit_test::precondition( canRunDisplayTests ) )
+BOOST_AUTO_TEST_SUITE( EditOptionsSearch, *boost::unit_test::precondition( KI_TEST::HasDisplay ) )
 
 
 BOOST_FIXTURE_TEST_CASE( OnlineDrcIsFoundByItsLabel, KI_TEST::WINDOW_APP_FIXTURE )

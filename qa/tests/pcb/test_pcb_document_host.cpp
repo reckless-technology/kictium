@@ -37,12 +37,6 @@
 
 namespace
 {
-bool canRunDisplayTests( boost::unit_test::test_unit_id )
-{
-    return KI_TEST::CanDoDisplayTests();
-}
-
-
 /// A document whose window is a bare panel, with switches for what the host asks of it.
 class TEST_DOCUMENT : public PCB_DOCUMENT
 {
@@ -85,7 +79,7 @@ private:
 } // namespace
 
 
-BOOST_AUTO_TEST_SUITE( PcbDocumentHost, *boost::unit_test::precondition( canRunDisplayTests ) )
+BOOST_AUTO_TEST_SUITE( PcbDocumentHost, *boost::unit_test::precondition( KI_TEST::HasDisplay ) )
 
 
 BOOST_FIXTURE_TEST_CASE( DocumentOpensRaisesAndCloses, KI_TEST::WINDOW_APP_FIXTURE )

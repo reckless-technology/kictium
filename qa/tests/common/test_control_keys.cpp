@@ -56,13 +56,6 @@ using KIUI::CONTROL_KIND;
 
 namespace
 {
-/// A window can be made: not under GTK, which the test program starts wx without (it skips there)
-bool canRunDisplayTests( boost::unit_test::test_unit_id )
-{
-    return KI_TEST::CanDoDisplayTests();
-}
-
-
 /// A hidden frame for a test's controls
 struct CONTROLS_FIXTURE : public KI_TEST::WINDOW_APP_FIXTURE
 {
@@ -164,7 +157,7 @@ BOOST_AUTO_TEST_CASE( NoWindowIsNoControl )
 
 
 BOOST_FIXTURE_TEST_CASE( EachControlIsOfItsKind, CONTROLS_FIXTURE,
-                         *boost::unit_test::precondition( canRunDisplayTests ) )
+                         *boost::unit_test::precondition( KI_TEST::HasDisplay ) )
 {
     wxPanel*    panel = new wxPanel( m_frame );
     wxTextCtrl* readOnlyText =
@@ -220,7 +213,7 @@ BOOST_FIXTURE_TEST_CASE( EachControlIsOfItsKind, CONTROLS_FIXTURE,
 
 
 BOOST_FIXTURE_TEST_CASE( AWindowInsideAControlIsJudgedByBoth, CONTROLS_FIXTURE,
-                         *boost::unit_test::precondition( canRunDisplayTests ) )
+                         *boost::unit_test::precondition( KI_TEST::HasDisplay ) )
 {
     wxGrid*         grid = new wxGrid( m_frame, wxID_ANY );
     wxDataViewCtrl* dataView = new wxDataViewCtrl( m_frame, wxID_ANY );
@@ -251,7 +244,7 @@ BOOST_FIXTURE_TEST_CASE( AWindowInsideAControlIsJudgedByBoth, CONTROLS_FIXTURE,
 
 
 BOOST_FIXTURE_TEST_CASE( AControlNamedToLoseTheFocusIsNoInputControl, CONTROLS_FIXTURE,
-                         *boost::unit_test::precondition( canRunDisplayTests ) )
+                         *boost::unit_test::precondition( KI_TEST::HasDisplay ) )
 {
     wxListBox* listBox = new wxListBox( m_frame, wxID_ANY );
     listBox->SetName( KIUI::s_FocusStealableInputName );

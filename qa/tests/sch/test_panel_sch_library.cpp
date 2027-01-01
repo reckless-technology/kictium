@@ -40,12 +40,6 @@
 
 namespace
 {
-bool canRunDisplayTests( boost::unit_test::test_unit_id )
-{
-    return KI_TEST::CanDoDisplayTests();
-}
-
-
 /// A host with libraries of real symbols, that writes down every call that acts on the editor
 class FAKE_HOST : public SCH_LIBRARY_PANEL_HOST
 {
@@ -240,7 +234,7 @@ struct PANEL_FIXTURE : public KI_TEST::WINDOW_APP_FIXTURE
 } // namespace
 
 
-BOOST_AUTO_TEST_SUITE( PanelSchLibrary, *boost::unit_test::precondition( canRunDisplayTests ) )
+BOOST_AUTO_TEST_SUITE( PanelSchLibrary, *boost::unit_test::precondition( KI_TEST::HasDisplay ) )
 
 
 BOOST_FIXTURE_TEST_CASE( ItFollowsTheEditorsLibraryAndSymbol, PANEL_FIXTURE )

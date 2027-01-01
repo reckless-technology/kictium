@@ -46,14 +46,6 @@ BOOST_AUTO_TEST_SUITE( RULES_PAGE_LINKS_TESTS )
 namespace
 {
 
-/// The tests that make a window run where a display is up, as the other window tests do (GTK is not started by the
-/// module on Linux, so a frame cannot be made there, and they skip)
-bool canRunDisplayTests( boost::unit_test::test_unit_id )
-{
-    return KI_TEST::CanDoDisplayTests();
-}
-
-
 /// A window that is a host, which records what it was asked to show
 class RECORDING_HOST : public wxFrame, public RULES_PAGE_HOST
 {
@@ -138,7 +130,7 @@ BOOST_AUTO_TEST_CASE( TheLinksOfTheMaskAndSpokePagesNameTheKindsTheyAre )
 
 
 BOOST_FIXTURE_TEST_CASE( AWindowFindsTheHostAboveIt, KI_TEST::WINDOW_APP_FIXTURE,
-                         *boost::unit_test::precondition( canRunDisplayTests ) )
+                         *boost::unit_test::precondition( KI_TEST::HasDisplay ) )
 {
     wxFrame*        alone = new wxFrame( nullptr, wxID_ANY, wxEmptyString );
     RECORDING_HOST* host = new RECORDING_HOST;
@@ -156,7 +148,7 @@ BOOST_FIXTURE_TEST_CASE( AWindowFindsTheHostAboveIt, KI_TEST::WINDOW_APP_FIXTURE
 
 
 BOOST_FIXTURE_TEST_CASE( AFieldsLinkShowsItsKindInTheHost, KI_TEST::WINDOW_APP_FIXTURE,
-                         *boost::unit_test::precondition( canRunDisplayTests ) )
+                         *boost::unit_test::precondition( KI_TEST::HasDisplay ) )
 {
     RECORDING_HOST* host = new RECORDING_HOST;
     wxPanel*        page = new wxPanel( host );
