@@ -697,7 +697,7 @@ void NETLIST_EXPORTER_SPICE::readPinNumbers( SCH_SYMBOL& aSymbol [[maybe_unused]
                                              const std::vector<PIN_INFO>& aPins )
 {
     for( const PIN_INFO& pin : aPins )
-        aItem.pinNumbers.emplace_back( pin.num.ToStdString() );
+        aItem.pinNumbers.emplace_back( pin.num.utf8_string() );
 }
 
 

@@ -67,7 +67,8 @@ std::string SPICE_GENERATOR_RAW_SPICE::ItemPins( const SPICE_ITEM& aItem ) const
     {
         for( const std::reference_wrapper<const SIM_MODEL_PIN>& pin : GetPins() )
         {
-            auto it = std::find( aItem.pinNumbers.begin(), aItem.pinNumbers.end(), pin.get().symbolPinNumber );
+            auto it = std::find( aItem.pinNumbers.begin(), aItem.pinNumbers.end(),
+                                 pin.get().symbolPinNumber.utf8_string() );
 
             if( it != aItem.pinNumbers.end() )
             {

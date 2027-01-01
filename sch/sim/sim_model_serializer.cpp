@@ -311,7 +311,7 @@ void SIM_MODEL_SERIALIZER::ParsePins( const std::string& aPins )
             std::string symbolPinNumber = node->children.at( 0 )->string();
             std::string modelPinName = node->children.at( 1 )->string();
 
-            m_model.AssignSymbolPinNumberToModelPin( modelPinName, symbolPinNumber );
+            m_model.AssignSymbolPinNumberToModelPin( modelPinName, wxString::FromUTF8( symbolPinNumber ) );
         }
     }
     catch( const tao::pegtl::parse_error& e )

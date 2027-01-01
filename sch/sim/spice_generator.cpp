@@ -148,7 +148,7 @@ std::string SPICE_GENERATOR::ItemPins( const SPICE_ITEM& aItem ) const
 
     for( const SIM_MODEL_PIN& pin : GetPins() )
     {
-        auto it = std::find( aItem.pinNumbers.begin(), aItem.pinNumbers.end(), pin.symbolPinNumber );
+        auto it = std::find( aItem.pinNumbers.begin(), aItem.pinNumbers.end(), pin.symbolPinNumber.utf8_string() );
 
         if( it == aItem.pinNumbers.end() )
         {
