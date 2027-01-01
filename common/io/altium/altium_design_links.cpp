@@ -190,6 +190,45 @@ std::string ALTIUM_UNIQUE_IDS::IdOf( const KIID& aObject ) const
 }
 
 
+/// A value as a field of the links' text, which tabs and line ends divide
+static std::string escapedField( const wxString& aValue )
+{
+    wxString escaped = aValue;
+    escaped.Replace( wxS( "\\" ), wxS( "\\\\" ) );
+    escaped.Replace( wxS( "\t" ), wxS( "\\t" ) );
+    escaped.Replace( wxS( "\n" ), wxS( "\\n" ) );
+    escaped.Replace( wxS( "\r" ), wxS( "\\r" ) );
+    return std::string( escaped.utf8_str() );
+}
+
+
+static wxString unescapedField( const wxString& aField )
+{
+    wxString value;
+
+    for( size_t i = 0; i < aField.length(); i++ )
+    {
+        wxUniChar character = aField[i];
+
+        if( character == '\\' && i + 1 < aField.length() )
+        {
+            character = aField[++i];
+
+            if( character == 't' )
+                character = '\t';
+            else if( character == 'n' )
+                character = '\n';
+            else if( character == 'r' )
+                character = '\r';
+        }
+
+        value += character;
+    }
+
+    return value;
+}
+
+
 std::string ALTIUM_BOARD_LINKS::ToText() const
 {
     std::string text;
@@ -199,6 +238,18 @@ std::string ALTIUM_BOARD_LINKS::ToText() const
 
     for( const auto& [net, written] : m_netNames )
         text += "net\t" + std::string( net.utf8_str() ) + "\t" + std::string( written.utf8_str() ) + "\n";
+
+    // a line of a part's source begins with "=", which no path does
+    for( const auto& [part, source] : m_sources )
+    {
+        text += "=" + escapedField( part ) + "\t" + escapedField( source.m_library ) + "\t"
+                + escapedField( source.m_symbol ) + "\t" + escapedField( source.m_description );
+
+        for( const auto& [name, value] : source.m_parameters )
+            text += "\t" + escapedField( name ) + "\t" + escapedField( value );
+
+        text += "\n";
+    }
 
     return text;
 }
@@ -210,6 +261,26 @@ ALTIUM_BOARD_LINKS ALTIUM_BOARD_LINKS::FromText( const std::string& aText )
 
     for( const wxString& line : wxStringTokenize( wxString::FromUTF8( aText.c_str() ), wxS( "\n" ) ) )
     {
+        // a line of a part's source begins with "=", which no path does
+        if( line.StartsWith( wxS( "=" ) ) )
+        {
+            // every field, the empty ones too
+            const wxArrayString fields = wxStringTokenize( line.Mid( 1 ), wxS( "\t" ), wxTOKEN_RET_EMPTY_ALL );
+
+            if( fields.size() < 4 )
+                continue;
+
+            ALTIUM_PART_SOURCE& source = links.m_sources[unescapedField( fields[0] )];
+            source.m_library = unescapedField( fields[1] );
+            source.m_symbol = unescapedField( fields[2] );
+            source.m_description = unescapedField( fields[3] );
+
+            for( size_t i = 4; i + 1 < fields.size(); i += 2 )
+                source.m_parameters.emplace_back( unescapedField( fields[i] ), unescapedField( fields[i + 1] ) );
+
+            continue;
+        }
+
         const wxString first = line.BeforeFirst( '\t' );
         const wxString rest = line.AfterFirst( '\t' );
 

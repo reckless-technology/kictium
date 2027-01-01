@@ -1339,10 +1339,7 @@ private:
             placement.m_componentIndex = static_cast<int>( m_recordCount );
             placement.m_sheetHeight = m_sheetHeight;
             placement.m_libraryNickname = symbol.GetLibId().GetLibNickname().wx_str();
-            placement.m_libraryReference = UnescapeString( symbol.GetLibId().GetLibItemName().wx_str() );
-
-            if( placement.m_libraryReference.IsEmpty() )
-                placement.m_libraryReference = UnescapeString( symbol.GetLibSymbolRef()->GetName() );
+            placement.m_libraryReference = altiumLibraryReference( symbol );
 
             SYMBOL_WRITER writer( *symbol.GetLibSymbolRef(), m_fonts, placement.m_libraryReference, &placement );
             writer.Build();

@@ -61,6 +61,7 @@
 #include <geometry/shape_segment.h>
 #include <compoundfilereader.h>
 #include <embedded_files.h>
+#include <io/altium/altium_design_links.h>
 #include <io/altium/altium_writer_primitives.h>
 #include <ki_exception.h>
 #include <layer_ids.h>
@@ -7023,5 +7024,89 @@ BOOST_AUTO_TEST_CASE( CopperNearAnUnplatedHoleIsReported )
     BOOST_CHECK_EQUAL( count, 3 );
     BOOST_CHECK_MESSAGE( found.Contains( wxS( "first at the hole at 0.000, 0.000 mm" ) ), found.utf8_string() );
 }
+
+
+/// Altium compares what the schematic's component and the board's say of a part, so the board's has the symbol's
+/// library, name, description and parameters, as they came from the schematic's half of the program
+BOOST_AUTO_TEST_CASE( ALinkedPartHasWhatTheSchematicSaysOfIt )
+{
+    std::unique_ptr<BOARD> board = std::make_unique<BOARD>();
+    addRectangleOutline( *board );
+
+    FOOTPRINT* footprint = new FOOTPRINT( board.get() );
+    footprint->SetReference( wxS( "U1" ) );
+
+    KIID_PATH path;
+    path.push_back( KIID() );
+    footprint->SetPath( path );
+    board->Add( footprint );
+
+    ALTIUM_BOARD_LINKS links;
+    links.m_parts[path.AsString()] = wxS( "\\ABCDEFGH" );
+
+    ALTIUM_PART_SOURCE& source = links.m_sources[wxS( "\\ABCDEFGH" )];
+    source.m_library = wxS( "Device.SchLib" );
+    source.m_symbol = wxS( "R_Small" );
+    source.m_description = wxS( "Resistor, a back\\slash\tand a tab" );
+    source.m_parameters = { { wxS( "Tolerance" ), wxString::FromUTF8( "\xC2\xB1"
+                                                                      "1%" ) },
+                            { wxS( "Note" ), wxS( "two\nlines" ) },
+                            { wxS( "Empty" ), wxEmptyString } };
+
+    const ALTIUM_BOARD_LINKS passed = ALTIUM_BOARD_LINKS::FromText( links.ToText() );
+    BOOST_CHECK( passed.m_parts == links.m_parts );
+    BOOST_REQUIRE_EQUAL( passed.m_sources.size(), 1u );
+
+    const ALTIUM_PART_SOURCE& read = passed.m_sources.begin()->second;
+    BOOST_CHECK( read.m_library == source.m_library );
+    BOOST_CHECK( read.m_symbol == source.m_symbol );
+    BOOST_CHECK( read.m_description == source.m_description );
+    BOOST_CHECK( read.m_parameters == source.m_parameters );
+
+    ALTIUM_PCBDOC_WRITER writer;
+    writer.SetLinks( passed );
+
+    const std::vector<uint8_t> bytes = writer.Serialize( *board );
+    ALTIUM_PCB_COMPOUND_FILE   file( bytes.data(), bytes.size() );
+
+    const std::vector<uint8_t> components = streamBytes( file, "Components6", "Data" );
+    const auto                 component = propertiesAt( components, 4, u32At( components, 0 ) & 0x00FFFFFF );
+
+    BOOST_CHECK_EQUAL( component.at( "SOURCEUNIQUEID" ), "\\ABCDEFGH" );
+    BOOST_CHECK_EQUAL( component.at( "SOURCECOMPONENTLIBRARY" ), "Device.SchLib" );
+    BOOST_CHECK_EQUAL( component.at( "SOURCELIBREFERENCE" ), "R_Small" );
+    BOOST_CHECK( component.count( "SOURCEDESCRIPTION" ) );
+    BOOST_REQUIRE( component.count( "UNIQUEID" ) );
+
+    const std::vector<uint8_t>                      data = streamBytes( file, "PrimitiveParameters", "Data" );
+    std::vector<std::map<std::string, std::string>> records;
+
+    for( size_t at = 0; at + 4 <= data.size(); )
+    {
+        const uint32_t length = u32At( data, at ) & 0x00FFFFFF;
+        records.push_back( propertiesAt( data, at + 4, length ) );
+        at += 4 + length;
+    }
+
+    // three groups, the last with the parameters that follow it
+    BOOST_CHECK_EQUAL( u32At( streamBytes( file, "PrimitiveParameters", "Header" ), 0 ), 3u );
+    BOOST_REQUIRE_EQUAL( records.size(), 6u );
+    BOOST_CHECK_EQUAL( records[0].at( "APPURTENANCE" ), "Footprint" );
+    BOOST_CHECK_EQUAL( records[1].at( "APPURTENANCE" ), "System" );
+    BOOST_CHECK_EQUAL( records[2].at( "COUNT" ), "3" );
+
+    for( int group = 0; group < 3; group++ )
+    {
+        BOOST_CHECK_EQUAL( records[group].at( "PRIMITIVEID" ), component.at( "UNIQUEID" ) );
+        BOOST_CHECK_EQUAL( records[group].at( "ID" ), "Component#0" );
+    }
+
+    BOOST_CHECK_EQUAL( records[3].at( "NAME" ), "Tolerance" );
+    BOOST_CHECK_EQUAL( records[3].at( "ISIMPORTED" ), "TRUE" );
+    BOOST_CHECK( records[3].count( "UNICODE__VALUE" ) == 0 ); // Latin-1 holds it
+    BOOST_CHECK_EQUAL( records[4].at( "VALUE" ), "two lines" );
+    BOOST_CHECK_EQUAL( records[5].at( "NAME" ), "Empty" );
+}
+
 
 BOOST_AUTO_TEST_SUITE_END()
