@@ -3338,7 +3338,12 @@ void SPECCTRA_DB::doSESSION( SESSION* growth )
     fullPath << CurText();
 
     while( ( tok = NextTok() ) != T_LEFT )
+    {
+        if( tok == T_EOF )
+            Unexpected( T_EOF );
+
         fullPath << " " << CurText();
+    }
 
     growth->session_id = fullPath.str();
 
