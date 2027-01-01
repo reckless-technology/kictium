@@ -34,10 +34,17 @@ from an unmodified KiCad source tree built and installed the same way.  Then:
      subclass, so that an installed KiCad keeps its files (packaging/linux/test-in-container.sh asks a desktop);
   3. with --run, the Kictium install works from where it was installed: kictium-cli reports its version and exports
      from a schematic and a board (which loads the eeschema and pcbnew kiface modules by their own names), every
-     program starts under a private Xvfb with a scratch home and has its kiface mapped, and each is stopped by its pid.
+     program starts under a private Xvfb with a scratch home, shows its own window with the file it was given and has
+     its kiface mapped, the About box (read from the screen by tesseract) gives the Kictium version, the KiCad base
+     version, the GPL notice and the thanks to KiCad, each program is stopped by its pid, and nothing is written in
+     the home directory outside Kictium's own folders and the few that the desktop libraries keep there.
 
 Usage: check_kictium_install.py --kictium-prefix <dir> [--kicad-prefix <dir>] [--run] [--run-prefix <dir>]
-                                [--demo <dir>] [--list <file>]
+                                [--demo <dir>] [--home <dir>] [--version <x.y.z>] [--base-version <x.y>]
+                                [--list <file>]
+
+--home is a home directory to run in, such as one that holds an installed KiCad's settings, which must stay as they
+are (default: a new, empty one). --version and --base-version are what the About box must say.
 
 Without --kicad-prefix, check 1 (the two packages share no path) is skipped. --run-prefix is where the programs of
 check 3 are installed when that is not the prefix whose files are checked (a package installed in /usr, checked as
@@ -47,6 +54,8 @@ package without its demos package is: they are then not asked of the prefix, and
 """
 
 import argparse
+import hashlib
+import json
 import os
 import re
 import shutil
@@ -366,16 +375,230 @@ def mapped_modules( pid ):
         return set()
 
 
-def check_run( prefix, work, demo_source ):
-    failures = []
-    bin_dir = os.path.join( prefix, 'bin' )
-    home = os.path.join( work, 'home' )
-    os.makedirs( home )
-    environment = {
+# What a run may write below the home directory: Kictium's own settings, caches and data, and what the libraries that
+# every GTK program uses keep there (fonts, shaders, GSettings, the list of recent files). The directories themselves
+# may be made.
+ALLOWED_HOME_WRITES = re.compile( r'(\.config|\.cache|\.local|\.local/share)/?|'
+                                  r'(\.config|\.cache|\.local/share)/kictium(/.*)?|'
+                                  r'\.cache/(fontconfig|mesa_shader_cache|dconf)(/.*)?|'
+                                  r'\.local/share/recently-used\.xbel' )
+
+
+def home_state( home ):
+    """Every file, symlink and directory below home: {relative path: a fingerprint of its content}."""
+    state = {}
+
+    for directory, subdirectories, names in os.walk( home ):
+        for name in subdirectories + names:
+            path = os.path.join( directory, name )
+            relative = os.path.relpath( path, home )
+
+            if os.path.islink( path ):
+                state[relative] = os.readlink( path )
+            elif os.path.isdir( path ):
+                state[relative + '/'] = 'directory'
+            elif os.path.isfile( path ):
+                with open( path, 'rb' ) as handle:
+                    state[relative] = hashlib.sha256( handle.read() ).hexdigest()
+
+    return state
+
+
+def check_home_writes( before, after ):
+    """What was made, changed or removed in the home directory must be in ALLOWED_HOME_WRITES."""
+    changed = sorted( path for path in set( before ) | set( after ) if before.get( path ) != after.get( path ) )
+    folders = sorted( { '/'.join( path.rstrip( '/' ).split( '/' )[:3 if path.startswith( '.local/share/' ) else 2] )
+                        for path in changed } )
+    print( 'written in the home directory: %d paths, all in or being: %s' % ( len( changed ), ', '.join( folders ) ) )
+
+    return [ 'the programs %s %s, outside Kictium\'s folders' % (
+                    'removed' if path not in after else 'changed' if path in before else 'made', path )
+             for path in changed if not ALLOWED_HOME_WRITES.fullmatch( path ) ]
+
+
+def seed_settings( settings_directory ):
+    """The first-run questions answered and empty library tables, without which the setup wizard opens in place of the
+    program's own window. Used for Kictium and for KiCad, whose settings are laid out the same way."""
+    os.makedirs( settings_directory, exist_ok = True )
+    common = { 'do_not_show_again': { 'data_collection_prompt': True, 'env_var_overwrite_warning': True,
+                                      'migrate_wrl_prompt': True, 'scaled_3d_models_warning': True,
+                                      'update_check_prompt': True, 'zone_fill_warning': True },
+               'system': { 'language': 'English' }, 'session': { 'remember_open_files': False },
+               'auto_backup': { 'enabled': False } }
+
+    with open( os.path.join( settings_directory, 'kicad_common.json' ), 'w' ) as handle:
+        json.dump( common, handle )
+
+    for table_file, table_type in ( ( 'sym-lib-table', 'sym_lib_table' ), ( 'fp-lib-table', 'fp_lib_table' ),
+                                    ( 'design-block-lib-table', 'design_block_lib_table' ) ):
+        with open( os.path.join( settings_directory, table_file ), 'w' ) as handle:
+            handle.write( '(%s\n  (version 7)\n)\n' % table_type )
+
+
+def gui_environment( home, display ):
+    return {
         'PATH': os.environ.get( 'PATH', '' ), 'HOME': home,
         'XDG_CONFIG_HOME': os.path.join( home, '.config' ), 'XDG_CACHE_HOME': os.path.join( home, '.cache' ),
         'XDG_DATA_HOME': os.path.join( home, '.local', 'share' ), 'LANG': 'C.UTF-8', 'LC_ALL': 'C.UTF-8',
+        'DISPLAY': display, 'GDK_BACKEND': 'x11',
     }
+
+
+class Display:
+    """A private X server, so that no window of these programs is ever on a real screen."""
+    def __enter__( self ):
+        self.name = ':%d' % ( 90 + os.getpid() % 100 )
+        self.server = subprocess.Popen( [ 'Xvfb', self.name, '-screen', '0', '1600x1000x24', '-nolisten', 'tcp' ],
+                                        stdout = subprocess.DEVNULL, stderr = subprocess.DEVNULL )
+        time.sleep( 2 )
+        return self.name
+
+    def __exit__( self, *ignored ):
+        self.server.terminate()
+        self.server.wait()
+
+
+def xdotool( environment, *arguments ):
+    return subprocess.run( [ 'xdotool' ] + list( arguments ), env = environment, stdout = subprocess.PIPE,
+                           stderr = subprocess.DEVNULL, text = True ).stdout.strip()
+
+
+def window_titles( environment, pid ):
+    """{window id: title} of the visible windows of the process."""
+    return { window: xdotool( environment, 'getwindowname', window )
+             for window in xdotool( environment, 'search', '--onlyvisible', '--pid', str( pid ) ).split() }
+
+
+def start_and_wait( command, environment, title_pattern, log_path, work, is_ready = lambda pid: True ):
+    """Start a program and wait until a window of its own has a title matching title_pattern and is_ready() says so.
+    Returns ( process, window, titles seen ); window is None if none came."""
+    log = open( log_path, 'wb' )
+    process = subprocess.Popen( command, env = environment, stdin = subprocess.DEVNULL, stdout = log,
+                                stderr = subprocess.STDOUT, cwd = work )
+    log.close()
+    deadline = time.time() + 90
+    seen = set()
+
+    while time.time() < deadline and process.poll() is None:
+        titles = window_titles( environment, process.pid )
+        seen.update( titles.values() )
+
+        for window, title in titles.items():
+            if re.search( title_pattern, title ) and is_ready( process.pid ):
+                return process, window, seen
+
+        time.sleep( 1 )
+
+    return process, None, seen
+
+
+def stop( process ):
+    if process.poll() is None:
+        process.send_signal( signal.SIGTERM )
+
+        try:
+            process.wait( 20 )
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait()
+
+
+def screen_text( environment, window, picture ):
+    """The words of a window as tesseract reads them from three times its size: [ ( word, x, y ) ] in window pixels."""
+    subprocess.run( [ 'import', '-window', window, picture ], env = environment, check = True )
+    enlarged = picture + '.3.png'
+    subprocess.run( [ 'convert', picture, '-colorspace', 'Gray', '-resize', '300%', enlarged ], check = True )
+    table = subprocess.run( [ 'tesseract', enlarged, '-', 'tsv' ], stdout = subprocess.PIPE,
+                            stderr = subprocess.DEVNULL, text = True, check = True ).stdout
+    words = []
+
+    for line in table.splitlines()[1:]:
+        fields = line.split( '\t' )
+
+        if len( fields ) == 12 and fields[11].strip():
+            words.append( ( fields[11], ( int( fields[6] ) + int( fields[8] ) // 2 ) // 3,
+                            ( int( fields[7] ) + int( fields[9] ) // 2 ) // 3 ) )
+
+    return words
+
+
+def words_in( words ):
+    """The words as one string with no spaces or punctuation but the dots of version numbers, which is what text read
+    from a screen can be held to."""
+    return re.sub( r'[^a-z0-9().]', '', ''.join( word for word, _, _ in words ).lower() )
+
+
+def check_about( environment, manager, work, version, base_version ):
+    """Help > About of the running manager: the versions, the thanks and the modification notice on the first page, the
+    license on the License page."""
+    xdotool( environment, 'windowfocus', '--sync', manager )
+    xdotool( environment, 'key', 'alt+h', 'Up', 'Return' )
+    deadline = time.time() + 30
+    about = []
+
+    while time.time() < deadline and not about:
+        time.sleep( 1 )
+        about = xdotool( environment, 'search', '--onlyvisible', '--name', '^About Kictium$' ).split()
+
+    if not about:
+        return [ 'Help > About opened no "About Kictium" window' ]
+
+    # wide enough that the License tab is on the screen
+    xdotool( environment, 'windowsize', about[0], '1500', '800' )
+    time.sleep( 2 )
+    picture = os.path.join( work, 'about.png' )
+    words = screen_text( environment, about[0], picture )
+    first_page = words_in( words )
+    wanted = [ ( 'version:kictium%s' % ( version or '' ), 'the Kictium version' ),
+               ( 'basedonkicad%s' % ( base_version or '' ), 'the KiCad version it is based on' ),
+               ( 'thisisamodifiedversion', 'that it is a modified version' ),
+               ( 'doesnotendorseit', 'that the KiCad project does not endorse it' ),
+               ( 'manythankstothekicaddevelopers', 'the thanks to KiCad' ) ]
+    failures = [ 'the About box does not say %s (looked for "%s")' % ( what, text )
+                 for text, what in wanted if words_in( [ ( text, 0, 0 ) ] ) not in first_page ]
+
+    tabs = [ ( x, y ) for word, x, y in words if word == 'License' ]
+
+    if not tabs:
+        return failures + [ 'the About box has no License tab to be seen' ]
+
+    geometry = dict( line.split( '=' ) for line in xdotool( environment, 'getwindowgeometry', '--shell',
+                                                            about[0] ).splitlines() )
+    xdotool( environment, 'mousemove', str( int( geometry['X'] ) + tabs[-1][0] ),
+             str( int( geometry['Y'] ) + tabs[-1][1] ), 'click', '1' )
+    time.sleep( 2 )
+    license_page = words_in( screen_text( environment, about[0], picture ) )
+
+    for text, what in ( ( 'gnugeneralpubliclicense', 'the GNU General Public License' ),
+                        ( 'version3only', 'that it is version 3 only' ) ):
+        if text not in license_page:
+            failures.append( 'the About box\'s License page does not name %s' % what )
+
+    if not failures:
+        print( 'About box: versions, modification notice, thanks and license all there' )
+
+    return failures
+
+
+# The programs: the file each is given, the title its own window then has, and the kiface module it has to have loaded
+# (the manager has none until an editor opens). {project} is the demo's name.
+PROGRAMS = (
+    ( 'kictium-pcb', '{project}.kicad_pcb', r'^{project} — PCB Editor', '_kictium-pcb.kiface' ),
+    ( 'kictium-sch', '{project}.kicad_sch', r'^{project} — Schematic Editor', '_kictium-sch.kiface' ),
+    ( 'kictium-gbr', None, r'^Gerber Viewer', '_kictium-gbr.kiface' ),
+    ( 'kictium-dws', None, r'Drawing Sheet Editor$', '_kictium-dws.kiface' ),
+    ( 'kictium-calc', None, r'^Calculator Tools', '_kictium-calc.kiface' ),
+    ( 'kictium', '{project}.kicad_pro', r'^{project} — Kictium ', None ) )
+
+
+def check_run( prefix, work, demo_source, home = None, version = None, base_version = None, only = None ):
+    failures = []
+    bin_dir = os.path.join( prefix, 'bin' )
+    home = home or os.path.join( work, 'home' )
+    os.makedirs( home, exist_ok = True )
+    before = home_state( home )
+    environment = gui_environment( home, '' )
+    del environment['DISPLAY']
 
     demo = os.path.join( work, 'pic_programmer' )
     shutil.copytree( demo_source or os.path.join( prefix, 'share', 'kictium', 'demos', 'pic_programmer' ), demo )
@@ -403,66 +626,55 @@ def check_run( prefix, work, demo_source ):
         else:
             print( 'kictium-cli %s %s: ok' % ( arguments[0], arguments[1] ) )
 
-    if shutil.which( 'Xvfb' ) is None or shutil.which( 'xdotool' ) is None:
-        print( 'Xvfb or xdotool is missing: the programs were not started' )
-        return failures
+    missing = [ tool for tool in ( 'Xvfb', 'xdotool', 'import', 'convert', 'tesseract' ) if not shutil.which( tool ) ]
 
-    # the programs, each with the kiface module it has to have loaded (the manager has none until an editor opens)
-    programs = ( ( 'kictium-pcb', os.path.join( demo, 'pic_programmer.kicad_pcb' ), '_kictium-pcb.kiface' ),
-                 ( 'kictium-sch', os.path.join( demo, 'pic_programmer.kicad_sch' ), '_kictium-sch.kiface' ),
-                 ( 'kictium-gbr', None, '_kictium-gbr.kiface' ),
-                 ( 'kictium-dws', None, '_kictium-dws.kiface' ),
-                 ( 'kictium-calc', None, '_kictium-calc.kiface' ),
-                 ( 'kictium', os.path.join( demo, 'pic_programmer.kicad_pro' ), None ) )
+    if missing:
+        return failures + [ '%s not found: the programs were not started' % ', '.join( missing ) ]
 
-    display = ':%d' % ( 90 + os.getpid() % 100 )
-    xvfb = subprocess.Popen( [ 'Xvfb', display, '-screen', '0', '1600x1000x24', '-nolisten', 'tcp' ],
-                             stdout = subprocess.DEVNULL, stderr = subprocess.DEVNULL )
-    environment['DISPLAY'] = display
-    environment['GDK_BACKEND'] = 'x11'
-    time.sleep(2)
+    # the command line programs have made the settings directory, named for the version
+    settings_root = os.path.join( home, '.config', 'kictium' )
+    versions = os.listdir( settings_root ) if os.path.isdir( settings_root ) else []
 
-    try:
-        for program, argument, kiface in programs:
-            command = [ os.path.join( bin_dir, program ) ] + ( [ argument ] if argument else [] )
-            log = open( os.path.join( work, program + '.log' ), 'wb' )
-            process = subprocess.Popen( command, env = environment, stdin = subprocess.DEVNULL, stdout = log,
-                                        stderr = subprocess.STDOUT, cwd = work )
-            deadline = time.time() + 90
-            up = False
+    if not versions:
+        return failures + [ 'no settings directory in .config/kictium: the programs were not started' ]
 
-            while time.time() < deadline and process.poll() is None:
-                windows = subprocess.run( [ 'xdotool', 'search', '--onlyvisible', '--pid', str( process.pid ) ],
-                                          env = environment, stdout = subprocess.PIPE, stderr = subprocess.DEVNULL )
+    for name in versions:
+        seed_settings( os.path.join( settings_root, name ) )
 
-                if windows.stdout.strip() and ( kiface is None or any( kiface in m for m in mapped_modules( process.pid ) ) ):
-                    up = True
-                    break
+    with Display() as display:
+        environment['DISPLAY'] = display
+        environment['GDK_BACKEND'] = 'x11'
 
-                time.sleep( 1 )
+        for program, argument, title, kiface in PROGRAMS:
+            if only and program not in only:
+                continue
 
-            exited = process.poll()
+            command = [ os.path.join( bin_dir, program ) ]
 
-            if exited is None:
-                process.send_signal( signal.SIGTERM )
+            if argument:
+                command.append( os.path.join( demo, argument.format( project = 'pic_programmer' ) ) )
 
-                try:
-                    process.wait( 20 )
-                except subprocess.TimeoutExpired:
-                    process.kill()
+            def is_loaded( pid, kiface = kiface ):
+                return kiface is None or any( kiface in module for module in mapped_modules( pid ) )
 
-            log.close()
+            process, window, seen = start_and_wait( command, environment, title.format( project = 'pic_programmer' ),
+                                                    os.path.join( work, program + '.log' ), work, is_loaded )
 
-            if not up:
-                failures.append( '%s did not come up with a window%s (exit %s)' % (
-                        program, ' and its kiface %s' % kiface if kiface else '', exited ) )
-            else:
-                print( '%s: started, window up%s, stopped' % ( program, ', %s loaded' % kiface if kiface else '' ) )
-    finally:
-        xvfb.terminate()
-        xvfb.wait()
+            try:
+                if window is None:
+                    failures.append( '%s did not come up with its own window%s (exit %s, windows seen: %s)' % (
+                            program, ' and its kiface %s' % kiface if kiface else '', process.poll(),
+                            ', '.join( sorted( seen ) ) or 'none' ) )
+                else:
+                    print( '%s: started, its window "%s"%s' % ( program, window_titles( environment, process.pid )
+                           .get( window, '' ), ', %s loaded' % kiface if kiface else '' ) )
 
-    return failures
+                    if program == 'kictium':
+                        failures += check_about( environment, window, work, version, base_version )
+            finally:
+                stop( process )
+
+    return failures + check_home_writes( before, home_state( home ) )
 
 
 def main():
@@ -472,6 +684,10 @@ def main():
     parser.add_argument( '--run', action = 'store_true' )
     parser.add_argument( '--run-prefix', help = 'where the programs to run are installed (default: the Kictium prefix)' )
     parser.add_argument( '--demo', help = 'a demo project to use when the install has no demos' )
+    parser.add_argument( '--program', action = 'append', help = 'start only this program (may be given again)' )
+    parser.add_argument( '--home', help = 'a home directory to run in (default: a new, empty one)' )
+    parser.add_argument( '--version', help = 'the Kictium version the About box must give' )
+    parser.add_argument( '--base-version', help = 'the KiCad version the About box must give' )
     parser.add_argument( '--list', help = 'write the two file lists beside this name (.kictium, .kicad)' )
     arguments = parser.parse_args()
 
@@ -498,7 +714,9 @@ def main():
         work = tempfile.mkdtemp( prefix = 'kictium-install-check-' )
 
         try:
-            failures += check_run( arguments.run_prefix or arguments.kictium_prefix, work, arguments.demo )
+            failures += check_run( arguments.run_prefix or arguments.kictium_prefix, work, arguments.demo,
+                                   arguments.home, arguments.version, arguments.base_version,
+                                   arguments.program )
         finally:
             shutil.rmtree( work, ignore_errors = True )
 
