@@ -37,6 +37,7 @@
 #include <netinfo.h>
 #include <pad.h>
 #include <pcb_track.h>
+#include <zone.h>
 #include <settings/settings_manager.h>
 
 #include <router/pns_arc.h>
@@ -114,6 +115,7 @@ struct FREE_ANGLE_DRAG_FIXTURE
         pad->SetNet( m_net );
         pad->SetPosition( aPosition );
         footprint->Add( pad );
+        m_pads.push_back( footprint );
     }
 
     void addVia( const VECTOR2I& aPosition )
@@ -125,6 +127,29 @@ struct FREE_ANGLE_DRAG_FIXTURE
         via->SetViaType( VIATYPE::THROUGH );
         via->SetNet( m_net );
         m_board->Add( via );
+    }
+
+    /// A square zone of a net with its fill, as the board has it after a refill
+    ZONE* addZone( const VECTOR2I& aCenter, double aSize, NETINFO_ITEM* aNet )
+    {
+        ZONE* zone = new ZONE( m_board.get() );
+        zone->SetLayer( F_Cu );
+        zone->SetNet( aNet );
+        const int      half = pcbIUScale.mmToIU( aSize / 2 );
+        SHAPE_POLY_SET fill;
+        fill.NewOutline();
+
+        for( const VECTOR2I& corner :
+             { VECTOR2I( -half, -half ), VECTOR2I( half, -half ), VECTOR2I( half, half ), VECTOR2I( -half, half ) } )
+        {
+            zone->AppendCorner( aCenter + corner, -1 );
+            fill.Append( aCenter + corner );
+        }
+
+        zone->SetFilledPolysList( F_Cu, fill );
+        zone->SetIsFilled( true );
+        m_board->Add( zone );
+        return zone;
     }
 
     /// Drags a track from a point to another with no angle restriction, as the router tool does, and puts it down
@@ -224,13 +249,14 @@ struct FREE_ANGLE_DRAG_FIXTURE
         return std::find( reached.begin(), reached.end(), aTo ) != reached.end();
     }
 
-    SETTINGS_MANAGER       m_settingsManager;
-    std::unique_ptr<BOARD> m_board;
-    NETINFO_ITEM*          m_net = nullptr;
-    PNS::NET_HANDLE        m_draggedNet = nullptr;
-    PNS_KICAD_IFACE_BASE   m_iface;
-    PNS::ROUTING_SETTINGS  m_settings;
-    PNS::ROUTER            m_router;
+    SETTINGS_MANAGER        m_settingsManager;
+    std::vector<FOOTPRINT*> m_pads;
+    std::unique_ptr<BOARD>  m_board;
+    NETINFO_ITEM*           m_net = nullptr;
+    PNS::NET_HANDLE         m_draggedNet = nullptr;
+    PNS_KICAD_IFACE_BASE    m_iface;
+    PNS::ROUTING_SETTINGS   m_settings;
+    PNS::ROUTER             m_router;
 };
 } // namespace
 
@@ -444,6 +470,96 @@ BOOST_AUTO_TEST_CASE( AnEndWhichOnlyOverlapsCopperOfItsNetStays )
 
     BOOST_CHECK( isJoined( at( 10, 20 ), at( 14, 19 ) ) );
     BOOST_CHECK( isJoined( at( 14, 19 ), at( 20, 20 ) ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( AnEndWhichOnlyAFilledZoneConnectsStays )
+{
+    addPad( at( 10, 20 ) );
+    ZONE*      zone = addZone( at( 20, 20 ), 1.0, m_net );
+    PCB_TRACK* track = addTrack( at( 10, 20 ), at( 20, 20 ) );
+
+    drag( track, at( 16, 20 ), at( 16, 19 ) );
+
+    BOOST_CHECK_EQUAL( segments().size(), 2 );
+    BOOST_CHECK( isJoined( at( 10, 20 ), at( 16, 19 ) ) );
+    BOOST_CHECK( isJoined( at( 16, 19 ), at( 20, 20 ) ) );
+    m_board->Delete( zone );
+}
+
+
+BOOST_AUTO_TEST_CASE( AZoneWhichDoesNotConnectAnEndDoesNotHoldIt )
+{
+    NETINFO_ITEM* other = new NETINFO_ITEM( m_board.get(), wxT( "OTHER" ), 2 );
+    m_board->Add( other );
+    addPad( at( 10, 20 ) );
+
+    // Of another net, of this net but not filled, and filled somewhere else
+    for( int which = 0; which < 3; which++ )
+    {
+        BOOST_TEST_CONTEXT( "zone " << which )
+        {
+            ZONE* zone = addZone( which == 2 ? at( 20, 30 ) : at( 20, 20 ), 1.0, which == 0 ? other : m_net );
+
+            if( which == 1 )
+                zone->UnFill();
+
+            PCB_TRACK* track = addTrack( at( 10, 20 ), at( 20, 20 ) );
+
+            drag( track, at( 16, 20 ), at( 16, 19 ) );
+
+            BOOST_CHECK_EQUAL( segments().size(), 1 );
+            BOOST_CHECK( isJoined( at( 10, 20 ), at( 16, 19 ) ) );
+            m_board->Delete( track );
+            m_board->Delete( zone );
+        }
+    }
+}
+
+
+// A pad which only a corner in the middle of the track overlaps, and no end of the track
+BOOST_AUTO_TEST_CASE( ACornerWhichAloneTouchesAPadStays )
+{
+    addPad( at( 10, 20 ) );
+    addPad( at( 20, 20.6 ) );
+
+    // The segment's other corner held by a pad too, then free
+    for( bool isOnPad : { true, false } )
+    {
+        BOOST_TEST_CONTEXT( "other end on a pad: " << isOnPad )
+        {
+            if( !isOnPad )
+                m_board->Delete( m_pads.front() );
+
+            PCB_TRACK* first = addTrack( at( 10, 20 ), at( 20, 20 ) );
+            PCB_TRACK* next = addTrack( at( 20, 20 ), at( 26, 14 ) );
+
+            drag( first, at( 16, 20 ), at( 16, 19 ) );
+
+            BOOST_CHECK_EQUAL( endsAt( at( 20, 20 ) ), 2 );
+            BOOST_CHECK( isJoined( at( 20, 20 ), at( 16, 19 ) ) );
+            BOOST_CHECK( isJoined( at( 16, 19 ), isOnPad ? at( 10, 20 ) : at( 20, 20 ) ) );
+            BOOST_CHECK_EQUAL( segments().size(), isOnPad ? 3u : 2u );
+
+            m_board->Delete( first );
+            m_board->Delete( next );
+        }
+    }
+}
+
+
+// A pad which an end of the track holds too stays connected, so the corner beside it is dragged as before
+BOOST_AUTO_TEST_CASE( ACornerOnThePadOfAnEndIsStillDragged )
+{
+    addPad( at( 20, 20 ) );
+    PCB_TRACK* first = addTrack( at( 10, 20 ), at( 19.7, 20 ) );
+    addTrack( at( 19.7, 20 ), at( 20, 20 ) );
+
+    drag( first, at( 16, 20 ), at( 16, 19 ) );
+
+    BOOST_CHECK_EQUAL( endsAt( at( 16, 19 ) ), 2 );
+    BOOST_CHECK_EQUAL( endsAt( at( 19.7, 20 ) ), 0 );
+    BOOST_CHECK( isJoined( at( 16, 19 ), at( 20, 20 ) ) );
 }
 
 

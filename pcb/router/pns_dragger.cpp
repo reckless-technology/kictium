@@ -120,17 +120,10 @@ VVIA* DRAGGER::checkVirtualVia( const VECTOR2D& aP, SEGMENT* aSeg )
 }
 
 
-bool DRAGGER::isHeldEnd( int aIndex ) const
+std::set<const ITEM*> DRAGGER::copperAt( const VECTOR2I& aPoint ) const
 {
-    const SHAPE_LINE_CHAIN& line = m_draggedLine.CLine();
-
-    if( aIndex != 0 && aIndex != line.PointCount() - 1 )
-        return false;
-
-    const VECTOR2I end = line.CPoint( aIndex );
-
-    // The board joins copper which overlaps the end, not only what shares a joint with it
-    SEGMENT probe( SEG( end, end ), m_draggedLine.Net() );
+    // A dot of the line's width, which the board joins to whatever of its net it overlaps
+    SEGMENT probe( SEG( aPoint, aPoint ), m_draggedLine.Net() );
     probe.SetWidth( m_draggedLine.Width() );
     probe.SetLayers( m_draggedLine.Layers() );
 
@@ -141,6 +134,8 @@ bool DRAGGER::isHeldEnd( int aIndex ) const
     options.m_overrideExemptPairs = true;
     options.SetFixedClearanceOverride( 0 );
     m_world->QueryColliding( &probe, obstacles, options );
+
+    std::set<const ITEM*> copper;
 
     for( const OBSTACLE& obstacle : obstacles )
     {
@@ -155,10 +150,41 @@ bool DRAGGER::isHeldEnd( int aIndex ) const
         const LINKED_ITEM* linked = dynamic_cast<const LINKED_ITEM*>( item );
 
         if( !linked || !m_draggedLine.ContainsLink( linked ) )
-            return true;
+            copper.insert( item );
     }
 
-    return false;
+    return copper;
+}
+
+
+bool DRAGGER::isHeldCorner( int aIndex ) const
+{
+    const SHAPE_LINE_CHAIN&     line = m_draggedLine.CLine();
+    const VECTOR2I              corner = line.CPoint( aIndex );
+    const std::set<const ITEM*> copper = copperAt( corner );
+
+    // An end is held by any copper of its net, a pour included
+    if( aIndex == 0 || aIndex == line.PointCount() - 1 )
+    {
+        SEGMENT probe( SEG( corner, corner ), m_draggedLine.Net() );
+        probe.SetWidth( m_draggedLine.Width() );
+        probe.SetLayers( m_draggedLine.Layers() );
+
+        return !copper.empty() || Router()->GetInterface()->TouchesZoneFill( &probe );
+    }
+
+    if( copper.empty() )
+        return false;
+
+    // What an end of the line touches too stays joined to it, as the ends are not dragged off what they touch
+    const std::set<const ITEM*> atStart = copperAt( line.CPoint( 0 ) );
+    const std::set<const ITEM*> atEnd = copperAt( line.CLastPoint() );
+
+    return std::any_of( copper.begin(), copper.end(),
+                        [&]( const ITEM* aItem )
+                        {
+                            return !atStart.contains( aItem ) && !atEnd.contains( aItem );
+                        } );
 }
 
 
@@ -192,13 +218,14 @@ bool DRAGGER::startDragSegment( const VECTOR2D& aP, SEGMENT* aSeg )
             m_draggedSegmentIndex++;
         }
 
-        // The corner dragged must not be an end of the line which something holds: take the segment's other corner,
-        // and with neither free make a corner where the segment was grabbed (#1129)
-        if( isHeldEnd( m_draggedSegmentIndex ) )
+        // The corner dragged must not be one which alone joins the line to something, an end on a pad or in a pour
+        // above all: take the segment's other corner, and with neither free make a corner where the segment was
+        // grabbed (#1129, #1291)
+        if( isHeldCorner( m_draggedSegmentIndex ) )
         {
             const int other = m_draggedSegmentIndex == segStart ? segStart + 1 : segStart;
 
-            if( !isHeldEnd( other ) )
+            if( !isHeldCorner( other ) )
             {
                 m_draggedSegmentIndex = other;
             }
