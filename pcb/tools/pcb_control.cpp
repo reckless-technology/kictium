@@ -21,6 +21,8 @@
 
 #include "pcb_control.h"
 
+#include <set>
+
 #include <wx/hyperlink.h>
 #include <wx/filename.h>
 
@@ -1508,6 +1510,32 @@ void PCB_CONTROL::reportLeftOut( size_t aItemCount, bool aIsModelLeftOut )
 }
 
 
+void PCB_CONTROL::NameNewZones( const BOARD& aBoard, const std::vector<BOARD_ITEM*>& aItems )
+{
+    // The zones are added to the board after all are named, so the board alone cannot tell a copy from its siblings
+    std::set<wxString> claimed;
+
+    auto isInUse = [&]( const wxString& aName )
+    {
+        return claimed.count( aName ) || aBoard.GetUniqueZoneName( aName ) != aName;
+    };
+
+    for( BOARD_ITEM* item : aItems )
+    {
+        if( item->Type() != PCB_ZONE_T )
+            continue;
+
+        ZONE* zone = static_cast<ZONE*>( item );
+
+        if( !zone->GetZoneName().IsEmpty() )
+        {
+            zone->SetZoneName( BOARD::MakeUniqueZoneName( zone->GetZoneName(), isInUse ) );
+            claimed.insert( zone->GetZoneName() );
+        }
+    }
+}
+
+
 int PCB_CONTROL::Paste( const TOOL_EVENT& aEvent )
 {
     // The viewer frames cannot paste
@@ -2495,15 +2523,6 @@ bool PCB_CONTROL::placeBoardItems( BOARD_COMMIT* aCommit, std::vector<BOARD_ITEM
             }
 
             item->SetParent( board() );
-
-            // A pasted zone must not reuse a name already on the board (issue 23131)
-            if( item->Type() == PCB_ZONE_T )
-            {
-                ZONE* zone = static_cast<ZONE*>( item );
-
-                if( !zone->GetZoneName().IsEmpty() )
-                    zone->SetZoneName( board()->GetUniqueZoneName( zone->GetZoneName() ) );
-            }
         }
 
         // Update item attributes if needed
@@ -2556,6 +2575,9 @@ bool PCB_CONTROL::placeBoardItems( BOARD_COMMIT* aCommit, std::vector<BOARD_ITEM
     // Reannotate duplicate footprints (make sense only in board editor )
     if( aReannotateDuplicates && m_isBoardEditor )
         m_toolMgr->GetTool<BOARD_REANNOTATE_TOOL>()->ReannotateDuplicatesInSelection();
+
+    if( aIsNew )
+        NameNewZones( *board(), aItems );
 
     for( BOARD_ITEM* item : aItems )
     {

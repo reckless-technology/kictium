@@ -149,6 +149,9 @@ public:
     int AppendBoard( PCB_IO& pi, const wxString& fileName, DESIGN_BLOCK* aDesignBlock = nullptr,
                      BOARD_COMMIT* aCommit = nullptr, bool aSkipMove = false );
 
+    /// Give every named zone of @p aItems, which are about to be added to @p aBoard, a name of its own
+    static void NameNewZones( const BOARD& aBoard, const std::vector<BOARD_ITEM*>& aItems );
+
     /**
      * Remove every net that no connected item references, recording the removals in @p aCommit so
      * they undo with the rest of the operation.

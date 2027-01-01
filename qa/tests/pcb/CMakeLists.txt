@@ -140,6 +140,7 @@ set( QA_PCBNEW_SRCS
     test_odb_soldermask_shape_export.cpp
     test_issue25074_odb_knockout_textbox.cpp
     test_pcb_control_rehatch.cpp
+    test_pcb_control_zone_names.cpp
     test_pcb_handle_key.cpp
     test_pns_basics.cpp
     test_pad_check.cpp
