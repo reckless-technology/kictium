@@ -3896,7 +3896,9 @@ static void altiumCollectSchematicNetNames( const wxString& aFileName, std::map<
 
 void ALTIUM_PCB::MapSchematicNetNames( const std::map<std::string, UTF8>& aProperties )
 {
-    // The spelling is chosen as the schematic import chooses it
+    // The spelling is chosen as the schematic import chooses it, but here without the sheets.  Altium's board cannot
+    // hold two nets whose names differ in case alone, so where two sheets have local nets "a" and "A", the one net the
+    // board has takes the spelling chosen over both, which need not be that of its own sheet.
     std::map<wxString, ALTIUM_NET_SPELLING> spellings;
 
     for( int i = 0;; i++ )

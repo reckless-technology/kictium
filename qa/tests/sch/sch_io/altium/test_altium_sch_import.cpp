@@ -3150,4 +3150,72 @@ BOOST_AUTO_TEST_CASE( AltiumHarnessNamesDifferInCaseAlone )
 }
 
 
+// An import appended to a schematic takes the names which that had, and leaves them as they were; the sheet appended
+// to is one with what is imported (#1349)
+BOOST_AUTO_TEST_CASE( AltiumAppendKeepsTheNamesWhichWereThere )
+{
+    SCH_SHEET*  host = new SCH_SHEET( &m_schematic );
+    SCH_SCREEN* screen = new SCH_SCREEN( &m_schematic );
+    host->SetScreen( screen );
+    m_schematic.SetTopLevelSheets( { host } );
+
+    // two nets there, which differ in case alone
+    SCH_GLOBALLABEL* mine = new SCH_GLOBALLABEL( VECTOR2I( 0, 0 ), wxS( "Net" ) );
+    SCH_GLOBALLABEL* other = new SCH_GLOBALLABEL( VECTOR2I( 0, schIUScale.MilsToIU( 500 ) ), wxS( "NET" ) );
+    screen->Append( mine );
+    screen->Append( other );
+
+    std::shared_ptr<BUS_ALIAS> alias = std::make_shared<BUS_ALIAS>();
+    alias->SetName( wxS( "harness" ) );
+    alias->AddMember( wxS( "a" ) );
+    m_schematic.AddBusAlias( alias );
+
+    ALTIUM_TEXT_SHEET sheet;
+
+    // the imported spellings, among them the one the schematic's first label does not have
+    addNamedPart( sheet, wxS( "R1" ), 100,
+                  []( ALTIUM_TEXT_SHEET& aSheet, int aX, int aY )
+                  {
+                      aSheet.Label( wxS( "net" ), aX, aY );
+                  } );
+    addNamedPart( sheet, wxS( "R2" ), 200,
+                  []( ALTIUM_TEXT_SHEET& aSheet, int aX, int aY )
+                  {
+                      aSheet.Label( wxS( "net" ), aX, aY );
+                  } );
+
+    KI_TEST::SCOPED_TEMP_DIR directory( "altium-net-case-append" );
+    const wxString           path = directory.PathStr() + wxS( "/append.SchDoc" );
+    sheet.Write( path );
+
+    SCH_IO_ALTIUM      plugin;
+    WX_STRING_REPORTER reporter;
+
+    plugin.SetReporter( &reporter );
+    BOOST_REQUIRE( plugin.LoadSchematicFile( path, &m_schematic, host ) );
+
+    std::set<wxString> labels;
+
+    for( SCH_ITEM* item : screen->Items().OfType( SCH_LABEL_T ) )
+        labels.insert( static_cast<SCH_LABEL*>( item )->GetText() );
+
+    // of the two spellings which were there, the first in order
+    BOOST_CHECK( labels == std::set<wxString>{ wxS( "NET" ) } );
+    BOOST_CHECK_EQUAL( mine->GetText(), wxS( "Net" ) );
+    BOOST_CHECK_EQUAL( other->GetText(), wxS( "NET" ) );
+    BOOST_CHECK_MESSAGE( reporter.GetMessages().Contains( wxS( "It is written \"NET\"" ) ), reporter.GetMessages() );
+
+    // and the harness type and entry which were there
+    const wxString root = wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() + "/altium_net_case_harness/" );
+
+    BOOST_REQUIRE( plugin.LoadSchematicFile( root + wxS( "hierarchical_schematic_top.SchDoc" ), &m_schematic, host ) );
+
+    const auto& aliases = m_schematic.GetAllBusAliases();
+
+    BOOST_REQUIRE_EQUAL( aliases.size(), 1 );
+    BOOST_CHECK_EQUAL( aliases.front()->GetName(), wxS( "harness" ) );
+    BOOST_CHECK( aliases.front()->Members() == std::vector<wxString>( { wxS( "a" ), wxS( "b" ), wxS( "c" ) } ) );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()

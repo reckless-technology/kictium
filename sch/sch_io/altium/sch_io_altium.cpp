@@ -19,6 +19,8 @@
  */
 
 #include <algorithm>
+#include <core/kicad_algo.h>
+#include <functional>
 #include <map>
 #include <memory>
 #include <optional>
@@ -682,6 +684,12 @@ SCH_SHEET* SCH_IO_ALTIUM::LoadSchematicFile( const wxString& aFileName, SCHEMATI
     m_hasPorts = false;
     m_hasSheetEntries = false;
     m_netNameRanks.clear();
+    m_hostItems.clear();
+    m_hostAliases.clear();
+
+    if( aAppendToMe )
+        noteHostNames( *aSchematic );
+
     m_sheetPath = SCH_SHEET_PATH();
     m_rootFilepath.clear();
     m_altiumSymbolToUid.clear();
@@ -2513,7 +2521,7 @@ void SCH_IO_ALTIUM::StyleLibraryText( EDA_TEXT* aText, TEXT_KIND aKind, const VE
 // A sheet's ports as global labels, which join by name across the design, but as net labels, which keep to the
 // sheet, those of the names given
 static void replaceHierLabels( SCH_SCREEN* aScreen, const std::set<wxString>& aLocalNames,
-                               std::map<const SCH_ITEM*, ALTIUM_NET_SPELLING::RANK>& aRanks )
+                               const std::function<void( const SCH_ITEM&, const SCH_ITEM& )>& aReplaced )
 {
     std::vector<SCH_HIERLABEL*> hierLabels;
 
@@ -2536,7 +2544,7 @@ static void replaceHierLabels( SCH_SCREEN* aScreen, const std::set<wxString>& aL
             label = new SCH_LABEL( hierLabel->GetPosition(), hierLabel->GetText() );
         }
 
-        aRanks[label] = ALTIUM_NET_SPELLING::PORT;
+        aReplaced( *hierLabel, *label );
         label->SetSpinStyle( hierLabel->GetSpinStyle() );
 
         aScreen->Remove( hierLabel );
@@ -2612,13 +2620,18 @@ void SCH_IO_ALTIUM::ApplyNetScope( const wxString& aProjectFile, const std::vect
     // its name it becomes a net label of its own sheet
     std::set<wxString> localNames;
 
+    const auto portReplaced = [this]( const SCH_ITEM& aPort, const SCH_ITEM& aLabel )
+    {
+        noteReplaced( aPort, aLabel, ALTIUM_NET_SPELLING::PORT );
+    };
+
     if( isHierarchical )
         localNames = namesTopPortsMustNotJoin( aTopLevelSheets );
 
     for( SCH_SHEET* sheet : aTopLevelSheets )
     {
         if( SCH_SCREEN* screen = sheet->GetScreen() )
-            replaceHierLabels( screen, localNames, m_netNameRanks );
+            replaceHierLabels( screen, localNames, portReplaced );
     }
 
     // The scope is the project's, so a caller without a project file has none to follow
@@ -2638,7 +2651,7 @@ void SCH_IO_ALTIUM::ApplyNetScope( const wxString& aProjectFile, const std::vect
         {
             if( screen && count == 1 )
             {
-                replaceHierLabels( screen, {}, m_netNameRanks );
+                replaceHierLabels( screen, {}, portReplaced );
             }
             else if( screen )
             {
@@ -2673,21 +2686,12 @@ static bool splitBusName( const wxString& aName, wxString& aPrefix, wxString& aR
 
 void SCH_IO_ALTIUM::unifyNetNameCase( const SCH_SHEET* aAppendedTo )
 {
-    // Sheets appended to a schematic leave the names of those already in it as they are
+    // With an appended import, what was in the schematic joins it by name too
+    SCH_SCREENS              all( aAppendedTo ? &m_schematic->Root() : m_rootSheet );
     std::vector<SCH_SCREEN*> screens;
 
-    if( aAppendedTo )
-    {
-        for( const auto& [key, screen] : m_loadedScreens )
-            screens.push_back( screen );
-    }
-    else
-    {
-        SCH_SCREENS all( m_rootSheet );
-
-        for( SCH_SCREEN* screen = all.GetFirst(); screen; screen = all.GetNext() )
-            screens.push_back( screen );
-    }
+    for( SCH_SCREEN* screen = all.GetFirst(); screen; screen = all.GetNext() )
+        screens.push_back( screen );
 
     unifyHarnessNameCase( screens );
 
@@ -2699,6 +2703,7 @@ void SCH_IO_ALTIUM::unifyNetNameCase( const SCH_SHEET* aAppendedTo )
         wxString                  suffix; ///< the rest of the item's text, a bus's range or a member's number
         ALTIUM_NET_SPELLING::RANK rank;
         bool                      isGlobal;
+        bool                      isHost; ///< was in the schematic before the import
     };
 
     std::vector<NAME>                          names;
@@ -2714,20 +2719,23 @@ void SCH_IO_ALTIUM::unifyNetNameCase( const SCH_SHEET* aAppendedTo )
             case SCH_GLOBAL_LABEL_T:
             case SCH_HIER_LABEL_T:
             {
-                auto       rank = m_netNameRanks.find( item );
+                auto       rank = m_netNameRanks.find( item->m_Uuid );
                 const bool isPort = item->Type() != SCH_LABEL_T;
 
                 names.push_back( { screen, item, static_cast<SCH_LABEL_BASE*>( item )->GetText(), wxEmptyString,
                                    rank != m_netNameRanks.end() ? rank->second
                                    : isPort                     ? ALTIUM_NET_SPELLING::PORT
                                                                 : ALTIUM_NET_SPELLING::LABEL,
-                                   item->Type() == SCH_GLOBAL_LABEL_T } );
+                                   item->Type() == SCH_GLOBAL_LABEL_T, m_hostItems.contains( item->m_Uuid ) } );
                 break;
             }
 
             case SCH_SHEET_T:
                 for( SCH_SHEET_PIN* pin : static_cast<SCH_SHEET*>( item )->GetPins() )
-                    names.push_back( { screen, pin, pin->GetText(), wxEmptyString, ALTIUM_NET_SPELLING::PORT, false } );
+                {
+                    names.push_back( { screen, pin, pin->GetText(), wxEmptyString, ALTIUM_NET_SPELLING::PORT, false,
+                                       m_hostItems.contains( pin->m_Uuid ) } );
+                }
 
                 break;
 
@@ -2739,7 +2747,8 @@ void SCH_IO_ALTIUM::unifyNetNameCase( const SCH_SHEET* aAppendedTo )
                 {
                     names.push_back( { screen, item, symbol->GetField( FIELD_T::VALUE )->GetText(), wxEmptyString,
                                        ALTIUM_NET_SPELLING::POWER,
-                                       symbol->GetLibSymbolRef() && symbol->GetLibSymbolRef()->IsGlobalPower() } );
+                                       symbol->GetLibSymbolRef() && symbol->GetLibSymbolRef()->IsGlobalPower(),
+                                       m_hostItems.contains( item->m_Uuid ) } );
                 }
 
                 break;
@@ -2829,27 +2838,36 @@ void SCH_IO_ALTIUM::unifyNetNameCase( const SCH_SHEET* aAppendedTo )
         }
     }
 
+    // What was in the schematic before keeps its names, and what is imported takes them
     std::map<size_t, ALTIUM_NET_SPELLING> nets;
-
-    for( const NAME& name : names )
-        nets[node( name.screen, name.base )].Add( name.base, name.rank );
+    std::map<size_t, ALTIUM_NET_SPELLING> hostNets;
 
     for( const NAME& name : names )
     {
-        const ALTIUM_NET_SPELLING& spellings = nets[node( name.screen, name.base )];
+        const size_t net = node( name.screen, name.base );
 
-        if( !spellings.HasSeveral() )
+        nets[net].Add( name.base, name.rank );
+
+        if( name.isHost )
+            hostNets[net].Add( name.base, name.rank );
+    }
+
+    for( const NAME& name : names )
+    {
+        if( name.isHost )
             continue;
 
-        const wxString chosen = spellings.Chosen();
-
-        m_errorMessages.emplace( wxString( _( "Altium ignores case in net names, so these are one net: " ) )
-                                         << spellings.Quoted() << _( ".  It is written " ) << wxS( "\"" ) << chosen
-                                         << wxS( "\"." ),
-                                 RPT_SEVERITY_WARNING );
+        const size_t   net = node( name.screen, name.base );
+        const auto     host = hostNets.find( net );
+        const wxString chosen = host != hostNets.end() ? host->second.Chosen() : nets[net].Chosen();
 
         if( name.base == chosen )
             continue;
+
+        m_errorMessages.emplace( wxString( _( "Altium ignores case in net names, so these are one net: " ) )
+                                         << nets[net].Quoted() << _( ".  It is written " ) << wxS( "\"" ) << chosen
+                                         << wxS( "\"." ),
+                                 RPT_SEVERITY_WARNING );
 
         const wxString text = chosen + name.suffix;
 
@@ -2868,20 +2886,131 @@ void SCH_IO_ALTIUM::unifyNetNameCase( const SCH_SHEET* aAppendedTo )
 
 void SCH_IO_ALTIUM::unifyHarnessNameCase( const std::vector<SCH_SCREEN*>& aScreens )
 {
-    // A harness's type names its bus, whose members are the entries
-    std::map<wxString, ALTIUM_NET_SPELLING>                      types;
-    std::map<std::pair<wxString, wxString>, ALTIUM_NET_SPELLING> entries;
+    // A harness's type names its bus, whose members are the entries.  The aliases which the schematic had before the
+    // import keep their names.
+    const auto isHost = [&]( const BUS_ALIAS& aAlias )
+    {
+        return std::ranges::any_of( m_hostAliases,
+                                    [&]( const std::shared_ptr<BUS_ALIAS>& aHost )
+                                    {
+                                        return aHost->GetName() == aAlias.GetName()
+                                               && aHost->Members() == aAlias.Members();
+                                    } );
+    };
+
+    struct SPELLINGS
+    {
+        ALTIUM_NET_SPELLING all;
+        ALTIUM_NET_SPELLING host;
+
+        void Add( const wxString& aSpelling, bool aIsHost )
+        {
+            all.Add( aSpelling, ALTIUM_NET_SPELLING::LABEL );
+
+            if( aIsHost )
+                host.Add( aSpelling, ALTIUM_NET_SPELLING::LABEL );
+        }
+
+        wxString Chosen() const { return host.IsEmpty() ? all.Chosen() : host.Chosen(); }
+    };
+
+    std::map<wxString, SPELLINGS>                      types;
+    std::map<std::pair<wxString, wxString>, SPELLINGS> entries;
 
     for( const std::shared_ptr<BUS_ALIAS>& alias : m_schematic->GetAllBusAliases() )
     {
-        types[alias->GetName().Upper()].Add( alias->GetName(), ALTIUM_NET_SPELLING::LABEL );
+        const wxString key = alias->GetName().Upper();
+        const bool     isFromHost = isHost( *alias );
+
+        types[key].Add( alias->GetName(), isFromHost );
 
         for( const wxString& member : alias->Members() )
-            entries[{ alias->GetName().Upper(), member.Upper() }].Add( member, ALTIUM_NET_SPELLING::LABEL );
+            entries[{ key, member.Upper() }].Add( member, isFromHost );
     }
 
+    // The schematic's own aliases first, then those of the import in the chosen spellings.  Where a type was spelt in
+    // two ways, its aliases become one, which has every entry of them.
+    std::vector<std::shared_ptr<BUS_ALIAS>>        aliases;
+    std::map<wxString, std::shared_ptr<BUS_ALIAS>> merged;
+    bool                                           isChanged = false;
+
+    for( bool isHostTurn : { true, false } )
+    {
+        for( const std::shared_ptr<BUS_ALIAS>& alias : m_schematic->GetAllBusAliases() )
+        {
+            if( isHost( *alias ) != isHostTurn )
+                continue;
+
+            const wxString             key = alias->GetName().Upper();
+            const SPELLINGS&           type = types.at( key );
+            std::shared_ptr<BUS_ALIAS> renamed = alias->Clone();
+
+            if( !isHostTurn )
+            {
+                std::vector<wxString> members;
+
+                for( const wxString& member : alias->Members() )
+                {
+                    const SPELLINGS& entry = entries.at( { key, member.Upper() } );
+
+                    members.push_back( entry.Chosen() );
+
+                    if( members.back() != member )
+                    {
+                        m_errorMessages.emplace(
+                                wxString( _( "Altium ignores case in harness entries, so these are one: " ) )
+                                        << entry.all.Quoted() << _( ".  It is written " ) << wxS( "\"" )
+                                        << members.back() << wxS( "\"." ),
+                                RPT_SEVERITY_WARNING );
+                        isChanged = true;
+                    }
+                }
+
+                if( type.Chosen() != alias->GetName() )
+                {
+                    m_errorMessages.emplace( wxString( _( "Altium ignores case in harness types, so these are one: " ) )
+                                                     << type.all.Quoted() << _( ".  It is written " ) << wxS( "\"" )
+                                                     << type.Chosen() << wxS( "\"." ),
+                                             RPT_SEVERITY_WARNING );
+                    isChanged = true;
+                }
+
+                renamed->SetName( type.Chosen() );
+                renamed->SetMembers( members );
+            }
+
+            if( !type.all.HasSeveral() )
+            {
+                aliases.push_back( renamed );
+                continue;
+            }
+
+            auto [into, isFirst] = merged.try_emplace( key, renamed );
+
+            if( isFirst )
+            {
+                aliases.push_back( renamed );
+                continue;
+            }
+
+            std::vector<wxString> members = into->second->Members();
+
+            for( const wxString& member : renamed->Members() )
+            {
+                if( !alg::contains( members, member ) )
+                    members.push_back( member );
+            }
+
+            into->second->SetMembers( members );
+            isChanged = true;
+        }
+    }
+
+    if( isChanged )
+        m_schematic->SetBusAliases( aliases );
+
     // "name{TYPE}" as it is written with the chosen type
-    auto retype = [&]( const wxString& aText )
+    const auto retype = [&]( const wxString& aText )
     {
         const int open = aText.Find( '{', true );
 
@@ -2893,64 +3022,58 @@ void SCH_IO_ALTIUM::unifyHarnessNameCase( const std::vector<SCH_SCREEN*>& aScree
         return type == types.end() ? aText : aText.Left( open + 1 ) + type->second.Chosen() + wxS( "}" );
     };
 
-    std::vector<std::shared_ptr<BUS_ALIAS>> aliases;
-    bool                                    isChanged = false;
-
-    for( const std::shared_ptr<BUS_ALIAS>& alias : m_schematic->GetAllBusAliases() )
-    {
-        const wxString             key = alias->GetName().Upper();
-        const ALTIUM_NET_SPELLING& type = types.at( key );
-        std::vector<wxString>      members;
-
-        for( const wxString& member : alias->Members() )
-        {
-            const ALTIUM_NET_SPELLING& spellings = entries.at( { key, member.Upper() } );
-
-            members.push_back( spellings.Chosen() );
-
-            if( spellings.HasSeveral() )
-            {
-                m_errorMessages.emplace( wxString( _( "Altium ignores case in harness entries, so these are one: " ) )
-                                                 << spellings.Quoted() << _( ".  It is written " ) << wxS( "\"" )
-                                                 << spellings.Chosen() << wxS( "\"." ),
-                                         RPT_SEVERITY_WARNING );
-            }
-        }
-
-        if( type.HasSeveral() )
-        {
-            m_errorMessages.emplace( wxString( _( "Altium ignores case in harness types, so these are one: " ) )
-                                             << type.Quoted() << _( ".  It is written " ) << wxS( "\"" )
-                                             << type.Chosen() << wxS( "\"." ),
-                                     RPT_SEVERITY_WARNING );
-        }
-
-        isChanged |= type.Chosen() != alias->GetName() || members != alias->Members();
-
-        std::shared_ptr<BUS_ALIAS> renamed = alias->Clone();
-        renamed->SetName( type.Chosen() );
-        renamed->SetMembers( members );
-        aliases.push_back( renamed );
-    }
-
-    if( isChanged )
-        m_schematic->SetBusAliases( aliases );
-
     for( SCH_SCREEN* screen : aScreens )
     {
         for( SCH_ITEM* item : screen->Items() )
         {
             if( SCH_LABEL_BASE* label = dynamic_cast<SCH_LABEL_BASE*>( item ) )
             {
-                label->SetText( retype( label->GetText() ) );
+                if( !m_hostItems.contains( label->m_Uuid ) )
+                    label->SetText( retype( label->GetText() ) );
             }
             else if( item->Type() == SCH_SHEET_T )
             {
                 for( SCH_SHEET_PIN* pin : static_cast<SCH_SHEET*>( item )->GetPins() )
-                    pin->SetText( retype( pin->GetText() ) );
+                {
+                    if( !m_hostItems.contains( pin->m_Uuid ) )
+                        pin->SetText( retype( pin->GetText() ) );
+                }
             }
         }
     }
+}
+
+
+void SCH_IO_ALTIUM::noteHostNames( SCHEMATIC& aSchematic )
+{
+    SCH_SCREENS screens( &aSchematic.Root() );
+
+    for( SCH_SCREEN* screen = screens.GetFirst(); screen; screen = screens.GetNext() )
+    {
+        for( SCH_ITEM* item : screen->Items() )
+        {
+            m_hostItems.insert( item->m_Uuid );
+
+            if( item->Type() == SCH_SHEET_T )
+            {
+                for( SCH_SHEET_PIN* pin : static_cast<SCH_SHEET*>( item )->GetPins() )
+                    m_hostItems.insert( pin->m_Uuid );
+            }
+        }
+    }
+
+    for( const std::shared_ptr<BUS_ALIAS>& alias : aSchematic.GetAllBusAliases() )
+        m_hostAliases.push_back( alias->Clone() );
+}
+
+
+void SCH_IO_ALTIUM::noteReplaced( const SCH_ITEM& aOld, const SCH_ITEM& aNew, ALTIUM_NET_SPELLING::RANK aRank )
+{
+    m_netNameRanks.erase( aOld.m_Uuid );
+    m_netNameRanks[aNew.m_Uuid] = aRank;
+
+    if( m_hostItems.erase( aOld.m_Uuid ) )
+        m_hostItems.insert( aNew.m_Uuid );
 }
 
 
@@ -3101,7 +3224,7 @@ void SCH_IO_ALTIUM::JoinNetLabelsAcrossSheets()
 
             screen->Remove( label );
             screen->Append( globalLabel );
-            m_netNameRanks[globalLabel] = ALTIUM_NET_SPELLING::LABEL;
+            noteReplaced( *label, *globalLabel, ALTIUM_NET_SPELLING::LABEL );
             delete label;
             madeGlobal = true;
         }

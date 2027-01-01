@@ -24,6 +24,7 @@
 
 #include <pcb_utils/board_test_utils.h>
 #include <pcb_utils/board_file_utils.h>
+#include <qa_utils/file_utils.h>
 #include <qa_utils/wx_utils/unit_test_utils.h>
 
 #include <pcb/pcb_io/altium/pcb_io_altium_designer.h>
@@ -55,6 +56,7 @@
 #include <generators/pcb_tuning_pattern.h>
 #include <geometry/shape_line_chain.h>
 #include <project.h>
+#include <wx/ffile.h>
 #include <reporter.h>
 #include <pcb_text.h>
 #include <pcb_textbox.h>
@@ -3021,5 +3023,29 @@ BOOST_AUTO_TEST_CASE( TextFramesKeepTheirVerticalAlignment )
     BOOST_CHECK_EQUAL( found[GR_TEXT_V_ALIGN_CENTER], 4 );
     BOOST_CHECK_EQUAL( found[GR_TEXT_V_ALIGN_BOTTOM], 2 );
 }
+
+// A net's name takes the spelling which the schematic import gives it, where the schematic has it in two (#1349)
+BOOST_AUTO_TEST_CASE( BoardNetsTakeTheSchematicsSpelling )
+{
+    KI_TEST::SCOPED_TEMP_DIR directory( "altium-net-case" );
+    const wxString           schematic = directory.PathStr() + wxS( "/sheet.SchDoc" );
+
+    // "vcc" twice against "Vcc" once; the board calls the net "VCC"
+    wxFFile file( schematic, wxS( "wb" ) );
+    BOOST_REQUIRE( file.Write( wxS( "|HEADER=Protel for Windows - Schematic Capture Ascii File Version 5.0|WEIGHT=1\n"
+                                    "|RECORD=25|LOCATION.X=100|LOCATION.Y=100|TEXT=Vcc\n"
+                                    "|RECORD=25|LOCATION.X=100|LOCATION.Y=200|TEXT=vcc\n"
+                                    "|RECORD=25|LOCATION.X=100|LOCATION.Y=300|TEXT=vcc\n" ) ) );
+    file.Close();
+
+    std::map<std::string, UTF8> properties = { { "sch0", UTF8( schematic ) } };
+    std::unique_ptr<BOARD>      board = m_altiumPlugin.LoadBoard(
+            KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/npth_copper/npth_copper.PcbDoc", &properties );
+
+    BOOST_REQUIRE( board );
+    BOOST_CHECK( board->FindNet( wxS( "vcc" ) ) );
+    BOOST_CHECK( !board->FindNet( wxS( "VCC" ) ) );
+}
+
 
 BOOST_AUTO_TEST_SUITE_END()
