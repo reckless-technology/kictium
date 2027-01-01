@@ -654,9 +654,9 @@ void NGSPICE::init_dll()
 #ifdef __WXMAC__
                                                    stdPaths.GetPluginsDir() + "/sim/ngspice/scripts",
                                                    wxFileName( stdPaths.GetExecutablePath() ).GetPath()
-                                                           + "/../../../../../Contents/PlugIns/sim/ngspice/scripts"
+                                                           + "/../../../../../Contents/PlugIns/sim/ngspice/scripts",
 #endif
-                                                             "../share/kicad",
+                                                   "../share/kicad",
                                                    "../share",
                                                    "../../share/kicad",
                                                    "../../share" };
