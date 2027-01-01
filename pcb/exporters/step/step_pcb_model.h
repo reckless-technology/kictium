@@ -319,6 +319,16 @@ public:
     // write the assembly in U3D format (mesh)
     bool WritePDF( const wxString& aFileName );
 
+    /**
+     * Where a component's 3D model goes: the transform from the model's own coordinates to the assembly's, in
+     * millimeters, y upwards.  Public for the IDF export's test, which holds its places to these.
+     *
+     * @param aPosition is the footprint's, in millimeters, y downwards; @p aRotation its orientation, in radians.
+     * @param aOffset is the model's, in millimeters; @p aOrientation its rotation, in radians.
+     */
+    bool getModelLocation( bool aBottom, const VECTOR2D& aPosition, double aRotation, const VECTOR3D& aOffset,
+                           const VECTOR3D& aOrientation, TopLoc_Location& aLocation );
+
 private:
     /**
      * @return true if the board(s) outline is valid. False otherwise
@@ -354,9 +364,6 @@ private:
     bool getModelLabel( const wxString& aBaseName, const wxString& aFileName,
                         const std::vector<wxString>& aAltFilenames, VECTOR3D aScale, TDF_Label& aLabel,
                         bool aSubstituteModels, wxString* aErrorMessage = nullptr );
-
-    bool getModelLocation( bool aBottom, const VECTOR2D& aPosition, double aRotation, const VECTOR3D& aOffset,
-                           const VECTOR3D& aOrientation, TopLoc_Location& aLocation );
 
     bool readIGES( Handle( TDocStd_Document ) & aDoc, const char* aFname );
     bool readSTEP( Handle( TDocStd_Document ) & aDoc, const char* aFname );

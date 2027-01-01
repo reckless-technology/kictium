@@ -463,30 +463,27 @@ bool IDF_EXPORTER::exportFootprintIdfModels( FOOTPRINT* aFootprint, IDF3_BOARD& 
         double locz = sM->m_Offset.z;
         double lrot = sM->m_Rotation.z;
 
-        bool top = ( aFootprint->GetLayer() == B_Cu ) ? false : true;
+        bool top = aFootprint->GetLayer() != B_Cu;
 
+        // The offset in board axes, turned with the footprint as STEP export places it.  RotatePoint takes y downwards,
+        // which on the bottom the flip about the footprint's X axis has already given
+        if( top )
+            locy = -locy;
+
+        RotatePoint( &locx, &locy, aFootprint->GetOrientation() );
+        locy = -locy;
+
+        // A model's own rotation is clockwise, as the 3D viewer and STEP export have it
         if( top )
         {
-            locy = -locy;
-            RotatePoint( &locx, &locy, aFootprint->GetOrientation() );
-            locy = -locy;
-        }
-
-        if( !top )
-        {
             lrot = -lrot;
-            RotatePoint( &locx, &locy, aFootprint->GetOrientation() );
-            locy = -locy;
+        }
+        else
+        {
+            // The IDF writer takes a bottom part's offset with X and the angle reversed, and reverses them again
+            locx = -locx;
 
-            rotz = 180.0 - rotz;
-
-            if( rotz >= 360.0 )
-                while( rotz >= 360.0 )
-                    rotz -= 360.0;
-
-            if( rotz <= -360.0 )
-                while( rotz <= -360.0 )
-                    rotz += 360.0;
+            rotz = std::fmod( 180.0 - rotz, 360.0 );
         }
 
         if( comp == nullptr )
