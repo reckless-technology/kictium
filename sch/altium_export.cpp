@@ -66,6 +66,12 @@ static wxString omissionName( const std::string& aKind )
         { "harness.busEntry", wxS( "bus entries of group buses (not drawn: their nets are joined by name at a "
                                    "signal harness connector)" ) },
         { "symbol.withoutLibrarySymbol", wxS( "symbols with no library symbol (not written)" ) },
+        { "symbol.offBoard.graphical",
+          wxS( "parts excluded from the board, not in the bill of materials (written as graphical parts: in none of "
+               "Altium's nets)" ) },
+        { "symbol.offBoard.mechanical",
+          wxS( "parts excluded from the board but in the bill of materials (written as mechanical parts: Altium's "
+               "comparison with the board lists them and their pins)" ) },
     };
 
     auto found = names.find( aKind );

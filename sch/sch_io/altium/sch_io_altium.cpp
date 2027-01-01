@@ -8287,6 +8287,20 @@ void SCH_IO_ALTIUM::ParseParameter( const std::map<wxString, wxString>& aPropert
             return;
         }
 
+        // our own mark of a part kept off the board, which is no field of it
+        if( elem.name == wxS( "KiCad_ExcludedFromBoard" ) )
+        {
+            SCH_SYMBOL* owner = m_symbols.at( libSymbolIt->first );
+            const auto  component = m_altiumComponents.find( libSymbolIt->first );
+
+            owner->SetExcludedFromBoard( true );
+
+            if( component != m_altiumComponents.end() && component->second.componentkind == 2 )
+                owner->SetExcludedFromBOM( true );
+
+            return;
+        }
+
         SCH_SYMBOL* symbol = m_symbols.at( libSymbolIt->first );
         SCH_FIELD*  field = nullptr;
         wxString    upperName = elem.name.Upper();

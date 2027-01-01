@@ -435,6 +435,13 @@ private:
 /// Altium's ComponentKind of a part which is not in the bill of materials and which it compares with no board
 constexpr int COMPONENT_KIND_GRAPHICAL = 2;
 
+/// Altium's ComponentKind of a part which is in the bill of materials and has no electrical part in the design
+constexpr int COMPONENT_KIND_MECHANICAL = 1;
+
+/// The parameter which says that a mechanical or graphical part of ours is one kept off the board: Altium's own parts
+/// of those kinds may have footprints on its board
+constexpr const char* OFF_BOARD_PARAMETER = "KiCad_ExcludedFromBoard";
+
 
 /// KiCad's "~{OE}" is Altium's "O\E\": every character struck over is followed by a backslash
 inline wxString overbarToAltium( const wxString& aName )
@@ -954,6 +961,9 @@ private:
             // Altium compares no component, pin or net of it with the board, and reports no net undriven for it
             if( symbol->IsPower() )
                 addComponentKind( record, COMPONENT_KIND_GRAPHICAL );
+            else if( symbol->GetExcludedFromBoard() )
+                addComponentKind( record,
+                                  symbol->GetExcludedFromBOM() ? COMPONENT_KIND_GRAPHICAL : COMPONENT_KIND_MECHANICAL );
         }
         else
         {
@@ -1519,6 +1529,16 @@ private:
         addRecord( designator );
 
         addParameter( wxS( "Comment" ), value );
+
+        if( placed && !placed->IsPower() && placed->GetExcludedFromBoard() )
+        {
+            TEXT_RECORD record( RECORD_PARAMETER );
+            addOwner( record, -1, 0 );
+            record.AddBool( "IsHidden", true );
+            record.AddRaw( "Text", "True" );
+            record.AddRaw( "Name", OFF_BOARD_PARAMETER );
+            addRecord( record );
+        }
 
         std::vector<SCH_FIELD*> fields;
 
