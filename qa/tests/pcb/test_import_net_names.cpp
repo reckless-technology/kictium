@@ -188,6 +188,125 @@ BOOST_AUTO_TEST_CASE( ReconcileReportsTheRenamesItMade )
     BOOST_CHECK( board->FindNet( renamed ) );
 }
 
+// A pad for which the schematic has no pin, and a pin for which the footprint has no pad, say nothing about how
+// the two documents divide the nets
+BOOST_AUTO_TEST_CASE( PadsAndPinsOfOneSideOnlyDoNotMakeANetDiffer )
+{
+    const wxString original = wxS( "Net-(Q6-Pad2)" );
+    const wxString renamed = wxS( "Net-(Q6-B)" );
+
+    NETLIST netlist;
+    bool    isPadLeftOut = false;
+
+    for( FOOTPRINT* footprint : board->Footprints() )
+    {
+        COMPONENT* component = new COMPONENT( LIB_ID(), footprint->GetReference(), wxS( "V" ), KIID_PATH(), {} );
+        netlist.AddComponent( component );
+
+        for( PAD* pad : footprint->Pads() )
+        {
+            if( pad->GetNetCode() <= 0 )
+                continue;
+
+            if( pad->GetNetname() != original )
+            {
+                component->AddNet( pad->GetNumber(), pad->GetNetname(), wxEmptyString, wxEmptyString );
+            }
+            else if( !isPadLeftOut )
+            {
+                // this pad has no pin in the symbol, and the net has a pin which has no pad
+                isPadLeftOut = true;
+                component->AddNet( wxS( "NO_PAD" ), renamed, wxEmptyString, wxEmptyString );
+            }
+            else
+            {
+                component->AddNet( pad->GetNumber(), renamed, wxEmptyString, wxEmptyString );
+            }
+        }
+    }
+
+    BOOST_REQUIRE( isPadLeftOut );
+
+    WX_STRING_REPORTER   reporter;
+    NET_RECONCILE_RESULT result = ReconcileImportedNetNames( *board, netlist, reporter );
+
+    BOOST_CHECK_EQUAL( result.m_conflicting, 0 );
+    BOOST_CHECK( board->FindNet( renamed ) );
+}
+
+BOOST_AUTO_TEST_CASE( EachNetWhichDiffersIsNamed )
+{
+    NETLIST netlist;
+
+    // the schematic joins every pin into one net
+    for( FOOTPRINT* footprint : board->Footprints() )
+    {
+        COMPONENT* component = new COMPONENT( LIB_ID(), footprint->GetReference(), wxS( "V" ), KIID_PATH(), {} );
+        netlist.AddComponent( component );
+
+        for( PAD* pad : footprint->Pads() )
+            component->AddNet( pad->GetNumber(), wxS( "ALL" ), wxEmptyString, wxEmptyString );
+    }
+
+    WX_STRING_REPORTER   reporter;
+    NET_RECONCILE_RESULT result = ReconcileImportedNetNames( *board, netlist, reporter );
+
+    BOOST_CHECK_GT( result.m_conflicting, 5 );
+    BOOST_CHECK_EQUAL( result.m_differing.size(), static_cast<size_t>( result.m_conflicting ) );
+
+    for( const wxString& net : result.m_differing )
+        BOOST_CHECK_MESSAGE( reporter.GetMessages().Contains( wxS( "'" ) + net + wxS( "'" ) ), net );
+}
+
+// Two channels of one reference are told apart by their paths, also once the references are linked
+BOOST_AUTO_TEST_CASE( PartsOfOneReferenceAreMatchedByPath )
+{
+    const wxString original = wxS( "Net-(Q6-Pad2)" );
+    const wxString renamed = wxS( "Net-(Q6-B)" );
+
+    FOOTPRINT* first = board->FindFootprintByReference( wxS( "Q6" ) );
+    FOOTPRINT* second = board->FindFootprintByReference( wxS( "Q3" ) );
+    BOOST_REQUIRE( first && second );
+    second->SetReference( wxS( "Q6" ) );
+
+    NETLIST                         netlist;
+    std::map<FOOTPRINT*, KIID_PATH> paths;
+
+    for( FOOTPRINT* footprint : board->Footprints() )
+    {
+        KIID_PATH sheet;
+        sheet.push_back( KIID() );
+        KIID symbol;
+
+        KIID_PATH path = sheet;
+        path.push_back( symbol );
+        footprint->SetPath( path );
+        paths.emplace( footprint, path );
+
+        COMPONENT* component =
+                new COMPONENT( LIB_ID(), footprint->GetReference(), wxS( "V" ), sheet, std::vector<KIID>{ symbol } );
+        netlist.AddComponent( component );
+
+        for( PAD* pad : footprint->Pads() )
+        {
+            if( pad->GetNetCode() > 0 )
+            {
+                component->AddNet( pad->GetNumber(), pad->GetNetname() == original ? renamed : pad->GetNetname(),
+                                   wxEmptyString, wxEmptyString );
+            }
+        }
+    }
+
+    WX_STRING_REPORTER      reporter;
+    IMPORT_RECONCILE_RESULT result = ReconcileImportedBoard( *board, netlist, reporter );
+
+    BOOST_CHECK_EQUAL( result.m_nets.m_renamed, 1 );
+    BOOST_CHECK_EQUAL( result.m_nets.m_conflicting, 0 );
+    BOOST_CHECK( board->FindNet( renamed ) );
+    BOOST_CHECK( first->GetPath() == paths.at( first ) );
+    BOOST_CHECK( second->GetPath() == paths.at( second ) );
+}
+
 BOOST_AUTO_TEST_CASE( InvalidMappingsLeaveEveryNetUnchanged )
 {
     const wxString first = wxS( "Net-(Q6-Pad2)" );

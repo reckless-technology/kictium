@@ -21,6 +21,7 @@
 #define IMPORT_NET_RECONCILER_H
 
 #include <map>
+#include <vector>
 #include <wx/string.h>
 
 class BOARD;
@@ -39,6 +40,9 @@ struct NET_RECONCILE_RESULT
 
     /// The renames made, from each net's name before to its name after, for whatever else names a net
     std::map<wxString, wxString> m_renames;
+
+    /// The board nets which kept their names against the schematic, m_conflicting of them
+    std::vector<wxString> m_differing;
 };
 
 /**
@@ -57,9 +61,10 @@ int ReconcileImportedReferences( BOARD& aBoard, NETLIST& aNetlist );
 /**
  * Give each net of an imported board the name its schematic uses.
  *
- * A board net is renamed only when its pads, on the footprints both documents share, are exactly the
- * pins of one schematic net.  A net the two documents divide differently keeps its name and is reported,
- * so a real difference between them stays visible.  A pad that has no net but whose schematic net joins
+ * A footprint is the part's whose path it carries, else the one its reference names.  A board net is renamed
+ * only when its pads, among those the schematic has a pin for, are exactly the pins of one schematic net which
+ * have a pad.  A net the two documents divide differently, or whose new name another board net keeps, keeps its
+ * name and is reported, so a real difference between them stays visible.  A pad that has no net but whose schematic net joins
  * nothing else takes that net's name.
  *
  * Shared by the project manager's import and the `kicad-cli import` job.
