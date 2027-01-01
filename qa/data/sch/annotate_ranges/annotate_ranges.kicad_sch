@@ -1,0 +1,155 @@
+(kicad_sch (version 20211123) (generator eeschema)
+
+  (uuid a0000000-0000-0000-0000-000000000000)
+
+  (paper "A4")
+
+  (lib_symbols
+    (symbol "Device:R" (pin_numbers hide) (pin_names (offset 0)) (in_bom yes) (on_board yes)
+      (property "Reference" "R" (id 0) (at 2.032 0 90)
+        (effects (font (size 1.27 1.27)))
+      )
+      (property "Value" "R" (id 1) (at 0 0 90)
+        (effects (font (size 1.27 1.27)))
+      )
+      (symbol "R_0_1"
+        (rectangle (start -1.016 -2.54) (end 1.016 2.54)
+          (stroke (width 0.254) (type default) (color 0 0 0 0))
+          (fill (type none))
+        )
+      )
+      (symbol "R_1_1"
+        (pin passive line (at 0 3.81 270) (length 1.27)
+          (name "~" (effects (font (size 1.27 1.27))))
+          (number "1" (effects (font (size 1.27 1.27))))
+        )
+        (pin passive line (at 0 -3.81 90) (length 1.27)
+          (name "~" (effects (font (size 1.27 1.27))))
+          (number "2" (effects (font (size 1.27 1.27))))
+        )
+      )
+    )
+  )
+
+  (symbol (lib_id "Device:R") (at 50.80 50.8 0) (unit 1)
+    (in_bom yes) (on_board yes)
+    (uuid a0000001-0000-0000-0000-000000000001)
+    (property "Reference" "R?" (id 0) (at 50.80 45.72 0))
+    (property "Value" "R" (id 1) (at 50.80 55.88 0))
+    (pin "1" (uuid a0000101-0000-0000-0000-000000000101))
+    (pin "2" (uuid a0000201-0000-0000-0000-000000000201))
+  )
+  (symbol (lib_id "Device:R") (at 76.20 50.8 0) (unit 1)
+    (in_bom yes) (on_board yes)
+    (uuid a0000002-0000-0000-0000-000000000002)
+    (property "Reference" "R?" (id 0) (at 76.20 45.72 0))
+    (property "Value" "R" (id 1) (at 76.20 55.88 0))
+    (pin "1" (uuid a0000102-0000-0000-0000-000000000102))
+    (pin "2" (uuid a0000202-0000-0000-0000-000000000202))
+  )
+  (sheet (at 25.40 101.6) (size 25.4 12.7) (fields_autoplaced)
+    (stroke (width 0) (type solid) (color 0 0 0 0))
+    (fill (color 0 0 0 0.0000))
+    (uuid b0000001-0000-0000-0000-000000000001)
+    (property "Sheet name" "Knob1" (id 0) (at 25.40 100.88 0)
+      (effects (font (size 1.27 1.27)) (justify left bottom))
+    )
+    (property "Sheet file" "knob.kicad_sch" (id 1) (at 25.40 114.88 0)
+      (effects (font (size 1.27 1.27)) (justify left top))
+    )
+  )
+  (sheet (at 63.50 101.6) (size 25.4 12.7) (fields_autoplaced)
+    (stroke (width 0) (type solid) (color 0 0 0 0))
+    (fill (color 0 0 0 0.0000))
+    (uuid b0000002-0000-0000-0000-000000000002)
+    (property "Sheet name" "Knob2" (id 0) (at 63.50 100.88 0)
+      (effects (font (size 1.27 1.27)) (justify left bottom))
+    )
+    (property "Sheet file" "knob.kicad_sch" (id 1) (at 63.50 114.88 0)
+      (effects (font (size 1.27 1.27)) (justify left top))
+    )
+  )
+  (sheet (at 101.60 101.6) (size 25.4 12.7) (fields_autoplaced)
+    (stroke (width 0) (type solid) (color 0 0 0 0))
+    (fill (color 0 0 0 0.0000))
+    (uuid b0000003-0000-0000-0000-000000000003)
+    (property "Sheet name" "Knob3" (id 0) (at 101.60 100.88 0)
+      (effects (font (size 1.27 1.27)) (justify left bottom))
+    )
+    (property "Sheet file" "knob.kicad_sch" (id 1) (at 101.60 114.88 0)
+      (effects (font (size 1.27 1.27)) (justify left top))
+    )
+  )
+  (sheet_instances
+    (path "/" (page "1"))
+    (path "/b0000001-0000-0000-0000-000000000001" (page "2"))
+    (path "/b0000001-0000-0000-0000-000000000001/b0000010-0000-0000-0000-000000000010" (page "3"))
+    (path "/b0000002-0000-0000-0000-000000000002" (page "4"))
+    (path "/b0000002-0000-0000-0000-000000000002/b0000010-0000-0000-0000-000000000010" (page "5"))
+    (path "/b0000003-0000-0000-0000-000000000003" (page "6"))
+    (path "/b0000003-0000-0000-0000-000000000003/b0000010-0000-0000-0000-000000000010" (page "7"))
+  )
+
+  (symbol_instances
+    (path "/a0000001-0000-0000-0000-000000000001"
+      (reference "R?") (unit 1) (value "R") (footprint "")
+    )
+    (path "/a0000002-0000-0000-0000-000000000002"
+      (reference "R?") (unit 1) (value "R") (footprint "")
+    )
+    (path "/b0000001-0000-0000-0000-000000000001/c0000001-0000-0000-0000-000000000001"
+      (reference "R?") (unit 1) (value "R") (footprint "")
+    )
+    (path "/b0000001-0000-0000-0000-000000000001/c0000002-0000-0000-0000-000000000002"
+      (reference "R?") (unit 1) (value "R") (footprint "")
+    )
+    (path "/b0000001-0000-0000-0000-000000000001/c0000003-0000-0000-0000-000000000003"
+      (reference "C?") (unit 1) (value "C") (footprint "")
+    )
+    (path "/b0000001-0000-0000-0000-000000000001/b0000010-0000-0000-0000-000000000010/d0000001-0000-0000-0000-000000000001"
+      (reference "R?") (unit 1) (value "R") (footprint "")
+    )
+    (path "/b0000001-0000-0000-0000-000000000001/b0000010-0000-0000-0000-000000000010/d0000002-0000-0000-0000-000000000002"
+      (reference "R?") (unit 1) (value "R") (footprint "")
+    )
+    (path "/b0000001-0000-0000-0000-000000000001/b0000010-0000-0000-0000-000000000010/d0000003-0000-0000-0000-000000000003"
+      (reference "R?") (unit 1) (value "R") (footprint "")
+    )
+    (path "/b0000002-0000-0000-0000-000000000002/c0000001-0000-0000-0000-000000000001"
+      (reference "R?") (unit 1) (value "R") (footprint "")
+    )
+    (path "/b0000002-0000-0000-0000-000000000002/c0000002-0000-0000-0000-000000000002"
+      (reference "R?") (unit 1) (value "R") (footprint "")
+    )
+    (path "/b0000002-0000-0000-0000-000000000002/c0000003-0000-0000-0000-000000000003"
+      (reference "C?") (unit 1) (value "C") (footprint "")
+    )
+    (path "/b0000002-0000-0000-0000-000000000002/b0000010-0000-0000-0000-000000000010/d0000001-0000-0000-0000-000000000001"
+      (reference "R?") (unit 1) (value "R") (footprint "")
+    )
+    (path "/b0000002-0000-0000-0000-000000000002/b0000010-0000-0000-0000-000000000010/d0000002-0000-0000-0000-000000000002"
+      (reference "R?") (unit 1) (value "R") (footprint "")
+    )
+    (path "/b0000002-0000-0000-0000-000000000002/b0000010-0000-0000-0000-000000000010/d0000003-0000-0000-0000-000000000003"
+      (reference "R?") (unit 1) (value "R") (footprint "")
+    )
+    (path "/b0000003-0000-0000-0000-000000000003/c0000001-0000-0000-0000-000000000001"
+      (reference "R?") (unit 1) (value "R") (footprint "")
+    )
+    (path "/b0000003-0000-0000-0000-000000000003/c0000002-0000-0000-0000-000000000002"
+      (reference "R?") (unit 1) (value "R") (footprint "")
+    )
+    (path "/b0000003-0000-0000-0000-000000000003/c0000003-0000-0000-0000-000000000003"
+      (reference "C?") (unit 1) (value "C") (footprint "")
+    )
+    (path "/b0000003-0000-0000-0000-000000000003/b0000010-0000-0000-0000-000000000010/d0000001-0000-0000-0000-000000000001"
+      (reference "R?") (unit 1) (value "R") (footprint "")
+    )
+    (path "/b0000003-0000-0000-0000-000000000003/b0000010-0000-0000-0000-000000000010/d0000002-0000-0000-0000-000000000002"
+      (reference "R?") (unit 1) (value "R") (footprint "")
+    )
+    (path "/b0000003-0000-0000-0000-000000000003/b0000010-0000-0000-0000-000000000010/d0000003-0000-0000-0000-000000000003"
+      (reference "R?") (unit 1) (value "R") (footprint "")
+    )
+  )
+)
