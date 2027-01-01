@@ -33,6 +33,13 @@ void NETLIST_EXPORTER_SPICE_MODEL::WriteHead( OUTPUTFORMATTER& aFormatter, unsig
     aFormatter.Print( 0, "\n" );
     aFormatter.Print( 0, ".subckt %s\n", TO_UTF8( m_schematic->Project().GetProjectName() ) );
 
+    std::set<std::string> names;
+
+    for( const wxString& net : GetNets() )
+        names.insert( net.utf8_string() );
+
+    const std::map<std::string, std::string> spiceNames = SPICE_NAME_CODEC::NetNames( names );
+
     for( auto const& [key, port] : m_ports )
     {
         wxString portDir;
@@ -47,8 +54,15 @@ void NETLIST_EXPORTER_SPICE_MODEL::WriteHead( OUTPUTFORMATTER& aFormatter, unsig
         default: wxFAIL_MSG( "Invalid port direction" ); break;
         }
 
-        aFormatter.Print( 0, "+       %s ; %s\n", SPICE_NAME_CODEC::EncodeNetName( port.m_name.utf8_string() ).c_str(),
-                          TO_UTF8( portDir ) );
+        // The port as the body names its node
+        wxString netName = port.m_name;
+        ConvertToSpiceMarkup( &netName );
+
+        const auto        it = spiceNames.find( netName.utf8_string() );
+        const std::string node =
+                it != spiceNames.end() ? it->second : SPICE_NAME_CODEC::EncodeNetName( netName.utf8_string() );
+
+        aFormatter.Print( 0, "+       %s ; %s\n", node.c_str(), TO_UTF8( portDir ) );
     }
 
     aFormatter.Print( 0, "\n\n" );
