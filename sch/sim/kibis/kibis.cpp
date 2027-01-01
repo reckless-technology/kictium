@@ -34,6 +34,7 @@
 #include "ibis_parser.h"
 #include <sstream>
 #include <sim/spice_simulator.h>
+#include <wx/filefn.h>
 
 
 // _() is used here to mark translatable strings in IBIS_REPORTER::Report()
@@ -888,7 +889,7 @@ void KIBIS_PIN::getKuKdFromFile( const std::string& aSimul )
 {
     const std::string outputFileName = m_topLevel->m_cacheDir + "temp_output.spice";
 
-    if( std::remove( outputFileName.c_str() ) )
+    if( wxRemove( wxString::FromUTF8( outputFileName ) ) )
         Report( _( "Cannot remove temporary output file" ), RPT_SEVERITY_WARNING );
 
     std::shared_ptr<SPICE_SIMULATOR> ng = SIMULATOR::CreateInstance( "ng-kibis" );
@@ -900,7 +901,7 @@ void KIBIS_PIN::getKuKdFromFile( const std::string& aSimul )
     ng->LoadNetlist( aSimul );
 
     std::ifstream KuKdfile;
-    KuKdfile.open( outputFileName );
+    KuKdfile.open( wxString::FromUTF8( outputFileName ).fn_str() );
 
     std::vector<double> ku, kd, t;
 
@@ -966,7 +967,7 @@ void KIBIS_PIN::getKuKdFromFile( const std::string& aSimul )
         Report( _( "Error while creating temporary output file" ), RPT_SEVERITY_ERROR );
     }
 
-    if( std::remove( outputFileName.c_str() ) )
+    if( wxRemove( wxString::FromUTF8( outputFileName ) ) )
     {
         Report( _( "Cannot remove temporary output file" ), RPT_SEVERITY_WARNING );
     }

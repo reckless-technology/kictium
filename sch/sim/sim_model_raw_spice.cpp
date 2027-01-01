@@ -157,7 +157,7 @@ std::vector<wxString> SIM_MODEL_RAW_SPICE::GetSpiceIncludes( const SPICE_ITEM& a
                                                              SCHEMATIC*        aSchematic [[maybe_unused]],
                                                              REPORTER&         aReporter [[maybe_unused]] ) const
 {
-    wxString path = GetParam( static_cast<int>( SPICE_PARAM::LIB ) ).value;
+    wxString path = wxString::FromUTF8( GetParam( static_cast<int>( SPICE_PARAM::LIB ) ).value );
 
     if( path.IsEmpty() )
         return {};

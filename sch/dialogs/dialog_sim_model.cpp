@@ -189,12 +189,12 @@ bool DIALOG_SIM_MODEL<T>::TransferDataToWindow()
     if( SIM_MODEL::InferSimModel( m_symbol, &m_fields, false, 0, SIM_VALUE_GRAMMAR::NOTATION::SI, &deviceType,
                                   &modelType, &modelParams, &pinMap ) )
     {
-        SetFieldValue( m_fields, SIM_DEVICE_FIELD, deviceType.ToStdString() );
+        SetFieldValue( m_fields, SIM_DEVICE_FIELD, deviceType );
 
         if( !modelType.IsEmpty() )
-            SetFieldValue( m_fields, SIM_DEVICE_SUBTYPE_FIELD, modelType.ToStdString() );
+            SetFieldValue( m_fields, SIM_DEVICE_SUBTYPE_FIELD, modelType );
 
-        SetFieldValue( m_fields, SIM_PARAMS_FIELD, modelParams.ToStdString() );
+        SetFieldValue( m_fields, SIM_PARAMS_FIELD, modelParams );
 
         SetFieldValue( m_fields, SIM_PINS_FIELD, pinMap );
 
@@ -234,8 +234,8 @@ bool DIALOG_SIM_MODEL<T>::TransferDataToWindow()
         }
         else
         {
-            std::string modelName = GetFieldValue( &m_fields, SIM_LIBRARY::NAME_FIELD, true, 0 );
-            int         modelIdx = m_modelListBox->FindString( modelName );
+            wxString modelName = GetFieldValue( &m_fields, SIM_LIBRARY::NAME_FIELD, true, 0 );
+            int      modelIdx = m_modelListBox->FindString( modelName );
 
             if( modelIdx == wxNOT_FOUND )
             {
@@ -272,7 +272,7 @@ bool DIALOG_SIM_MODEL<T>::TransferDataToWindow()
 
                 for( const std::pair<std::string, std::string>& strs : ibismodel->GetIbisPins() )
                 {
-                    if( strs.first == GetFieldValue( &m_fields, SIM_LIBRARY_IBIS::PIN_FIELD, true, 0 ) )
+                    if( strs.first == GetFieldValue( &m_fields, SIM_LIBRARY_IBIS::PIN_FIELD, true, 0 ).utf8_string() )
                     {
                         auto ibisLibrary = static_cast<const SIM_LIBRARY_IBIS*>( library() );
 
@@ -305,8 +305,8 @@ bool DIALOG_SIM_MODEL<T>::TransferDataToWindow()
                 // SetIbisModel derives the IO mode from KIBIS_MODEL::m_type
                 // (Series / Series_switch override the differential layout).
                 auto        ibisLibrary = static_cast<const SIM_LIBRARY_IBIS*>( library() );
-                std::string pinNum = GetFieldValue( &m_fields, SIM_LIBRARY_IBIS::PIN_FIELD, true, 0 );
-                std::string modelNm = GetFieldValue( &m_fields, SIM_LIBRARY_IBIS::MODEL_FIELD, true, 0 );
+                std::string pinNum = GetFieldValue( &m_fields, SIM_LIBRARY_IBIS::PIN_FIELD, true, 0 ).utf8_string();
+                std::string modelNm = GetFieldValue( &m_fields, SIM_LIBRARY_IBIS::MODEL_FIELD, true, 0 ).utf8_string();
 
                 if( ibisLibrary && !pinNum.empty() && !modelNm.empty() )
                     ibismodel->SetIbisModel( *ibisLibrary, pinNum, modelNm );
@@ -374,23 +374,23 @@ bool DIALOG_SIM_MODEL<T>::TransferDataFromWindow()
     if( !DIALOG_SIM_MODEL_BASE::TransferDataFromWindow() )
         return false;
 
-    SIM_MODEL&  model = curModel();
-    std::string path;
-    std::string name;
+    SIM_MODEL& model = curModel();
+    wxString   path;
+    wxString   name;
 
     if( m_rbLibraryModel->GetValue() )
     {
         path = m_libraryPathText->GetValue();
         wxFileName fn( path );
 
-        if( !path.starts_with( FILEEXT::KiCadUriPrefix ) && fn.MakeRelativeTo( Prj().GetProjectPath() )
+        if( !path.StartsWith( FILEEXT::KiCadUriPrefix ) && fn.MakeRelativeTo( Prj().GetProjectPath() )
             && !fn.GetFullPath().StartsWith( ".." ) )
         {
             path = fn.GetFullPath();
         }
 
         if( m_modelListBox->GetSelection() >= 0 )
-            name = m_modelListBox->GetStringSelection().ToStdString();
+            name = m_modelListBox->GetStringSelection();
         else if( dynamic_cast<SIM_MODEL_SPICE_FALLBACK*>( &model ) )
             name = GetFieldValue( &m_fields, SIM_LIBRARY::NAME_FIELD, false, 0 );
     }
@@ -411,7 +411,7 @@ bool DIALOG_SIM_MODEL<T>::TransferDataFromWindow()
         if( ibismodel )
         {
             std::string pins;
-            std::string modelName = std::string( m_pinModelCombobox->GetValue().c_str() );
+            wxString    modelName = m_pinModelCombobox->GetValue();
             std::string differential;
 
             if( m_pinCombobox->GetSelection() >= 0 )
@@ -420,7 +420,7 @@ bool DIALOG_SIM_MODEL<T>::TransferDataFromWindow()
             if( ibismodel->CanDifferential() && m_differentialCheckbox->GetValue() )
                 differential = "1";
 
-            SetFieldValue( m_fields, SIM_LIBRARY_IBIS::PIN_FIELD, pins );
+            SetFieldValue( m_fields, SIM_LIBRARY_IBIS::PIN_FIELD, wxString::FromUTF8( pins ) );
             SetFieldValue( m_fields, SIM_LIBRARY_IBIS::MODEL_FIELD, modelName );
             SetFieldValue( m_fields, SIM_LIBRARY_IBIS::DIFF_FIELD, differential );
         }
@@ -468,7 +468,7 @@ bool DIALOG_SIM_MODEL<T>::TransferDataFromWindow()
         }
 
         // Whole-device formats to an empty string, which clears any previous repeat selection.
-        SetFieldValue( m_fields, SIM_DECOMPOSITION_FIELD, decomposition.Format().ToStdString(), false );
+        SetFieldValue( m_fields, SIM_DECOMPOSITION_FIELD, decomposition.Format(), false );
     }
 
     return true;
@@ -574,8 +574,6 @@ void DIALOG_SIM_MODEL<T>::updateWidgets()
     updateModelParamsTab( model );
     updateModelCodeTab( model );
     updatePinAssignments( model, false );
-
-    std::string ref = GetFieldValue( &m_fields, SIM_REFERENCE_FIELD, false, 0 );
 
     m_modelPanel->Layout();
     m_pinAssignmentsPanel->Layout();
@@ -790,7 +788,7 @@ void DIALOG_SIM_MODEL<T>::updateModelParamsTab( SIM_MODEL* aModel )
         // This feature is called "autofill" and present only in certain models. Don't do it for
         // models that don't have it for performance reasons.
         if( aModel->HasAutofill() )
-            ( *it )->SetValueFromString( param.value );
+            ( *it )->SetValueFromString( wxString::FromUTF8( param.value ) );
     }
 }
 
@@ -804,12 +802,12 @@ void DIALOG_SIM_MODEL<T>::updateModelCodeTab( SIM_MODEL* aModel )
     wxString   text;
     SPICE_ITEM item;
 
-    item.modelName = m_modelListBox->GetStringSelection();
+    item.modelName = m_modelListBox->GetStringSelection().utf8_string();
 
     if( m_rbBuiltinModel->GetValue() || item.modelName == "" )
-        item.modelName = GetFieldValue( &m_fields, FIELD_T::REFERENCE );
+        item.modelName = GetFieldValue( &m_fields, FIELD_T::REFERENCE ).utf8_string();
 
-    text << aModel->SpiceGenerator().Preview( item );
+    text << wxString::FromUTF8( aModel->SpiceGenerator().Preview( item ) );
 
     m_codePreview->SetText( text );
     m_codePreview->SelectNone();
@@ -895,7 +893,7 @@ void DIALOG_SIM_MODEL<T>::updatePinAssignments( SIM_MODEL* aModel, bool aForceRe
     if( aModel->GetType() == SIM_MODEL::TYPE::SUBCKT )
     {
         SIM_MODEL_SUBCKT* subckt = static_cast<SIM_MODEL_SUBCKT*>( aModel );
-        m_subckt->SetText( subckt->GetSpiceCode() );
+        m_subckt->SetText( wxString::FromUTF8( subckt->GetSpiceCode() ) );
         m_subckt->SetEditable( false );
     }
     else
@@ -949,13 +947,13 @@ bool DIALOG_SIM_MODEL<T>::loadLibrary( const wxString& aLibraryPath, REPORTER& a
         return false;
     }
 
-    std::string modelName = GetFieldValue( &m_fields, SIM_LIBRARY::NAME_FIELD, true, 0 );
+    wxString modelName = GetFieldValue( &m_fields, SIM_LIBRARY::NAME_FIELD, true, 0 );
 
     const auto partPinNumbers = SIM_MODEL::PinNumbers( m_sortedPartPins );
 
     for( const auto& [baseModelName, baseModel] : library()->GetModels() )
     {
-        if( baseModelName == modelName )
+        if( baseModelName == modelName.utf8_string() )
             m_libraryModelsMgr.CreateModel( &baseModel, partPinNumbers, m_fields, true, 0, aReporter );
         else
             m_libraryModelsMgr.CreateModel( &baseModel, partPinNumbers, aReporter );
@@ -968,10 +966,12 @@ bool DIALOG_SIM_MODEL<T>::loadLibrary( const wxString& aLibraryPath, REPORTER& a
     bool modelNameExists = false;
     for( const auto& [name, model] : library()->GetModels() )
     {
-        modelNames.Add( name );
-        m_modelListBoxEntryToLibraryIdx[name] = m_modelListBoxEntryToLibraryIdx.size();
+        const wxString shownName = wxString::FromUTF8( name );
 
-        if( wxString( name ).IsSameAs( modelName, false ) )
+        modelNames.Add( shownName );
+        m_modelListBoxEntryToLibraryIdx[shownName] = m_modelListBoxEntryToLibraryIdx.size();
+
+        if( shownName.IsSameAs( modelName, false ) )
             modelNameExists = true;
     }
 
@@ -1278,7 +1278,7 @@ wxString DIALOG_SIM_MODEL<T>::getModelPinString( SIM_MODEL* aModel, int aModelPi
     wxString modelPinName;
 
     if( aModelPinIndex >= 0 && aModelPinIndex < aModel->GetPinCount() )
-        modelPinName = aModel->GetPin( aModelPinIndex ).modelPinName;
+        modelPinName = wxString::FromUTF8( aModel->GetPin( aModelPinIndex ).modelPinName );
 
     wxString modelPinNumber = wxString::Format( "%d", aModelPinIndex + 1 );
 
@@ -1454,7 +1454,7 @@ void DIALOG_SIM_MODEL<T>::onModelFilter( wxCommandEvent& aEvent [[maybe_unused]]
 
     for( const auto& [name, model] : library()->GetModels() )
     {
-        wxString wx_name( name );
+        wxString wx_name = wxString::FromUTF8( name );
 
         if( wx_name.Matches( filter ) )
             modelNames.Add( wx_name );
@@ -1487,8 +1487,8 @@ void DIALOG_SIM_MODEL<T>::onModelNameChoice( wxCommandEvent& aEvent [[maybe_unus
 
         wxCHECK2( modelkibis, return );
 
-        for( std::pair<wxString, wxString> strs : modelkibis->GetIbisPins() )
-            pinLabels.Add( strs.first + wxT( " - " ) + strs.second );
+        for( const auto& [pinNumber, signalName] : modelkibis->GetIbisPins() )
+            pinLabels.Add( wxString::FromUTF8( pinNumber ) + wxT( " - " ) + wxString::FromUTF8( signalName ) );
 
         m_pinCombobox->Set( pinLabels );
 
@@ -1500,7 +1500,7 @@ void DIALOG_SIM_MODEL<T>::onModelNameChoice( wxCommandEvent& aEvent [[maybe_unus
 
     if( SIM_MODEL_SPICE_FALLBACK* fallback = dynamic_cast<SIM_MODEL_SPICE_FALLBACK*>( &curModel() ) )
     {
-        wxArrayString lines = wxSplit( fallback->GetSpiceCode(), '\n' );
+        wxArrayString lines = wxSplit( wxString::FromUTF8( fallback->GetSpiceCode() ), '\n' );
         wxString      code;
 
         for( const wxString& line : lines )
@@ -1544,8 +1544,8 @@ void DIALOG_SIM_MODEL<T>::onPinCombobox( wxCommandEvent& aEvent [[maybe_unused]]
 
     ibisModel.m_enableDiff = ibisLibrary->isPinDiff( ibisModel.GetComponentName(), pinNumber );
 
-    for( wxString modelName : ibisModel.GetIbisModels() )
-        modelLabels.Add( modelName );
+    for( const std::string& modelName : ibisModel.GetIbisModels() )
+        modelLabels.Add( wxString::FromUTF8( modelName ) );
 
     m_pinModelCombobox->Set( modelLabels );
 
@@ -1578,7 +1578,7 @@ void DIALOG_SIM_MODEL<T>::onPinModelCombobox( wxCommandEvent& aEvent [[maybe_unu
         if( ibisLibrary && m_pinCombobox->GetSelection() >= 0 && m_pinModelCombobox->GetSelection() >= 0 )
         {
             std::string pinNumber = ibismodel->GetIbisPins().at( m_pinCombobox->GetSelection() ).first;
-            std::string modelName = m_pinModelCombobox->GetStringSelection().ToStdString();
+            std::string modelName = m_pinModelCombobox->GetStringSelection().utf8_string();
 
             ibismodel->SetIbisModel( *ibisLibrary, pinNumber, modelName );
         }

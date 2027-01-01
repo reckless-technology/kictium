@@ -419,16 +419,20 @@ inline wxString GetFieldValue( const std::vector<SCH_FIELD>* aFields, FIELD_T aF
 }
 
 
-inline std::string GetFieldValue( const std::vector<SCH_FIELD>* aFields, const wxString& aFieldName, bool aResolve,
-                                  int aDepth )
+/**
+ * The simulator holds the text of its fields in UTF-8 whatever the computer's character set (#1288): a caller which
+ * wants bytes asks for utf8_string(), and gives them back through wxString::FromUTF8().
+ */
+inline wxString GetFieldValue( const std::vector<SCH_FIELD>* aFields, const wxString& aFieldName, bool aResolve,
+                               int aDepth )
 {
     if( !aFields )
-        return "";
+        return wxEmptyString;
 
     if( const SCH_FIELD* field = FindField( *aFields, aFieldName ) )
-        return ( aResolve ? field->GetShownText( INTERNAL, aDepth ) : field->GetText() ).ToStdString();
+        return aResolve ? field->GetShownText( INTERNAL, aDepth ) : field->GetText();
 
-    return "";
+    return wxEmptyString;
 }
 
 

@@ -69,7 +69,7 @@ public:
 
     std::vector<MODEL> GetModels() const;
 
-    std::string GetFilePath() const { return m_filePath; }
+    wxString GetFilePath() const { return m_filePath; }
 
 protected:
     std::vector<std::string>                m_modelNames;
@@ -77,7 +77,7 @@ protected:
 
     std::function<wxString( const wxString&, const wxString& )> m_pathResolver;
 
-    std::string m_filePath;
+    wxString m_filePath;
 };
 
 

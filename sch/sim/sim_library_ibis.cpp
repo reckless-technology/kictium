@@ -27,7 +27,7 @@
 void SIM_LIBRARY_IBIS::ReadFile( const wxString& aFilePath, REPORTER& aReporter )
 {
     SIM_LIBRARY::ReadFile( aFilePath, aReporter );
-    m_kibis = KIBIS( aFilePath.ToStdString(), &aReporter );
+    m_kibis = KIBIS( aFilePath.utf8_string(), &aReporter );
 
     if( !m_kibis.m_valid )
     {
@@ -50,7 +50,7 @@ void SIM_LIBRARY_IBIS::ReadFile( const wxString& aFilePath, REPORTER& aReporter 
 }
 
 
-bool SIM_LIBRARY_IBIS::InitModel( SIM_MODEL_IBIS& aModel, wxString aCompName )
+bool SIM_LIBRARY_IBIS::InitModel( SIM_MODEL_IBIS& aModel, const std::string& aCompName )
 {
     for( KIBIS_COMPONENT& kcomp : m_kibis.m_components )
     {

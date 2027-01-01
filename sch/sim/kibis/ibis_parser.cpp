@@ -1065,7 +1065,8 @@ bool IbisParser::ParseFile( const std::string& aFileName )
     std::stringstream err_msg;
 
     std::ifstream ibisFile;
-    ibisFile.open( aFileName );
+    // The name is UTF-8, and the file system is asked in its own encoding (#1288)
+    ibisFile.open( wxString::FromUTF8( aFileName ).fn_str() );
 
     if( !ibisFile.is_open() )
     {

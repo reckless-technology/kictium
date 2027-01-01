@@ -863,7 +863,7 @@ int SCH_EDITOR_CONTROL::SimProbe( const TOOL_EVENT& aEvent )
                             return true;
                         }
 
-                        int modelPinIndex = model.FindModelPinIndex( libPin->GetNumber().ToStdString() );
+                        int modelPinIndex = model.FindModelPinIndex( libPin->GetNumber() );
 
                         if( modelPinIndex != SIM_MODEL_PIN::NOT_CONNECTED )
                         {

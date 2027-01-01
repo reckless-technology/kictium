@@ -665,12 +665,12 @@ void NETLIST_EXPORTER_SPICE::readModel( SCH_SHEET_PATH& aSheet, SCH_SYMBOL& aSym
         // single functional unit so that shared pins carried by other units are still wired (the
         // constructor throws if no instances result).  It owns its content-derived name so
         // identical components share one definition; do not run it through the per-item uniquifier.
-        auto wrapper = std::make_unique<SIM_MODEL_MULTIUNIT>( libModel.model, libModel.name, unitMaps,
-                                                              decomposition.sharedModelPins );
+        auto wrapper = std::make_unique<SIM_MODEL_MULTIUNIT>( libModel.model, wxString::FromUTF8( libModel.name ),
+                                                              unitMaps, decomposition.sharedModelPins );
 
         aItem.model = wrapper.get();
-        aItem.baseModelName = wrapper->GetSignature();
-        aItem.modelName = wrapper->GetSignature().ToStdString();
+        aItem.baseModelName = wrapper->GetSignature().utf8_string();
+        aItem.modelName = wrapper->GetSignature().utf8_string();
 
         m_multiunitModels.push_back( std::move( wrapper ) );
         return;
@@ -716,7 +716,7 @@ void NETLIST_EXPORTER_SPICE::readPinNetNames( SCH_SYMBOL& aSymbol [[maybe_unused
 
 void NETLIST_EXPORTER_SPICE::getNodePattern( SPICE_ITEM& aItem, std::vector<std::string>& aModifiers )
 {
-    std::string input = GetFieldValue( &aItem.fields, SIM_NODES_FORMAT_FIELD, true, 0 );
+    std::string input = GetFieldValue( &aItem.fields, SIM_NODES_FORMAT_FIELD, true, 0 ).utf8_string();
 
     if( input == "" )
         return;

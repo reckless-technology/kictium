@@ -84,7 +84,7 @@ SIM_STRING_PROPERTY::SIM_STRING_PROPERTY( const wxString& aLabel, const wxString
         SIM_PROPERTY( aModel, aParamIndex ),
         m_valueType( aValueType )
 {
-    SetValueFromString( GetParam().value );
+    SetValueFromString( wxString::FromUTF8( GetParam().value ) );
 }
 
 
@@ -116,7 +116,7 @@ bool SIM_STRING_PROPERTY::OnEvent( wxPropertyGrid* propgrid [[maybe_unused]], wx
             {
                 double value = SIM_VALUE::ToDouble( m_eval.Result().ToStdString() );
 
-                if( std::isnan( value ) || SIM_VALUE::Equal( value, strValue.ToStdString() ) )
+                if( std::isnan( value ) || SIM_VALUE::Equal( value, strValue.utf8_string() ) )
                 {
                     // Don't mess up user formatting if eval'ing didn't actually change the value.
                 }
@@ -196,7 +196,7 @@ bool SIM_STRING_PROPERTY::StringToValue( wxVariant& aVariant, const wxString& aT
         {
             double value = SIM_VALUE::ToDouble( m_eval.Result().ToStdString() );
 
-            if( std::isnan( value ) || SIM_VALUE::Equal( value, aText.ToStdString() ) )
+            if( std::isnan( value ) || SIM_VALUE::Equal( value, aText.utf8_string() ) )
             {
                 // Don't mess up user formatting if eval'ing didn't actually change the value.
             }
@@ -207,8 +207,8 @@ bool SIM_STRING_PROPERTY::StringToValue( wxVariant& aVariant, const wxString& aT
         }
     }
 
-    m_model.SetParamValue( m_paramIndex, text.ToStdString() );
-    aVariant = text.ToStdString();
+    m_model.SetParamValue( m_paramIndex, text.utf8_string() );
+    aVariant = text;
     return true;
 }
 
@@ -240,6 +240,6 @@ bool SIM_ENUM_PROPERTY::IntToValue( wxVariant& aVariant, int aNumber, int aArgFl
     if( m_disabled )
         return false;
 
-    m_model.SetParamValue( m_paramIndex, m_choices.GetLabel( aNumber ).ToStdString() );
+    m_model.SetParamValue( m_paramIndex, m_choices.GetLabel( aNumber ).utf8_string() );
     return wxEnumProperty::IntToValue( aVariant, aNumber, aArgFlags );
 }
