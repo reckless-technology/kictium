@@ -184,6 +184,7 @@ bool DIALOG_CONFIGURE_PATHS::TransferDataToWindow()
             }
 
             AppendEnvVar( envvar, value, isExternal );
+            m_tableOnlyValues[envvar] = value;
         }
     }
 
@@ -225,8 +226,8 @@ bool DIALOG_CONFIGURE_PATHS::TransferDataFromWindow()
     if( !wxDialog::TransferDataFromWindow() )
         return false;
 
-    // Update environment variables
-    ENV_VAR_MAP& envVarMap = Pgm().GetLocalEnvVariables();
+    // Update environment variables, in a copy so that a failed validation changes nothing
+    ENV_VAR_MAP envVarMap = Pgm().GetLocalEnvVariables();
 
     for( int row = 0; row < m_EnvVars->GetNumberRows(); ++row )
     {
@@ -260,6 +261,13 @@ bool DIALOG_CONFIGURE_PATHS::TransferDataFromWindow()
             return false;
         }
 
+        // A variable which only a library table names is shown with what it resolves to now.  Saving that unchanged
+        // would pin it to a path which goes stale when KiCad moves.
+        const auto shown = m_tableOnlyValues.find( name );
+
+        if( shown != m_tableOnlyValues.end() && shown->second == path )
+            continue;
+
         if( envVarMap.count( name ) )
             envVarMap.at( name ).SetValue( path );
         else
@@ -288,6 +296,7 @@ bool DIALOG_CONFIGURE_PATHS::TransferDataFromWindow()
             it = envVarMap.erase( it );
     }
 
+    Pgm().GetLocalEnvVariables() = std::move( envVarMap );
     Pgm().SetLocalEnvVariables();
 
     return true;

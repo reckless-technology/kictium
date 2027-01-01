@@ -21,6 +21,7 @@
 #ifndef _DIALOG_CONFIGURE_PATHS_H_
 #define _DIALOG_CONFIGURE_PATHS_H_
 
+#include <map>
 #include <memory>
 
 #include <wx/string.h>
@@ -58,8 +59,11 @@ private:
     int      m_errorRow;
     int      m_errorCol;
 
-    wxString        m_curdir;
-    wxTextValidator m_aliasValidator;
+    wxString m_curdir;
+
+    /// The variables which only a library table names, with the value each was shown with
+    std::map<wxString, wxString> m_tableOnlyValues;
+    wxTextValidator              m_aliasValidator;
 
     HTML_WINDOW* m_helpBox;
     int          m_heightBeforeHelp;
