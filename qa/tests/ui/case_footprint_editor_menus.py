@@ -48,12 +48,13 @@ def case( session, arguments ):
     session.check_picture( 'tab_strip', tab_strip )
 
     for name in ( 'tools', 'place', 'project' ):
-        session.click( *editor.MENUS[name] )
+        known = session.open_menu( *editor.MENUS[name] )
         session.wait_idle()
         session.check_picture( name + '_menu', MENU_REGION )
 
         # A second click on the title closes the menu (Esc is sent to the window, not to the menu that has the grab)
         session.click( *editor.MENUS[name] )
+        session.wait_for_popup_gone( known )
         session.wait_idle()
 
     # T R opens Footprint Properties, and T B the same dialog on its 3D Models tab

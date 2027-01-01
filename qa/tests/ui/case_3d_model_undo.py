@@ -58,11 +58,10 @@ def case( session, arguments ):
 
     dialog = harness.wait_for( dialogs, 30, 'Footprint Properties' )[0][0]
 
-    # With no window manager the editor can stay over its dialog, which is then raised once it has settled
+    # With no window manager the editor can stay over its dialog, which is then raised once it has settled. It may be
+    # on top already, so the raise waits for the stacking order and not for the picture to change (#1341)
     session.wait_idle()
-    behind = session.capture( 'behind' )
     session.raise_window( dialog )
-    session.wait_for_change( None, behind )
     session.wait_idle()
     left, top, width = next( window[2:5] for window in dialogs() )
 

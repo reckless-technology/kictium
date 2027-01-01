@@ -79,12 +79,13 @@ def case( session, arguments ):
 
     session.check_picture( 'menu_bar', inside( MENU_BAR ) )
 
-    session.click( *view_title() )
+    known = session.open_menu( *view_title() )
     session.wait_idle()
     session.check_picture( 'view_menu', inside( MENU_REGION ) )
 
     # A second click on the title closes the menu (Esc is sent to the window, not to the menu that has the grab)
     session.click( *view_title() )
+    session.wait_for_popup_gone( known )
     session.wait_idle()
 
     # A frame can drop the first key after a menu closes (#266), so the frame has the focus before a sequence starts
@@ -94,11 +95,12 @@ def case( session, arguments ):
     session.key( 'v', 'g', window = simulator )
     session.wait_idle()
 
-    session.click( *view_title() )
+    known = session.open_menu( *view_title() )
     session.wait_idle()
     session.check_picture( 'view_menu_after_sequence', inside( MENU_REGION ) )
 
     session.click( *view_title() )
+    session.wait_for_popup_gone( known )
     session.wait_idle()
 
     # R runs the simulation (#938). The baseline is taken once the window is idle, so only the run can change the plot

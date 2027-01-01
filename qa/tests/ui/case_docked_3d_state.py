@@ -134,9 +134,7 @@ def case( session, arguments ):
     park_pointer( session, canvas )
     before = solder_mask_color( session, session.capture( 'mask_before', canvas ) )
 
-    session.click( *session.position( 'pcb', 'menu_view' ) )
-    session.wait_idle()
-    session.click( *VIEW_MENU_3D_VIEWER )
+    session.click_menu_path( session.position( 'pcb', 'menu_view' ), VIEW_MENU_3D_VIEWER )
     harness.wait_for( lambda: session.search_windows( '3D Viewer' ), 30, 'the 3D Viewer window' )
     viewer = session.search_windows( '3D Viewer' )[0]
     session.wait_idle( None )

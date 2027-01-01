@@ -51,7 +51,7 @@ def mode_menu_picture( session, name ):
     Open Tools, then Mode by resting the pointer on its row, take the picture, and close the menus. A letter typed
     with a menu open goes to the menu bar's own mnemonics, not to the open menu's entries.
     """
-    session.click( *MENUS['tools'] )
+    known = session.open_menu( *MENUS['tools'] )
     session.wait_idle()
     session.capture( name + '_tools_open', MODE_MENU_REGION )
     submenu_closed = session.capture( name + '_submenu_closed', MODE_SUBMENU_REGION )
@@ -64,6 +64,7 @@ def mode_menu_picture( session, name ):
 
     # A second click on the title closes the menus (Esc goes to the window, not to the menu that has the grab)
     session.click( *MENUS['tools'] )
+    session.wait_for_popup_gone( known )
     session.wait_idle()
 
     # A frame can drop the first key after a menu closes (#266)

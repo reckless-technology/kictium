@@ -71,7 +71,7 @@ def saved_exclusions( session ):
 
 def open_detail( session ):
     """Right-click the track, and open its one violation from the Violations submenu."""
-    session.click( TRACK[0], TRACK[1], button = 3 )
+    session.open_menu( TRACK[0], TRACK[1], button = 3 )
     session.wait_idle( None )
     before = session.capture( 'menu', SUBMENU_REGION )
     session.move( *VIOLATIONS_ENTRY )

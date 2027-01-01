@@ -66,12 +66,13 @@ def case( session, arguments ):
     session.check_picture( 'menu_bar', MENU_BAR )
 
     for name in ( 'tools', 'place', 'project' ):
-        session.click( *MENUS[name] )
+        known = session.open_menu( *MENUS[name] )
         session.wait_idle()
         session.check_picture( name + '_menu', MENU_REGION )
 
         # A second click on the title closes the menu (Esc is sent to the window, not to the menu that has the grab)
         session.click( *MENUS[name] )
+        session.wait_for_popup_gone( known )
         session.wait_idle()
 
     # A frame can drop the first key after a menu closes (#266), so the frame has the focus before a sequence starts

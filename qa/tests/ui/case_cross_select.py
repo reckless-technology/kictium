@@ -99,14 +99,14 @@ def case( session, arguments ):
 
     # The first time GTK opens a menu it lays it out narrower than it does afterwards, so open and close it once
     session.activate( 'sch' )
-    session.click( *TOOLS_MENU )
+    session.open_menu( *TOOLS_MENU )
     session.wait_idle( TOOLS_MENU_REGION )
     session.key( 'Escape' )
     session.wait_idle( None )
 
     for state in ( 'on', 'off' ):
         session.activate( 'sch' )
-        session.click( *TOOLS_MENU )
+        session.open_menu( *TOOLS_MENU )
         session.wait_idle( TOOLS_MENU_REGION )
         menus.append( session.capture( 'tools_menu_' + state, TOOLS_MENU_REGION ) )
 

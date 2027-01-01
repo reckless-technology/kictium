@@ -76,7 +76,7 @@ def case( session, arguments ):
     session.check_picture( 'hover', HUD_REGION )
 
     # The right-click menu, and its Violations submenu with the one violation of the track
-    session.click( TRACK[0], TRACK[1], button = 3 )
+    session.open_menu( TRACK[0], TRACK[1], button = 3 )
     session.wait_idle( None )
     session.move( *VIOLATIONS_ENTRY )
     time.sleep( 1.0 )

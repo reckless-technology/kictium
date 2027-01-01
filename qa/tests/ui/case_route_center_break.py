@@ -242,7 +242,7 @@ def selected_case( session ):
     # Selected by a right-click for its menu, a hover selection: no dot
     session.move( *MENU_POINT )
     session.wait_editor_quiet()
-    session.click( *MENU_POINT, button = 3 )
+    session.open_menu( *MENU_POINT, button = 3 )
     session.wait_idle()
     dot = session.pixel( *DOT_PIXEL )
     deselect( session )

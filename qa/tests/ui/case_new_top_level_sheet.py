@@ -44,7 +44,7 @@ def read_bytes( path ):
 
 
 def add_sheet( session, name ):
-    session.click( *HIERARCHY_SPACE, button = 3 )
+    session.open_menu( *HIERARCHY_SPACE, button = 3 )
     session.wait_idle()
     session.click( *NEW_TOP_LEVEL_SHEET )
     dialog = session.wait_for_window( r'^New Top-Level Sheet$', 30 )
