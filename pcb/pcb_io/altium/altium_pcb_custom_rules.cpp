@@ -1580,7 +1580,7 @@ namespace
 
             while( char* line = lines.ReadLine() )
             {
-                wxString read = aBoard.ConvertCrossReferencesToKIIDs( wxString( line ) );
+                wxString read = aBoard.ConvertCrossReferencesToKIIDs( DrcRulesLine( line ) );
                 text << ExpandTextVars( read, &resolver, INTERNAL ) << '\n';
             }
 

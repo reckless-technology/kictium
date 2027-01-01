@@ -32,8 +32,19 @@
 using namespace DRCRULE_T;
 
 
+wxString DrcRulesLine( const char* aLine )
+{
+    wxString line = wxString::FromUTF8( aLine );
+
+    if( line.IsEmpty() && *aLine )
+        line = wxString::From8BitData( aLine );
+
+    return line;
+}
+
+
 DRC_RULES_PARSER::DRC_RULES_PARSER( const wxString& aSource, const wxString& aSourceDescr ) :
-        DRC_RULES_LEXER( aSource.ToStdString(), aSourceDescr ),
+        DRC_RULES_LEXER( aSource.ToStdString( wxConvUTF8 ), aSourceDescr ),
         m_requiredVersion( 0 ),
         m_tooRecent( false ),
         m_reporter( nullptr )

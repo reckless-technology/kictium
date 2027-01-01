@@ -943,7 +943,7 @@ void DIALOG_FIND_BY_PROPERTIES::selectMatchingFromQuery()
                 errors += aMessage + wxT( "\n" );
             } );
 
-    bool ok = compiler.Compile( normalizedExpression.ToUTF8().data(), &ucode, &preflightContext );
+    bool ok = compiler.Compile( normalizedExpression, &ucode, &preflightContext );
 
     if( !ok )
     {
@@ -1141,7 +1141,7 @@ void DIALOG_FIND_BY_PROPERTIES::onCheckSyntaxClick( wxCommandEvent& event [[mayb
                 errors += aMessage + wxT( "\n" );
             } );
 
-    bool ok = compiler.Compile( normalizedExpression.ToUTF8().data(), &ucode, &preflightContext );
+    bool ok = compiler.Compile( normalizedExpression, &ucode, &preflightContext );
 
     if( ok )
         m_queryStatusLabel->SetLabel( _( "Syntax OK" ) );

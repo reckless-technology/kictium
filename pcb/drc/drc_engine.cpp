@@ -789,8 +789,7 @@ void DRC_ENGINE::loadRules( const wxFileName& aPath )
 
             while( char* line = lineReader.ReadLine() )
             {
-                wxString str( line );
-                str = m_board->ConvertCrossReferencesToKIIDs( str );
+                wxString str = m_board->ConvertCrossReferencesToKIIDs( DrcRulesLine( line ) );
                 str = ExpandTextVars( str, &resolver, INTERNAL );
 
                 rulesText << str << '\n';

@@ -986,7 +986,7 @@ bool PCBEXPR_EVALUATOR::Evaluate( const wxString& aExpr )
     PCBEXPR_UCODE   ucode;
     PCBEXPR_CONTEXT preflightContext( NULL_CONSTRAINT, F_Cu );
 
-    if( !m_compiler.Compile( aExpr.ToUTF8().data(), &ucode, &preflightContext ) )
+    if( !m_compiler.Compile( aExpr, &ucode, &preflightContext ) )
         return false;
 
     PCBEXPR_CONTEXT evaluationContext( NULL_CONSTRAINT, F_Cu );

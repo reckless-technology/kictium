@@ -338,7 +338,7 @@ bool SelectByExpression( const wxString& aExpression, const std::vector<EDA_ITEM
             } );
 
     // The compiler reports an item it does not recognize and carries on, so a message is a failure too
-    if( !compiler.Compile( aExpression.ToUTF8().data(), &ucode, &preflightContext ) || !aError.IsEmpty() )
+    if( !compiler.Compile( aExpression, &ucode, &preflightContext ) || !aError.IsEmpty() )
     {
         if( aError.IsEmpty() )
             aError = _( "Syntax error in expression" );
