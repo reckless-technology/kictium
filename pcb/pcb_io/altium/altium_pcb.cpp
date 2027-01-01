@@ -23,6 +23,7 @@
 #include "altium_design_rules.h"
 #include "altium_parser_pcb.h"
 #include <altium_pcb_compound_file.h>
+#include <io/altium/altium_net_spelling.h>
 #include <io/altium/altium_ascii_parser.h>
 #include <io/altium/altium_binary_parser.h>
 #include <io/altium/altium_parser_utils.h>
@@ -3835,13 +3836,13 @@ void ALTIUM_PCB::ParseModelsData( const ALTIUM_PCB_COMPOUND_FILE& aAltiumPcbFile
 }
 
 
-static void altiumCollectSchematicNetNames( const wxString& aFileName, std::map<wxString, wxString>& aNames,
-                                            std::set<wxString>& aAmbiguous )
+static void altiumCollectSchematicNetNames( const wxString& aFileName, std::map<wxString, ALTIUM_NET_SPELLING>& aNames )
 {
     auto collect = [&]( const std::map<wxString, wxString>& aProps )
     {
-        int      record = ALTIUM_PROPS_UTILS::ReadInt( aProps, wxT( "RECORD" ), 0 );
-        wxString name;
+        int                       record = ALTIUM_PROPS_UTILS::ReadInt( aProps, wxT( "RECORD" ), 0 );
+        wxString                  name;
+        ALTIUM_NET_SPELLING::RANK rank = ALTIUM_NET_SPELLING::PORT;
 
         switch( record )
         {
@@ -3853,6 +3854,12 @@ static void altiumCollectSchematicNetNames( const wxString& aFileName, std::map<
         case 17: // power port
         case 25: // net label
             name = ALTIUM_PROPS_UTILS::ReadString( aProps, wxT( "TEXT" ), wxT( "" ) );
+
+            if( record == 25 )
+                rank = ALTIUM_NET_SPELLING::LABEL;
+            else if( !ALTIUM_PROPS_UTILS::ReadBool( aProps, wxT( "ISCROSSSHEETCONNECTOR" ), false ) )
+                rank = ALTIUM_NET_SPELLING::POWER;
+
             break;
 
         default: return;
@@ -3861,13 +3868,7 @@ static void altiumCollectSchematicNetNames( const wxString& aFileName, std::map<
         if( name.IsEmpty() )
             return;
 
-        wxString key = name.Upper();
-        auto     it = aNames.find( key );
-
-        if( it == aNames.end() )
-            aNames.emplace( key, name );
-        else if( it->second != name )
-            aAmbiguous.insert( key );
+        aNames[name.Upper()].Add( name, rank );
     };
 
     if( IO_UTILS::fileHasBinaryHeader( aFileName, IO_UTILS::COMPOUND_FILE_HEADER ) )
@@ -3895,7 +3896,8 @@ static void altiumCollectSchematicNetNames( const wxString& aFileName, std::map<
 
 void ALTIUM_PCB::MapSchematicNetNames( const std::map<std::string, UTF8>& aProperties )
 {
-    std::set<wxString> ambiguous;
+    // The spelling is chosen as the schematic import chooses it
+    std::map<wxString, ALTIUM_NET_SPELLING> spellings;
 
     for( int i = 0;; i++ )
     {
@@ -3906,7 +3908,7 @@ void ALTIUM_PCB::MapSchematicNetNames( const std::map<std::string, UTF8>& aPrope
 
         try
         {
-            altiumCollectSchematicNetNames( it->second.wx_str(), m_schematicNetNames, ambiguous );
+            altiumCollectSchematicNetNames( it->second.wx_str(), spellings );
         }
         catch( ... )
         {
@@ -3914,8 +3916,8 @@ void ALTIUM_PCB::MapSchematicNetNames( const std::map<std::string, UTF8>& aPrope
         }
     }
 
-    for( const wxString& key : ambiguous )
-        m_schematicNetNames.erase( key );
+    for( const auto& [key, spelling] : spellings )
+        m_schematicNetNames[key] = spelling.Chosen();
 }
 
 

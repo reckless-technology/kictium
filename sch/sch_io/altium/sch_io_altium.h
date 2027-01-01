@@ -21,6 +21,7 @@
 #ifndef _SCH_IO_ALTIUM_H_
 #define _SCH_IO_ALTIUM_H_
 
+#include <io/altium/altium_net_spelling.h>
 #include <memory>
 #include <set>
 #include <tuple>
@@ -341,6 +342,17 @@ private:
      */
     void JoinNetLabelsAcrossSheets();
 
+    /**
+     * Give each net one spelling of its name where Altium, which ignores case, has one net.  Names of one sheet are one
+     * net there, and so are those which join across sheets and those of a sheet entry and the port below it.
+     *
+     * @param aAppendedTo the sheet the import was appended to, if any; only the sheets read are then changed.
+     */
+    void unifyNetNameCase( const SCH_SHEET* aAppendedTo );
+
+    /// The same for the names of harness types and their entries
+    void unifyHarnessNameCase( const std::vector<SCH_SCREEN*>& aScreens );
+
     void AddTextBox( const ASCH_TEXT_FRAME* aElem );
     void AddLibTextBox( const ASCH_TEXT_FRAME* aElem, std::vector<LIB_SYMBOL*>& aSymbol = nullsym,
                         std::vector<int>& aFontSize = nullint );
@@ -491,7 +503,9 @@ private:
     wxString           m_libName;          // Library name to save symbols
     bool               m_isIntLib;         // Flag to indicate Integrated Library
     bool               m_hasPorts;         // Any port in the sheets imported
-    bool               m_hasSheetEntries;  // Any sheet entry in the sheets imported
+    /// For unifyNetNameCase(), the items whose kind here is not the one they have in Altium
+    std::map<const SCH_ITEM*, ALTIUM_NET_SPELLING::RANK> m_netNameRanks;
+    bool                                                 m_hasSheetEntries; // Any sheet entry in the sheets imported
 
     std::unique_ptr<TITLE_BLOCK> m_currentTitleBlock; // Will be assigned at the end of parsing
                                                       //   a sheet
