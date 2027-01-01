@@ -4589,6 +4589,9 @@ struct LINKED_EXPORT
 {
     explicit LINKED_EXPORT( SCHEMATIC& aSchematic )
     {
+        // as the editor has it after whatever the test has drawn
+        aSchematic.RebuildConnectivity();
+
         auto stateOf = [&]()
         {
             std::vector<uint64_t> state;
@@ -4733,7 +4736,11 @@ BOOST_AUTO_TEST_CASE( AnEntrysWireEndsOnNothing )
             {
                 for( int row : { 0, 1 } )
                 {
-                    SCH_SYMBOL*    copy = new SCH_SYMBOL( *resistor );
+                    // a part of its own, whose ids and those of whose pins are no other's
+                    SCH_SYMBOL* copy = new SCH_SYMBOL( *resistor->GetLibSymbolRef(), resistor->GetLibId(), &root, 1 );
+                    copy->SetRef( &root, wxString::Format( wxS( "R9%d%d" ), row, sheet == sheets[0] ? 0 : 1 ) );
+                    copy->SetOrientation( resistor->GetOrientation() );
+                    copy->SetPosition( resistor->GetPosition() );
                     const VECTOR2I pin = copy->GetPins( &root )[0]->GetPosition();
 
                     copy->SetPosition( copy->GetPosition() + end + VECTOR2I( 0, row * LINKS_G ) - pin );
@@ -4789,6 +4796,23 @@ BOOST_AUTO_TEST_CASE( ALocalLabelOfTheNameKeepsItsNet )
     BOOST_CHECK_EQUAL( written.Count( wxS( "top" ), wxS( "16" ), wxS( "SIG" ) ), 0u );
     BOOST_CHECK_EQUAL( written.Count( wxS( "mid" ), wxS( "18" ), wxS( "SIG" ) ), 0u );
 
+    // what the export draws has no direction: Altium reports ports and entries of one net that differ in it
+    size_t drawn = 0;
+
+    for( const SCHDOC_RECORD& record : written.m_records["mid"] )
+    {
+        const wxString kind = valueOf( record, wxS( "RECORD" ) );
+
+        if( kind == wxS( "16" ) || kind == wxS( "18" ) )
+        {
+            drawn++;
+            const wxString direction = valueOf( record, wxS( "IOTYPE" ) );
+            BOOST_CHECK_MESSAGE( direction.IsEmpty() || direction == wxS( "0" ), "direction " << direction );
+        }
+    }
+
+    BOOST_CHECK_GT( drawn, 0u );
+
     // the other name is joined all the same
     BOOST_CHECK_EQUAL( written.Count( wxS( "top" ), wxS( "16" ), wxS( "+5V" ) ), 2u );
 }
@@ -4837,6 +4861,86 @@ BOOST_AUTO_TEST_CASE( AnEntryThatIsThereAndWiredIsNoLoss )
         LINKED_EXPORT written( *schematic );
 
         BOOST_CHECK_EQUAL( written.Reports( wxS( "entry of that name on another net" ) ), !isWired );
+    }
+}
+
+
+/**
+ * Altium joins the members of a bus by name: a stub of a global bus would join a local label of a member, and a stub
+ * of a global name the member of a local bus. Neither is drawn; a member that hangs on the global bus is its own net.
+ */
+BOOST_AUTO_TEST_CASE( BusMembersOfTheNameKeepTheirNets )
+{
+    enum class CASE
+    {
+        LOCAL_MEMBER,
+        LOCAL_BUS,
+        MEMBER_ON_THE_BUS
+    };
+
+    for( CASE which : { CASE::LOCAL_MEMBER, CASE::LOCAL_BUS, CASE::MEMBER_ON_THE_BUS } )
+    {
+        SETTINGS_MANAGER           settings;
+        std::unique_ptr<SCHEMATIC> schematic;
+        KI_TEST::LoadSchematic( settings, wxS( "altium_global_links/global_links" ), schematic );
+
+        SCH_SCREEN* top = schematic->Hierarchy()[0].LastScreen();
+        SCH_SCREEN* mid = linksPath( *schematic, wxS( "first" ) ).LastScreen();
+        SCH_SCREEN* leaf = linksPath( *schematic, wxS( "leaf" ) ).LastScreen();
+
+        // a global name at the top and at the bottom, a bus or one of its members: the middle sheet only passes it
+        // on, but for the case whose member hangs on the bus there
+        const wxString global = which == CASE::LOCAL_BUS ? wxS( "D0" ) : wxS( "D[0..1]" );
+        const VECTOR2I at( 20 * LINKS_G, 60 * LINKS_G );
+        const VECTOR2I end = at + VECTOR2I( 10 * LINKS_G, 0 );
+
+        std::vector<SCH_SCREEN*> named = { top, leaf };
+
+        if( which == CASE::MEMBER_ON_THE_BUS )
+            named.push_back( mid );
+
+        for( SCH_SCREEN* screen : named )
+        {
+            SCH_LINE* line = new SCH_LINE( at, which == CASE::LOCAL_BUS ? LAYER_WIRE : LAYER_BUS );
+            line->SetEndPoint( end );
+            screen->Append( line );
+            screen->Append( new SCH_GLOBALLABEL( at, global ) );
+        }
+
+        // on the middle sheet, what Altium would join to the stub by name
+        const VECTOR2I other( 20 * LINKS_G, 70 * LINKS_G );
+
+        if( which == CASE::LOCAL_MEMBER )
+        {
+            addWire( mid, other, other + VECTOR2I( 10 * LINKS_G, 0 ) );
+            mid->Append( new SCH_LABEL( other, wxS( "D0" ) ) );
+        }
+        else if( which == CASE::LOCAL_BUS )
+        {
+            SCH_LINE* bus = new SCH_LINE( other, LAYER_BUS );
+            bus->SetEndPoint( other + VECTOR2I( 10 * LINKS_G, 0 ) );
+            mid->Append( bus );
+            mid->Append( new SCH_LABEL( other, wxS( "D[0..1]" ) ) );
+        }
+        else
+        {
+            const VECTOR2I      tap = at + VECTOR2I( 4 * LINKS_G, 0 );
+            SCH_BUS_WIRE_ENTRY* entry = new SCH_BUS_WIRE_ENTRY( tap );
+            mid->Append( entry );
+
+            const VECTOR2I hung = entry->GetEnd();
+            addWire( mid, hung, hung + VECTOR2I( 6 * LINKS_G, 0 ) );
+            mid->Append( new SCH_LABEL( hung + VECTOR2I( LINKS_G, 0 ), wxS( "D0" ) ) );
+        }
+
+        LINKED_EXPORT written( *schematic );
+        const bool    isRefused = which != CASE::MEMBER_ON_THE_BUS;
+
+        BOOST_TEST_CONTEXT( "case " << static_cast<int>( which ) )
+        {
+            BOOST_CHECK_EQUAL( written.Reports( wxS( "label of that name on another net" ) ), isRefused );
+            BOOST_CHECK_EQUAL( written.Count( wxS( "mid" ), wxS( "16" ), global ), isRefused ? 0u : 1u );
+        }
     }
 }
 

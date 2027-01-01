@@ -327,7 +327,7 @@ class TestAltiumExportLinks:
 
 
     def test_sheet_entries_drawn_for_altium_give_the_same_bytes_again( self, kitest: KiTestFixture ):
-        """Global labels across sheets get entries and ports of the export's own, which are no more random than the rest"""
+        """Global labels across sheets get entries and ports of the export's own, as repeatable as the rest"""
         project = Path( kitest.get_data_file_path( "sch/altium_global_links/global_links.kicad_sch" ) )
         output = kitest.get_output_path( "cli/altium_export_links_twice/" )
 

@@ -2053,7 +2053,8 @@ std::vector<wxString> ALTIUM_SCHDOC_WRITER::WriteHierarchy( const wxString& aRoo
 
     const ALTIUM_UNIQUE_IDS ids = AltiumSchematicIds( aSchematic );
 
-    // The entries and ports that global labels and power nets need across sheets, written with the sheets and never put on their screens
+    // The entries and ports that global labels and power nets need across sheets, written with the sheets and never
+    // put on their screens
     std::optional<ALTIUM_SHEET_LINKS> links;
 
     if( !isFlat )

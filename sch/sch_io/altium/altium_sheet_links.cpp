@@ -18,6 +18,9 @@
 #include "altium_sheet_links.h"
 #include "altium_sheet_nets.h"
 
+#include <connectivity/conn_facade.h>
+#include <project/net_settings.h>
+#include <schematic.h>
 #include <sch_connection.h>
 #include <sch_label.h>
 #include <sch_line.h>
@@ -212,22 +215,6 @@ public:
         return piece >= 0 && found != m_pieceOfName.end() && find( found->second ) == find( piece );
     }
 
-    /**
-     * True where the sheet has a local or hierarchical label of the name on a net that the design's name of it is not
-     * on: a net label of the name, which Altium joins to it, would join the two.
-     */
-    bool HasOtherNetOfName( const wxString& aName ) const
-    {
-        auto own = m_pieceOfName.find( { false, aName } );
-
-        if( own == m_pieceOfName.end() )
-            return false;
-
-        auto global = m_pieceOfName.find( { true, aName } );
-
-        return global == m_pieceOfName.end() || find( global->second ) != find( own->second );
-    }
-
 private:
     void named( bool aIsGlobal, const wxString& aName, int aPiece )
     {
@@ -253,6 +240,52 @@ private:
     std::map<int, int>                       m_joined;
     std::vector<int>                         m_ports;
 };
+
+
+/**
+ * True where the sheet has a local or hierarchical label of a net that is not the one of the whole design's name: a
+ * stub of that name, or of a bus that holds it, has net labels which Altium joins to the label by name alone.
+ */
+static bool hasOtherNetOfName( const SCHEMATIC& aSchematic, const SCH_SHEET_PATH& aPath, const wxString& aName )
+{
+    std::vector<wxString> names; // of the nets a stub of the name carries
+
+    if( !NET_SETTINGS::ParseBusVector( aName, nullptr, &names ) )
+        names = { aName };
+
+    for( KICAD_T type : { SCH_LABEL_T, SCH_HIER_LABEL_T } )
+    {
+        for( const SCH_ITEM* item : aPath.LastScreen()->Items().OfType( type ) )
+        {
+            const SCH_LABEL_BASE* label = static_cast<const SCH_LABEL_BASE*>( item );
+            const auto            connection = aSchematic.Connectivity().Connection( label->m_Uuid, aPath.Path() );
+
+            if( !connection )
+                continue;
+
+            // each name the label gives the sheet, and the net's name, which is the same for the whole design's
+            std::vector<std::pair<wxString, wxString>> nets;
+
+            if( connection->IsBus() )
+            {
+                for( const SCH_CONNECTIVITY::NET_VIEW& member : connection->Members().leaves )
+                    nets.emplace_back( member.Name( true ), member.Name() );
+            }
+            else
+            {
+                nets.emplace_back( label->GetText(), connection->Name() );
+            }
+
+            for( const auto& [own, net] : nets )
+            {
+                if( own != net && alg::contains( names, own ) )
+                    return true;
+            }
+        }
+    }
+
+    return false;
+}
 
 
 void ALTIUM_SHEET_LINKS::add( const SCH_SCREEN& aScreen, std::unique_ptr<SCH_ITEM> aItem )
@@ -428,8 +461,8 @@ ALTIUM_SHEET_LINKS::ALTIUM_SHEET_LINKS( const SCH_SHEET_LIST& aHierarchy )
         add( *aScreen, std::move( netLabel ) );
     };
 
-    // A stub's net label joins in Altium whatever net label of its name the sheet has: a sheet that has one on another
-    // net gets no stub
+    // A stub's net labels join in Altium whatever net label of their names the sheet has: a sheet that has one on
+    // another net gets no stub
     std::map<std::pair<const SCH_SCREEN*, wxString>, bool> refused;
 
     const auto isRefused = [&]( SCH_SCREEN* aScreen, const wxString& aText )
@@ -438,9 +471,7 @@ ALTIUM_SHEET_LINKS::ALTIUM_SHEET_LINKS( const SCH_SHEET_LIST& aHierarchy )
 
         if( isFirst )
         {
-            const SHEET_NETS nets( *aScreen, aHierarchy[pathOf.at( aScreen )], SCH_CONNECTION::IsBusLabel( aText ) );
-
-            if( nets.HasOtherNetOfName( aText ) )
+            if( hasOtherNetOfName( *aScreen->Schematic(), aHierarchy[pathOf.at( aScreen )], aText ) )
             {
                 found->second = true;
                 m_notKept.push_back( wxString::Format( wxS( "global net %s (not joined on the sheet %s, which has a "
@@ -550,6 +581,8 @@ ALTIUM_SHEET_LINKS::ALTIUM_SHEET_LINKS( const SCH_SHEET_LIST& aHierarchy )
                 auto pin = std::make_unique<SCH_SHEET_PIN>( sheet, at, text );
                 pin->SetSide( side );
                 pin->SetPosition( at );
+                // of no direction: Altium reports ports and entries of one net that differ in it, or are all inputs
+                pin->SetShape( LABEL_FLAG_SHAPE::L_UNSPECIFIED );
                 add( *screen, std::move( pin ) );
 
                 line( screen, at, end, isBus );
@@ -602,6 +635,7 @@ ALTIUM_SHEET_LINKS::ALTIUM_SHEET_LINKS( const SCH_SHEET_LIST& aHierarchy )
 
         auto port = std::make_unique<SCH_HIERLABEL>( end, text );
         port->SetSpinStyle( SPIN_STYLE::RIGHT );
+        port->SetShape( LABEL_FLAG_SHAPE::L_UNSPECIFIED );
         port->SetParent( screen );
         add( *screen, std::move( port ) );
     }
