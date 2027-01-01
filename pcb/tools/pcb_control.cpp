@@ -2881,6 +2881,164 @@ int PCB_CONTROL::SnapModeFeedback( const TOOL_EVENT& aEvent [[maybe_unused]] )
 }
 
 
+void PCB_CONTROL::AppendSelectionMeasures( const SELECTION& aSelection, const BOARD& aBoard,
+                                           const UNITS_PROVIDER& aUnits, std::vector<MSG_PANEL_ITEM>& aItems )
+{
+    if( aSelection.GetSize() >= 2 )
+    {
+        bool   lengthValid = true;
+        double selectedLength = 0;
+
+        // Lambda to accumulate track length if item is a track or arc, otherwise mark invalid
+        std::function<void( EDA_ITEM* )> accumulateTrackLength;
+
+        accumulateTrackLength = [&]( EDA_ITEM* aItem )
+        {
+            if( aItem->Type() == PCB_TRACE_T || aItem->Type() == PCB_ARC_T )
+            {
+                selectedLength += static_cast<PCB_TRACK*>( aItem )->GetLength();
+            }
+            else if( aItem->Type() == PCB_VIA_T )
+            {
+                // zero 2D length
+            }
+            else if( aItem->Type() == PCB_SHAPE_T )
+            {
+                PCB_SHAPE* shape = static_cast<PCB_SHAPE*>( aItem );
+
+                if( shape->GetShape() == SHAPE_T::SEGMENT || shape->GetShape() == SHAPE_T::ARC
+                    || shape->GetShape() == SHAPE_T::BEZIER )
+                {
+                    selectedLength += shape->GetLength();
+                }
+                else
+                {
+                    lengthValid = false;
+                }
+            }
+            // Use dynamic_cast to include PCB_GENERATORs.
+            else if( PCB_GROUP* group = dynamic_cast<PCB_GROUP*>( aItem ) )
+            {
+                // The visitor descends into nested groups itself
+                group->RunOnChildren( accumulateTrackLength, RECURSE_MODE::NO_RECURSE );
+            }
+            else
+            {
+                lengthValid = false;
+            }
+        };
+
+        for( EDA_ITEM* item : aSelection )
+        {
+            if( lengthValid )
+                accumulateTrackLength( item );
+        }
+
+        if( lengthValid )
+        {
+            aItems.emplace_back( _( "Selected 2D Length" ), aUnits.MessageTextFromValue( selectedLength ) );
+        }
+    }
+
+    if( aSelection.GetSize() >= 2 && aSelection.GetSize() < 100 )
+    {
+        LSET enabledLayers = aBoard.GetEnabledLayers();
+        LSET enabledCopper = LSET::AllCuMask( aBoard.GetCopperLayerCount() );
+        bool areaValid = true;
+        bool hasCopper = false;
+        bool hasNonCopper = false;
+
+        std::map<PCB_LAYER_ID, SHAPE_POLY_SET> layerPolys;
+        SHAPE_POLY_SET                         holes;
+
+        std::function<void( EDA_ITEM* )> accumulateArea;
+
+        accumulateArea = [&]( EDA_ITEM* aItem )
+        {
+            if( aItem->Type() == PCB_FOOTPRINT_T || aItem->Type() == PCB_MARKER_T )
+            {
+                areaValid = false;
+                return;
+            }
+
+            // An image has no physical area to contribute and no polygon
+            // representation, so leave it out without invalidating the total.
+            if( aItem->Type() == PCB_REFERENCE_IMAGE_T )
+                return;
+
+            if( PCB_GROUP* group = dynamic_cast<PCB_GROUP*>( aItem ) )
+            {
+                // The visitor descends into nested groups itself
+                group->RunOnChildren( accumulateArea, RECURSE_MODE::NO_RECURSE );
+                return;
+            }
+
+            if( BOARD_ITEM* boardItem = dynamic_cast<BOARD_ITEM*>( aItem ) )
+            {
+                boardItem->RunOnChildren( accumulateArea, RECURSE_MODE::NO_RECURSE );
+
+                LSET itemLayers = boardItem->GetLayerSet() & enabledLayers;
+
+                for( PCB_LAYER_ID layer : itemLayers )
+                {
+                    boardItem->TransformShapeToPolySet( layerPolys[layer], layer, 0, ARC_LOW_DEF, ERROR_INSIDE );
+
+                    if( enabledCopper.Contains( layer ) )
+                        hasCopper = true;
+                    else
+                        hasNonCopper = true;
+                }
+
+                if( aItem->Type() == PCB_PAD_T && static_cast<PAD*>( aItem )->HasHole() )
+                {
+                    static_cast<PAD*>( aItem )->TransformHoleToPolygon( holes, 0, ARC_LOW_DEF, ERROR_OUTSIDE );
+                }
+                else if( aItem->Type() == PCB_VIA_T )
+                {
+                    PCB_VIA* via = static_cast<PCB_VIA*>( aItem );
+                    VECTOR2I center = via->GetPosition();
+                    int      R = via->GetDrillValue() / 2;
+
+                    TransformCircleToPolygon( holes, center, R, ARC_LOW_DEF, ERROR_OUTSIDE );
+                }
+            }
+        };
+
+        for( EDA_ITEM* item : aSelection )
+        {
+            if( areaValid )
+                accumulateArea( item );
+        }
+
+        if( areaValid )
+        {
+            double area = 0.0;
+
+            for( auto& [layer, layerPoly] : layerPolys )
+            {
+                // Only subtract holes from copper layers
+                if( enabledCopper.Contains( layer ) )
+                    layerPoly.BooleanSubtract( holes );
+
+                area += layerPoly.Area();
+            }
+
+            // Choose appropriate label based on what layers are involved
+            wxString areaLabel;
+
+            if( hasCopper && !hasNonCopper )
+                areaLabel = _( "Selected 2D Copper Area" );
+            else if( !hasCopper && hasNonCopper )
+                areaLabel = _( "Selected 2D Area" );
+            else
+                areaLabel = _( "Selected 2D Total Area" );
+
+            aItems.emplace_back( areaLabel, aUnits.MessageTextFromValue( area, true, EDA_DATA_TYPE::AREA ) );
+        }
+    }
+}
+
+
 int PCB_CONTROL::UpdateMessagePanel( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
     PCB_SELECTION_TOOL*         selTool = m_toolMgr->GetTool<PCB_SELECTION_TOOL>();
@@ -3214,156 +3372,7 @@ int PCB_CONTROL::UpdateMessagePanel( const TOOL_EVENT& aEvent [[maybe_unused]] )
             }
         }
 
-        if( selection.GetSize() >= 2 )
-        {
-            bool   lengthValid = true;
-            double selectedLength = 0;
-
-            // Lambda to accumulate track length if item is a track or arc, otherwise mark invalid
-            std::function<void( EDA_ITEM* )> accumulateTrackLength;
-
-            accumulateTrackLength = [&]( EDA_ITEM* aItem )
-            {
-                if( aItem->Type() == PCB_TRACE_T || aItem->Type() == PCB_ARC_T )
-                {
-                    selectedLength += static_cast<PCB_TRACK*>( aItem )->GetLength();
-                }
-                else if( aItem->Type() == PCB_VIA_T )
-                {
-                    // zero 2D length
-                }
-                else if( aItem->Type() == PCB_SHAPE_T )
-                {
-                    PCB_SHAPE* shape = static_cast<PCB_SHAPE*>( aItem );
-
-                    if( shape->GetShape() == SHAPE_T::SEGMENT || shape->GetShape() == SHAPE_T::ARC
-                        || shape->GetShape() == SHAPE_T::BEZIER )
-                    {
-                        selectedLength += shape->GetLength();
-                    }
-                    else
-                    {
-                        lengthValid = false;
-                    }
-                }
-                // Use dynamic_cast to include PCB_GENERATORs.
-                else if( PCB_GROUP* group = dynamic_cast<PCB_GROUP*>( aItem ) )
-                {
-                    group->RunOnChildren( accumulateTrackLength, RECURSE_MODE::RECURSE );
-                }
-                else
-                {
-                    lengthValid = false;
-                }
-            };
-
-            for( EDA_ITEM* item : selection )
-            {
-                if( lengthValid )
-                    accumulateTrackLength( item );
-            }
-
-            if( lengthValid )
-            {
-                msgItems.emplace_back( _( "Selected 2D Length" ), m_frame->MessageTextFromValue( selectedLength ) );
-            }
-        }
-
-        if( selection.GetSize() >= 2 && selection.GetSize() < 100 )
-        {
-            LSET enabledLayers = m_frame->GetBoard()->GetEnabledLayers();
-            LSET enabledCopper = LSET::AllCuMask( m_frame->GetBoard()->GetCopperLayerCount() );
-            bool areaValid = true;
-            bool hasCopper = false;
-            bool hasNonCopper = false;
-
-            std::map<PCB_LAYER_ID, SHAPE_POLY_SET> layerPolys;
-            SHAPE_POLY_SET                         holes;
-
-            std::function<void( EDA_ITEM* )> accumulateArea;
-
-            accumulateArea = [&]( EDA_ITEM* aItem )
-            {
-                if( aItem->Type() == PCB_FOOTPRINT_T || aItem->Type() == PCB_MARKER_T )
-                {
-                    areaValid = false;
-                    return;
-                }
-
-                // An image has no physical area to contribute and no polygon
-                // representation, so leave it out without invalidating the total.
-                if( aItem->Type() == PCB_REFERENCE_IMAGE_T )
-                    return;
-
-                if( PCB_GROUP* group = dynamic_cast<PCB_GROUP*>( aItem ) )
-                {
-                    group->RunOnChildren( accumulateArea, RECURSE_MODE::RECURSE );
-                    return;
-                }
-
-                if( BOARD_ITEM* boardItem = dynamic_cast<BOARD_ITEM*>( aItem ) )
-                {
-                    boardItem->RunOnChildren( accumulateArea, RECURSE_MODE::NO_RECURSE );
-
-                    LSET itemLayers = boardItem->GetLayerSet() & enabledLayers;
-
-                    for( PCB_LAYER_ID layer : itemLayers )
-                    {
-                        boardItem->TransformShapeToPolySet( layerPolys[layer], layer, 0, ARC_LOW_DEF, ERROR_INSIDE );
-
-                        if( enabledCopper.Contains( layer ) )
-                            hasCopper = true;
-                        else
-                            hasNonCopper = true;
-                    }
-
-                    if( aItem->Type() == PCB_PAD_T && static_cast<PAD*>( aItem )->HasHole() )
-                    {
-                        static_cast<PAD*>( aItem )->TransformHoleToPolygon( holes, 0, ARC_LOW_DEF, ERROR_OUTSIDE );
-                    }
-                    else if( aItem->Type() == PCB_VIA_T )
-                    {
-                        PCB_VIA* via = static_cast<PCB_VIA*>( aItem );
-                        VECTOR2I center = via->GetPosition();
-                        int      R = via->GetDrillValue() / 2;
-
-                        TransformCircleToPolygon( holes, center, R, ARC_LOW_DEF, ERROR_OUTSIDE );
-                    }
-                }
-            };
-
-            for( EDA_ITEM* item : selection )
-            {
-                if( areaValid )
-                    accumulateArea( item );
-            }
-
-            if( areaValid )
-            {
-                double area = 0.0;
-
-                for( auto& [layer, layerPoly] : layerPolys )
-                {
-                    // Only subtract holes from copper layers
-                    if( enabledCopper.Contains( layer ) )
-                        layerPoly.BooleanSubtract( holes );
-
-                    area += layerPoly.Area();
-                }
-
-                // Choose appropriate label based on what layers are involved
-                wxString areaLabel;
-
-                if( hasCopper && !hasNonCopper )
-                    areaLabel = _( "Selected 2D Copper Area" );
-                else if( !hasCopper && hasNonCopper )
-                    areaLabel = _( "Selected 2D Area" );
-                else
-                    areaLabel = _( "Selected 2D Total Area" );
-
-                msgItems.emplace_back( areaLabel, m_frame->MessageTextFromValue( area, true, EDA_DATA_TYPE::AREA ) );
-            }
-        }
+        AppendSelectionMeasures( selection, *m_frame->GetBoard(), *m_frame, msgItems );
     }
     else
     {
