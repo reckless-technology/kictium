@@ -996,6 +996,18 @@ BOOST_AUTO_TEST_CASE( NamesWhichTheReplacementsJoin )
 }
 
 
+// An element of the user's own whose nodes run onto a "+" line (#1335).  The nets are "a" and "A", which ngspice knows
+// apart only by the netlist's names for them.
+BOOST_AUTO_TEST_CASE( ContinuationLinesNameNets )
+{
+    LOCALE_IO dummy;
+
+    TestNetlist( "continuation_lines" );
+
+    TestOpPoint( 10.0 * 10 / 3, "V(copy)" );
+}
+
+
 // A root sheet's label "/x" is "/root/x" in the netlist, as is the net of a sheet named "root" (#1325).  The second of
 // these is the global label "/root/x", and "//y" meets nothing, so stays "/root/y".
 BOOST_AUTO_TEST_CASE( RootLabelBeginningWithSlash )
