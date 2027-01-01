@@ -5659,6 +5659,24 @@ BOOST_AUTO_TEST_CASE( StrokeTextKnockoutIsReported )
 }
 
 
+/// A text with nothing in it loses nothing, whatever its layer, and the report says nothing of it (#1259)
+BOOST_AUTO_TEST_CASE( EmptyTextIsNoLoss )
+{
+    BOARD board;
+    board.SetCopperLayerCount( 2 );
+
+    PCB_TEXT* text = new PCB_TEXT( &board );
+    text->SetLayer( Dwgs_User );
+    text->SetText( wxEmptyString );
+    board.Add( text );
+
+    std::map<wxString, int> losses;
+    roundTripBoard( board, wxS( "kictium_pcbdoc_emptytext" ), &losses );
+
+    BOOST_CHECK_EQUAL( losses.count( AltiumPcbLossText( ALTIUM_PCB_LOSS::TEXT_ON_UNMAPPED_LAYER ) ), 0u );
+}
+
+
 /// A text box comes back a text box, where it was and justified as it was; Altium's frame has no border, so a
 /// border comes back as lines beside it (#1259)
 BOOST_AUTO_TEST_CASE( TextBoxesAreWrittenAsTextFrames )

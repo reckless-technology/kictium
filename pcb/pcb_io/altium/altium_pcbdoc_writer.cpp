@@ -360,9 +360,11 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
             const PCB_TEXT* text = static_cast<const PCB_TEXT*>( item );
             int             layer = plan.Altium( text->GetLayer() );
 
-            if( !text->IsVisible() )
+            if( text->GetText().IsEmpty() )
+                continue; // nothing to lose
+            else if( !text->IsVisible() )
                 writer.loss( ALTIUM_PCB_LOSS::HIDDEN_TEXT );
-            else if( layer == 0 || text->GetText().IsEmpty() )
+            else if( layer == 0 )
                 writer.loss( ALTIUM_PCB_LOSS::TEXT_ON_UNMAPPED_LAYER );
             else
                 writer.writeText( *text, *text, layer, false, false );
