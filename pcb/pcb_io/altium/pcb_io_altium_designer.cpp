@@ -326,7 +326,8 @@ void PCB_IO_ALTIUM_DESIGNER::loadAltiumLibrary( const wxString& aLibraryPath )
 
     try
     {
-        ALTIUM_FILE_CACHE& libFiles = m_fplibFiles[aLibraryPath];
+        // Kept only when whole
+        ALTIUM_FILE_CACHE libFiles{};
 
         if( aLibraryPath.Lower().EndsWith( wxS( ".pcblib" ) ) )
         {
@@ -346,6 +347,7 @@ void PCB_IO_ALTIUM_DESIGNER::loadAltiumLibrary( const wxString& aLibraryPath )
         }
 
         libFiles.m_Timestamp = timestamp;
+        m_fplibFiles[aLibraryPath] = std::move( libFiles );
     }
     catch( const IO_ERROR& )
     {

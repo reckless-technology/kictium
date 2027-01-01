@@ -269,6 +269,20 @@ std::shared_ptr<EMBEDDED_FILES::EMBEDDED_FILE> ALTIUM_PCB::HelperEmbedModel( FOO
             file->decompressedData.resize( 2 * file->decompressedData.size() );
     }
 
+    // A damaged or cut stream stops short of its end, and would embed a part of the model
+    if( zlibStream.GetLastError() != wxSTREAM_EOF )
+    {
+        if( m_reporter )
+        {
+            m_reporter->Report( wxString::Format( _( "Could not decompress 3D model '%s' of footprint %s. "
+                                                     "3D model not imported." ),
+                                                  aModelName, aFootprint->GetReference() ),
+                                RPT_SEVERITY_ERROR );
+        }
+
+        return nullptr;
+    }
+
     file->decompressedData.resize( offset );
 
     // The guess above overshoots by up to 6x and resize() keeps the capacity, which the board
@@ -3079,8 +3093,11 @@ void ALTIUM_PCB::ConvertComponentBody6ToFootprintItem( const ALTIUM_PCB_COMPOUND
         std::shared_ptr<EMBEDDED_FILES::EMBEDDED_FILE> file =
                 HelperEmbedModel( aFootprint, modelName, model->second, isNew );
 
-        if( isNew )
-            EMBEDDED_FILES::CompressAndEncode( *file );
+        if( !file )
+            return;
+
+        if( isNew && EMBEDDED_FILES::CompressAndEncode( *file ) != EMBEDDED_FILES::RETURN_CODE::OK )
+            THROW_IO_ERRORF( _( "Could not embed 3D model '%s'." ), file->name );
 
         modelSettings.m_Filename = file->GetLink();
     }
@@ -3191,6 +3208,9 @@ void ALTIUM_PCB::ParseComponentsBodies6Data( const ALTIUM_PCB_COMPOUND_FILE& aAl
             std::shared_ptr<EMBEDDED_FILES::EMBEDDED_FILE> file =
                     HelperEmbedModel( footprint, modelData.m_modelname, modelData.m_data, isNew );
 
+            if( !file )
+                continue;
+
             if( isNew )
             {
                 // The task has to own the payload too; a throw further down the stream skips the
@@ -3198,7 +3218,8 @@ void ALTIUM_PCB::ParseComponentsBodies6Data( const ALTIUM_PCB_COMPOUND_FILE& aAl
                 embeddedFutures.push_back( tp.submit_task(
                         [file]()
                         {
-                            EMBEDDED_FILES::CompressAndEncode( *file );
+                            if( EMBEDDED_FILES::CompressAndEncode( *file ) != EMBEDDED_FILES::RETURN_CODE::OK )
+                                THROW_IO_ERRORF( _( "Could not embed 3D model '%s'." ), file->name );
                         } ) );
             }
 
@@ -3249,7 +3270,9 @@ void ALTIUM_PCB::ParseComponentsBodies6Data( const ALTIUM_PCB_COMPOUND_FILE& aAl
         footprint->Models().push_back( modelSettings );
     }
 
+    // A model which could not be encoded would leave its footprint linking to a file the board does not hold
     embeddedFutures.wait();
+    embeddedFutures.get();
 
     if( reader.GetRemainingBytes() != 0 )
         THROW_IO_ERROR( wxT( "ComponentsBodies6 stream is not fully parsed" ) );
