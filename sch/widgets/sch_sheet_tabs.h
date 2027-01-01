@@ -27,6 +27,7 @@
 
 class EDITOR_TABS_PANEL;
 class EDA_DRAW_PANEL_GAL;
+class SCH_SHEET_PATH;
 class wxWindow;
 
 
@@ -40,6 +41,12 @@ struct SCH_SHEET_TAB_SHEET
     wxString name;     ///< The sheet's name, or the name of its file when it has none
     wxString fullPath; ///< The human readable path, which tells apart two sheets of the same name
 };
+
+
+/**
+ * @return the sheet at aPath as the tabs see it.
+ */
+SCH_SHEET_TAB_SHEET SchSheetTabEntry( const SCH_SHEET_PATH& aPath );
 
 
 /**
