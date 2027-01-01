@@ -17,7 +17,10 @@
  */
 
 
+#include <qa_utils/file_utils.h>
 #include <qa_utils/wx_utils/unit_test_utils.h>
+
+#include <wx/ffile.h>
 
 #include <sim/spice_name_codec.h>
 
@@ -50,6 +53,51 @@ BOOST_AUTO_TEST_CASE( FileNamesAndTheMicroSignAreLeftAlone )
     // The quoted value of a parameter is a file name; 1 micro farad is ngspice's to read
     BOOST_CHECK_EQUAL( SPICE_NAME_CODEC::EncodeCircuitLine( "A1 \xce\xa9 m1 file=\"\xce\xa9.txt\" c=1\xc2\xb5" ),
                        "A1 __u3a9_ m1 file=\"\xce\xa9.txt\" c=1\xc2\xb5" );
+}
+
+
+BOOST_AUTO_TEST_CASE( OnlyALibraryWithSuchNamesIsCopied )
+{
+    KI_TEST::SCOPED_TEMP_DIR dir( wxS( "spice_names" ) );
+    const wxString           folder = dir.PathStr() + wxS( "/" );
+    const wxString           copies = folder + wxS( "copies" );
+
+    auto write = [&]( const wxString& aName, const std::string& aText )
+    {
+        wxFFile file( folder + aName, wxS( "wb" ) );
+        BOOST_REQUIRE( file.Write( aText.data(), aText.size() ) == aText.size() );
+    };
+
+    auto include = [&]( const wxString& aName )
+    {
+        return ".include \"" + ( folder + aName ).utf8_string() + "\"";
+    };
+
+    // Names beyond ASCII only in a comment
+    write( wxS( "plain.lib" ), "* \xce\xa9\n.model d D ; \xce\xa9\n" );
+    BOOST_CHECK_EQUAL( SPICE_NAME_CODEC::EncodeInclude( include( wxS( "plain.lib" ) ), copies ),
+                       include( wxS( "plain.lib" ) ) );
+
+    // A library which reads a section of another, beside it, which has such a name
+    write( wxS( "outer.lib" ), ".lib \"inner.lib\" typical\n" );
+    write( wxS( "inner.lib" ), ".lib typical\n.model d\xce\xa9 D\n.endl\n" );
+
+    const std::string line = SPICE_NAME_CODEC::EncodeInclude( include( wxS( "outer.lib" ) ), copies );
+    BOOST_REQUIRE( line != include( wxS( "outer.lib" ) ) );
+
+    auto read = []( const std::string& aLine )
+    {
+        const size_t     begin = aLine.find( '"' ) + 1;
+        const wxFileName path( wxString::FromUTF8( aLine.substr( begin, aLine.find( '"', begin ) - begin ) ) );
+        wxFFile          file( path.GetFullPath(), wxS( "rb" ) );
+        std::string      text( file.Length(), '\0' );
+        file.Read( text.data(), text.size() );
+        return text;
+    };
+
+    const std::string outer = read( line );
+    BOOST_CHECK_MESSAGE( outer.find( "typical" ) != std::string::npos, outer );
+    BOOST_CHECK_EQUAL( read( outer ), ".lib typical\n.model d__u3a9_ D\n.endl\n" );
 }
 
 

@@ -808,4 +808,123 @@ BOOST_AUTO_TEST_CASE( NameGeneratorUniqueness )
 }
 
 
+namespace
+{
+/// The character set a computer set to UTF-8 has
+struct SCOPED_UTF8_CTYPE
+{
+    SCOPED_UTF8_CTYPE() :
+            previous( setlocale( LC_CTYPE, nullptr ) )
+    {
+        bool isSet = false;
+
+        // Its name differs between Linux, macOS and Windows
+        for( const char* name : { "C.UTF-8", "en_US.UTF-8", "UTF-8", ".UTF-8" } )
+            isSet = isSet || setlocale( LC_CTYPE, name );
+
+        BOOST_REQUIRE( isSet );
+    }
+
+    ~SCOPED_UTF8_CTYPE() { setlocale( LC_CTYPE, previous.c_str() ); }
+
+    std::string previous;
+};
+} // namespace
+
+
+BOOST_AUTO_TEST_CASE( LibraryModelBeyondAscii )
+{
+    LOCALE_IO         dummy;
+    SCOPED_UTF8_CTYPE utf8;
+
+    TestNetlist( "unicode_model" );
+    TestTranPoint( 9250e-6, { { "V(/in)", 5 }, { "V(/out)", 4.26 } } );
+}
+
+
+BOOST_AUTO_TEST_CASE( LibraryModelBeyondTheCharacterSet )
+{
+    LOCALE_IO                     dummy;
+    KI_TEST::SCOPED_LATIN1_LOCALE latin1;
+
+    TestNetlist( "unicode_model" );
+    TestTranPoint( 9250e-6, { { "V(/in)", 5 }, { "V(/out)", 4.26 } } );
+}
+
+
+BOOST_AUTO_TEST_CASE( LibrarySubcircuitBeyondAscii )
+{
+    LOCALE_IO         dummy;
+    SCOPED_UTF8_CTYPE utf8;
+
+    TestNetlist( "unicode_subckt" );
+    TestTranPoint( 250e-6, { { "V(/in)", 500e-3 }, { "V(/out)", 1 } } );
+}
+
+
+BOOST_AUTO_TEST_CASE( LibrarySubcircuitBeyondTheCharacterSet )
+{
+    LOCALE_IO                     dummy;
+    KI_TEST::SCOPED_LATIN1_LOCALE latin1;
+
+    TestNetlist( "unicode_subckt" );
+    TestTranPoint( 250e-6, { { "V(/in)", 500e-3 }, { "V(/out)", 1 } } );
+}
+
+
+/// Two parts whose designators differ only in letters beyond ASCII are both in the circuit
+BOOST_AUTO_TEST_CASE( ReferencesWhichDifferBeyondAscii )
+{
+    LOCALE_IO         dummy;
+    SCOPED_UTF8_CTYPE utf8;
+
+    TestNetlist( "unicode_references" );
+    TestTranPoint( 250e-6, { { "V(/in)", 500e-3 }, { "V(/out)", 1 } } );
+}
+
+
+/// The wrapper which repeats a subcircuit for each unit of a symbol names it as the library's copy does
+BOOST_AUTO_TEST_CASE( MultiunitSubcircuitBeyondAscii )
+{
+    LOCALE_IO         dummy;
+    SCOPED_UTF8_CTYPE utf8;
+
+    auto simulate = [&]( const wxString& aName )
+    {
+        TestNetlist( aName );
+
+        NGSPICE*                                   ngspice = static_cast<NGSPICE*>( m_simulator.get() );
+        std::map<std::string, std::vector<double>> voltages;
+
+        for( const std::string& name : ngspice->AllVectors() )
+        {
+            // A node's voltage goes by the net's own name
+            if( name.starts_with( "/" ) || name.starts_with( "Net-" ) )
+                voltages[name] = ngspice->GetGainVector( name );
+        }
+
+        return voltages;
+    };
+
+    const auto plain = simulate( wxS( "multiunit_repeat_opamp" ) );
+    const auto named = simulate( wxS( "unicode_multiunit" ) );
+
+    BOOST_REQUIRE( !plain.empty() );
+    BOOST_REQUIRE_EQUAL( named.size(), plain.size() );
+
+    for( const auto& [name, values] : plain )
+    {
+        BOOST_TEST_CONTEXT( name )
+        {
+            BOOST_REQUIRE( named.count( name ) );
+            BOOST_REQUIRE_EQUAL( named.at( name ).size(), values.size() );
+            BOOST_REQUIRE( !values.empty() );
+
+            for( size_t ii = 0; ii < values.size(); ++ii )
+                BOOST_CHECK_CLOSE( named.at( name )[ii], values[ii], 0.01 );
+        }
+    }
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
