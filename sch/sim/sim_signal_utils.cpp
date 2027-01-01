@@ -70,6 +70,21 @@ public:
             if( spiceName == SPICE_NAME_CODEC::EncodeNetName( name ) )
                 m_other[wxString::FromUTF8( folded )] = wxString::FromUTF8( spiceName );
         }
+
+        // "//x" opens a comment in ngspice.  Where no net has that name, it is a root sheet's label "/x", which the
+        // netlist calls "/root/x"
+        for( const auto& [name, spiceName] : spiceNames )
+        {
+            if( !name.starts_with( "/root/" ) || names.contains( "//" + name.substr( 6 ) ) )
+                continue;
+
+            const std::string alias = "//" + name.substr( 6 );
+            const std::string folded = SPICE_NAME_CODEC::FoldCase( alias );
+
+            m_spellings.emplace( folded, 1 );
+            m_exact.emplace( wxString::FromUTF8( alias ), wxString::FromUTF8( spiceName ) );
+            m_other.emplace( wxString::FromUTF8( folded ), wxString::FromUTF8( spiceName ) );
+        }
     }
 
     bool IsEmpty() const { return m_exact.empty(); }

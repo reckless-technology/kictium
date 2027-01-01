@@ -1008,6 +1008,18 @@ BOOST_AUTO_TEST_CASE( ContinuationLinesNameNets )
 }
 
 
+// A root sheet's label "/x", as "//x" in directives, where no other net has the name "/root/x" (#1335)
+BOOST_AUTO_TEST_CASE( RootLabelBeginningWithSlashInDirective )
+{
+    LOCALE_IO dummy;
+
+    TestNetlist( "root_slash_alone" );
+
+    TestOpPoint( 10.0 * 5 / 2, "V(xcopy)" );
+    TestOpPoint( 2.0 * 5 / 2, "V(ecopy)" );
+}
+
+
 // A root sheet's label "/x" is "/root/x" in the netlist, as is the net of a sheet named "root" (#1325).  The second of
 // these is the global label "/root/x", and "//y" meets nothing, so stays "/root/y".
 BOOST_AUTO_TEST_CASE( RootLabelBeginningWithSlash )
