@@ -96,7 +96,7 @@ PANEL_FP_PROPERTIES_3D_MODEL_BASE::PANEL_FP_PROPERTIES_3D_MODEL_BASE( wxWindow* 
 	bSizer61 = new wxBoxSizer( wxHORIZONTAL );
 
 	m_enableExtrusionCheckbox = new wxCheckBox( m_extrusionSizer->GetStaticBox(), wxID_ANY, _("Enable"), wxDefaultPosition, wxDefaultSize, 0 );
-	m_enableExtrusionCheckbox->SetToolTip( _("Enable extruded 3D model for this footprint") );
+	m_enableExtrusionCheckbox->SetToolTip( _("Enable the extruded 3D bodies of this footprint. This applies to all of them.") );
 
 	bSizer61->Add( m_enableExtrusionCheckbox, 0, wxALL, 3 );
 

@@ -744,7 +744,7 @@
                               <property name="style"></property>
                               <property name="subclass">; ; forward_declare</property>
                               <property name="toolbar_pane">0</property>
-                              <property name="tooltip">Enable extruded 3D model for this footprint</property>
+                              <property name="tooltip">Enable the extruded 3D bodies of this footprint. This applies to all of them.</property>
                               <property name="validator_data_type"></property>
                               <property name="validator_style">wxFILTER_NONE</property>
                               <property name="validator_type">wxDefaultValidator</property>

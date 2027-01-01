@@ -328,9 +328,12 @@ to the far side of the board from its footprint is left out with a warning. **A 
 in KiCad**: the outline is written as `(outline (pts ...))` inside `(model (type extruded) ...)`, and KiCad's reader
 stops at a token it does not know there. It is written only when a body has an outline, so a board or footprint
 without one stays readable by KiCad. The owner accepted this on 2026-12-12 over keeping the outlines on user layers,
-which KiCad would open. The downgrade export to KiCad 10 and 9 drops 3D bodies altogether, as before. Not yet carried:
-the IPC API's `Body3D` (no outline field), the IDF export and the footprint properties' 3D Models tab (both still the
-first body).
+which KiCad would open. The downgrade export to KiCad 10 and 9 drops 3D bodies altogether, as before. The other ways in
+and out carry every body too (#656). The IPC API sends one `Body3D` item for each, with its `outline`; a body of height
+zero is left out of a footprint's definition, and a board's get-items returns no bodies. The IDF export gives each body
+a geometry of its own under its footprint's component, the further ones numbered `#2` and on. The 3D Models tab of the
+footprint properties shows a Body selector when there are several, and naming a layer as a body's extrusion source
+gives up its own outline. Unticking Enable there removes every body.
 
 DRC exclusions (#1008): a violation is excluded or made a violation again from the object's right-click Violations
 submenu, which also lists the object's excluded violations, from the violation detail box's Exclude or Remove
