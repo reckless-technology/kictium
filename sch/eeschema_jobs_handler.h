@@ -124,8 +124,11 @@ private:
      *
      * @param aNames are the names in the job's own settings.  Each comes back spelled as the schematic spells it,
      *               the base design as an empty string.
+     * @param aIsEachWritten is set where the job writes a file for each variant.  Any other job is refused when it
+     *                       names several.
      */
-    bool resolveJobVariants( const SCHEMATIC& aSchematic, const JOB& aJob, std::vector<wxString>& aNames );
+    bool resolveJobVariants( const SCHEMATIC& aSchematic, const JOB& aJob, std::vector<wxString>& aNames,
+                             bool aIsEachWritten = false );
 
     int doSymExportSvg( JOB_SYM_EXPORT_SVG* aSvgJob, SCH_RENDER_SETTINGS* aRenderSettings, LIB_SYMBOL* symbol );
 

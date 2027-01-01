@@ -597,6 +597,15 @@ KICOMMON_API std::optional<wxString> FindRequestedVariant( const wxString&      
  */
 KICOMMON_API wxString UnknownVariantMessage( const wxString& aName, std::vector<wxString> aDesignNames, bool aIsBoard );
 
+/**
+ * Whether aNames asks for more than one variant.  Names which differ only in case are one, as are an empty name and
+ * the default variant's.
+ */
+KICOMMON_API bool HasSeveralVariants( const std::vector<wxString>& aNames );
+
+/// The message for several variants given to an export which writes only one of them
+KICOMMON_API wxString SeveralVariantsMessage();
+
 KICOMMON_API int SortVariantNames( const wxString& aLhs, const wxString& aRhs );
 
 #endif // STRING_UTILS_H

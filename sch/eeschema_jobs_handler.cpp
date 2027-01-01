@@ -351,7 +351,7 @@ void EESCHEMA_JOBS_HANDLER::InitRenderSettings( SCH_RENDER_SETTINGS* aRenderSett
 
 
 bool EESCHEMA_JOBS_HANDLER::resolveJobVariants( const SCHEMATIC& aSchematic, const JOB& aJob,
-                                                std::vector<wxString>& aNames )
+                                                std::vector<wxString>& aNames, bool aIsEachWritten )
 {
     const std::vector<wxString> designNames( aSchematic.GetVariantNames().begin(), aSchematic.GetVariantNames().end() );
 
@@ -365,6 +365,12 @@ bool EESCHEMA_JOBS_HANDLER::resolveJobVariants( const SCHEMATIC& aSchematic, con
             m_reporter->Report( UnknownVariantMessage( name, designNames, false ) + wxS( "\n" ), RPT_SEVERITY_ERROR );
             return false;
         }
+    }
+
+    if( !aIsEachWritten && HasSeveralVariants( allNames ) )
+    {
+        m_reporter->Report( SeveralVariantsMessage() + wxS( "\n" ), RPT_SEVERITY_ERROR );
+        return false;
     }
 
     for( wxString& name : aNames )
@@ -680,7 +686,10 @@ int EESCHEMA_JOBS_HANDLER::JobExportBom( JOB* aJob )
 
     std::vector<wxString> variantNames = aBomJob->m_variantNames;
 
-    if( !resolveJobVariants( *sch, *aBomJob, variantNames ) )
+    // A parts list is written for each variant only where the output name tells their files apart
+    const bool isEachWritten = aBomJob->GetConfiguredOutputPath().Contains( wxS( "${VARIANT}" ) );
+
+    if( !resolveJobVariants( *sch, *aBomJob, variantNames, isEachWritten ) )
         return CLI::EXIT_CODES::ERR_ARGS;
 
     const wxString currentVariant = variantNames.empty() ? wxString() : variantNames.front();

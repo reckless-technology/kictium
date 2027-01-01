@@ -38,7 +38,7 @@ CLI::EXPORT_BOM_COMMAND::EXPORT_BOM_COMMAND( KIWAY::FACE_T aFaceId ) :
 {
     m_argParser.add_description( UTF8STDSTR( _( "Generate a Bill of Materials (BOM)" ) ) );
     addCommonArgs( true, true, IO_TYPE::FILE, IO_TYPE::FILE );
-    addVariantsArg();
+    addVariantsArg( VARIANT_OUTPUT::FILE_EACH );
 
     // Preset options
     m_argParser.add_argument( ARG_PRESET )

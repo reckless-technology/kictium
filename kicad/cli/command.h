@@ -92,10 +92,18 @@ protected:
      */
     void addDefineArg();
 
+    /// How a command writes the variants it is given
+    enum class VARIANT_OUTPUT
+    {
+        ONE,       ///< One variant a run
+        FILE_EACH, ///< A file for each variant, told apart by ${VARIANT} in the output path
+        PACKAGED   ///< Several variants in one package or a package each, as the command's own options say
+    };
+
     /**
-     * Set up the list of variants to output arguement.
+     * Set up the list of variants to output argument.
      */
-    void addVariantsArg( bool aRequireOutputToken = true );
+    void addVariantsArg( VARIANT_OUTPUT aOutput = VARIANT_OUTPUT::ONE );
 
     /**
      * The internal handler that should be overloaded to implement command specific
@@ -155,8 +163,8 @@ protected:
     /**
      * Whether or not the input argument for variant names was added for parsing.
      */
-    bool m_hasVariantArg;
-    bool m_variantsRequireOutputToken;
+    bool           m_hasVariantArg;
+    VARIANT_OUTPUT m_variantOutput;
 
     /**
      * The list of variant names to output.
