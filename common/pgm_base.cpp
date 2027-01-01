@@ -27,6 +27,7 @@
  */
 
 #include <wx/app.h>
+#include <wx/datetime.h>
 #include <wx/dialog.h>
 #include <wx/eventfilter.h>
 #include <wx/html/htmlwin.h>
@@ -528,6 +529,10 @@ bool PGM_BASE::InitPgm( bool aHeadless, bool aIsUnitTest, POOL_PRIORITY aHeadles
     // env vars could be incorrectly initialized on Linux
     // (if the value contains some non ASCII7 chars, the env var is not initialized)
     SetLanguage( tmp, true );
+
+    // wx begins each log line with the locale's time, and asserts where the character set cannot hold it
+    if( !CanWxFormatLocaleTime() )
+        wxLog::SetTimestamp( wxS( "%H:%M:%S" ) );
 
     // Now that translations are available, inform the user if the OS is unsupported
     WarnUserIfOperatingSystemUnsupported();

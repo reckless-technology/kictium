@@ -367,7 +367,7 @@ wxString PCB_IO_KICAD_SEXPR_PARSER::GetRequiredVersion()
     }
 
     wxDateTime date( day, (wxDateTime::Month) ( month - 1 ), year, 0, 0, 0, 0 );
-    return date.FormatDate();
+    return FormatLocaleDateTime( date, wxS( "%x" ), wxS( "%Y-%m-%d" ) );
 }
 
 

@@ -1253,7 +1253,16 @@ void GENCAD_EXPORTER::createBoardSection()
     SHAPE_POLY_SET outline;
 
     if( !m_board->GetBoardPolygonOutlines( outline, true ) )
-        wxLogError( _( "Board outline is malformed. Run DRC for a full analysis." ) );
+    {
+        const wxString message = _( "Board outline is malformed. Run DRC for a full analysis." );
+
+        // To the reporter where there is one: wx's log begins a line with the locale's time, which cannot be had under
+        // every character set
+        if( m_reporter )
+            m_reporter->Report( message, RPT_SEVERITY_WARNING );
+        else
+            wxLogError( message );
+    }
 
     for( auto seg1 = outline.IterateSegmentsWithHoles(); seg1; seg1++ )
     {

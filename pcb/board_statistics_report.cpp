@@ -591,7 +591,8 @@ wxString FormatBoardStatisticsReport( const BOARD_STATISTICS_DATA& aData, BOARD*
     wxString report;
 
     report << _( "PCB statistics report\n=====================" ) << wxS( "\n" );
-    report << wxS( "- " ) << _( "Date" ) << wxS( ": " ) << wxDateTime::Now().Format() << wxS( "\n" );
+    report << wxS( "- " ) << _( "Date" ) << wxS( ": " )
+           << FormatLocaleDateTime( wxDateTime::Now(), wxS( "%c" ), wxS( "%Y-%m-%d %H:%M:%S" ) ) << wxS( "\n" );
     report << wxS( "- " ) << _( "Project" ) << wxS( ": " ) << aProjectName << wxS( "\n" );
     report << wxS( "- " ) << _( "Board name" ) << wxS( ": " ) << aBoardName << wxS( "\n\n" );
 
