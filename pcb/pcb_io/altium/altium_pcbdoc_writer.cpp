@@ -277,8 +277,14 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
 
         bool hasUnicode = false;
         properties += unicodeProperty( "PATTERN", name, hasUnicode );
-        properties += std::string( "|NAMEON=" ) + ( footprint->Reference().IsVisible() ? "TRUE" : "FALSE" );
-        properties += std::string( "|COMMENTON=" ) + ( footprint->Value().IsVisible() ? "TRUE" : "FALSE" );
+        // Shown only where its text is written: Altium makes one of its own for a component that says it shows one
+        auto isShown = [&]( const PCB_FIELD& aField )
+        {
+            return aField.IsVisible() && writer.isFieldWritten( aField ) ? "TRUE" : "FALSE";
+        };
+
+        properties += std::string( "|NAMEON=" ) + isShown( footprint->Reference() );
+        properties += std::string( "|COMMENTON=" ) + isShown( footprint->Value() );
         properties += "|GROUPNUM=0|COUNT=0|ROTATION=" + degreesText( footprint->GetOrientationDegrees() );
         properties += "|HEIGHT=" + milText( footprint->GetHeight() );
         properties += textProperty( "SOURCEDESIGNATOR", footprint->GetReference() );

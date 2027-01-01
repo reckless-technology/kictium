@@ -1849,6 +1849,13 @@ void WRITER::BoardFootprint( const FOOTPRINT& aFootprint, uint16_t aComponent )
 }
 
 
+bool WRITER::isFieldWritten( const PCB_FIELD& aField ) const
+{
+    return !aField.GetText().IsEmpty() && ( aField.IsVisible() || m_isBoard )
+           && m_plan.Altium( aField.GetLayer() ) != 0;
+}
+
+
 void WRITER::writeFootprintContent( const FOOTPRINT& aFootprint )
 {
     m_padIndex = 0;
@@ -1908,19 +1915,15 @@ void WRITER::writeFootprintContent( const FOOTPRINT& aFootprint )
 
     for( const PCB_FIELD* field : { &aFootprint.Reference(), &aFootprint.Value() } )
     {
-        int layer = m_plan.Altium( field->GetLayer() );
-
-        if( field->GetText().IsEmpty() )
-            continue;
-
-        // A board keeps a hidden designator or comment, and says in the component that it is hidden
-        if( ( !field->IsVisible() && !m_isBoard ) || layer == 0 )
+        if( isFieldWritten( *field ) )
+        {
+            writeText( *field, *field, m_plan.Altium( field->GetLayer() ), field == &aFootprint.Reference(),
+                       field == &aFootprint.Value() );
+        }
+        else if( !field->GetText().IsEmpty() )
         {
             loss( ALTIUM_PCB_LOSS::HIDDEN_REFERENCE_OR_VALUE );
-            continue;
         }
-
-        writeText( *field, *field, layer, field == &aFootprint.Reference(), field == &aFootprint.Value() );
     }
 
     for( const ZONE* zone : aFootprint.Zones() )
