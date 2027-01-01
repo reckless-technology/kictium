@@ -281,30 +281,55 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
 
     // A net's name is saved with some characters escaped ("{slash}"), which Altium would take as the name itself; the
     // schematic's export writes the plain name too. Should the plain name be another net's, this one keeps its own, as
-    // Altium would join the two
+    // Altium would join the two. Altium ignores case in net names, so the names are kept here in
+    // capitals
     std::set<wxString> savedNames;
     std::set<wxString> writtenNames;
+    std::set<wxString> linkedNames;
 
     for( const NETINFO_ITEM* net : aBoard.GetNetInfo() )
-        savedNames.insert( net->GetNetname() );
+        savedNames.insert( net->GetNetname().Upper() );
+
+    for( const auto& [net, written] : m_links.m_netNames )
+        linkedNames.insert( UnescapeString( written ).Upper() );
 
     auto writtenName = [&]( const wxString& aSaved )
     {
+        wxString name;
+
         // the schematic's export gave this one another name, which the board has to have too
         if( auto renamed = m_links.m_netNames.find( aSaved ); renamed != m_links.m_netNames.end() )
         {
-            const wxString other = UnescapeString( renamed->second );
-            writtenNames.insert( other );
-            return other;
+            name = UnescapeString( renamed->second );
+        }
+        else
+        {
+            name = UnescapeString( aSaved );
+
+            if( name != aSaved && ( savedNames.count( name.Upper() ) || writtenNames.count( name.Upper() ) ) )
+                name = aSaved;
         }
 
-        wxString plain = UnescapeString( aSaved );
+        // two nets of a board whose names the schematic's export did not see, or did not know to differ
+        if( writtenNames.count( name.Upper() ) )
+        {
+            wxString other;
+            int      number = 2;
 
-        if( plain != aSaved && ( savedNames.count( plain ) || writtenNames.count( plain ) ) )
-            plain = aSaved;
+            do
+            {
+                other = wxString::Format( wxS( "%s_%d" ), name, number++ );
+            } while( writtenNames.count( other.Upper() ) || savedNames.count( other.Upper() )
+                     || linkedNames.count( other.Upper() ) );
 
-        writtenNames.insert( plain );
-        return plain;
+            m_losses[wxString::Format( wxS( "net %s (written as %s: Altium ignores case in net names, and would join "
+                                            "it with another net)" ),
+                                       UnescapeString( aSaved ), other )]++;
+            name = other;
+        }
+
+        writtenNames.insert( name.Upper() );
+        return name;
     };
 
     for( const NETINFO_ITEM* net : aBoard.GetNetInfo() )

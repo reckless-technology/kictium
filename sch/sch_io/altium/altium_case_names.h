@@ -45,8 +45,6 @@ public:
     /// Rename what meets in \a aSchematic, whose connectivity must have been calculated
     explicit ALTIUM_CASE_NAMES( SCHEMATIC& aSchematic );
 
-    ~ALTIUM_CASE_NAMES();
-
     ALTIUM_CASE_NAMES( const ALTIUM_CASE_NAMES& ) = delete;
     ALTIUM_CASE_NAMES& operator=( const ALTIUM_CASE_NAMES& ) = delete;
 
@@ -57,13 +55,29 @@ public:
     const std::vector<wxString>& Report() const { return m_report; }
 
 private:
-    void recalculate();
+    /**
+     * What was changed in the design, which is put back when this goes.  The design may be the one a user has open, so
+     * this is a member, made before the first change: it goes where the constructor throws too.
+     */
+    struct CHANGES
+    {
+        explicit CHANGES( SCHEMATIC& aSchematic ) :
+                m_schematic( aSchematic )
+        {
+        }
 
-    SCHEMATIC&                                  m_schematic;
-    std::vector<std::pair<EDA_TEXT*, wxString>> m_texts;   ///< what each renamed text was
-    std::vector<std::shared_ptr<BUS_ALIAS>>     m_aliases; ///< as they were, empty where none was changed
-    std::map<wxString, wxString>                m_netNames;
-    std::vector<wxString>                       m_report;
+        ~CHANGES();
+
+        SCHEMATIC&                                  m_schematic;
+        std::vector<std::pair<EDA_TEXT*, wxString>> m_texts; ///< what each renamed text was
+
+        /// each changed bus alias with the members it had
+        std::vector<std::pair<std::shared_ptr<BUS_ALIAS>, std::vector<wxString>>> m_aliases;
+    };
+
+    CHANGES                      m_changes;
+    std::map<wxString, wxString> m_netNames;
+    std::vector<wxString>        m_report;
 };
 
 #endif // ALTIUM_CASE_NAMES_H_

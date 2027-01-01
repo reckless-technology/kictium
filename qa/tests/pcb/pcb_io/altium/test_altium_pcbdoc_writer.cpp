@@ -2464,6 +2464,41 @@ BOOST_AUTO_TEST_CASE( NetsTakeTheNamesOfTheSchematicsExport )
 }
 
 
+/// Two nets of a board whose names differ in case alone are kept apart without a schematic too (#1349)
+BOOST_AUTO_TEST_CASE( NetsWhichDifferInCaseAloneKeepApartOnABoard )
+{
+    std::unique_ptr<BOARD> board = std::make_unique<BOARD>();
+    board->SetCopperLayerCount( 2 );
+    addRectangleOutline( *board );
+
+    FOOTPRINT* footprint = addFootprint( *board, wxS( "J1" ), wxS( "Jack" ), VECTOR2I( 10 * MM, 10 * MM ) );
+    int        x = 10;
+
+    // "/net_2" is taken by a net of the board
+    for( const wxString& name : { wxS( "/Net" ), wxS( "/NET" ), wxS( "/net_2" ) } )
+    {
+        addPad( *footprint, wxString::Format( wxS( "%d" ), x ), VECTOR2I( x * MM, 10 * MM ), PAD_ATTRIB::PTH,
+                PAD_SHAPE::CIRCLE, VECTOR2I( 1600000, 1600000 ), addNet( *board, name ) );
+        x += 4;
+    }
+
+    ALTIUM_PCBDOC_WRITER       writer;
+    const std::vector<uint8_t> bytes = writer.Serialize( *board );
+    ALTIUM_PCB_COMPOUND_FILE   file( bytes.data(), bytes.size() );
+    const std::vector<uint8_t> nets = streamBytes( file, "Nets6", "Data" );
+    const std::string          table( nets.begin(), nets.end() );
+
+    BOOST_CHECK( table.find( "NAME=/Net" ) != std::string::npos );
+    BOOST_CHECK( table.find( "NAME=/NET_3" ) != std::string::npos );
+    BOOST_CHECK( table.find( "NAME=/net_2" ) != std::string::npos );
+    BOOST_CHECK( std::ranges::any_of( writer.GetLosses(),
+                                      []( const auto& aLoss )
+                                      {
+                                          return aLoss.first.StartsWith( wxS( "net /NET (written as /NET_3" ) );
+                                      } ) );
+}
+
+
 /// A net's and a pad's name are saved with some characters escaped, and Altium takes what the file says for the name:
 /// the board and the schematic must name a net alike (#1227)
 BOOST_AUTO_TEST_CASE( EscapedNamesAreWrittenAsTheyRead )

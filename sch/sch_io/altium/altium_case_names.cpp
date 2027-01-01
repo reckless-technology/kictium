@@ -39,6 +39,7 @@
 #include <sch_symbol.h>
 #include <schematic.h>
 #include <string_utils.h>
+#include <wx/log.h>
 
 
 namespace
@@ -64,7 +65,8 @@ struct NAMED
     wxString       m_net;  ///< KiCad's name of the net, empty for a bus
     RANK           m_rank;
     bool           m_isGlobal;
-    int            m_child = -1; ///< for a sheet pin, the index of a label below it
+    int            m_child = -1;          ///< for a sheet pin, the index of a label below it
+    bool           m_isHiddenPin = false; ///< a part's hidden power pin, which has the name
 };
 
 
@@ -272,6 +274,7 @@ std::vector<NAMED> namedPlaces( const SCH_SHEET_LIST& aHierarchy )
 
                     places.push_back( { item, value, path, name, netNameOf( *pin, path ), value ? POWER : FIXED,
                                         pin->IsGlobalPower() } );
+                    places.back().m_isHiddenPin = !value;
                 }
 
                 break;
@@ -317,6 +320,30 @@ std::vector<NAMED> namedPlaces( const SCH_SHEET_LIST& aHierarchy )
 }
 
 
+void recalculate( SCHEMATIC& aSchematic )
+{
+    aSchematic.ConnectionGraph()->Recalculate( aSchematic.Hierarchy(), true );
+}
+
+
+/// The name of the net of every pin of the design, which are the nets a board has
+std::map<std::pair<wxString, const SCH_PIN*>, wxString> netsOfPins( const SCH_SHEET_LIST& aHierarchy )
+{
+    std::map<std::pair<wxString, const SCH_PIN*>, wxString> nets;
+
+    for( const SCH_SHEET_PATH& path : aHierarchy )
+    {
+        for( const SCH_ITEM* item : path.LastScreen()->Items().OfType( SCH_SYMBOL_T ) )
+        {
+            for( const SCH_PIN* pin : static_cast<const SCH_SYMBOL*>( item )->GetPins( &path ) )
+                nets[{ path.PathAsString(), pin }] = netNameOf( *pin, path );
+        }
+    }
+
+    return nets;
+}
+
+
 /// The words between the braces of a group bus with each one which \a aRename has another for replaced
 wxString renameWords( const wxString& aWords, const std::function<wxString( const wxString& )>& aRename )
 {
@@ -343,9 +370,11 @@ wxString renameWords( const wxString& aWords, const std::function<wxString( cons
 
 
 ALTIUM_CASE_NAMES::ALTIUM_CASE_NAMES( SCHEMATIC& aSchematic ) :
-        m_schematic( aSchematic )
+        m_changes( aSchematic )
 {
-    std::vector<NAMED> places = namedPlaces( m_schematic.Hierarchy() );
+    const std::vector<NAMED> found = namedPlaces( aSchematic.Hierarchy() );
+    std::vector<NAMED>       places = found;
+    const auto               pinsBefore = netsOfPins( aSchematic.Hierarchy() );
 
     std::set<wxString> taken;
 
@@ -432,6 +461,24 @@ ALTIUM_CASE_NAMES::ALTIUM_CASE_NAMES( SCHEMATIC& aSchematic ) :
 
     given = suffixes( claims, places, taken, wxEmptyString );
 
+    // A net which a hidden pin of a part names keeps that name: where another net has it in another case, Altium joins
+    // the two, which the report has to say
+    std::set<wxString> stuck;
+
+    for( size_t ii = 0; ii < claims.size(); ii++ )
+    {
+        if( !given[ii].IsEmpty() && places[claims[ii].m_place].m_isHiddenPin )
+            stuck.insert( claims[ii].m_net );
+    }
+
+    for( const wxString& net : stuck )
+    {
+        m_report.push_back( wxString::Format( wxS( "net %s (a part's hidden power pin names it, which cannot be "
+                                                   "renamed: Altium ignores case in net names, and joins it with "
+                                                   "another net)" ),
+                                              UnescapeString( net ) ) );
+    }
+
     // the members of group buses which have another name, by sheet
     std::map<std::pair<wxString, wxString>, wxString> renamed;
 
@@ -439,7 +486,7 @@ ALTIUM_CASE_NAMES::ALTIUM_CASE_NAMES( SCHEMATIC& aSchematic ) :
     {
         const size_t place = claims[ii].m_place;
 
-        if( given[ii].IsEmpty() || !places[place].m_text )
+        if( given[ii].IsEmpty() || !places[place].m_text || stuck.count( claims[ii].m_net ) )
             continue;
 
         renamed[{ places[place].m_sheet.PathAsString(), names[place] }] = given[ii];
@@ -467,7 +514,7 @@ ALTIUM_CASE_NAMES::ALTIUM_CASE_NAMES( SCHEMATIC& aSchematic ) :
 
         for( const wxString& word : listed )
         {
-            if( const std::shared_ptr<BUS_ALIAS> alias = m_schematic.GetBusAlias( word ) )
+            if( const std::shared_ptr<BUS_ALIAS> alias = aSchematic.GetBusAlias( word ) )
             {
                 for( const wxString& member : alias->Members() )
                 {
@@ -492,22 +539,7 @@ ALTIUM_CASE_NAMES::ALTIUM_CASE_NAMES( SCHEMATIC& aSchematic ) :
                     + wxS( "}" );
     }
 
-    const std::vector<std::shared_ptr<BUS_ALIAS>>& aliases = m_schematic.GetAllBusAliases();
-    std::vector<std::shared_ptr<BUS_ALIAS>>        changed;
-
-    for( const std::shared_ptr<BUS_ALIAS>& alias : aliases )
-    {
-        std::shared_ptr<BUS_ALIAS> other = alias->Clone();
-        std::vector<wxString>      words = alias->Members();
-
-        for( wxString& word : words )
-            word += aliasWords[alias->GetName()][word];
-
-        other->SetMembers( words );
-        changed.push_back( other );
-    }
-
-    // Change the design, and keep what it was
+    // Change the design, keeping what it was before each change
     std::set<EDA_TEXT*> done;
     std::vector<size_t> renamedPlaces;
 
@@ -521,75 +553,111 @@ ALTIUM_CASE_NAMES::ALTIUM_CASE_NAMES( SCHEMATIC& aSchematic ) :
         if( !done.insert( places[ii].m_text ).second )
             continue;
 
-        m_texts.emplace_back( places[ii].m_text, places[ii].m_text->GetText() );
+        m_changes.m_texts.emplace_back( places[ii].m_text, places[ii].m_text->GetText() );
         places[ii].m_text->SetText( names[ii] );
     }
 
-    if( std::ranges::any_of( aliasWords,
-                             []( const auto& aWords )
-                             {
-                                 return !aWords.second.empty();
-                             } ) )
+    // The aliases are changed as they are, which leaves the project's table of them alone
+    for( const std::shared_ptr<BUS_ALIAS>& alias : aSchematic.GetAllBusAliases() )
     {
-        for( const std::shared_ptr<BUS_ALIAS>& alias : aliases )
-            m_aliases.push_back( alias->Clone() );
+        const auto words = aliasWords.find( alias->GetName() );
 
-        m_schematic.SetBusAliases( changed );
-    }
-
-    if( m_texts.empty() && m_aliases.empty() )
-        return;
-
-    recalculate();
-
-    // What each net is called now, and which net it would have been one with
-    for( size_t ii : renamedPlaces )
-    {
-        const NAMED& place = places[ii];
-
-        if( place.m_net.IsEmpty() || m_netNames.count( place.m_net ) )
+        if( words == aliasWords.end() )
             continue;
 
-        const SCH_ITEM* item = place.m_item;
+        std::vector<wxString> replaced = alias->Members();
 
-        if( item->Type() == SCH_SYMBOL_T )
+        for( wxString& member : replaced )
         {
-            for( SCH_PIN* pin : static_cast<SCH_SYMBOL*>( place.m_item )->GetPins( &place.m_sheet ) )
-            {
-                if( pin->IsGlobalPower() || pin->IsLocalPower() )
-                    item = pin;
-            }
+            if( const auto suffix = words->second.find( member ); suffix != words->second.end() )
+                member += suffix->second;
         }
 
-        const wxString now = netNameOf( *item, place.m_sheet );
+        m_changes.m_aliases.emplace_back( alias, alias->Members() );
+        alias->SetMembers( replaced );
+    }
 
-        if( now.IsEmpty() || now == place.m_net )
-            continue;
+    if( m_changes.m_texts.empty() && m_changes.m_aliases.empty() )
+        return;
 
-        m_netNames[place.m_net] = now;
+    recalculate( aSchematic );
+
+    // What each net is called now: a net can have another name without a text of its own having changed, through a bus
+    // or a sheet above
+    const auto note = [&]( const wxString& aWas, const wxString& aNow )
+    {
+        if( aWas.IsEmpty() || aNow.IsEmpty() || aWas == aNow || !m_netNames.try_emplace( aWas, aNow ).second )
+            return;
+
         m_report.push_back( wxString::Format( wxS( "net %s (written as %s: Altium ignores case in net names, and "
                                                    "would join it with another net)" ),
-                                              UnescapeString( place.m_net ), UnescapeString( now ) ) );
+                                              UnescapeString( aWas ), UnescapeString( aNow ) ) );
+    };
+
+    const auto pinsNow = netsOfPins( aSchematic.Hierarchy() );
+
+    for( const auto& [pin, net] : pinsBefore )
+    {
+        if( const auto now = pinsNow.find( pin ); now != pinsNow.end() )
+            note( net, now->second );
+    }
+
+    // and the nets which have no pin
+    const std::vector<NAMED> after = namedPlaces( aSchematic.Hierarchy() );
+
+    for( size_t ii = 0; ii < std::min( found.size(), after.size() ); ii++ )
+    {
+        if( found[ii].m_item == after[ii].m_item
+            && found[ii].m_sheet.PathAsString() == after[ii].m_sheet.PathAsString() )
+            note( found[ii].m_net, after[ii].m_net );
     }
 }
 
 
-ALTIUM_CASE_NAMES::~ALTIUM_CASE_NAMES()
+ALTIUM_CASE_NAMES::CHANGES::~CHANGES()
 {
     if( m_texts.empty() && m_aliases.empty() )
         return;
 
+    // Nothing may leave a destructor, and what cannot be put back must not keep the rest from it
+    const auto quietly = []( const auto& aRestore )
+    {
+        try
+        {
+            aRestore();
+        }
+        catch( const std::exception& e )
+        {
+            wxLogError( wxS( "Altium export: the design could not be restored: %s" ), e.what() );
+        }
+        catch( ... )
+        {
+            wxLogError( wxS( "Altium export: the design could not be restored" ) );
+        }
+    };
+
     for( auto& [text, was] : m_texts )
-        text->SetText( was );
+    {
+        quietly(
+                [&]()
+                {
+                    // as it was to the byte: a field's own setter trims
+                    text->EDA_TEXT::SetText( was );
+                } );
+    }
 
-    if( !m_aliases.empty() )
-        m_schematic.SetBusAliases( m_aliases );
+    for( auto& [alias, members] : m_aliases )
+    {
+        quietly(
+                [&]()
+                {
+                    alias->SetMembers( members );
+                } );
+    }
 
-    recalculate();
-}
-
-
-void ALTIUM_CASE_NAMES::recalculate()
-{
-    m_schematic.ConnectionGraph()->Recalculate( m_schematic.Hierarchy(), true );
+    quietly(
+            [&]()
+            {
+                recalculate( m_schematic );
+            } );
 }
