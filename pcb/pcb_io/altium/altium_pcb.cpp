@@ -7743,10 +7743,8 @@ void ALTIUM_PCB::ConvertTexts6ToEdaTextSettings( const ATEXT6& aElem, EDA_TEXT& 
         if( font->IsOutline() )
         {
             // TODO: why is this required? Somehow, truetype size is calculated differently
-            if( font->GetName().Contains( wxS( "Arial" ) ) )
-                aEdaText.SetTextSize( VECTOR2I( aElem.height * 0.63, aElem.height * 0.63 ) );
-            else
-                aEdaText.SetTextSize( VECTOR2I( aElem.height * 0.5, aElem.height * 0.5 ) );
+            const double ratio = AltiumTrueTypeSizeRatio( font->GetName() );
+            aEdaText.SetTextSize( VECTOR2I( aElem.height * ratio, aElem.height * ratio ) );
         }
     }
 

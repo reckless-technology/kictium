@@ -5640,6 +5640,25 @@ BOOST_AUTO_TEST_CASE( FootprintTextKeptUprightIsDrawnWhereItWas )
 }
 
 
+/// Altium knocks out TrueType texts only, so a stroke font's knockout is named as lost (#1259)
+BOOST_AUTO_TEST_CASE( StrokeTextKnockoutIsReported )
+{
+    BOARD board;
+    board.SetCopperLayerCount( 2 );
+
+    PCB_TEXT* text = new PCB_TEXT( &board );
+    text->SetLayer( F_SilkS );
+    text->SetText( wxS( "KNOCKED" ) );
+    text->SetIsKnockout( true );
+    board.Add( text );
+
+    std::map<wxString, int> losses;
+    roundTripBoard( board, wxS( "kictium_pcbdoc_strokeknockout" ), &losses );
+
+    BOOST_CHECK_EQUAL( losses[AltiumPcbLossText( ALTIUM_PCB_LOSS::STROKE_TEXT_KNOCKOUT )], 1 );
+}
+
+
 /// A text box comes back a text box, where it was and justified as it was; Altium's frame has no border, so a
 /// border comes back as lines beside it (#1259)
 BOOST_AUTO_TEST_CASE( TextBoxesAreWrittenAsTextFrames )
@@ -5951,6 +5970,92 @@ BOOST_AUTO_TEST_CASE( ExtrudedBodyOwnHoleIsKept )
     SHAPE_POLY_SET ring = back->Footprints().front()->Bodies().front()->GetBoardOutline();
     ring.Simplify();
     BOOST_CHECK_CLOSE( ring.Area(), 12.0 * MM * MM, 0.01 );
+}
+
+
+/// A TrueType text stays in its font, drawn where it was, and one knocked out stays knocked out (#1259)
+BOOST_AUTO_TEST_CASE( TrueTypeAndKnockoutTextsAreKept )
+{
+    BOARD board;
+    board.SetCopperLayerCount( 2 );
+    int count = 0;
+
+    // A line whose end says by how much the export moved the board
+    PCB_SHAPE* marker = new PCB_SHAPE( &board, SHAPE_T::SEGMENT );
+    marker->SetLayer( F_SilkS );
+    marker->SetStart( VECTOR2I( 0, 0 ) );
+    marker->SetEnd( VECTOR2I( MM, 0 ) );
+    marker->SetWidth( MM / 10 );
+    board.Add( marker );
+
+    for( const wxString& face :
+         { wxString( wxS( "Arial" ) ), wxString( wxS( "Liberation Serif" ) ), wxString( wxS( "Liberation Sans" ) ) } )
+    {
+        for( bool isMirrored : { false, true } )
+        {
+            for( int degrees : { 0, 90, 30 } )
+            {
+                for( GR_TEXT_H_ALIGN_T align : { GR_TEXT_H_ALIGN_LEFT, GR_TEXT_H_ALIGN_CENTER } )
+                {
+                    PCB_TEXT* text = new PCB_TEXT( &board );
+                    text->SetLayer( isMirrored ? B_SilkS : F_SilkS );
+                    text->SetText( wxString::Format( wxS( "Text %d" ), ++count ) );
+                    text->SetTextPos( VECTOR2I( ( count % 6 ) * 20 * MM, ( count / 6 + 1 ) * 10 * MM ) );
+                    text->SetTextSize( VECTOR2I( 2 * MM, 2 * MM ) );
+                    text->SetTextThickness( 250000 );
+                    text->SetTextAngle( EDA_ANGLE( degrees, DEGREES_T ) );
+                    text->SetMirrored( isMirrored );
+                    text->SetHorizJustify( align );
+                    text->SetVertJustify( GR_TEXT_V_ALIGN_CENTER );
+
+                    text->SetFont( KIFONT::FONT::GetFont( face ) );
+                    text->SetIsKnockout( face == wxS( "Liberation Sans" ) );
+
+                    board.Add( text );
+                }
+            }
+        }
+    }
+
+    std::unique_ptr<BOARD> back;
+    roundTripBoard( board, wxS( "kictium_pcbdoc_truetype" ), nullptr, &back );
+    BOOST_REQUIRE( back );
+
+    std::map<wxString, const PCB_TEXT*> read;
+    std::optional<VECTOR2I>             moved;
+
+    for( const BOARD_ITEM* item : back->Drawings() )
+    {
+        if( item->Type() == PCB_TEXT_T )
+            read[static_cast<const PCB_TEXT*>( item )->GetText()] = static_cast<const PCB_TEXT*>( item );
+        else if( item->Type() == PCB_SHAPE_T && item->GetLayer() == F_SilkS )
+            moved = static_cast<const PCB_SHAPE*>( item )->GetStart() - marker->GetStart();
+    }
+
+    BOOST_REQUIRE( moved );
+    BOOST_REQUIRE_EQUAL( read.size(), static_cast<size_t>( count ) );
+
+    for( const BOARD_ITEM* item : board.Drawings() )
+    {
+        if( item->Type() != PCB_TEXT_T )
+            continue;
+
+        const PCB_TEXT* before = static_cast<const PCB_TEXT*>( item );
+        const PCB_TEXT* after = read[before->GetText()];
+        BOOST_REQUIRE( after );
+
+        BOOST_TEST_CONTEXT( before->GetText() )
+        {
+            BOOST_CHECK_EQUAL( after->IsKnockout(), before->IsKnockout() );
+            BOOST_CHECK_EQUAL( after->GetFontName(), before->GetFontName() );
+
+            BOX2I was = before->GetEffectiveTextShape()->BBox();
+            BOX2I is = after->GetEffectiveTextShape()->BBox();
+            was.Move( *moved );
+            BOOST_CHECK_LT( ( is.GetOrigin() - was.GetOrigin() ).EuclideanNorm(), MM / 10 );
+            BOOST_CHECK_LT( ( is.GetEnd() - was.GetEnd() ).EuclideanNorm(), MM / 10 );
+        }
+    }
 }
 
 

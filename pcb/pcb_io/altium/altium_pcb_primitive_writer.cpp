@@ -181,6 +181,9 @@ struct TEXT_SUBRECORD_ONE
     static constexpr size_t FONT_TYPE = 43;
     static constexpr size_t IS_BOLD = 44;
     static constexpr size_t IS_ITALIC = 45;
+    static constexpr size_t FONT_NAME = 46; ///< 32 UTF-16 code units, ended by a zero
+    static constexpr size_t FONT_NAME_LENGTH = 64;
+    static constexpr size_t IS_INVERTED = 110;
     static constexpr size_t MARGIN_BORDER = 111; ///< a frame's margin, and a knockout's border
     static constexpr size_t WIDE_STRING_INDEX = 115;
     static constexpr size_t TEXTBOX_RECT_WIDTH = 124;
@@ -208,6 +211,8 @@ struct TEXT_SUBRECORD_ONE
                                                { FONT_TYPE, 1 },
                                                { IS_BOLD, 1 },
                                                { IS_ITALIC, 1 },
+                                               { FONT_NAME, FONT_NAME_LENGTH },
+                                               { IS_INVERTED, 1 },
                                                { MARGIN_BORDER, 4 },
                                                { WIDE_STRING_INDEX, 4 },
                                                { TEXTBOX_RECT_WIDTH, 4 },
@@ -1351,7 +1356,23 @@ void WRITER::writeText( const BOARD_ITEM& aItem, const EDA_TEXT& aText, int aLay
 
     const int strokeWidth = aText.GetTextThickness() > 0 ? aText.GetTextThickness() : aText.GetEffectiveTextPenWidth();
 
-    measure->SetFont( nullptr );
+    const bool isTrueType = aText.GetFont() && aText.GetFont()->IsOutline();
+
+    // What Altium is to call the text's height: the reader scales a TrueType one by its font
+    int altiumHeight = height;
+
+    if( isTrueType )
+    {
+        altiumHeight = KiROUND( height / AltiumTrueTypeSizeRatio( aText.GetFont()->GetName() ) );
+
+        if( size.x != size.y )
+            loss( ALTIUM_PCB_LOSS::TRUETYPE_TEXT_EQUAL_WIDTH_AND_HEIGHT );
+    }
+    else
+    {
+        measure->SetFont( nullptr );
+    }
+
     measure->SetTextThickness( strokeWidth );
     measure->SetBold( false );
     measure->SetBoldFlag( false );
@@ -1367,7 +1388,7 @@ void WRITER::writeText( const BOARD_ITEM& aItem, const EDA_TEXT& aText, int aLay
     int justification = 3;
 
     // The reader falls back to justifying the text in a box when its glyph run has no width inside its pen
-    bool isRun = !isMultiline;
+    bool isRun = !isMultiline && !isTrueType;
 
     if( isRun )
     {
@@ -1384,7 +1405,27 @@ void WRITER::writeText( const BOARD_ITEM& aItem, const EDA_TEXT& aText, int aLay
         measure->SetAttributes( original );
     }
 
-    if( isRun )
+    if( isTrueType && !isMultiline )
+    {
+        // Where this text's ink is, against the ink of the left and bottom justified text the reader makes
+        measure->SetTextAngle( ANGLE_0 );
+        measure->SetTextPos( VECTOR2I( 0, 0 ) );
+        const BOX2I originalInk = measure->GetEffectiveTextShape()->BBox();
+
+        measure->SetHorizJustify( GR_TEXT_H_ALIGN_LEFT );
+        measure->SetVertJustify( GR_TEXT_V_ALIGN_BOTTOM );
+        measure->SetTextSize( VECTOR2I( height, height ) );
+        const BOX2I readerInk = measure->GetEffectiveTextShape()->BBox();
+        measure->SetAttributes( original );
+
+        // The reader puts the anchor below the position by its baseline offset (HelperSetTextAlignmentAndPos)
+        VECTOR2I toPosition = originalInk.GetOrigin() - readerInk.GetOrigin() - VECTOR2I( 0, KiROUND( height * 0.17 ) );
+        RotatePoint( toPosition, angle );
+
+        position = aText.GetTextPos() + toPosition;
+        rectWidth = originalInk.GetWidth();
+    }
+    else if( isRun )
     {
         // The reader measures a square left-bottom run and scales it
         measure->SetTextAngle( ANGLE_0 );
@@ -1465,7 +1506,7 @@ void WRITER::writeText( const BOARD_ITEM& aItem, const EDA_TEXT& aText, int aLay
         for( const wxString& line : wxSplit( text, '\n', '\0' ) )
             widest = std::max( widest, AltiumStrokeRunWidth( line, ATEXT6::STROKE_FONT_TYPE::DEFAULT ) );
 
-        rectWidth = ( widest * height + strokeWidth ) * 1.1;
+        rectWidth = isTrueType ? box.GetWidth() * 1.1 : ( widest * height + strokeWidth ) * 1.1;
 
         // The point of the frame the justification names, as a fraction of its width and height from the lower left
         int    column = 0;
@@ -1506,8 +1547,10 @@ void WRITER::writeText( const BOARD_ITEM& aItem, const EDA_TEXT& aText, int aLay
         // Altium places the frame's lower left (the position) so that this point of it is the location. The reader
         // puts the text's anchor there, and then moves it by KiCad's baseline offset of the text's vertical
         // justification (altium_pcb.cpp, HelperSetTextAlignmentAndPos), so the position is the anchor less both.
-        const double sign = isMirrored ? -1.0 : 1.0;
-        const double baselines[3] = { -0.0407, 0.0355, 0.1225 };
+        const double  sign = isMirrored ? -1.0 : 1.0;
+        const double  strokeBaselines[3] = { -0.0407, 0.0355, 0.1225 };
+        const double  outlineBaselines[3] = { -0.016, 0.085, 0.17 };
+        const double* baselines = isTrueType ? outlineBaselines : strokeBaselines;
 
         VECTOR2I toLocation( KiROUND( sign * across * rectWidth ), -KiROUND( up * rectHeight ) );
         VECTOR2I toAnchor = toLocation + VECTOR2I( 0, KiROUND( height * baselines[row] ) );
@@ -1530,7 +1573,21 @@ void WRITER::writeText( const BOARD_ITEM& aItem, const EDA_TEXT& aText, int aLay
     place.rotationDegrees = EDA_ANGLE( isTurned && isRun ? angle + ANGLE_180 : angle ).Normalize().AsDegrees();
     place.isFrame = isMultiline;
 
-    emitText( aText, text, aLayer, place, height, strokeWidth, aIsDesignator, aIsComment );
+    if( aItem.IsKnockout() )
+    {
+        // Altium knocks out TrueType texts only
+        if( isTrueType )
+        {
+            place.isInverted = true;
+            place.margin = GetKnockoutTextMargin( size, strokeWidth );
+        }
+        else
+        {
+            loss( ALTIUM_PCB_LOSS::STROKE_TEXT_KNOCKOUT );
+        }
+    }
+
+    emitText( aText, text, aLayer, place, altiumHeight, strokeWidth, aIsDesignator, aIsComment );
 }
 
 
@@ -1559,7 +1616,24 @@ void WRITER::emitText( const EDA_TEXT& aText, wxString aString, int aLayer, cons
     putI32( record, TEXT_SUBRECORD_ONE::MARGIN_BORDER, toAltium( aPlace.margin ) );
     record[TEXT_SUBRECORD_ONE::IS_COMMENT] = aIsComment ? 1 : 0;
     record[TEXT_SUBRECORD_ONE::IS_DESIGNATOR] = aIsDesignator ? 1 : 0;
-    record[TEXT_SUBRECORD_ONE::FONT_TYPE] = 0;
+    const bool isTrueType = aText.GetFont() && aText.GetFont()->IsOutline();
+    const auto fontType = static_cast<uint8_t>( isTrueType ? ALTIUM_TEXT_TYPE::TRUETYPE : ALTIUM_TEXT_TYPE::STROKE );
+
+    record[TEXT_SUBRECORD_ONE::FONT_TYPE] = fontType;
+
+    if( isTrueType )
+    {
+        const wxString name = aText.GetFont()->GetName();
+        size_t         at = TEXT_SUBRECORD_ONE::FONT_NAME;
+
+        std::fill_n( record.begin() + at, TEXT_SUBRECORD_ONE::FONT_NAME_LENGTH, 0 );
+
+        // The last code unit stays zero
+        for( size_t i = 0; i < name.length() && i < TEXT_SUBRECORD_ONE::FONT_NAME_LENGTH / 2 - 1; i++, at += 2 )
+            putU16( record, at, static_cast<uint16_t>( name[i].GetValue() ) );
+    }
+
+    record[TEXT_SUBRECORD_ONE::IS_INVERTED] = aPlace.isInverted ? 1 : 0;
     record[TEXT_SUBRECORD_ONE::IS_BOLD] = aText.IsBold() ? 1 : 0;
     record[TEXT_SUBRECORD_ONE::IS_ITALIC] = aText.IsItalic() ? 1 : 0;
     putI32( record, TEXT_SUBRECORD_ONE::WIDE_STRING_INDEX, static_cast<int32_t>( m_wideStrings.size() ) );
@@ -1567,7 +1641,7 @@ void WRITER::emitText( const EDA_TEXT& aText, wxString aString, int aLayer, cons
             toAltium( static_cast<int>( std::lround( aPlace.rectWidth ) ) ) );
     putI32( record, TEXT_SUBRECORD_ONE::TEXTBOX_RECT_HEIGHT, toAltium( aPlace.rectHeight ) );
     record[TEXT_SUBRECORD_ONE::TEXTBOX_RECT_JUSTIFICATION] = static_cast<uint8_t>( aPlace.justification );
-    record[TEXT_SUBRECORD_ONE::BARCODE_SECTION_FONT_TYPE] = 0;
+    record[TEXT_SUBRECORD_ONE::BARCODE_SECTION_FONT_TYPE] = fontType;
     putI32( record, TEXT_SUBRECORD_ONE::LAYER_V7, static_cast<int32_t>( v7LayerId( aLayer ) ) );
     record[TEXT_SUBRECORD_ONE::IS_FRAME] = aPlace.isFrame ? 1 : 0;
     record[TEXT_SUBRECORD_ONE::IS_OFFSET_BORDER] = 0;
@@ -1676,6 +1750,11 @@ void WRITER::writeTextBox( const PCB_TEXTBOX& aTextBox, int aLayer )
     if( *smallest < 0 )
         loss( ALTIUM_PCB_LOSS::TEXTBOX_NEGATIVE_MARGINS );
 
+    int altiumHeight = height;
+
+    if( aTextBox.GetFont() && aTextBox.GetFont()->IsOutline() )
+        altiumHeight = KiROUND( height / AltiumTrueTypeSizeRatio( aTextBox.GetFont()->GetName() ) );
+
     TEXT_PLACE place;
     place.position = corners[0] - toTopLeft;
     place.location = place.position + toLocation;
@@ -1690,7 +1769,7 @@ void WRITER::writeTextBox( const PCB_TEXTBOX& aTextBox, int aLayer )
     const int strokeWidth =
             aTextBox.GetTextThickness() > 0 ? aTextBox.GetTextThickness() : aTextBox.GetEffectiveTextPenWidth();
 
-    emitText( aTextBox, text, aLayer, place, height, strokeWidth, false, false );
+    emitText( aTextBox, text, aLayer, place, altiumHeight, strokeWidth, false, false );
 }
 
 
