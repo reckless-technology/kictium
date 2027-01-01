@@ -29,12 +29,23 @@
  * so that different names become one node, and under a character set which is not UTF-8 it changes the case of single
  * bytes and then refuses the whole circuit.  Each such character goes to ngspice as "__u<hexadecimal code point>_" and
  * comes back as itself.  All text is UTF-8.
+ *
+ * A net name may also hold characters which ngspice reads as its own in a circuit line or a command: { ; = ' " and the
+ * second slash of "//" (#1305).  They go the same way, but only in net names, by EncodeNetName().  Text of a name which
+ * reads as such a sequence, or would once what follows it is written as one, has its first underscore written as one,
+ * so that no two names become one.
  */
 namespace SPICE_NAME_CODEC
 {
 std::string Encode( const std::string& aText );
 
 std::string Decode( const std::string& aText );
+
+/// A net name as a circuit line holds it; characters beyond ASCII are left for EncodeCircuitLine()
+std::string EncodeNetName( const std::string& aName );
+
+/// A net's name, or the name of a vector which holds one, as ngspice knows it
+std::string EncodeVectorName( const std::string& aName );
 
 /// One line of a circuit: file names, which ngspice opens as they are written, are left alone
 std::string EncodeCircuitLine( const std::string& aLine );

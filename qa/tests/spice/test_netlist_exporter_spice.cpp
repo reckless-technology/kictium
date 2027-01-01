@@ -22,6 +22,7 @@
 #include <test_netlist_exporter_spice.h>
 #include <qa_utils/wx_utils/latin1_locale.h>
 #include <netlist_exporter_spice.h>
+#include <sim/sim_signal_utils.h>
 #include <mock_pgm_base.h>
 #include <locale_io.h>
 
@@ -830,6 +831,43 @@ struct SCOPED_UTF8_CTYPE
     std::string previous;
 };
 } // namespace
+
+
+// Net names with characters which ngspice reads as its own in a circuit line, each in a divider of its own (#1305)
+BOOST_AUTO_TEST_CASE( NamesWithPunctuation )
+{
+    LOCALE_IO         dummy;
+    SCOPED_UTF8_CTYPE utf8;
+
+    TestNetlist( "punctuation_names" );
+
+    // In the order of the dividers: the k-th has k times as much resistance below the node as above it
+    const std::vector<std::string> names = { "/a{b", "/a;b",      "/a=b",       "/a'b",     "/a\"b",  "/a//b",
+                                             "/x;y", "/x__u3b_y", "/p\xc3\xa9", "/p__ue9_", "/w__u7b" };
+
+    NGSPICE*                       ngspice = static_cast<NGSPICE*>( m_simulator.get() );
+    const std::vector<std::string> vectors = ngspice->AllVectors();
+
+    for( size_t ii = 0; ii < names.size(); ++ii )
+    {
+        BOOST_TEST_CONTEXT( names[ii] )
+        {
+            BOOST_CHECK( std::find( vectors.begin(), vectors.end(), names[ii] ) != vectors.end() );
+            TestOpPoint( 5.0 * ( ii + 1 ) / ( ii + 2 ), "V(" + names[ii] + ")" );
+        }
+    }
+
+    // A signal of the user's own, as the simulator frame gives it to ngspice
+    const std::vector<wxString> nets = { wxS( "/a;b" ), wxS( "/a\"b" ), wxS( "/a{b" ) };
+    const wxString              expression = wxS( "V(/a;b) + V(/a\"b) + V(/a{b)" );
+
+    ngspice->Command( "let user0 = " + SIM_SIGNAL::QuoteNetNames( expression, nets ).utf8_string() );
+
+    const std::vector<double> sum = ngspice->GetRealVector( "user0" );
+
+    BOOST_REQUIRE_EQUAL( sum.size(), 1 );
+    BOOST_CHECK_CLOSE( sum[0], 5.0 * ( 2.0 / 3 + 5.0 / 6 + 1.0 / 2 ), 0.1 );
+}
 
 
 BOOST_AUTO_TEST_CASE( LibraryModelBeyondAscii )

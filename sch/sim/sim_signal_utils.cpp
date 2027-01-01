@@ -18,8 +18,10 @@
  */
 
 #include <sim/sim_signal_utils.h>
+#include <sim/spice_name_codec.h>
 
 #include <algorithm>
+#include <map>
 #include <set>
 
 #include <wx/wxcrt.h>
@@ -257,8 +259,85 @@ wxString ExpandDeviceVoltages( const wxString& aExpression, const std::map<wxStr
 }
 
 
-wxString QuoteNetNames( const wxString& aExpression, const std::vector<wxString>& aNetnames )
+wxString EncodeNetReferences( const wxString& aText, const std::vector<wxString>& aNetnames )
 {
+    // ngspice ignores case
+    std::map<wxString, wxString> encoded;
+
+    for( const wxString& netname : aNetnames )
+    {
+        const std::string name = netname.utf8_string();
+        const std::string spiceName = SPICE_NAME_CODEC::EncodeNetName( name );
+
+        if( spiceName != name )
+            encoded.emplace( netname.Lower(), wxString::FromUTF8( spiceName ) );
+    }
+
+    if( encoded.empty() )
+        return aText;
+
+    const wxString first = aText.BeforeFirst( ' ' ).Lower();
+    const bool     isPoleZero = first == wxS( ".pz" ) || first == wxS( "pz" );
+    const wxString delimiters = isPoleZero ? wxS( " \t" ) : wxS( "(,)" );
+
+    wxString result;
+    size_t   start = 0;
+    int      field = 0;
+
+    for( size_t ii = 0; ii <= aText.length(); ++ii )
+    {
+        if( ii < aText.length() && !delimiters.Contains( aText[ii] ) )
+            continue;
+
+        wxString part = aText.Mid( start, ii - start );
+        wxString name = part;
+        name.Trim( false ).Trim( true );
+
+        // A whole text, an argument after "(" or ",", or one of the four nodes which follow ".pz"
+        const bool isArgument = isPoleZero ? field >= 1 && field <= 4
+                                           : ( start == 0 && ii == aText.length() )
+                                                     || ( start > 0 && ii < aText.length() && aText[start - 1] != ')'
+                                                          && aText[ii] != '(' );
+
+        if( isArgument && !name.IsEmpty() )
+        {
+            auto it = encoded.find( name.Lower() );
+
+            // A quoted name keeps its quotes
+            if( it == encoded.end() && name.length() > 2 && name.StartsWith( wxS( "\"" ) )
+                && name.EndsWith( wxS( "\"" ) ) )
+            {
+                name = name.Mid( 1, name.length() - 2 );
+                it = encoded.find( name.Lower() );
+            }
+
+            if( it != encoded.end() )
+                part.Replace( name, it->second, false );
+        }
+
+        result << part;
+
+        if( ii < aText.length() )
+            result << aText[ii];
+
+        if( !isPoleZero || !name.IsEmpty() )
+            ++field;
+
+        start = ii + 1;
+    }
+
+    return result;
+}
+
+
+wxString QuoteNetNames( const wxString& aSignal, const std::vector<wxString>& aNets )
+{
+    const wxString        aExpression = EncodeNetReferences( aSignal, aNets );
+    std::vector<wxString> aNetnames;
+
+    for( const wxString& net : aNets )
+        aNetnames.push_back( wxString::FromUTF8( SPICE_NAME_CODEC::EncodeNetName( net.utf8_string() ) ) );
+
     size_t            len = aExpression.length();
     std::vector<bool> mask( len, false );
     std::vector<bool> userQuoted( len, false );
@@ -498,7 +577,7 @@ wxString DeviceVoltageExpression( const std::vector<std::string>& aModelPins,
         if( index >= aPinNetNames.size() )
             return wxEmptyString;
 
-        nets[ii] = wxString::FromUTF8( aPinNetNames[index] );
+        nets[ii] = wxString::FromUTF8( SPICE_NAME_CODEC::Decode( aPinNetNames[index] ) );
     }
 
     const wxString& netA = nets[0];

@@ -19,6 +19,7 @@
  */
 
 #include "netlist_exporter_spice_model.h"
+#include <sim/spice_name_codec.h>
 
 #include <sch_screen.h>
 #include <string_utils.h>
@@ -46,7 +47,8 @@ void NETLIST_EXPORTER_SPICE_MODEL::WriteHead( OUTPUTFORMATTER& aFormatter, unsig
         default: wxFAIL_MSG( "Invalid port direction" ); break;
         }
 
-        aFormatter.Print( 0, "+       %s ; %s\n", TO_UTF8( port.m_name ), TO_UTF8( portDir ) );
+        aFormatter.Print( 0, "+       %s ; %s\n", SPICE_NAME_CODEC::EncodeNetName( port.m_name.utf8_string() ).c_str(),
+                          TO_UTF8( portDir ) );
     }
 
     aFormatter.Print( 0, "\n\n" );

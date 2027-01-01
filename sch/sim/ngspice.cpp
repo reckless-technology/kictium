@@ -146,7 +146,7 @@ std::vector<COMPLEX> NGSPICE::GetComplexVector( const std::string& aName, int aM
     if( aMaxLen == 0 )
         return data;
 
-    if( vector_info* vi = m_ngGet_Vec_Info( (char*) SPICE_NAME_CODEC::Encode( aName ).c_str() ) )
+    if( vector_info* vi = m_ngGet_Vec_Info( (char*) SPICE_NAME_CODEC::EncodeVectorName( aName ).c_str() ) )
     {
         int length = aMaxLen < 0 ? vi->v_length : std::min( aMaxLen, vi->v_length );
         data.reserve( length );
@@ -176,7 +176,7 @@ std::vector<double> NGSPICE::GetRealVector( const std::string& aName, int aMaxLe
     if( aMaxLen == 0 )
         return data;
 
-    if( vector_info* vi = m_ngGet_Vec_Info( (char*) SPICE_NAME_CODEC::Encode( aName ).c_str() ) )
+    if( vector_info* vi = m_ngGet_Vec_Info( (char*) SPICE_NAME_CODEC::EncodeVectorName( aName ).c_str() ) )
     {
         int length = aMaxLen < 0 ? vi->v_length : std::min( aMaxLen, vi->v_length );
         data.reserve( length );
@@ -206,7 +206,7 @@ std::vector<double> NGSPICE::GetImaginaryVector( const std::string& aName, int a
     if( aMaxLen == 0 )
         return data;
 
-    if( vector_info* vi = m_ngGet_Vec_Info( (char*) SPICE_NAME_CODEC::Encode( aName ).c_str() ) )
+    if( vector_info* vi = m_ngGet_Vec_Info( (char*) SPICE_NAME_CODEC::EncodeVectorName( aName ).c_str() ) )
     {
         int length = aMaxLen < 0 ? vi->v_length : std::min( aMaxLen, vi->v_length );
         data.reserve( length );
@@ -231,7 +231,7 @@ std::vector<double> NGSPICE::GetGainVector( const std::string& aName, int aMaxLe
     if( aMaxLen == 0 )
         return data;
 
-    if( vector_info* vi = m_ngGet_Vec_Info( (char*) SPICE_NAME_CODEC::Encode( aName ).c_str() ) )
+    if( vector_info* vi = m_ngGet_Vec_Info( (char*) SPICE_NAME_CODEC::EncodeVectorName( aName ).c_str() ) )
     {
         int length = aMaxLen < 0 ? vi->v_length : std::min( aMaxLen, vi->v_length );
         data.reserve( length );
@@ -261,7 +261,7 @@ std::vector<double> NGSPICE::GetPhaseVector( const std::string& aName, int aMaxL
     if( aMaxLen == 0 )
         return data;
 
-    if( vector_info* vi = m_ngGet_Vec_Info( (char*) SPICE_NAME_CODEC::Encode( aName ).c_str() ) )
+    if( vector_info* vi = m_ngGet_Vec_Info( (char*) SPICE_NAME_CODEC::EncodeVectorName( aName ).c_str() ) )
     {
         int length = aMaxLen < 0 ? vi->v_length : std::min( aMaxLen, vi->v_length );
         data.reserve( length );

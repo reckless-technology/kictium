@@ -55,6 +55,7 @@
 #include <sim/simulator_frame.h>
 #include <sim/sim_plot_tab.h>
 #include <sim/sim_signal_utils.h>
+#include <sim/spice_name_codec.h>
 #include <sim/spice_simulator.h>
 #include <dialogs/dialog_text_entry.h>
 #include <dialogs/dialog_sim_format_value.h>
@@ -3224,7 +3225,8 @@ void SIMULATOR_FRAME_UI::UpdateMeasurement( int aRow )
             }
         }
 
-        wxString cmd = wxString::Format( wxS( "meas %s %s %s" ), simType, resultName, measExpr );
+        wxString cmd = wxString::Format( wxS( "meas %s %s %s" ), simType, resultName,
+                                         SIM_SIGNAL::EncodeNetReferences( measExpr, m_netnames ) );
         simulator()->Command( "echo " + cmd.utf8_string() );
         simulator()->Command( cmd.utf8_string() );
 
@@ -3746,7 +3748,7 @@ void SIMULATOR_FRAME_UI::updateTrace( const wxString& aVectorName, int aTraceTyp
     if( !SIM_TAB::IsPlottable( simType ) )
     {
         // There is no plot to be shown
-        simulator()->Command( wxString::Format( wxT( "print %s" ), aVectorName ).utf8_string() );
+        simulator()->Command( "print " + SPICE_NAME_CODEC::EncodeVectorName( aVectorName.utf8_string() ) );
 
         return;
     }

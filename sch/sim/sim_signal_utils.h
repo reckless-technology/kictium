@@ -79,6 +79,13 @@ void SplitMeasurement( const wxString& aCmd, wxString& aFunc, wxString& aSignal,
 wxString ExpandDeviceVoltages( const wxString& aExpression, const std::map<wxString, wxString>& aDeviceExprs );
 
 /**
+ * Give the references to nets in a signal, a command or a directive the names which ngspice knows them by (#1305).  A
+ * reference is the whole of the text, an argument in parentheses, as in V(a,b), or a node of a ".pz" line.  Text which
+ * refers to no net whose name has characters ngspice reads as its own is returned as it is.
+ */
+wxString EncodeNetReferences( const wxString& aText, const std::vector<wxString>& aNetnames );
+
+/**
  * Quote every whole occurrence of a net name that ngspice would otherwise parse as an expression.
  *
  * Matching ignores case because ngspice node names do; the text keeps the user's spelling.  Names already in

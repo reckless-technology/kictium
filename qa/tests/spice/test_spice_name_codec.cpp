@@ -20,6 +20,9 @@
 #include <qa_utils/file_utils.h>
 #include <qa_utils/wx_utils/unit_test_utils.h>
 
+#include <algorithm>
+#include <set>
+
 #include <wx/ffile.h>
 
 #include <sim/spice_name_codec.h>
@@ -100,5 +103,70 @@ BOOST_AUTO_TEST_CASE( OnlyALibraryWithSuchNamesIsCopied )
     BOOST_CHECK_EQUAL( read( outer ), ".lib typical\n.model d__u3a9_ D\n.endl\n" );
 }
 
+
+/// Each net name comes back as itself, no two become one, and a plain name is not touched (#1305)
+BOOST_AUTO_TEST_CASE( NetNamesWithPunctuation )
+{
+    for( const char* plain : { "/out", "Net-_R1-Pad1_", "+5V", "/a}b", "/a/b", "/x__y", "/x__u41x", "/x__ub-1" } )
+        BOOST_CHECK_EQUAL( SPICE_NAME_CODEC::EncodeNetName( plain ), plain );
+
+    const std::vector<std::string> names = {
+        "/a{b", "/a;b", "/a=b", "/a'b", "/a\"b", "/a//b", "/a///b", "/x;y", "/x__u3b_y", "/x__U3B_y", "___u3b_",
+        "__u5f__u3b_", "/p\xc3\xa9", "/p__ue9_", "/a__u2f_", "/x__u41_",
+        // An escape which only comes about once the character after it is written as a sequence
+        "__u7b{", "{_u7b_", "__u7b\xc3\xa9", "\xc3\xa9_u7b_", "/w__u7b"
+    };
+    std::set<std::string> encoded;
+
+    for( const std::string& name : names )
+    {
+        BOOST_TEST_CONTEXT( name )
+        {
+            const std::string vector = SPICE_NAME_CODEC::EncodeVectorName( name );
+
+            BOOST_CHECK_EQUAL( vector.find_first_of( "{;='\"" ), std::string::npos );
+            BOOST_CHECK_EQUAL( vector.find( "//" ), std::string::npos );
+            BOOST_CHECK_EQUAL( SPICE_NAME_CODEC::Decode( vector ), name );
+
+            // ngspice lower-cases names
+            std::string lower = vector;
+            std::transform( lower.begin(), lower.end(), lower.begin(), ::tolower );
+            encoded.insert( lower );
+        }
+    }
+
+    for( const std::string& name : names )
+    {
+        BOOST_CHECK_EQUAL( SPICE_NAME_CODEC::EncodeVectorName( "V(" + name + ")" ),
+                           "V(" + SPICE_NAME_CODEC::EncodeVectorName( name ) + ")" );
+    }
+
+    const std::vector<std::string> pieces = { "_", "u", "7b", "{", "/", "\xc3\xa9", "x" };
+    std::vector<std::string>       longest = { "" };
+    int                            failures = 0;
+
+    for( int length = 1; length <= 6; ++length )
+    {
+        std::vector<std::string> next;
+
+        for( const std::string& start : longest )
+        {
+            for( const std::string& piece : pieces )
+            {
+                next.push_back( start + piece );
+
+                if( SPICE_NAME_CODEC::Decode( SPICE_NAME_CODEC::EncodeVectorName( next.back() ) ) != next.back() )
+                    ++failures;
+            }
+        }
+
+        longest = std::move( next );
+    }
+
+    BOOST_CHECK_EQUAL( failures, 0 );
+
+    // "/x__u3b_y" and "/x__U3B_y" are one node to ngspice before and after
+    BOOST_CHECK_EQUAL( encoded.size(), names.size() - 1 );
+}
 
 BOOST_AUTO_TEST_SUITE_END()
