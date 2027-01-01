@@ -92,7 +92,8 @@ private:
         ANCHOR_POINT
     };
 
-    static ANCHOR_TYPE s_anchorType;
+    // With m_anchorItemPosition, which lives as long as the dialog does
+    ANCHOR_TYPE m_anchorType = ANCHOR_GRID_ORIGIN;
 
 private:
     TOOL_MANAGER* m_toolMgr;
