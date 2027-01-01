@@ -162,3 +162,28 @@ BOOST_FIXTURE_TEST_CASE( DRCSchematicParitySameTextAsWritten, DRC_SCHEMATIC_PARI
 
     BOOST_CHECK_MESSAGE( m_violations.empty(), "unexpected parity violation: " << firstViolation() );
 }
+
+
+// A part the symbol leaves out of the placement file and the footprint does not is reported (#1192).  The other way
+// round is silent: a library footprint such as a test point or a hole carries the exclusion itself, and older symbols
+// never had one
+BOOST_FIXTURE_TEST_CASE( DRCSchematicParityExcludeFromPosFiles, DRC_SCHEMATIC_PARITY_TEST_FIXTURE )
+{
+    m_component->SetProperties( { { wxS( "exclude_from_pos_files" ), wxEmptyString } } );
+
+    runParity();
+
+    BOOST_REQUIRE_EQUAL( m_violations.size(), 1u );
+    BOOST_CHECK( m_violations.front().Contains( wxS( "Exclude from position files" ) ) );
+
+    m_violations.clear();
+    m_footprint->SetExcludedFromPosFiles( true );
+    runParity();
+
+    BOOST_CHECK_MESSAGE( m_violations.empty(), "unexpected parity violation: " << firstViolation() );
+
+    m_component->SetProperties( {} );
+    runParity();
+
+    BOOST_CHECK_MESSAGE( m_violations.empty(), "unexpected parity violation: " << firstViolation() );
+}
