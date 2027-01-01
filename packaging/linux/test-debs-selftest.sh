@@ -17,7 +17,8 @@
 # SPDX-License-Identifier: GPL-3.0-only
 #
 # The test of the test: a good program package passes test-debs.sh --quick, and each broken copy of it fails for the
-# reason it was broken. Run it after changing test-debs.sh or test-in-container.sh.
+# reason it was broken; then test-debs.sh --prove breaks the installed programs, their list and KiCad, one thing after
+# another, and holds each check of the full test to fail. Run it after changing any of those scripts.
 #
 #   packaging/linux/test-debs-selftest.sh <kictium_...deb>
 set -euo pipefail
@@ -63,4 +64,14 @@ expect demos-in-the-program 'files outside its places.*usr/share/kictium/demos' 
 expect kicad-program-name 'files outside its places.*usr/bin/kicad' 'echo stray > usr/bin/kicad'
 expect notice-missing 'does not carry usr/share/doc/kictium/SOURCE-OFFER.txt' \
     'rm usr/share/doc/kictium/SOURCE-OFFER.txt'
+expect third-party-list-missing 'does not carry usr/share/doc/kictium/THIRD-PARTY-LICENSES.txt' \
+    'rm usr/share/doc/kictium/THIRD-PARTY-LICENSES.txt'
+expect library-notice-missing 'does not carry usr/share/doc/kictium/LIBRARIES-NOTICE.txt' \
+    'rm usr/share/doc/kictium/LIBRARIES-NOTICE.txt'
+if "$here/test-debs.sh" --prove "$deb" > "$work/prove.log" 2>&1; then
+    grep -E '^(caught|passes):' "$work/prove.log"
+else
+    grep -E '^(caught|passes|NOT CAUGHT|FAILED)' "$work/prove.log" || true
+    tail -30 "$work/prove.log"; status=1
+fi
 exit $status
