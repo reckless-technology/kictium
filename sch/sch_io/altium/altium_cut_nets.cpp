@@ -136,7 +136,17 @@ std::vector<wxString> AltiumCutNets( const SCH_SHEET_LIST& aHierarchy, const SCH
     };
 
     std::vector<HARNESS_END> harnessEnds;
-    std::set<wxString>       harnessEntries; // of the connectors of all sheets
+
+    // the net labels which name a signal harness line: Altium takes the lines of one name for one harness
+    struct HARNESS_LINE
+    {
+        size_t   m_sheet;
+        int      m_piece;
+        wxString m_name;
+    };
+
+    std::vector<HARNESS_LINE> harnessLines;
+    std::set<wxString>        harnessEntries; // of the connectors of all sheets
 
     for( size_t ii = 0; ii < aHierarchy.size(); ii++ )
     {
@@ -198,8 +208,11 @@ std::vector<wxString> AltiumCutNets( const SCH_SHEET_LIST& aHierarchy, const SCH
         {
             const wxString text = textOf( label );
 
-            if( harnesses.m_names.count( label ) )
+            if( const auto harness = harnesses.m_names.find( label ); harness != harnesses.m_names.end() )
+            {
+                harnessLines.push_back( { ii, buses.PieceOf( label ), UnescapeString( harness->second.m_name ) } );
                 continue;
+            }
 
             if( !isBusAt( text, label->GetPosition() ) )
             {
@@ -405,6 +418,16 @@ std::vector<wxString> AltiumCutNets( const SCH_SHEET_LIST& aHierarchy, const SCH
             crossings.emplace_back(
                     joined.Node( end.m_sheet, JOINED::BUS, end.m_piece, entry ),
                     joined.Node( end.m_below, JOINED::CONNECTOR, 0, end.m_name + wxS( "\n" ) + entry ) );
+        }
+    }
+
+    // a line with no connector has the entries too, through a line of its name which has one
+    for( const HARNESS_LINE& line : harnessLines )
+    {
+        for( const wxString& entry : harnessEntries )
+        {
+            joined.Join( joined.Node( line.m_sheet, JOINED::BUS, line.m_piece, entry ),
+                         joined.Node( line.m_sheet, JOINED::NAME, 0, line.m_name + wxS( "." ) + entry ) );
         }
     }
 
