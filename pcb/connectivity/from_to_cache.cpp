@@ -33,6 +33,13 @@
 
 #include <connectivity/from_to_cache.h>
 
+#include <pcb_track.h>
+
+#include <algorithm>
+#include <queue>
+#include <unordered_map>
+#include <unordered_set>
+
 
 void FROM_TO_CACHE::buildEndpointList()
 {
@@ -57,73 +64,100 @@ void FROM_TO_CACHE::buildEndpointList()
 enum PATH_STATUS
 {
     PS_OK = 0,
-    PS_MULTIPLE_PATHS = -1,
     PS_NO_PATH = -2
 };
 
 
-static bool isVertexVisited( CN_ITEM* v, const std::vector<CN_ITEM*>& path )
+static bool doShareAnchor( CN_ITEM* aFirst, CN_ITEM* aSecond )
 {
-    for( CN_ITEM* u : path )
+    for( const std::shared_ptr<CN_ANCHOR>& first : aFirst->Anchors() )
     {
-        if( u == v )
-            return true;
+        for( const std::shared_ptr<CN_ANCHOR>& second : aSecond->Anchors() )
+        {
+            if( first->Pos() == second->Pos() )
+                return true;
+        }
     }
 
     return false;
 }
 
 
+/**
+ * Find the path from one item to another which an electrical signal takes.
+ *
+ * Items are connected where their copper touches, so a piece of track shorter than it is wide has neighbors which
+ * touch each other past it.  The path therefore goes from end to end where it can: first the fewest steps between
+ * items which share no end, then the shortest track.  Equal paths are settled by the items' identifiers, so one
+ * board always gives one path.
+ */
 static PATH_STATUS uniquePathBetweenNodes( CN_ITEM* u, CN_ITEM* v, std::vector<CN_ITEM*>& outPath )
 {
-    using Path = std::vector<CN_ITEM*>;
-    std::deque<Path> Q;
+    // Steps between items without a shared end, length of track, number of items
+    using COST = std::tuple<int, double, int>;
 
-    Path pInit;
-    bool pathFound = false;
-    pInit.push_back( u );
-    Q.push_back( std::move( pInit ) );
+    // The order of entry settles equal costs, and items enter in the order of their identifiers
+    using ENTRY = std::tuple<COST, uint64_t, CN_ITEM*>;
 
-    while( Q.size() )
+    std::priority_queue<ENTRY, std::vector<ENTRY>, std::greater<ENTRY>> queue;
+    std::unordered_map<CN_ITEM*, std::pair<COST, CN_ITEM*>>             reached; // cost, and the item before
+    std::unordered_set<CN_ITEM*>                                        settled;
+    uint64_t                                                            entered = 0;
+
+    reached[u] = { COST{ 0, 0.0, 0 }, nullptr };
+    queue.emplace( COST{ 0, 0.0, 0 }, entered++, u );
+
+    while( !queue.empty() )
     {
-        Path path = Q.front();
-        Q.pop_front();
-        CN_ITEM* last = path.back();
+        const auto [cost, order, item] = queue.top();
+        queue.pop();
 
-        if( last == v )
+        if( !settled.insert( item ).second )
+            continue;
+
+        if( item == v )
         {
-            outPath = path;
+            outPath.clear();
 
-            if( pathFound )
-                return PS_MULTIPLE_PATHS;
+            for( CN_ITEM* step = v; step; step = reached.at( step ).second )
+                outPath.push_back( step );
 
-            pathFound = true;
+            std::reverse( outPath.begin(), outPath.end() );
+            return PS_OK;
         }
 
-        for( CN_ITEM* ci : last->ConnectedItems() )
+        std::vector<CN_ITEM*> neighbors = item->ConnectedItems();
+
+        std::sort( neighbors.begin(), neighbors.end(),
+                   []( CN_ITEM* aFirst, CN_ITEM* aSecond )
+                   {
+                       return aFirst->Parent()->m_Uuid < aSecond->Parent()->m_Uuid;
+                   } );
+
+        for( CN_ITEM* next : neighbors )
         {
-            bool vertexVisited = isVertexVisited( ci, path );
+            if( settled.contains( next ) )
+                continue;
 
-            for( std::vector<CN_ITEM*>& p : Q )
-            {
-                if( isVertexVisited( ci, p ) )
-                {
-                    vertexVisited = true;
-                    break;
-                }
-            }
+            COST through = cost;
+            std::get<0>( through ) += doShareAnchor( item, next ) ? 0 : 1;
+            std::get<2>( through ) += 1;
 
-            if( !vertexVisited )
+            if( next->Parent()->Type() == PCB_TRACE_T || next->Parent()->Type() == PCB_ARC_T )
+                std::get<1>( through ) += static_cast<PCB_TRACK*>( next->Parent() )->GetLength();
+
+            auto found = reached.find( next );
+
+            if( found == reached.end() || through < found->second.first )
             {
-                Path newpath( path );
-                newpath.push_back( ci );
-                Q.push_back( std::move( newpath ) );
+                reached[next] = { through, item };
+                queue.emplace( through, entered++, next );
             }
         }
     }
 
-    return pathFound ? PS_OK : PS_NO_PATH;
-};
+    return PS_NO_PATH;
+}
 
 
 int FROM_TO_CACHE::cacheFromToPaths( const wxString& aFrom, const wxString& aTo )
@@ -204,10 +238,7 @@ int FROM_TO_CACHE::cacheFromToPaths( const wxString& aFrom, const wxString& aTo 
 
         auto result = uniquePathBetweenNodes( cnFrom, cnTo, upath );
 
-        if( result == PS_OK )
-            path.isUnique = true;
-        else
-            path.isUnique = false;
+        path.isUnique = result == PS_OK;
 
         if( result == PS_NO_PATH )
             continue;
