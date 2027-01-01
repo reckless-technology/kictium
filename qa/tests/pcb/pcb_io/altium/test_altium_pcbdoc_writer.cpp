@@ -2587,6 +2587,9 @@ BOOST_AUTO_TEST_CASE( PourStaysClearOfTheKeepOutLayer )
 namespace
 {
 
+static const std::string PLATED_ONLY = "Not (IsPad And (PadIsPlated = 'False'))";
+
+
 /// The records of Rules6 and the losses of \a aBoard written with \a aRules as its custom rules
 struct RULES_WRITTEN
 {
@@ -3698,7 +3701,8 @@ BOOST_AUTO_TEST_CASE( AScopedRuleHasARuleOfItsKindForTheRest )
             const auto records = written.Of( kind );
             BOOST_REQUIRE_EQUAL( records.size(), 2u );
             BOOST_CHECK_NE( records[0].at( "SCOPE1EXPRESSION" ), "All" );
-            BOOST_CHECK_EQUAL( records[1].at( "SCOPE1EXPRESSION" ), "All" );
+            const bool isRing = std::string( kind ) == "MinimumAnnularRing";
+            BOOST_CHECK_EQUAL( records[1].at( "SCOPE1EXPRESSION" ), isRing ? PLATED_ONLY : "All" );
             BOOST_CHECK_EQUAL( records[1].at( "SCOPE2EXPRESSION" ), "All" );
             BOOST_CHECK_EQUAL( records[1].at( "ENABLED" ), "TRUE" );
             BOOST_CHECK_EQUAL( records[1].at( "PRIORITY" ), "2" );
@@ -3706,13 +3710,15 @@ BOOST_AUTO_TEST_CASE( AScopedRuleHasARuleOfItsKindForTheRest )
     }
 
     BOOST_CHECK_EQUAL( written.Of( "MinimumAnnularRing" ).back().at( "MINIMUMRING" ), "5.1181mil" );
-    BOOST_CHECK_EQUAL( written.Of( "ComponentClearance" ).back().at( "GAP" ), "0.0000mil" );
+    // Altium takes a gap of 0 for no check at all, and with the smallest one reports what overlaps or touches
+    BOOST_CHECK_EQUAL( written.Of( "ComponentClearance" ).back().at( "GAP" ), "0.001mil" );
+    BOOST_CHECK_EQUAL( written.Of( "ComponentClearance" ).back().at( "VERTICALGAP" ), "0.001mil" );
     BOOST_CHECK_EQUAL( written.Of( "PolygonConnect" ).back().at( "CONNECTSTYLE" ), "Relief" );
 
-    // Without custom rules the file is as it was: the checks DRC has no rule for stay off, and no rule is added
+    // Without custom rules no rule is added but the ring's, which Altium has no default of
     const RULES_WRITTEN plain = rulesWritten( *board, "(version 1)\n" );
     BOOST_CHECK( plain.Of( "ShortCircuit" ).empty() );
-    BOOST_CHECK( plain.Of( "MinimumAnnularRing" ).empty() );
+    BOOST_REQUIRE_EQUAL( plain.Of( "MinimumAnnularRing" ).size(), 1u );
     BOOST_CHECK( plain.Of( "PolygonConnect" ).empty() );
     BOOST_REQUIRE_EQUAL( plain.Of( "ComponentClearance" ).size(), 1u );
     BOOST_CHECK_EQUAL( plain.Of( "ComponentClearance" )[0].at( "ENABLED" ), "FALSE" );
@@ -3734,41 +3740,172 @@ static std::string rulesOnly( const wxString& aRules )
 }
 
 
-BOOST_AUTO_TEST_CASE( TheRulesForTheRestComeBackTheSame )
+/// Export with \a aRules, import, and again with what the import gave: three times.  The rules of each import.
+static std::vector<std::string> exportedAndImportedThrice( std::unique_ptr<BOARD> aBoard, std::string aRules )
 {
-    std::unique_ptr<BOARD> board = boardWithoutZones();
-    std::string rules = SCOPED_RULES_OF_KINDS_WITH_NO_GENERAL_ONE
-                        + "(rule \"tracks\" (constraint clearance (min 0.4mm)) (condition \"A.Type == 'Track'\"))\n";
-    std::string imported[3];
+    std::vector<std::string> imported;
 
-    for( std::string& result : imported )
+    for( int round = 0; round < 3; round++ )
     {
         const wxFileName path = tempBoard( wxS( "kictium_pcbdoc_restrules" ) );
-        board->SetFileName( path.GetFullPath() );
+        aBoard->SetFileName( path.GetFullPath() );
         wxFileName rulesPath( path );
         rulesPath.SetExt( wxS( "kicad_dru" ) );
         FILE* out = wxFopen( rulesPath.GetFullPath(), wxS( "wb" ) );
         BOOST_REQUIRE( out );
-        fwrite( rules.data(), 1, rules.size(), out );
+        fwrite( aRules.data(), 1, aRules.size(), out );
         fclose( out );
 
         ALTIUM_PCBDOC_WRITER writer;
-        writer.Write( path.GetFullPath(), *board );
+        writer.Write( path.GetFullPath(), *aBoard );
         wxRemoveFile( rulesPath.GetFullPath() );
 
         PCB_IO_ALTIUM_DESIGNER plugin;
-        board = plugin.LoadBoard( path.GetFullPath(), nullptr );
+        aBoard = plugin.LoadBoard( path.GetFullPath(), nullptr );
         wxRemoveFile( path.GetFullPath() );
-        BOOST_REQUIRE( board );
+        BOOST_REQUIRE( aBoard );
 
-        rules = std::string( plugin.GetImportedDesignRules().utf8_str() );
-        result = rulesOnly( plugin.GetImportedDesignRules() );
+        aRules = std::string( plugin.GetImportedDesignRules().utf8_str() );
+        imported.push_back( rulesOnly( plugin.GetImportedDesignRules() ) );
     }
 
-    BOOST_CHECK_EQUAL( imported[1], imported[2] );
-    BOOST_TEST_MESSAGE( imported[0] );
-    BOOST_TEST_MESSAGE( imported[1] );
+    return imported;
+}
+
+
+BOOST_AUTO_TEST_CASE( TheRulesForTheRestComeBackTheSame )
+{
+    std::unique_ptr<BOARD> board = boardWithoutZones();
+    board->GetDesignSettings().m_TrackMinWidth = 0;
+
+    const std::vector<std::string> imported = exportedAndImportedThrice(
+            std::move( board ),
+            SCOPED_RULES_OF_KINDS_WITH_NO_GENERAL_ONE
+                    + "(rule \"tracks\" (constraint clearance (min 0.4mm)) (condition \"A.Type == 'Track'\"))\n"
+                      "(rule \"close\" (constraint courtyard_clearance (min 0mm)) (condition \"A.Reference == "
+                      "'Q2'\"))\n" );
+
     BOOST_CHECK_EQUAL( imported[0], imported[1] );
+    BOOST_CHECK_EQUAL( imported[1], imported[2] );
+    BOOST_CHECK( imported[0].find( "(constraint courtyard_clearance (min 0mm))" ) != std::string::npos );
+    BOOST_CHECK( imported[0].find( "(constraint track_width (min 0mm)" ) != std::string::npos );
+}
+
+
+BOOST_AUTO_TEST_CASE( TheRulesOfABoardWithoutRulesComeBackTheSame )
+{
+    const std::vector<std::string> imported = exportedAndImportedThrice( boardWithoutZones(), "(version 1)\n" );
+
+    BOOST_CHECK_EQUAL( imported[0], imported[1] );
+    BOOST_CHECK_EQUAL( imported[1], imported[2] );
+    BOOST_CHECK( imported[0].find( "(constraint annular_width (min 0.13mm))" ) != std::string::npos );
+}
+
+
+/// Altium adds no annular ring rule of its own, and DRC holds vias and plated pads, but no unplated hole, to the ring
+BOOST_AUTO_TEST_CASE( EveryBoardHasARingRuleForItsPlatedHoles )
+{
+    std::unique_ptr<BOARD> board = boardWithoutZones();
+
+    RULES_WRITTEN written = rulesWritten( *board, "(version 1)\n" );
+    BOOST_REQUIRE_EQUAL( written.Of( "MinimumAnnularRing" ).size(), 1u );
+    BOOST_CHECK_EQUAL( written.Of( "MinimumAnnularRing" )[0].at( "SCOPE1EXPRESSION" ), PLATED_ONLY );
+    BOOST_CHECK_EQUAL( written.Of( "MinimumAnnularRing" )[0].at( "MINIMUMRING" ), "5.1181mil" );
+
+    // A rule for every object takes its place, and with its scope
+    written = rulesWritten( *board, "(version 1)\n(rule \"ring\" (constraint annular_width (min 0.2mm)))\n" );
+    BOOST_REQUIRE_EQUAL( written.Of( "MinimumAnnularRing" ).size(), 1u );
+    BOOST_CHECK_EQUAL( written.Of( "MinimumAnnularRing" )[0].at( "SCOPE1EXPRESSION" ), PLATED_ONLY );
+    BOOST_CHECK_EQUAL( written.Of( "MinimumAnnularRing" )[0].at( "MINIMUMRING" ), "7.8740mil" );
+
+    // A rule the importer made of one of Altium's keeps Altium's scope, and needs no other
+    written = rulesWritten( *board, "(version 1)\n(rule \"Altium AnnularRing MinimumAnnularRing\" "
+                                    "(constraint annular_width (min 0.2mm)))\n" );
+    BOOST_REQUIRE_EQUAL( written.Of( "MinimumAnnularRing" ).size(), 1u );
+    BOOST_CHECK_EQUAL( written.Of( "MinimumAnnularRing" )[0].at( "SCOPE1EXPRESSION" ), "All" );
+
+    // The importer's reading of the scope holds the vias and plated pads of the board to the rule
+    const wxFileName path = tempBoard( wxS( "kictium_pcbdoc_ring" ) );
+    board->SetFileName( path.GetFullPath() );
+    ALTIUM_PCBDOC_WRITER writer;
+    writer.Write( path.GetFullPath(), *board );
+    PCB_IO_ALTIUM_DESIGNER plugin;
+    std::unique_ptr<BOARD> back = plugin.LoadBoard( path.GetFullPath(), nullptr );
+    wxRemoveFile( path.GetFullPath() );
+    BOOST_REQUIRE( back );
+
+    const wxFileName  rulesPath( wxFileName::GetTempDir(), wxS( "kictium_pcbdoc_ring.kicad_dru" ) );
+    const std::string rules( plugin.GetImportedDesignRules().utf8_str() );
+    FILE*             out = wxFopen( rulesPath.GetFullPath(), wxS( "wb" ) );
+    BOOST_REQUIRE( out );
+    fwrite( rules.data(), 1, rules.size(), out );
+    fclose( out );
+    back->BuildConnectivity();
+    DRC_ENGINE engine( back.get(), &back->GetDesignSettings() );
+    engine.InitEngine( rulesPath );
+    wxRemoveFile( rulesPath.GetFullPath() );
+
+    PCB_VIA* via = nullptr;
+
+    for( PCB_TRACK* track : back->Tracks() )
+    {
+        if( track->Type() == PCB_VIA_T )
+            via = static_cast<PCB_VIA*>( track );
+    }
+
+    BOOST_REQUIRE( via );
+    const DRC_CONSTRAINT ring = engine.EvalRules( ANNULAR_WIDTH_CONSTRAINT, via, nullptr, F_Cu );
+    BOOST_REQUIRE( ring.GetParentRule() );
+    BOOST_CHECK( ring.GetParentRule()->m_Name.StartsWith( wxS( "Altium AnnularRing" ) ) );
+
+    // Written again with what the import gave, it is still one rule of the same scope
+    written = rulesWritten( *back, rules );
+    BOOST_REQUIRE_EQUAL( written.Of( "MinimumAnnularRing" ).size(), 1u );
+    BOOST_CHECK_EQUAL( written.Of( "MinimumAnnularRing" )[0].at( "SCOPE1EXPRESSION" ), PLATED_ONLY );
+
+    // No smallest width, no rule
+    board->GetDesignSettings().m_ViasMinAnnularWidth = 0;
+    BOOST_CHECK( rulesWritten( *board, "(version 1)\n" ).Of( "MinimumAnnularRing" ).empty() );
+}
+
+
+/// Altium takes a courtyard gap of 0 for no check.  A negative one it writes itself, and stays as it is
+BOOST_AUTO_TEST_CASE( ACourtyardRuleHasNoGapOfZero )
+{
+    std::unique_ptr<BOARD> board = boardWithoutZones();
+
+    const RULES_WRITTEN written =
+            rulesWritten( *board, "(version 1)\n(rule \"close\" (constraint courtyard_clearance (min 0mm)) "
+                                  "(condition \"A.Reference == 'Q2'\"))\n"
+                                  "(rule \"over\" (constraint courtyard_clearance (min -1mm)) "
+                                  "(condition \"A.Reference == 'Q3'\"))\n" );
+
+    std::set<std::string> gaps;
+
+    for( const auto& record : written.Of( "ComponentClearance" ) )
+    {
+        BOOST_CHECK_EQUAL( record.at( "GAP" ), record.at( "VERTICALGAP" ) );
+        gaps.insert( record.at( "GAP" ) );
+    }
+
+    BOOST_CHECK( gaps == std::set<std::string>( { "0.001mil", "-39.3701mil" } ) );
+}
+
+
+/// Altium shows a smallest width of 0 as 99999 mil
+BOOST_AUTO_TEST_CASE( AWidthRuleHasNoMinimumOfZero )
+{
+    std::unique_ptr<BOARD> board = boardWithoutZones();
+    board->GetDesignSettings().m_TrackMinWidth = 0;
+
+    const RULES_WRITTEN written =
+            rulesWritten( *board, "(version 1)\n(rule \"thin\" (constraint track_width (max 1mm)) "
+                                  "(condition \"A.NetName == 'SIG'\"))\n" );
+
+    BOOST_REQUIRE_GE( written.Of( "Width" ).size(), 2u );
+
+    for( const auto& record : written.Of( "Width" ) )
+        BOOST_CHECK_EQUAL( record.at( "MINLIMIT" ), "0.0001mil" );
 }
 
 /// The one object the conditions below test: the value of each property they name

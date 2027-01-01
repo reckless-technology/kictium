@@ -33,6 +33,12 @@
 namespace ALTIUM_PCB_WRITING
 {
 
+std::string minimumWidthText( int aWidth )
+{
+    return aWidth > 0 ? milText( aWidth ) : "0.0001mil";
+}
+
+
 std::string outlineClearanceProperties( int aGap )
 {
     std::string properties = "|GAP=" + milText( aGap ) + "|GENERICCLEARANCE=" + milText( aGap )
