@@ -34,6 +34,7 @@
 #include <drc/drc_exclusion.h>
 #include <drc/drc_item.h>
 #include <drc/drc_rule.h>
+#include <constraints/pcb_constraint.h>
 #include <footprint.h>
 #include <footprint_library_adapter.h>
 #include <libraries/library_manager.h>
@@ -879,6 +880,60 @@ BOOST_AUTO_TEST_CASE( UpdateFootprintChildrenKeepsPlacement )
     BOOST_CHECK_EQUAL( text->GetTextAngle().AsDegrees(), textAngle.AsDegrees() );
     BOOST_CHECK_EQUAL( line->GetStart(), start );
     BOOST_CHECK_EQUAL( line->GetEnd(), end );
+}
+
+
+// The message has no place for a footprint's groups and constraints, so an update must not lose them
+BOOST_AUTO_TEST_CASE( UpdateFootprintKeepsGroupsAndConstraints )
+{
+    BOARD* board = loadBoard( wxS( "issue5830" ) );
+
+    FOOTPRINT* footprint = new FOOTPRINT( board );
+    PCB_SHAPE* line = new PCB_SHAPE( footprint, SHAPE_T::SEGMENT );
+    line->SetLayer( F_SilkS );
+    line->SetEnd( VECTOR2I( pcbIUScale.mmToIU( 5 ), 0 ) );
+    footprint->Add( line );
+
+    PCB_GROUP* group = new PCB_GROUP( footprint );
+    group->SetName( wxS( "outline" ) );
+    footprint->Add( group );
+    group->AddItem( line );
+
+    PCB_CONSTRAINT* constraint = new PCB_CONSTRAINT( footprint, PCB_CONSTRAINT_TYPE::HORIZONTAL );
+    constraint->AddMember( line->m_Uuid, CONSTRAINT_ANCHOR::WHOLE );
+    footprint->Add( constraint );
+
+    board->Add( footprint );
+
+    const KIID footprintId = footprint->m_Uuid;
+    const KIID groupId = group->m_Uuid;
+    const KIID lineId = line->m_Uuid;
+
+    kiapi::common::commands::UpdateItems command;
+    *command.mutable_header()->mutable_document() = makeBoardDocument( *board );
+    footprint->Serialize( *command.add_items() );
+
+    API_HANDLER_PCB handler( m_context );
+    BOOST_REQUIRE( sendCommand( handler, command ).has_value() );
+
+    FOOTPRINT* updated = nullptr;
+
+    for( FOOTPRINT* candidate : board->Footprints() )
+    {
+        if( candidate->m_Uuid == footprintId )
+            updated = candidate;
+    }
+
+    BOOST_REQUIRE( updated );
+    BOOST_REQUIRE_EQUAL( updated->Groups().size(), 1 );
+
+    PCB_GROUP* kept = updated->Groups().front();
+    BOOST_CHECK( kept->m_Uuid == groupId );
+    BOOST_CHECK_EQUAL( kept->GetName(), wxS( "outline" ) );
+    BOOST_REQUIRE_EQUAL( kept->GetItems().size(), 1 );
+    BOOST_CHECK( ( *kept->GetItems().begin() )->m_Uuid == lineId );
+
+    BOOST_CHECK_EQUAL( updated->Constraints().size(), 1 );
 }
 
 

@@ -35,6 +35,7 @@
 #include <pad.h>
 #include <pcb_base_edit_frame.h>
 #include <pcb_field.h>
+#include <constraints/pcb_constraint.h>
 #include <pcb_group.h>
 #include <tools/generator_tool.h>
 #include <pcb_track.h>
@@ -339,6 +340,50 @@ std::optional<EDA_ITEM*> API_HANDLER_BOARD::getItemFromDocument( const DocumentS
         return std::nullopt;
 
     return getItemById( aId );
+}
+
+
+/// A footprint's message carries neither its groups nor its constraints, so an update takes them from the old one.
+/// A group's members are found in the new footprint by their ids; it loses those which the update left out.
+static void keepWhatIsNotSent( const FOOTPRINT& aOld, FOOTPRINT& aNew )
+{
+    std::map<KIID, BOARD_ITEM*> children;
+
+    aNew.RunOnChildren(
+            [&]( BOARD_ITEM* aChild )
+            {
+                children[aChild->m_Uuid] = aChild;
+            },
+            RECURSE );
+
+    std::vector<std::pair<PCB_GROUP*, PCB_GROUP*>> groups;
+
+    for( PCB_GROUP* old : aOld.Groups() )
+    {
+        PCB_GROUP* group = new PCB_GROUP( &aNew );
+        group->SetUuidDirect( old->m_Uuid );
+        group->SetName( old->GetName() );
+        group->SetLocked( old->IsLocked() );
+        group->SetDesignBlockLibId( old->GetDesignBlockLibId() );
+        group->SetCustomProperties( old->GetCustomProperties() );
+
+        aNew.Add( group, ADD_MODE::APPEND );
+        children[group->m_Uuid] = group;
+        groups.emplace_back( old, group );
+    }
+
+    // After every group is there, as one may hold another
+    for( const auto& [old, group] : groups )
+    {
+        for( const EDA_ITEM* member : old->GetItems() )
+        {
+            if( auto it = children.find( member->m_Uuid ); it != children.end() )
+                group->AddItem( it->second );
+        }
+    }
+
+    for( const PCB_CONSTRAINT* constraint : aOld.Constraints() )
+        aNew.Add( static_cast<PCB_CONSTRAINT*>( constraint->Clone() ), ADD_MODE::APPEND );
 }
 
 
@@ -683,6 +728,13 @@ HANDLER_RESULT<ItemRequestStatus> API_HANDLER_BOARD::handleCreateUpdateItemsInte
                 item->Serialize( newItem );
 
                 BOARD_ITEM* newBoardItem = item.release();
+
+                if( boardItem->Type() == PCB_FOOTPRINT_T )
+                {
+                    keepWhatIsNotSent( *static_cast<FOOTPRINT*>( boardItem ),
+                                       *static_cast<FOOTPRINT*>( newBoardItem ) );
+                }
+
                 commit->Add( newBoardItem );
 
                 // Restore group membership for the newly added item
