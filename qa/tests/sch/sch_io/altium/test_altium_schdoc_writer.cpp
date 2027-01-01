@@ -1468,6 +1468,12 @@ BOOST_AUTO_TEST_CASE( ProjectTextListsTheDocuments )
     BOOST_CHECK( text.find( "[Design]" ) == 0 );
     // the hierarchical scope, whatever the sheets hold
     BOOST_CHECK( text.find( "\r\nHierarchyMode=2\r\n" ) != std::string::npos );
+
+    // and nets named by their sheet path, as KiCad names them: Altium otherwise gives some nets of a design with
+    // several sheets another net's name. A project of one sheet says the same
+    BOOST_CHECK( text.find( "\r\nNameNetsHierarchically=1\r\n" ) != std::string::npos );
+    BOOST_CHECK( ALTIUM_SCHDOC_WRITER::ProjectText( { wxS( "a.SchDoc" ) } ).find( "\r\nNameNetsHierarchically=1\r\n" )
+                 != std::string::npos );
 }
 
 
