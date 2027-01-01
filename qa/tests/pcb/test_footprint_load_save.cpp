@@ -212,3 +212,30 @@ BOOST_AUTO_TEST_CASE( LegacyFootprintPropertyTakesBoardDefaults )
     // Saving upgrades the file, so the roundtrip also covers the field once it has its own effects
     KI_TEST::LoadAndTestBoardFile( "custom_fields", true, doBoardTest );
 }
+
+
+/**
+ * '?', '*' and '|' are refused in a new name, since a library file cannot hold them, but a board whose footprint
+ * already has such a name opens and keeps it.
+ */
+BOOST_AUTO_TEST_CASE( FootprintNameWithWildcardCharacters )
+{
+    for( const wxString& name : { wxString( wxS( "a?b" ) ), wxString( wxS( "a*b" ) ), wxString( wxS( "a|b" ) ) } )
+        BOOST_CHECK_MESSAGE( !FOOTPRINT::IsLibNameValid( name ), name );
+
+    KI_TEST::SCOPED_TEMP_DIR directory( wxS( "qa_footprint_name" ) );
+    const auto               path = directory.Path() / "name.kicad_pcb";
+
+    BOARD      board;
+    FOOTPRINT* footprint = new FOOTPRINT( &board );
+    footprint->SetFPID( LIB_ID( wxS( "lib" ), wxS( "a?b*c|d" ) ) );
+    board.Add( footprint );
+    KI_TEST::DumpBoardToFile( board, path );
+
+    const std::unique_ptr<BOARD> restored = KI_TEST::ReadBoardFromFileOrStream( path.string() );
+
+    BOOST_REQUIRE( restored );
+    BOOST_REQUIRE_EQUAL( restored->Footprints().size(), 1 );
+    BOOST_CHECK_EQUAL( restored->Footprints().front()->GetFPID().GetUniStringLibItemName(),
+                       wxString( wxS( "a?b*c|d" ) ) );
+}

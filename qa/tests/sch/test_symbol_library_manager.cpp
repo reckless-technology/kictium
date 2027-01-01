@@ -24,6 +24,7 @@
  */
 
 #include <qa_utils/wx_utils/unit_test_utils.h>
+#include <qa_utils/file_utils.h>
 
 // Code under test
 #include <symbol_library_manager.h>
@@ -1625,6 +1626,28 @@ BOOST_AUTO_TEST_CASE( RenamedParentIsNotReopenedForAChild )
     BOOST_CHECK( !inLibrary( path, wxS( "4016" ) ) );
 
     wxFileName::Rmdir( dir, wxPATH_RMDIR_RECURSIVE );
+}
+
+
+/**
+ * A symbol of an unpacked library has a file named after it, which may not hold the '?' and '*' the symbol's name may.
+ */
+BOOST_AUTO_TEST_CASE( UnpackedLibraryFileNameForWildcardSymbolName )
+{
+    KI_TEST::SCOPED_TEMP_DIR directory( wxS( "qa_symbol_file_name" ) );
+    const wxString           libPath = KI_TEST::ToWxPath( directory.CreateChildDir( wxS( "lib.kicad_symdir" ) ) );
+    const wxString           name = wxS( "a?b*c" );
+
+    {
+        IO_RELEASER<SCH_IO> plugin( SCH_IO_MGR::FindPlugin( SCH_IO_MGR::SCH_KICAD ) );
+        plugin->SaveSymbol( libPath, std::make_unique<LIB_SYMBOL>( name ) );
+        plugin->SaveLibrary( libPath );
+    }
+
+    BOOST_CHECK( wxFileName::FileExists( wxFileName( libPath, wxS( "a_b_c.kicad_sym" ) ).GetFullPath() ) );
+
+    IO_RELEASER<SCH_IO> plugin( SCH_IO_MGR::FindPlugin( SCH_IO_MGR::SCH_KICAD ) );
+    BOOST_CHECK( plugin->LoadSymbol( libPath, name ) );
 }
 
 

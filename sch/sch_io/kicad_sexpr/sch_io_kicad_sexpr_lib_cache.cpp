@@ -339,7 +339,9 @@ void SCH_IO_KICAD_SEXPR_LIB_CACHE::Save( const std::optional<bool>& aOpt [[maybe
             {
                 // New symbol without source file - create individual file
                 wxFileName saveFn( fn );
-                saveFn.SetName( EscapeString( name, CTX_FILENAME ) );
+                wxString   fileName = EscapeString( name, CTX_FILENAME );
+                ReplaceIllegalFileNameChars( fileName, '_' ); // '?' and '*' are left, which Windows refuses
+                saveFn.SetName( fileName );
                 saveFn.SetExt( FILEEXT::KiCadSymbolLibFileExtension );
 
                 addToFile( saveFn.GetFullPath(), symbol );
