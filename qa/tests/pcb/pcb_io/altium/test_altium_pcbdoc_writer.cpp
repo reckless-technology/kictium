@@ -7030,4 +7030,69 @@ BOOST_AUTO_TEST_CASE( LongParameterWithUnicodeHasAValueAsLongAsItsCodes )
 }
 
 
+// "|" ends a property, so none may reach the file: VALUE has "_" for it, and UNICODE__VALUE the character itself,
+// which is what a reader takes
+BOOST_AUTO_TEST_CASE( SeparatorInATextDoesNotEndItsProperty )
+{
+    std::unique_ptr<BOARD> board = std::make_unique<BOARD>();
+    addRectangleOutline( *board );
+
+    FOOTPRINT* footprint = new FOOTPRINT( board.get() );
+    footprint->SetReference( wxS( "U1" ) );
+    footprint->SetFPID( LIB_ID( wxS( "Lib" ), wxS( "R|1" ) ) );
+
+    KIID_PATH path;
+    path.push_back( KIID() );
+    footprint->SetPath( path );
+    board->Add( footprint );
+
+    ALTIUM_BOARD_LINKS links;
+    links.m_parts[path.AsString()] = wxS( "\\ABCDEFGH" );
+
+    const wxString longText = wxString( 'x', 300 ) + wxS( "|PRIMITIVEID=NONE" );
+    links.m_sources[wxS( "\\ABCDEFGH" )].m_parameters = { { wxS( "Value|Tolerance" ), wxS( "10k|1%" ) },
+                                                          { wxS( "Long" ), longText } };
+
+    ALTIUM_PCBDOC_WRITER writer;
+    writer.SetLinks( links );
+
+    const std::vector<uint8_t> bytes = writer.Serialize( *board );
+    ALTIUM_PCB_COMPOUND_FILE   file( bytes.data(), bytes.size() );
+
+    const auto readBack = []( const std::map<std::string, std::string>& aRecord, const wxString& aKey )
+    {
+        std::map<wxString, wxString> properties;
+
+        for( const auto& [key, value] : aRecord )
+            properties[wxString( key )] = wxString( value.c_str(), wxConvISO8859_1 );
+
+        return ALTIUM_PROPS_UTILS::ReadUnicodeString( properties, aKey, wxEmptyString );
+    };
+
+    const std::vector<uint8_t> components = streamBytes( file, "Components6", "Data" );
+    const auto                 component = propertiesAt( components, 4, u32At( components, 0 ) & 0x00FFFFFF );
+
+    BOOST_CHECK_EQUAL( component.at( "PATTERN" ), "R_1" );
+    BOOST_CHECK( readBack( component, wxS( "PATTERN" ) ) == wxS( "R|1" ) );
+
+    const std::vector<uint8_t>                      data = streamBytes( file, "PrimitiveParameters", "Data" );
+    std::vector<std::map<std::string, std::string>> records;
+
+    for( size_t at = 0; at + 4 <= data.size(); )
+    {
+        const uint32_t length = u32At( data, at ) & 0x00FFFFFF;
+        records.push_back( propertiesAt( data, at + 4, length ) );
+        at += 4 + length;
+    }
+
+    BOOST_REQUIRE_EQUAL( records.size(), 5u );
+    BOOST_CHECK_EQUAL( records[3].at( "NAME" ), "Value_Tolerance" );
+    BOOST_CHECK( readBack( records[3], wxS( "NAME" ) ) == wxS( "Value|Tolerance" ) );
+    BOOST_CHECK_EQUAL( records[3].at( "VALUE" ), "10k_1%" );
+    BOOST_CHECK( readBack( records[3], wxS( "VALUE" ) ) == wxS( "10k|1%" ) );
+    BOOST_CHECK( readBack( records[4], wxS( "VALUE" ) ) == longText );
+    BOOST_CHECK( records[4].count( "PRIMITIVEID" ) == 0 );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()

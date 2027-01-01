@@ -53,6 +53,22 @@
 using namespace ALTIUM_PCB_WRITING;
 
 
+namespace
+{
+
+/// A text of the library's table of contents, a line a footprint: "|" and line ends would end it early
+std::string tableText( const wxString& aText )
+{
+    wxString clean = aText;
+    clean.Replace( wxS( "|" ), wxS( "_" ) );
+    clean.Replace( wxS( "\n" ), wxS( " " ) );
+    clean.Replace( wxS( "\r" ), wxS( " " ) );
+    return toShortLatin1( clean );
+}
+
+} // namespace
+
+
 wxString ALTIUM_PCBLIB_WRITER::RuleUniqueId( const wxString& aName, const wxString& aFirstScope,
                                              const wxString& aSecondScope )
 {
@@ -228,9 +244,9 @@ std::vector<uint8_t> ALTIUM_PCBLIB_WRITER::Serialize( const std::vector<const FO
 
             for( const FOOTPRINT* footprint : aFootprints )
             {
-                table += "Name=" + toShortLatin1( footprint->GetFPID().GetLibItemName().wx_str() )
+                table += "Name=" + tableText( footprint->GetFPID().GetLibItemName().wx_str() )
                          + "|Pad Count=" + std::to_string( footprint->Pads().size() )
-                         + "|Height=0|Description=" + toShortLatin1( footprint->GetLibDescription() ) + "\r\n";
+                         + "|Height=0|Description=" + tableText( footprint->GetLibDescription() ) + "\r\n";
             }
 
             file.AddStorage( "Library/ComponentParamsTOC" );
@@ -294,8 +310,7 @@ std::vector<uint8_t> ALTIUM_PCBLIB_WRITER::Serialize( const std::vector<const FO
                 parameters += "|UNICODE=EXISTS";
 
             wxString description = footprint.GetLibDescription();
-            parameters += isLatin1( description ) ? "|DESCRIPTION=" + toShortLatin1( description )
-                                                  : "|%UTF8%DESCRIPTION=" + std::string( description.utf8_str() );
+            parameters += textProperty( "DESCRIPTION", description );
             parameters += "|ITEMGUID=|REVISIONGUID=";
             file.AddStream( keys[i] + "/Parameters", propertyBlock( parameters ) );
 
