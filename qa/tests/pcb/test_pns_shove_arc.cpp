@@ -68,12 +68,14 @@ constexpr double CLEARANCE_MM = 0.2;
  * straight track along y = 19 is in its way, and below that the top of net C's track, an arc, reaches y = 20.
  * With @a aIsArcLocked net C is the arc alone, locked, with both ends loose, so that net B has a way round it.  Its
  * top stays at y = 20; @a aHalfSpan is how far to each side its ends are.  With
- * @a aIsSBend too, two small locked arcs from (20.2, 20) to (19.8, 20.4) stand in its place.
+ * @a aIsSBend too, two small locked arcs from (20.2, 20) to (19.8, 20.4) stand in its place.  With @a aLockedRun
+ * net C is instead the locked straight tracks between those points, with both ends loose.
  */
 struct SHOVE_INTO_ARC_FIXTURE
 {
     explicit SHOVE_INTO_ARC_FIXTURE( bool aIsArcLocked = false, PNS::PNS_MODE aMode = PNS::RM_Shove,
-                                     bool aIsSBend = false, double aHalfSpan = 2 ) :
+                                     bool aIsSBend = false, double aHalfSpan = 2,
+                                     const std::vector<VECTOR2I>& aLockedRun = {} ) :
             m_settings( nullptr, "" )
     {
         m_board.SetCopperLayerCount( 2 );
@@ -118,7 +120,16 @@ struct SHOVE_INTO_ARC_FIXTURE
 
         m_middle = addTrack( at( 8, 19 ), at( 32, 19 ), m_nets[1] );
 
-        if( aIsArcLocked && aIsSBend )
+        if( !aLockedRun.empty() )
+        {
+            for( size_t i = 1; i < aLockedRun.size(); i++ )
+            {
+                PCB_TRACK* track = addTrack( aLockedRun[i - 1], aLockedRun[i], m_nets[2] );
+                track->SetLocked( true );
+                m_lockedTracks.push_back( track );
+            }
+        }
+        else if( aIsArcLocked && aIsSBend )
         {
             addLockedArc( at( 20.2, 20 ), at( 20.1414, 20.1414 ), at( 20, 20.2 ) );
             addLockedArc( at( 20, 20.2 ), at( 19.8586, 20.2586 ), at( 19.8, 20.4 ) );
@@ -249,6 +260,32 @@ struct SHOVE_INTO_ARC_FIXTURE
                                     } );
     }
 
+    /// Whether the locked straight tracks are all that net C has, where they were laid
+    bool areLockedTracksInPlace() const
+    {
+        std::set<PNS::ITEM*> found;
+        m_router.GetWorld()->AllItemsInNet( m_nets[2], found, PNS::ITEM::SEGMENT_T | PNS::ITEM::ARC_T );
+
+        if( found.size() != m_lockedTracks.size() )
+            return false;
+
+        return std::ranges::all_of( m_lockedTracks,
+                                    [&]( const PCB_TRACK* aTrack )
+                                    {
+                                        return std::ranges::any_of(
+                                                found,
+                                                [&]( const PNS::ITEM* aItem )
+                                                {
+                                                    if( aItem->Kind() != PNS::ITEM::SEGMENT_T )
+                                                        return false;
+
+                                                    const SEG& seg = static_cast<const PNS::SEGMENT*>( aItem )->Seg();
+
+                                                    return seg.A == aTrack->GetStart() && seg.B == aTrack->GetEnd();
+                                                } );
+                                    } );
+    }
+
     /// Tracks of different nets closer than the clearance, in the router's world
     int violations() const
     {
@@ -288,6 +325,7 @@ struct SHOVE_INTO_ARC_FIXTURE
     PCB_TRACK*                 m_dragged = nullptr; ///< net A's middle segment
     PCB_TRACK*                 m_middle = nullptr;  ///< net B's track
     std::vector<PCB_ARC*>      m_lockedArcs;
+    std::vector<PCB_TRACK*>    m_lockedTracks;
     wxFileName                 m_rulesFile;
     PNS_KICAD_IFACE_BASE       m_iface;
     PNS::ROUTING_SETTINGS      m_settings;
@@ -422,6 +460,36 @@ BOOST_AUTO_TEST_CASE( APushedTrackGoesRoundTwoLockedArcs )
             BOOST_CHECK( fixture.dragTo( y ) );
             BOOST_CHECK_EQUAL( fixture.violations(), 0 );
             BOOST_CHECK( fixture.areLockedArcsInPlace() );
+        }
+    }
+}
+
+
+/// The tracks of a locked run are of one net, which keeps no clearance to itself, and the walk takes them one at a time
+BOOST_AUTO_TEST_CASE( APushedTrackGoesRoundALockedRunOfStraights )
+{
+    // A bend, the same bend cut into short pieces whose hulls lie in each other, and a meander with a narrow notch
+    const std::vector<std::vector<VECTOR2I>> runs = {
+        { at( 18, 21 ), at( 19, 20 ), at( 21, 20 ), at( 22, 21 ) },
+        { at( 18, 21 ), at( 19, 20 ), at( 19.3, 20 ), at( 19.6, 20 ), at( 19.9, 20 ), at( 20.2, 20 ), at( 20.5, 20 ),
+          at( 20.8, 20 ), at( 21, 20 ), at( 22, 21 ) },
+        { at( 19, 21 ), at( 19, 20 ), at( 19.6, 20 ), at( 19.6, 20.6 ), at( 20.4, 20.6 ), at( 20.4, 20 ), at( 21, 20 ),
+          at( 21, 21 ) }
+    };
+
+    for( size_t run = 0; run < runs.size(); run++ )
+    {
+        for( double y : { 19.4, 19.6, 19.8, 20.2, 20.4, 20.8 } )
+        {
+            BOOST_TEST_CONTEXT( "run " << run << ", dragged to y = " << y )
+            {
+                SHOVE_INTO_ARC_FIXTURE fixture( true, PNS::RM_Shove, false, 2, runs[run] );
+                BOOST_REQUIRE_EQUAL( fixture.violations(), 0 );
+
+                BOOST_CHECK( fixture.dragTo( y ) );
+                BOOST_CHECK_EQUAL( fixture.violations(), 0 );
+                BOOST_CHECK( fixture.areLockedTracksInPlace() );
+            }
         }
     }
 }
