@@ -748,13 +748,32 @@ struct GROUP_NAME
 };
 
 
+/// A name without its text variables, whose braces are not those of a group bus
+static wxString withoutVariables( const wxString& aText )
+{
+    wxString plain = aText;
+
+    for( size_t start = plain.find( wxS( "${" ) ); start != wxString::npos; start = plain.find( wxS( "${" ) ) )
+    {
+        const size_t end = plain.find( '}', start );
+
+        if( end == wxString::npos )
+            break;
+
+        plain.erase( start, end + 1 - start );
+    }
+
+    return plain;
+}
+
+
 /// The group bus a label names, or nothing for one that names none, a vector bus among them
 bool readGroupName( const wxString& aText, const SCH_CONNECTIVITY::BUS_ALIASES& aAliases, GROUP_NAME& aName )
 {
     std::vector<wxString> members;
     wxString              prefix;
 
-    if( !NET_SETTINGS::ParseBusGroup( UnescapeString( aText ), &prefix, &members ) )
+    if( !NET_SETTINGS::ParseBusGroup( withoutVariables( UnescapeString( aText ) ), &prefix, &members ) )
         return false;
 
     // as the connectivity reads it: aliases, and groups and vectors within the group, expanded
