@@ -457,6 +457,24 @@ bool IDF_EXPORTER::exportFootprintIdfModels( FOOTPRINT* aFootprint, IDF3_BOARD& 
             return false;
         }
 
+        if( m_reporter )
+        {
+            if( sM->m_Rotation.x != 0.0 || sM->m_Rotation.y != 0.0 )
+            {
+                m_reporter->Report( wxString::Format( _( "Footprint %s: IDF leaves out the model's rotation about X "
+                                                         "or Y" ),
+                                                      aFootprint->GetReference() ),
+                                    RPT_SEVERITY_WARNING );
+            }
+
+            if( sM->m_Scale.x != 1.0 || sM->m_Scale.y != 1.0 || sM->m_Scale.z != 1.0 )
+            {
+                m_reporter->Report( wxString::Format( _( "Footprint %s: IDF leaves out the model's scale" ),
+                                                      aFootprint->GetReference() ),
+                                    RPT_SEVERITY_WARNING );
+            }
+        }
+
         double rotz = aFootprint->GetOrientation().AsDegrees();
         double locx = sM->m_Offset.x; // part offsets are in mm
         double locy = sM->m_Offset.y;

@@ -227,7 +227,8 @@ struct EXPORTED
         std::vector<VECTOR2D> corners; // on the board, millimeters, y upwards
     };
 
-    std::map<std::string, PART> parts; // by reference
+    std::map<std::string, PART> parts;    // by reference
+    wxString                    messages; // what the export reported
 
     /// How many library entries the parts of this name use
     int EntriesOf( const std::string& aName ) const
@@ -264,6 +265,7 @@ EXPORTED Export( BOARD& aBoard )
     BOOST_REQUIRE_MESSAGE( idf.ReadFile( KI_TEST::ToWxPath( emnPath ), true ), idf.GetError() );
 
     EXPORTED exported;
+    exported.messages = reporter.GetMessages();
 
     for( const auto& [reference, component] : *idf.GetComponents() )
     {
@@ -729,6 +731,66 @@ BOOST_AUTO_TEST_CASE( IdfModelsLandWhereStepExportPutsThem )
                 BOOST_CHECK_MESSAGE( isFound, "corner " << expected.x << ", " << expected.y << " is not covered" );
             }
         }
+    }
+}
+
+
+// IDF places a part by a position, a turn about Z and a side: what else a model has is left out, and said to be (#1356)
+BOOST_AUTO_TEST_CASE( LeftOutTiltAndScaleAreReported )
+{
+    KI_TEST::SCOPED_TEMP_DIR modelDir( wxS( "kicad_idf_warning_test" ) );
+
+    const std::filesystem::path modelPath = modelDir.Path() / "box.idf";
+
+    std::ofstream( modelPath ) << ".ELECTRICAL\n\"box\" \"box\" MM 1.0\n0 0 0 0\n0 4 0 0\n0 4 1 0\n0 0 0 0\n"
+                                  ".END_ELECTRICAL\n";
+
+    BOARD board;
+    AddBoardEdge( board );
+
+    auto add = [&]( const wxString& aReference, const VECTOR3D& aRotation, const VECTOR3D& aScale )
+    {
+        FOOTPRINT* footprint = new FOOTPRINT( &board );
+        footprint->SetReference( aReference );
+        footprint->SetAttributes( FP_SMD );
+        footprint->SetPosition( VECTOR2I( pcbIUScale.mmToIU( 10 ), pcbIUScale.mmToIU( 10 ) ) );
+        board.Add( footprint );
+
+        FP_3DMODEL model;
+        model.m_Filename = KI_TEST::ToWxPath( modelPath );
+        model.m_Rotation = aRotation;
+        model.m_Scale = aScale;
+        footprint->Models().push_back( model );
+    };
+
+    add( wxS( "plain" ), VECTOR3D( 0, 0, 30 ), VECTOR3D( 1, 1, 1 ) );
+    add( wxS( "tiltedX" ), VECTOR3D( 90, 0, 0 ), VECTOR3D( 1, 1, 1 ) );
+    add( wxS( "tiltedY" ), VECTOR3D( 0, 45, 0 ), VECTOR3D( 1, 1, 1 ) );
+    add( wxS( "scaled" ), VECTOR3D( 0, 0, 0 ), VECTOR3D( 1, 1, 2 ) );
+    add( wxS( "both" ), VECTOR3D( 10, 0, 0 ), VECTOR3D( 0.5, 1, 1 ) );
+
+    const wxString messages = Export( board ).messages;
+
+    auto warnings = [&]( const wxString& aFootprint, const wxString& aLeftOut )
+    {
+        const wxString line =
+                wxString::Format( wxS( "Footprint %s: IDF leaves out the model's %s" ), aFootprint, aLeftOut );
+        int count = 0;
+
+        for( size_t at = messages.find( line ); at != wxString::npos; at = messages.find( line, at + 1 ) )
+            count++;
+
+        return count;
+    };
+
+    BOOST_TEST_CONTEXT( messages.ToStdString() )
+    {
+        BOOST_CHECK( !messages.Contains( wxS( "Footprint plain: IDF leaves out" ) ) );
+        BOOST_CHECK_EQUAL( warnings( wxS( "tiltedX" ), wxS( "rotation about X or Y" ) ), 1 );
+        BOOST_CHECK_EQUAL( warnings( wxS( "tiltedY" ), wxS( "rotation about X or Y" ) ), 1 );
+        BOOST_CHECK_EQUAL( warnings( wxS( "scaled" ), wxS( "scale" ) ), 1 );
+        BOOST_CHECK_EQUAL( warnings( wxS( "both" ), wxS( "rotation about X or Y" ) ), 1 );
+        BOOST_CHECK_EQUAL( warnings( wxS( "both" ), wxS( "scale" ) ), 1 );
     }
 }
 
