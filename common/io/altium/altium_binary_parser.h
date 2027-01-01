@@ -452,8 +452,16 @@ private:
             char buffer[1024];
             zStream.Read( buffer, sizeof( buffer ) );
             size_t bytesRead = zStream.LastRead();
+
+            if( !bytesRead )
+                break;
+
             decompressedData.append( buffer, bytesRead );
         }
+
+        // Damaged data stops giving bytes without ever reaching its end
+        if( zStream.GetLastError() != wxSTREAM_EOF )
+            throw std::runtime_error( "ALTIUM_COMPRESSED_READER: invalid compressed data" );
 
         return &decompressedData;
     }

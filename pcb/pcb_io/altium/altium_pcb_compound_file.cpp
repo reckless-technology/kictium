@@ -17,6 +17,7 @@
  */
 
 #include <altium_pcb_compound_file.h>
+#include <ki_exception.h>
 #include <utf.h>
 
 #include <wx/string.h>
@@ -87,9 +88,13 @@ void ALTIUM_PCB_COMPOUND_FILE::cacheLibFootprintNames()
     if( !root )
         return;
 
+    // Taken over only when whole: a part of them would be taken for all, and the damage not reported again
+    decltype( m_libFootprintDirNameCache ) dirNames;
+    decltype( m_libFootprintNameCache )    names;
+
     m_reader->EnumFiles( root, 1,
-                         [this]( const CFB::COMPOUND_FILE_ENTRY* tentry, const CFB::utf16string& dir [[maybe_unused]],
-                                 int level [[maybe_unused]] ) -> int
+                         [&]( const CFB::COMPOUND_FILE_ENTRY* tentry, const CFB::utf16string& dir [[maybe_unused]],
+                              int level [[maybe_unused]] ) -> int
                          {
                              if( m_reader->IsStream( tentry ) )
                                  return 0;
@@ -111,14 +116,17 @@ void ALTIUM_PCB_COMPOUND_FILE::cacheLibFootprintNames()
                                              wxString fpName = ALTIUM_PROPS_UTILS::ReadUnicodeString(
                                                      parameterProperties, wxT( "PATTERN" ), wxT( "" ) );
 
-                                             m_libFootprintDirNameCache[key] = fpName;
-                                             m_libFootprintNameCache[fpName] = tentry;
+                                             dirNames[key] = fpName;
+                                             names[fpName] = tentry;
                                          }
 
                                          return 0;
                                      } );
                              return 0;
                          } );
+
+    m_libFootprintDirNameCache.swap( dirNames );
+    m_libFootprintNameCache.swap( names );
 }
 
 
@@ -150,6 +158,9 @@ bool ALTIUM_PCB_COMPOUND_FILE::CacheLibModels()
         models.push_back( elem );
     }
 
+    if( parser.GetRemainingBytes() != 0 )
+        THROW_IO_ERROR( wxT( "Models stream is not fully parsed" ) );
+
     // Next, we need the model directory entry to read the compressed model streams
     m_reader->EnumFiles( m_reader->GetRootEntry(), 2,
                          [&]( const CFB::COMPOUND_FILE_ENTRY* entry, const CFB::utf16string& dir, int ) -> int
@@ -175,6 +186,9 @@ bool ALTIUM_PCB_COMPOUND_FILE::CacheLibModels()
 
     if( !models_root )
         return false;
+
+    // As for the names: a part of the models would be taken for all of them
+    decltype( m_libModelsCache ) modelsCache;
 
     m_reader->EnumFiles( models_root, 1,
                          [&]( const CFB::COMPOUND_FILE_ENTRY* stepEntry, const CFB::utf16string&, int ) -> int
@@ -202,10 +216,11 @@ bool ALTIUM_PCB_COMPOUND_FILE::CacheLibModels()
                              // When we parse an individual footprint, we decompress and recompress the model data into
                              // our format
                              wxString modelName = models[fileNumber].id;
-                             m_libModelsCache.emplace( modelName, std::make_pair( std::move( models[fileNumber] ),
-                                                                                  std::move( stepContent ) ) );
+                             modelsCache.emplace( modelName, std::make_pair( std::move( models[fileNumber] ),
+                                                                             std::move( stepContent ) ) );
                              return 0;
                          } );
 
+    m_libModelsCache.swap( modelsCache );
     return true;
 }

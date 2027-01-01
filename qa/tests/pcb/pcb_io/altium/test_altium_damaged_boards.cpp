@@ -26,10 +26,15 @@
 #include <qa_utils/wx_utils/unit_test_utils.h>
 
 #include <pcb/pcb_io/altium/altium_parser_pcb.h>
+#include <pcb/pcb_io/altium/altium_pcb_compound_file.h>
 #include <pcb/pcb_io/altium/altium_pcbdoc_writer.h>
+#include <pcb/pcb_io/altium/altium_pcblib_writer.h>
 #include <pcb/pcb_io/altium/pcb_io_altium_designer.h>
 
 #include <board.h>
+#include <embedded_files.h>
+#include <footprint.h>
+#include <reporter.h>
 #include <io/altium/altium_binary_parser.h>
 #include <ki_exception.h>
 #include <netinfo.h>
@@ -38,6 +43,8 @@
 #include <compoundfilereader.h>
 
 #include <wx/filename.h>
+#include <wx/mstream.h>
+#include <wx/zstream.h>
 
 #include <algorithm>
 #include <cstdio>
@@ -75,6 +82,36 @@ std::unique_ptr<BOARD> smallBoard()
 }
 
 
+uint32_t u32At( const std::vector<uint8_t>& aBytes, size_t aOffset )
+{
+    uint32_t value = 0;
+    std::memcpy( &value, &aBytes.at( aOffset ), sizeof( value ) );
+    return value;
+}
+
+
+/// The offsets of the directory entries of the streams of a compound file written with its directory in one run
+std::vector<size_t> streamEntries( const std::vector<uint8_t>& aBytes )
+{
+    constexpr size_t SECTOR = 512;
+    constexpr size_t ENTRY = 128;
+
+    std::vector<size_t> entries;
+
+    for( size_t at = ( u32At( aBytes, 48 ) + 1 ) * SECTOR; at + ENTRY <= aBytes.size(); at += ENTRY )
+    {
+        const uint8_t type = aBytes[at + 66];
+
+        if( type == 0 )
+            break;
+
+        if( type == 2 )
+            entries.push_back( at );
+    }
+
+    return entries;
+}
+
 std::vector<uint8_t> written( BOARD& aBoard )
 {
     return ALTIUM_PCBDOC_WRITER().Serialize( aBoard );
@@ -94,17 +131,101 @@ void patch( std::vector<uint8_t>& aBytes, const std::string& aFrom, const std::s
 }
 
 
-std::unique_ptr<BOARD> load( const std::vector<uint8_t>& aBytes )
+/// \a aBytes as a file of the name \a aName in the temporary directory
+wxString fileOf( const std::vector<uint8_t>& aBytes, const wxString& aName )
 {
-    const wxString path = wxFileName( wxFileName::GetTempDir(), wxS( "kictium_damaged.PcbDoc" ) ).GetFullPath();
+    const wxString path = wxFileName( wxFileName::GetTempDir(), aName ).GetFullPath();
 
     FILE* file = std::fopen( path.fn_str(), "wb" );
     BOOST_REQUIRE( file );
     BOOST_REQUIRE_EQUAL( std::fwrite( aBytes.data(), 1, aBytes.size(), file ), aBytes.size() );
     std::fclose( file );
 
-    return PCB_IO_ALTIUM_DESIGNER().LoadBoard( path, nullptr );
+    return path;
 }
+
+
+std::unique_ptr<BOARD> load( const std::vector<uint8_t>& aBytes, REPORTER* aReporter = nullptr )
+{
+    PCB_IO_ALTIUM_DESIGNER plugin;
+    plugin.SetReporter( aReporter );
+
+    return plugin.LoadBoard( fileOf( aBytes, wxS( "kictium_damaged.PcbDoc" ) ), nullptr );
+}
+
+
+/// A footprint with an embedded 3D model of the name \a aName, of bytes which do not compress to nothing
+std::unique_ptr<FOOTPRINT> footprintWithModel( BOARD* aBoard, const wxString& aName )
+{
+    std::unique_ptr<FOOTPRINT> footprint = std::make_unique<FOOTPRINT>( aBoard );
+    footprint->SetFPID( LIB_ID( wxS( "Library" ), aName ) );
+    footprint->SetReference( aName );
+    footprint->SetPosition( VECTOR2I( 15 * MM, 15 * MM ) );
+
+    auto embedded = std::make_shared<EMBEDDED_FILES::EMBEDDED_FILE>();
+    embedded->name = aName + wxS( ".step" );
+    embedded->type = EMBEDDED_FILES::EMBEDDED_FILE::FILE_TYPE::MODEL;
+
+    uint32_t noise = static_cast<uint32_t>( aName.length() ) + static_cast<uint32_t>( aName[0].GetValue() );
+
+    for( int i = 0; i < 6000; i++ )
+    {
+        noise = noise * 1664525u + 1013904223u;
+        embedded->decompressedData.push_back( static_cast<char>( ' ' + ( noise >> 24 ) % 64 ) );
+    }
+
+    embedded->is_valid = true;
+    EMBEDDED_FILES::CompressAndEncode( *embedded );
+    footprint->GetEmbeddedFiles()->AddFile( embedded );
+
+    FP_3DMODEL model;
+    model.m_Filename = wxS( "kicad-embed://" ) + embedded->name;
+    footprint->Add3DModel( &model );
+
+    return footprint;
+}
+
+
+/// The bytes of the stream at \a aPath of the compound file \a aBytes
+std::vector<uint8_t> streamOf( const std::vector<uint8_t>& aBytes, const std::vector<std::string>& aPath )
+{
+    ALTIUM_COMPOUND_FILE            file( aBytes.data(), aBytes.size() );
+    const CFB::COMPOUND_FILE_ENTRY* entry = file.FindStream( aPath );
+    BOOST_REQUIRE( entry );
+
+    std::vector<uint8_t> stream( file.GetValidatedStreamSize( entry ) );
+    file.GetCompoundFileReader().ReadFile( entry, 0, reinterpret_cast<char*>( stream.data() ), stream.size() );
+    return stream;
+}
+
+
+/// Give the \a aIndex th of the streams named \a aName which are as long as \a aStream a length the file cannot hold
+void breakLength( std::vector<uint8_t>& aBytes, const std::string& aName, const std::vector<uint8_t>& aStream,
+                  int aIndex = 0 )
+{
+    int found = 0;
+
+    for( size_t entry : streamEntries( aBytes ) )
+    {
+        uint64_t size = 0;
+        std::memcpy( &size, &aBytes[entry + 120], sizeof( size ) );
+
+        std::string name;
+
+        for( size_t at = entry; at < entry + 64 && aBytes[at] != 0; at += 2 )
+            name.push_back( static_cast<char>( aBytes[at] ) );
+
+        if( name == aName && size == aStream.size() && found++ == aIndex )
+        {
+            const uint64_t huge = 0x7FFFFFFF;
+            std::memcpy( &aBytes[entry + 120], &huge, sizeof( huge ) );
+            return;
+        }
+    }
+
+    BOOST_FAIL( "no such stream: " + aName );
+}
+
 
 /// Little-endian bytes of one record, for the parsers of single records
 class RECORD
@@ -183,37 +304,6 @@ std::string outcome( const std::vector<uint8_t>& aBytes )
     }
 
     return std::string();
-}
-
-
-uint32_t u32At( const std::vector<uint8_t>& aBytes, size_t aOffset )
-{
-    uint32_t value = 0;
-    std::memcpy( &value, &aBytes.at( aOffset ), sizeof( value ) );
-    return value;
-}
-
-
-/// The offsets of the directory entries of the streams of a compound file written with its directory in one run
-std::vector<size_t> streamEntries( const std::vector<uint8_t>& aBytes )
-{
-    constexpr size_t SECTOR = 512;
-    constexpr size_t ENTRY = 128;
-
-    std::vector<size_t> entries;
-
-    for( size_t at = ( u32At( aBytes, 48 ) + 1 ) * SECTOR; at + ENTRY <= aBytes.size(); at += ENTRY )
-    {
-        const uint8_t type = aBytes[at + 66];
-
-        if( type == 0 )
-            break;
-
-        if( type == 2 )
-            entries.push_back( at );
-    }
-
-    return entries;
 }
 
 } // namespace
@@ -352,6 +442,108 @@ BOOST_AUTO_TEST_CASE( ACountOfAWrongSizeIsRefused )
         record.Zeros( 2 ).Properties( "|LAYER=MECHANICAL1|REFERENCES_COUNT=2000000000" );
         ALTIUM_BINARY_PARSER reader = record.Parser();
         BOOST_CHECK_THROW( ADIMENSION6 element( reader ), IO_ERROR );
+    }
+}
+
+
+// Compressed data which is damaged or cut stops giving bytes without coming to its end
+BOOST_AUTO_TEST_CASE( DamagedCompressedDataEndsInAnError )
+{
+    const std::string text( 4000, 'A' );
+
+    wxMemoryOutputStream compressed;
+
+    {
+        wxZlibOutputStream zlib( compressed );
+        zlib.Write( text.data(), text.size() );
+    }
+
+    std::string whole( compressed.GetSize(), '\0' );
+    compressed.CopyTo( whole.data(), whole.size() );
+
+    auto readerData = []( const std::string& aPayload )
+    {
+        const uint32_t length = static_cast<uint32_t>( aPayload.size() );
+        std::string    data = { '\xD0', '\x01', '0' };
+        data.append( reinterpret_cast<const char*>( &length ), sizeof( length ) );
+        return data + aPayload;
+    };
+
+    const std::string intact = readerData( whole );
+    BOOST_CHECK_EQUAL( *ALTIUM_COMPRESSED_READER( intact ).ReadCompressedString().second, text );
+
+    for( const std::string& payload : { whole.substr( 0, whole.size() / 2 ), whole.substr( 0, 2 ) + "garbage" } )
+    {
+        const std::string data = readerData( payload );
+        BOOST_CHECK_THROW( ALTIUM_COMPRESSED_READER( data ).ReadCompressedString(), std::runtime_error );
+    }
+}
+
+
+// A model whose compressed data stops short is left out with a message, not embedded in part
+BOOST_AUTO_TEST_CASE( AModelOfDamagedDataIsLeftOut )
+{
+    std::unique_ptr<BOARD> board = smallBoard();
+    board->Add( footprintWithModel( board.get(), wxS( "U1" ) ).release() );
+
+    std::vector<uint8_t> bytes = written( *board );
+
+    const std::vector<uint8_t> model = streamOf( bytes, { "Models", "0" } );
+    auto                       at = std::search( bytes.begin(), bytes.end(), model.begin(), model.end() );
+    BOOST_REQUIRE( at != bytes.end() );
+    std::fill( at + model.size() / 2, at + model.size(), 0xFF );
+
+    WX_STRING_REPORTER     reporter;
+    std::unique_ptr<BOARD> read = load( bytes, &reporter );
+
+    BOOST_REQUIRE( read );
+    BOOST_REQUIRE_EQUAL( read->Footprints().size(), 1 );
+    BOOST_CHECK( read->Footprints().front()->Models().empty() );
+    BOOST_CHECK( read->Footprints().front()->GetEmbeddedFiles()->EmbeddedFileMap().empty() );
+    BOOST_CHECK( reporter.GetMessages().Contains( wxS( "U1.step" ) ) );
+}
+
+
+// A library which was refused is refused again, not read from what the first try got to
+BOOST_AUTO_TEST_CASE( ADamagedLibraryStaysRefused )
+{
+    std::unique_ptr<FOOTPRINT> first = footprintWithModel( nullptr, wxS( "A" ) );
+    std::unique_ptr<FOOTPRINT> second = footprintWithModel( nullptr, wxS( "B" ) );
+
+    std::unique_ptr<FOOTPRINT> third = footprintWithModel( nullptr, wxS( "C" ) );
+
+    const std::vector<uint8_t> whole = ALTIUM_PCBLIB_WRITER().Serialize( { first.get(), second.get(), third.get() } );
+
+    // Either of the two, whichever of them the directory is walked to last
+    for( int damaged = 0; damaged < 2; damaged++ )
+    {
+        BOOST_TEST_CONTEXT( "model " << damaged )
+        {
+            std::vector<uint8_t> bytes = whole;
+            const std::string    name = std::to_string( damaged );
+            breakLength( bytes, name, streamOf( bytes, { "Library", "Models", name } ) );
+
+            const wxString         path = fileOf( bytes, wxS( "kictium_damaged_models.PcbLib" ) );
+            PCB_IO_ALTIUM_DESIGNER plugin;
+
+            BOOST_CHECK_THROW( plugin.FootprintLoad( path, wxS( "B" ) ), IO_ERROR );
+            BOOST_CHECK_THROW( plugin.FootprintLoad( path, wxS( "B" ) ), IO_ERROR );
+        }
+    }
+
+    // The names of the footprints, from the parameters of each
+    for( int damaged = 0; damaged < 3; damaged++ )
+    {
+        BOOST_TEST_CONTEXT( "parameters " << damaged )
+        {
+            std::vector<uint8_t> bytes = whole;
+            breakLength( bytes, "Parameters", streamOf( bytes, { "A", "Parameters" } ), damaged );
+
+            ALTIUM_PCB_COMPOUND_FILE library( fileOf( bytes, wxS( "kictium_damaged_names.PcbLib" ) ) );
+
+            BOOST_CHECK_THROW( library.ListLibFootprints(), CFB::FileCorrupted );
+            BOOST_CHECK_THROW( library.ListLibFootprints(), CFB::FileCorrupted );
+        }
     }
 }
 
