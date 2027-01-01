@@ -1,0 +1,124 @@
+(kicad_sch (version 20250114) (generator "eeschema") (generator_version "9.0") (uuid "fa8227a3-54a7-5700-b70f-5fdc16ec8e5a") (paper "A4")
+(lib_symbols (symbol "complex_hierarchy:R"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "R"
+				(at 2.032 0 90)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "R"
+				(at 0 0 90)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at -1.778 0 90)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 0.762 0.762)
+					)
+				)
+			)
+			(property "Description" ""
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_fp_filters" "R_* Resistor_*"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "R_0_1"
+				(rectangle
+					(start -1.016 -2.54)
+					(end 1.016 2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "R_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name "~"
+						(effects
+							(font
+								(size 1.524 1.524)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.524 1.524)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name "~"
+						(effects
+							(font
+								(size 1.524 1.524)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.524 1.524)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		) (symbol "x:P" (power global) (pin_names (offset 0)) (property "Reference" "#PWR" (at 0 0 0) (effects (font (size 1.27 1.27)))) (property "Value" "+5V" (at 0 2 0) (effects (font (size 1.27 1.27)))) (symbol "P_1_1" (pin power_in line (at 0 0 90) (length 0) (name "P" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27))))))))
+(wire (pts (xy 50.80 50.80) (xy 76.20 50.80)) (uuid "99039c6f-e43f-5a5e-ab33-a43ffe34cd2e"))
+(symbol (lib_id "x:P") (at 50.80 50.80 0) (unit 1) (uuid "d4822de5-84bd-5267-8972-d0dccfdf3ae6")
+(property "Reference" "#PWR1" (at 50.80 47.80 0) (effects (font (size 1.27 1.27))))
+(property "Value" "+5V" (at 50.80 53.80 0) (effects (font (size 1.27 1.27))))
+(instances (project "no_room_ported_power" (path "/5be421eb-8c79-53e0-b986-8af941f3fa0c/d4822de5-84bd-5267-8972-d0dccfdf3ae6" (reference "#PWR1") (unit 1)))))
+(symbol (lib_id "complex_hierarchy:R") (at 80.01 50.80 90) (unit 1) (uuid "bb4f2779-b32c-555b-b52e-e25e085f55c9")
+(property "Reference" "R1" (at 80.01 47.80 0) (effects (font (size 1.27 1.27))))
+(property "Value" "1k" (at 80.01 53.80 0) (effects (font (size 1.27 1.27))))
+(instances (project "no_room_ported_power" (path "/5be421eb-8c79-53e0-b986-8af941f3fa0c/d4822de5-84bd-5267-8972-d0dccfdf3ae6" (reference "R1") (unit 1)))))
+)

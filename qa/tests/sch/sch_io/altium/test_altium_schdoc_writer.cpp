@@ -5139,6 +5139,31 @@ BOOST_AUTO_TEST_CASE( ABusWithNoRoomForAnEntryIsJoinedMemberByMember )
 }
 
 
+BOOST_AUTO_TEST_CASE( ABusIsJoinedWholeByPowerObjectsWhereAMemberHasRoomForAnEntry )
+{
+    // the sheet symbol of b has room for an entry of a member's name, and none for the bus's
+    const auto written = exportedFallback( wxS( "no_room_for_bus" ) );
+
+    for( const wxString member : { wxS( "D0" ), wxS( "D1" ) } )
+    {
+        BOOST_CHECK_EQUAL( written->Count( wxS( "no_room_for_bus" ), wxS( "16" ), member ), 0u );
+        BOOST_CHECK_EQUAL( written->Count( wxS( "b" ), wxS( "17" ), member ), 1u );
+    }
+
+    BOOST_CHECK( !written->Reports( wxS( "does not join" ) ) );
+}
+
+
+BOOST_AUTO_TEST_CASE( APowerNetLeftCutByAPortOnItsObjectsWireIsReported )
+{
+    // a hierarchical label on the wire of b's power object makes +5V that sheet's own, and no entry has room
+    const auto written = exportedFallback( wxS( "no_room_ported_power" ) );
+
+    BOOST_CHECK_EQUAL( written->Count( wxS( "b" ), wxS( "17" ), wxS( "+5V" ) ), 1u );
+    BOOST_CHECK( written->Reports( wxS( "net +5V (Altium does not join all its pins)" ) ) );
+}
+
+
 BOOST_AUTO_TEST_CASE( AHarnessEntryIsWiredWithEveryNameOfItsNet )
 {
     // one bus under the names {SCL SDA} and G{SCL SDA}, with wires of its nets under both
