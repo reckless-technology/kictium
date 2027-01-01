@@ -332,3 +332,135 @@ def test_jobset_jobs_refuse_several_variants(tmp_path):
     assert text.count(SEVERAL) == len(jobs), text
     written = [path for path in (work / "output").rglob("*") if path.is_file()]
     assert not written, written
+
+
+def _rename_variants(work, names):
+    """Rename the variants of the copy of BOTH in the folder given"""
+    for path in work.glob("TestProject.kicad_*"):
+        text = path.read_text(encoding="utf-8")
+
+        for old, new in names.items():
+            text = text.replace(f'"{old}"', f'"{new}"')
+
+        path.write_text(text, encoding="utf-8")
+
+
+def _assert_named(written, output_folder, token):
+    assert written
+
+    for path in written:
+        name = path.relative_to(output_folder).as_posix()
+        assert "${VARIANT}" not in name and token in name, name
+
+
+# Every command with --variant fills ${VARIANT} in its output name, in the form which is safe in a file name (#1294)
+@pytest.mark.parametrize("name, design_jobs, extension",
+                         [(name, BOARD_JOBS, ".kicad_pcb") for name in BOARD_JOBS]
+                         + [(name, SCHEMATIC_JOBS, ".kicad_sch") for name in SCHEMATIC_JOBS])
+def test_output_name_takes_the_variant(tmp_path, name, design_jobs, extension):
+    work = tmp_path / "project"
+    shutil.copytree(BOTH[0], work)
+    _rename_variants(work, {"Variant1": "A/B"})
+
+    command, output = design_jobs[name]
+    text, exitcode, written = _run(tmp_path, BOTH, command, _token_name(output), extension, ["A/B"])
+    assert exitcode == 0, text
+    _assert_named(written, tmp_path / "output", "-A_B")
+
+
+def _run_jobset(work, jobs):
+    jobset = {
+        "meta": {"version": 1},
+        "jobs": [{"id": f"00000000-0000-0000-0000-{number:012d}", "type": job, "description": job,
+                  "settings": settings}
+                 for number, (job, settings) in enumerate(jobs, 1)],
+        "outputs": [{"id": "00000000-0000-0000-0001-000000000000", "type": "folder",
+                     "settings": {"output_path": "output/"}}],
+    }
+    jobset_file = work / "names.kicad_jobset"
+    jobset_file.write_text(json.dumps(jobset), encoding="utf-8")
+
+    stdout, stderr, exitcode = utils.run_and_capture(
+        [utils.kicad_cli(), "jobset", "run", "--file", str(jobset_file), str(work / "TestProject.kicad_pro")],
+        cwd=work)
+    return stdout + stderr, exitcode, [path for path in (work / "output").rglob("*") if path.is_file()]
+
+
+def test_jobset_output_names_take_the_variant(tmp_path):
+    work = tmp_path / "project"
+    shutil.copytree(BOTH[0], work)
+    _rename_variants(work, {"Variant1": "A/B"})
+
+    one = {"variant": "A/B"}
+    several = {"variant_names": ["A/B"]}
+    # job type: the settings which name the variant, and the extension of its output, or None for a folder
+    jobs = {
+        "pcb_export_3d": ({**one, "format": "step"}, "step"),
+        "pcb_render": ({**one, "width": 64, "height": 64}, "png"),
+        "pcb_export_dxf": ({**one, "layers": ["F.Cu"]}, None),
+        "pcb_export_pdf": ({**one, "layers": ["F.Cu"]}, "pdf"),
+        "pcb_export_png": ({**one, "layers": ["F.Cu"]}, None),
+        "pcb_export_ps": ({**one, "layers": ["F.Cu"]}, None),
+        "pcb_export_svg": ({**one, "layers": ["F.Cu"]}, "svg"),
+        "pcb_export_gerbers": (one, None),
+        "pcb_export_pos": (one, "pos"),
+        "pcb_export_ipc2581": (several, "xml"),
+        "pcb_export_odb": (several, "zip"),
+        "pcb_export_bom": (several, "csv"),
+        "pcb_drc": (one, "rpt"),
+        "sch_export_netlist": (several, "net"),
+        "sch_export_bom": (several, "csv"),
+        "sch_export_plot_pdf": ({"variant_name": "A/B"}, "pdf"),
+        "sch_export_plot_svg": (several, None),
+        "sch_export_plot_dxf": (several, None),
+        "sch_export_plot_ps": (several, None),
+        "sch_export_plot_png": (several, None),
+    }
+    listed = []
+
+    for job, (settings, extension) in jobs.items():
+        # A job keeps the path of a folder under one of two names
+        paths = ({"output_filename": f"{job}-${{VARIANT}}.{extension}"} if extension
+                 else {"output_dir": f"{job}-${{VARIANT}}/", "output_filename": f"{job}-${{VARIANT}}/"})
+        listed.append((job, {**settings, **paths}))
+
+    # The design rule check fails its job for the violations which it finds, and writes its report
+    text, exitcode, written = _run_jobset(work, listed)
+    assert f"{len(jobs) - 1} jobs succeeded, 1 job failed" in text, text
+    _assert_named(written, work / "output", "-A_B")
+    names = [path.relative_to(work / "output").as_posix() for path in written]
+    missing = [job for job in jobs if not any(name.startswith(job + "-A_B") for name in names)]
+    assert not missing, (missing, names)
+
+
+# Two variants whose names give one file name: nothing is written over (#1294)
+CLASH = "give one file name"
+
+
+@pytest.mark.parametrize("name, design_jobs, extension", [
+    ("bom", BOARD_JOBS, ".kicad_pcb"),
+    ("render", BOARD_JOBS, ".kicad_pcb"),
+    ("bom", SCHEMATIC_JOBS, ".kicad_sch"),
+])
+def test_variants_of_one_file_name_are_refused(tmp_path, name, design_jobs, extension):
+    work = tmp_path / "project"
+    shutil.copytree(BOTH[0], work)
+    _rename_variants(work, {"Variant1": "A/B", "Variant2": "a_b"})
+
+    command, output = design_jobs[name]
+    text, exitcode, written = _run(tmp_path, BOTH, command, _token_name(output), extension, ["A/B", "a_b"])
+    assert exitcode > 0 and CLASH in text, text
+    assert not written, written
+
+
+def test_jobset_variants_of_one_file_name_are_refused(tmp_path):
+    work = tmp_path / "project"
+    shutil.copytree(BOTH[0], work)
+    _rename_variants(work, {"Variant1": "A/B", "Variant2": "a_b"})
+
+    settings = {"variant_names": ["A/B", "a_b"], "output_filename": "parts-${VARIANT}.csv"}
+    jobs = [("pcb_export_bom", settings), ("sch_export_bom", settings)]
+
+    text, exitcode, written = _run_jobset(work, jobs)
+    assert exitcode > 0 and text.count(CLASH) == len(jobs), text
+    assert not written, written

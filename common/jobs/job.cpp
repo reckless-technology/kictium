@@ -22,6 +22,7 @@
 #include <wx/filename.h>
 #include <common.h>
 #include <project.h>
+#include <string_utils.h>
 
 JOB::JOB( const std::string& aType, bool aOutputIsDirectory ) :
         m_type( aType ),
@@ -105,7 +106,12 @@ wxString JOB::ResolveOutputPath( const wxString& aPath, bool aPathIsDirectory, P
         return false;
     };
 
-    wxString outPath = ExpandPathVariables( aPath, aProject, &textResolver );
+    wxString path = aPath;
+
+    if( std::optional<wxString> variant = GetOutputVariant() )
+        path = ExpandVariantOutputPath( path, GetVariantFileToken( *variant ) );
+
+    wxString outPath = ExpandPathVariables( path, aProject, &textResolver );
 
     if( !m_tempOutputDirectory.IsEmpty() )
     {

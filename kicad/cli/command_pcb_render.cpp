@@ -420,6 +420,13 @@ int CLI::PCB_RENDER_COMMAND::doPerform( KIWAY& aKiway )
         return EXIT_CODES::ERR_ARGS;
     }
 
+    // Each variant is rendered by a run of the job, so their file names are looked at before the first
+    if( std::optional<wxString> clash = VariantFileNameClash( m_argVariantNames ) )
+    {
+        CliPrintf( stderr, wxS( "%s\n" ), *clash );
+        return EXIT_CODES::ERR_ARGS;
+    }
+
     int exitCode = aKiway.ProcessJob( KIWAY::FACE_PCB, renderJob.get() );
 
     for( size_t ii = 1; ii < m_argVariantNames.size(); ++ii )

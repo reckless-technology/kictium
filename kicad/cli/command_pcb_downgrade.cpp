@@ -26,6 +26,7 @@
 #include <wx/file.h>
 #include <wx/filename.h>
 #include <cli_output.h>
+#include <string_utils.h>
 
 #define ARG_TARGET "--target"
 #define ARG_FORCE "--force"
@@ -84,6 +85,7 @@ int CLI::PCB_DOWNGRADE_COMMAND::doPerform( KIWAY& aKiway )
     job->m_dropInsteadOfApproximate = m_argParser.get<bool>( ARG_DROP_APPROXIMATIONS );
     job->m_libraryDir = wxString::FromUTF8( m_argParser.get<std::string>( ARG_LIBRARIES ) );
     job->m_variant = wxString::FromUTF8( m_argParser.get<std::string>( ARG_VARIANT ) );
+    job->m_outputFile = ExpandVariantOutputPath( job->m_outputFile, GetVariantFileToken( job->m_variant ) );
 
     if( !wxFile::Exists( job->m_filename ) )
     {

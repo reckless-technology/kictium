@@ -2245,6 +2245,27 @@ wxString SeveralVariantsMessage()
 }
 
 
+std::optional<wxString> VariantFileNameClash( const std::vector<wxString>& aNames )
+{
+    // Two file systems in three take no notice of case
+    std::map<wxString, wxString> taken;
+
+    for( const wxString& name : aNames )
+    {
+        auto [it, isNew] = taken.emplace( GetVariantFileToken( name ).Lower(), name );
+
+        if( !isNew && it->second.CmpNoCase( name ) != 0 )
+        {
+            // Joined, not formatted: a name may hold letters which the locale's character set does not
+            return _( "These variants give one file name, and one would be written over the other:" ) + wxS( " '" )
+                   + it->second + wxS( "', '" ) + name + wxS( "'" );
+        }
+    }
+
+    return std::nullopt;
+}
+
+
 int SortVariantNames( const wxString& aLhs, const wxString& aRhs )
 {
     if( ( aLhs == defaultVariantName ) && ( aRhs != defaultVariantName ) )

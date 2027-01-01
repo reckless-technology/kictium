@@ -39,6 +39,8 @@
 class KICOMMON_API JOB_PCB_RENDER : public JOB
 {
 public:
+    std::optional<wxString> GetOutputVariant() const override { return m_variant; }
+
     enum class FORMAT
     {
         PNG,

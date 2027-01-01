@@ -48,6 +48,11 @@ enum class SCH_PLOT_FORMAT
 class KICOMMON_API JOB_EXPORT_SCH_PLOT : public JOB
 {
 public:
+    std::optional<wxString> GetOutputVariant() const override
+    {
+        return m_variantNames.empty() ? m_variant : m_variantNames.front();
+    }
+
     JOB_EXPORT_SCH_PLOT( bool aOutputIsDirectory );
 
     SCH_PLOT_FORMAT m_plotFormat;

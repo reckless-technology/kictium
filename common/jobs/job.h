@@ -20,6 +20,7 @@
 
 #pragma once
 
+#include <optional>
 #include <wx/string.h>
 
 #include <json_common.h>
@@ -202,6 +203,12 @@ public:
      * is an error even where the job would not use it.  Not saved with a job set.
      */
     const std::vector<wxString>& GetNamedVariants() const { return m_namedVariants; }
+
+    /**
+     * The variant this job writes, empty for the base design, for a job which has such a setting.  ${VARIANT} in
+     * its output path is filled in with it; a job which writes several variants fills it in for each itself.
+     */
+    virtual std::optional<wxString> GetOutputVariant() const { return std::nullopt; }
 
     void SetNamedVariants( const std::vector<wxString>& aNames ) { m_namedVariants = aNames; }
 

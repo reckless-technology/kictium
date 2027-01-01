@@ -1014,6 +1014,12 @@ int EESCHEMA_JOBS_HANDLER::JobExportBom( JOB* aJob )
         variantsToProcess.push_back( currentVariant );
     }
 
+    if( std::optional<wxString> clash = VariantFileNameClash( variantsToProcess ) )
+    {
+        m_reporter->Report( *clash + wxS( "\n" ), RPT_SEVERITY_ERROR );
+        return CLI::EXIT_CODES::ERR_INVALID_OUTPUT_CONFLICT;
+    }
+
     for( const wxString& variantName : variantsToProcess )
     {
         std::vector<wxString> singleVariant = { variantName };
@@ -1025,7 +1031,7 @@ int EESCHEMA_JOBS_HANDLER::JobExportBom( JOB* aJob )
         wxString outPath = outputTemplate;
 
         if( hasVariantPlaceholder )
-            outPath.Replace( wxS( "${VARIANT}" ), variantName );
+            outPath = ExpandVariantOutputPath( outPath, GetVariantFileToken( variantName ) );
 
         outPath = aBomJob->ResolveOutputPath( outPath, aBomJob->GetOutputPathIsDirectory(), &sch->Project() );
         outPath = JOB::AppendDefaultFileName( outPath, defaultFn.GetFullName() );

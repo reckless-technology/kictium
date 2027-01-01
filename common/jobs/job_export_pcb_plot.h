@@ -29,6 +29,8 @@
 class KICOMMON_API JOB_EXPORT_PCB_PLOT : public JOB
 {
 public:
+    std::optional<wxString> GetOutputVariant() const override { return m_variant; }
+
     enum class PLOT_FORMAT
     {
         HPGL,

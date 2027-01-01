@@ -29,6 +29,11 @@
 class KICOMMON_API JOB_EXPORT_BOM : public JOB
 {
 public:
+    std::optional<wxString> GetOutputVariant() const override
+    {
+        return m_variantNames.empty() ? wxString() : m_variantNames.front();
+    }
+
     JOB_EXPORT_BOM();
     void     FromJson( const nlohmann::json& aJson ) override;
     wxString GetDefaultDescription() const override;
