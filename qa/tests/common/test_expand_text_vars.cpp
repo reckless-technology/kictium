@@ -279,6 +279,36 @@ BOOST_AUTO_TEST_CASE( SelfReferentialEnvironmentVariableIsLeftAsWritten )
 }
 
 
+// What cannot be expanded stays as it was written, wherever in the text it is
+BOOST_AUTO_TEST_CASE( UnresolvedTokenAtEndLeftLiteral )
+{
+    for( const wxString& text : { wxString( wxS( "\\\\fileserver\\c$" ) ), wxString( wxS( "/share/symbols/${" ) ),
+                                  wxString( wxS( "/share/symbols/$(" ) ) } )
+    {
+        BOOST_CHECK_EQUAL( ExpandEnvVarSubstitutions( text, nullptr ), text );
+    }
+
+    KI_TEST::SCOPED_PROCESS_ENV_VAR alias( wxS( "KICAD_SYMBOL_DIR" ), std::nullopt );
+    KI_TEST::SCOPED_PROCESS_ENV_VAR current( ENV_VAR::GetVersionedEnvVarName( wxS( "SYMBOL_DIR" ) ), std::nullopt );
+
+    const wxString unbraced( wxS( "$KICAD_SYMBOL_DIR/Device.kicad_sym" ) );
+    BOOST_CHECK_EQUAL( ExpandEnvVarSubstitutions( unbraced, nullptr ), unbraced );
+
+    const wxString braced( wxS( "${KICAD_SYMBOL_DIR}/Device.kicad_sym" ) );
+    BOOST_CHECK_EQUAL( ExpandEnvVarSubstitutions( braced, nullptr ), braced );
+}
+
+
+BOOST_AUTO_TEST_CASE( RuleMarkerPassesThrough )
+{
+    for( const wxString& text : { wxString( wxS( "prefix ${DRC_WARNING embedded_warning} suffix" ) ),
+                                  wxString( wxS( "${ERC_ERROR}" ) ), wxString( wxS( "Fill in: ${DRC_ERROR" ) ) } )
+    {
+        BOOST_CHECK_EQUAL( ExpandEnvVarSubstitutions( text, nullptr ), text );
+    }
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
 
 

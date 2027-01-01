@@ -576,6 +576,8 @@ static wxString KIwxExpandEnvVars( const wxString& str, const PROJECT* aProject,
 #endif // __WINDOWS__
         case wxT( '$' ):
         {
+            const size_t tokenStart = n;
+
             char    controlChar = str_n.GetValue();
             Bracket bracket;
 
@@ -611,7 +613,10 @@ static wxString KIwxExpandEnvVars( const wxString& str, const PROJECT* aProject,
             size_t m = n + 1;
 
             if( m >= strlen )
+            {
+                strResult << str.Mid( tokenStart );
                 break;
+            }
 
             wxUniChar str_m = str[m];
 
@@ -633,7 +638,7 @@ static wxString KIwxExpandEnvVars( const wxString& str, const PROJECT* aProject,
                      || strVarName == wxT( "ERC_WARNING" ) || strVarName == wxT( "ERC_ERROR" ) ) )
             {
                 // These aren't environment variables; pass them through unchanged
-                strResult << controlChar << bracket << strVarName << str_m;
+                strResult << str.Mid( tokenStart, m + 1 - tokenStart );
                 n = m;
                 break;
             }
@@ -677,7 +682,8 @@ static wxString KIwxExpandEnvVars( const wxString& str, const PROJECT* aProject,
                 if( getVersionedEnvVar( "KICAD*_3RD_PARTY", strResult ) )
                     expanded = true;
             }
-            else
+
+            if( !expanded )
             {
                 // variable doesn't exist => don't change anything
 #ifdef __WINDOWS__
@@ -687,30 +693,6 @@ static wxString KIwxExpandEnvVars( const wxString& str, const PROJECT* aProject,
                         strResult << str[n - 1];
 
                 strResult << str_n << strVarName;
-            }
-
-            // When a versioned-wildcard branch matched but no env var was found, emit
-            // the original ${VARNAME} text so the closing-bracket handler can append the
-            // closing bracket.  Without this, the handler emits only '}', producing a
-            // garbage path like "}/Device.kicad_sym" instead of the full unexpanded var.
-            if( !expanded && bracket != Bracket_None )
-            {
-                auto isVersionedWildcard = strVarName.Contains( wxT( "KISYS3DMOD" ) )
-                                           || strVarName == wxT( "KICAD_SYMBOL_DIR" )
-                                           || ENV_VAR::IsVersionedEnvVar( strVarName, wxT( "3DMODEL_DIR" ) )
-                                           || ENV_VAR::IsVersionedEnvVar( strVarName, wxT( "SYMBOL_DIR" ) )
-                                           || ENV_VAR::IsVersionedEnvVar( strVarName, wxT( "FOOTPRINT_DIR" ) )
-                                           || ENV_VAR::IsVersionedEnvVar( strVarName, wxT( "3RD_PARTY" ) );
-
-                if( isVersionedWildcard )
-                {
-#ifdef __WINDOWS__
-                    if( bracket != Bracket_Windows )
-#endif
-                        strResult << str[n - 1];
-
-                    strResult << str_n << strVarName;
-                }
             }
 
             // check the closing bracket
