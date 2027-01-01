@@ -57,6 +57,7 @@
 #include <project.h>
 #include <reporter.h>
 #include <pcb_text.h>
+#include <pcb_textbox.h>
 #include <project/net_settings.h>
 #include <settings/settings_manager.h>
 #include <zone.h>
@@ -126,6 +127,11 @@ struct ALTIUM_PCB_IMPORT_FIXTURE
     static bool placeStrokeText( ALTIUM_PCB& aImporter, const ATEXT6& aElem, EDA_TEXT* aText )
     {
         return aImporter.HelperPlaceStrokeTextOnAltiumInk( aElem, aText );
+    }
+
+    static void convertFootprintText( ALTIUM_PCB& aImporter, FOOTPRINT& aFootprint, const ATEXT6& aElem )
+    {
+        aImporter.ConvertTexts6ToFootprintItemOnLayer( &aFootprint, aElem, F_SilkS );
     }
 
     static int getNetCode( ALTIUM_PCB& aImporter, const std::vector<int>& aNetcodes, uint16_t aId )
@@ -1302,6 +1308,69 @@ BOOST_AUTO_TEST_CASE( InvertedTrueTypeTextImportsAsKnockout )
 
     for( PCB_TEXT* text : knockouts )
         BOOST_CHECK_EQUAL( text->GetText(), wxString( wxT( "GND" ) ) );
+}
+
+
+// A frame stands on its position, its lower left corner before it is turned about it, at the angle of its record,
+// whatever the angle of its footprint. It used to be swung by the footprint's angle as well
+BOOST_AUTO_TEST_CASE( FramedTextStaysInPlaceInATurnedFootprint )
+{
+    constexpr uint32_t      subrecordSize = 40;
+    constexpr size_t        recordSize = 1 + sizeof( subrecordSize ) + subrecordSize;
+    std::unique_ptr<char[]> content = std::make_unique<char[]>( recordSize );
+    std::memset( content.get(), 0, recordSize );
+    content[0] = static_cast<char>( ALTIUM_RECORD::TEXT );
+    std::memcpy( content.get() + 1, &subrecordSize, sizeof( subrecordSize ) );
+
+    ALTIUM_BINARY_PARSER         reader( content, recordSize );
+    std::map<uint32_t, wxString> stringTable;
+    ATEXT6                       element( reader, stringTable );
+
+    element.text = wxS( "FRAMED" );
+    element.fonttype = ALTIUM_TEXT_TYPE::STROKE;
+    element.height = pcbIUScale.mmToIU( 1.0 );
+    element.strokewidth = pcbIUScale.mmToIU( 0.15 );
+    element.isFrame = true;
+    element.textbox_rect_width = pcbIUScale.mmToIU( 10.0 );
+    element.textbox_rect_height = pcbIUScale.mmToIU( 2.0 );
+    element.position = VECTOR2I( pcbIUScale.mmToIU( 100.0 ), pcbIUScale.mmToIU( 50.0 ) );
+
+    for( const double footprintAngle : { 0.0, 90.0, 180.0, 270.0 } )
+    {
+        for( const double textAngle : { 0.0, 90.0, 180.0 } )
+        {
+            BOOST_TEST_CONTEXT( "footprint " << footprintAngle << ", text " << textAngle )
+            {
+                element.rotation = textAngle;
+
+                BOARD                 board;
+                LAYER_MAPPING_HANDLER layerMappingHandler;
+                ALTIUM_PCB            importer( &board, nullptr, layerMappingHandler );
+
+                FOOTPRINT footprint( &board );
+                footprint.SetPosition( VECTOR2I( pcbIUScale.mmToIU( 90.0 ), pcbIUScale.mmToIU( 60.0 ) ) );
+                footprint.SetOrientationDegrees( footprintAngle );
+
+                convertFootprintText( importer, footprint, element );
+
+                BOOST_REQUIRE_EQUAL( footprint.GraphicalItems().size(), 1 );
+                BOOST_REQUIRE_EQUAL( footprint.GraphicalItems().front()->Type(), PCB_TEXTBOX_T );
+
+                PCB_TEXTBOX* frame = static_cast<PCB_TEXTBOX*>( footprint.GraphicalItems().front() );
+
+                // The centre of the frame, from its corner: half its width along, half its height up
+                VECTOR2I centre( element.textbox_rect_width / 2, -static_cast<int>( element.textbox_rect_height ) / 2 );
+                RotatePoint( centre, EDA_ANGLE( textAngle, DEGREES_T ) );
+                centre += element.position;
+
+                const VECTOR2I read = ( frame->GetStart() + frame->GetEnd() ) / 2;
+
+                BOOST_CHECK_LE( std::abs( read.x - centre.x ), 10 );
+                BOOST_CHECK_LE( std::abs( read.y - centre.y ), 10 );
+                BOOST_CHECK_EQUAL( frame->GetDrawRotation().Normalize().AsDegrees(), textAngle );
+            }
+        }
+    }
 }
 
 
