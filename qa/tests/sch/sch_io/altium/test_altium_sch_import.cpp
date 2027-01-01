@@ -43,6 +43,7 @@
 #include <sch_textbox.h>
 #include <schematic.h>
 #include <sch_io/altium/sch_io_altium.h>
+#include <sch_io/kicad_sexpr/sch_io_kicad_sexpr.h>
 #include <sch_label.h>
 #include <sch_no_connect.h>
 #include <sch_line.h>
@@ -2062,10 +2063,40 @@ private:
 };
 
 
+// The net of each part's pin
+static std::map<wxString, wxString> partPinNets( SCHEMATIC& aSchematic )
+{
+    SCH_SHEET_LIST sheets = aSchematic.BuildSheetListSortedByPageNumbers();
+    aSchematic.ConnectionGraph()->Recalculate( sheets, true );
+
+    std::map<wxString, wxString> nets;
+
+    for( const SCH_SHEET_PATH& path : sheets )
+    {
+        for( SCH_ITEM* item : path.LastScreen()->Items().OfType( SCH_SYMBOL_T ) )
+        {
+            SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( item );
+
+            if( symbol->IsPower() )
+                continue;
+
+            for( SCH_PIN* pin : symbol->GetPins( &path ) )
+            {
+                if( SCH_CONNECTION* connection = pin->Connection( &path ) )
+                    nets[symbol->GetRef( &path )] = connection->Name();
+            }
+        }
+    }
+
+    return nets;
+}
+
+
 // Import a project of the given sheets, all listed as its documents, and give the net of each part's pin
-static std::map<wxString, wxString> importedPinNets( SETTINGS_MANAGER& aSettings, int aHierarchyMode,
-                                                     const std::map<wxString, ALTIUM_TEXT_SHEET>& aSheets,
-                                                     REPORTER*                                    aReporter = nullptr )
+static std::map<wxString, wxString>
+importedPinNets( SETTINGS_MANAGER& aSettings, int aHierarchyMode, const std::map<wxString, ALTIUM_TEXT_SHEET>& aSheets,
+                 REPORTER*                                                 aReporter = nullptr,
+                 const std::function<void( SCHEMATIC&, const wxString& )>& aSaved = nullptr )
 {
     KI_TEST::SCOPED_TEMP_DIR    directory( "altium-scope-project" );
     const wxString              root = directory.PathStr() + wxS( "/" );
@@ -2094,27 +2125,10 @@ static std::map<wxString, wxString> importedPinNets( SETTINGS_MANAGER& aSettings
     BOOST_REQUIRE( plugin.LoadSchematicFile( wxEmptyString, &schematic, nullptr, &properties ) );
     schematic.RefreshHierarchy();
 
-    SCH_SHEET_LIST sheets = schematic.BuildSheetListSortedByPageNumbers();
-    schematic.ConnectionGraph()->Recalculate( sheets, true );
+    std::map<wxString, wxString> nets = partPinNets( schematic );
 
-    std::map<wxString, wxString> nets;
-
-    for( const SCH_SHEET_PATH& path : sheets )
-    {
-        for( SCH_ITEM* item : path.LastScreen()->Items().OfType( SCH_SYMBOL_T ) )
-        {
-            SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( item );
-
-            if( symbol->IsPower() )
-                continue;
-
-            for( SCH_PIN* pin : symbol->GetPins( &path ) )
-            {
-                if( SCH_CONNECTION* connection = pin->Connection( &path ) )
-                    nets[symbol->GetRef( &path )] = connection->Name();
-            }
-        }
-    }
+    if( aSaved )
+        aSaved( schematic, directory.PathStr() + wxS( "/saved/" ) );
 
     schematic.Reset();
     return nets;
@@ -2169,6 +2183,212 @@ BOOST_AUTO_TEST_CASE( AltiumStrictHierarchicalKeepsPowerLocal )
 
     nets = importedPinNets( m_settingsManager, 4, sheets );
     BOOST_CHECK_NE( nets[wxS( "R1" )], nets[wxS( "R2" )] );
+}
+
+
+// With the Hierarchical scope a port on a power object's net makes that object local to its sheet, so that it leaves
+// only by the sheet entry (#1220)
+BOOST_AUTO_TEST_CASE( AltiumPortMakesAPowerObjectLocal )
+{
+    std::map<wxString, ALTIUM_TEXT_SHEET> sheets;
+    ALTIUM_TEXT_SHEET&                    top = sheets[wxS( "top.SchDoc" )];
+
+    top.Sheet( wxS( "child.SchDoc" ), 400, 600, wxS( "OUT" ) );
+    top.Part( wxS( "R3" ), 300, 550 );
+    top.Wire( 300, 550, 400, 550 );
+    top.Part( wxS( "R2" ), 200, 300 );
+    top.Wire( 100, 300, 200, 300 );
+    top.Power( wxS( "VCC" ), 100, 300 );
+
+    ALTIUM_TEXT_SHEET& child = sheets[wxS( "child.SchDoc" )];
+    child.Part( wxS( "R1" ), 200, 400 );
+    child.Wire( 100, 400, 200, 400 );
+    child.Power( wxS( "VCC" ), 150, 400 );
+    child.Port( wxS( "OUT" ), 50, 400 );
+
+    for( int mode : { 0, 2, 4 } )
+    {
+        std::map<wxString, wxString> nets = importedPinNets( m_settingsManager, mode, sheets );
+
+        BOOST_TEST_CONTEXT( "HierarchyMode " << mode )
+        {
+            BOOST_CHECK_EQUAL( nets[wxS( "R1" )], nets[wxS( "R3" )] );
+            BOOST_CHECK_NE( nets[wxS( "R1" )], nets[wxS( "R2" )] );
+        }
+    }
+}
+
+
+// A port makes local only the power object on whose own wire it is.  Another wire with the port, joined to the
+// object's by a net label alone, leaves the object global (#1220)
+BOOST_AUTO_TEST_CASE( AltiumPortBehindANetLabelLeavesPowerGlobal )
+{
+    std::map<wxString, ALTIUM_TEXT_SHEET> sheets;
+    ALTIUM_TEXT_SHEET&                    first = sheets[wxS( "a.SchDoc" )];
+
+    first.Part( wxS( "R1" ), 200, 400 );
+    first.Wire( 100, 400, 200, 400 );
+    first.Power( wxS( "VCC" ), 100, 400 );
+    first.Label( wxS( "LINK" ), 150, 400 );
+
+    first.Part( wxS( "R3" ), 200, 300 );
+    first.Wire( 100, 300, 200, 300 );
+    first.Label( wxS( "LINK" ), 150, 300 );
+    first.Port( wxS( "OUT" ), 50, 300 );
+
+    ALTIUM_TEXT_SHEET& second = sheets[wxS( "b.SchDoc" )];
+    second.Part( wxS( "R2" ), 200, 400 );
+    second.Wire( 100, 400, 200, 400 );
+    second.Power( wxS( "VCC" ), 100, 400 );
+
+    std::map<wxString, wxString> nets = importedPinNets( m_settingsManager, 2, sheets );
+    BOOST_CHECK_EQUAL( nets[wxS( "R1" )], nets[wxS( "R3" )] );
+    BOOST_CHECK_EQUAL( nets[wxS( "R1" )], nets[wxS( "R2" )] );
+}
+
+
+// A port at one of two power objects of a name makes that name local to the sheet: the sheet's pins stay together,
+// apart from the other sheets' (#1220)
+BOOST_AUTO_TEST_CASE( AltiumPortAtOnePowerObjectMakesItsNameLocal )
+{
+    std::map<wxString, ALTIUM_TEXT_SHEET> sheets;
+    ALTIUM_TEXT_SHEET&                    first = sheets[wxS( "a.SchDoc" )];
+
+    first.Part( wxS( "R1" ), 200, 400 );
+    first.Wire( 100, 400, 200, 400 );
+    first.Power( wxS( "VCC" ), 100, 400 );
+
+    // the port ends at the object's own connection point
+    first.Part( wxS( "R3" ), 200, 300 );
+    first.Wire( 100, 300, 200, 300 );
+    first.Power( wxS( "VCC" ), 100, 300 );
+    first.Port( wxS( "VCC" ), 50, 300 );
+
+    ALTIUM_TEXT_SHEET& second = sheets[wxS( "b.SchDoc" )];
+    second.Part( wxS( "R2" ), 200, 400 );
+    second.Wire( 100, 400, 200, 400 );
+    second.Power( wxS( "VCC" ), 100, 400 );
+
+    std::map<wxString, wxString> nets = importedPinNets( m_settingsManager, 2, sheets );
+    BOOST_CHECK_EQUAL( nets[wxS( "R1" )], nets[wxS( "R3" )] );
+    BOOST_CHECK_NE( nets[wxS( "R1" )], nets[wxS( "R2" )] );
+}
+
+
+// A local power object stays local, and a global one of another name global, once the schematic is saved (#1220)
+BOOST_AUTO_TEST_CASE( AltiumLocalPowerSurvivesSaving )
+{
+    std::map<wxString, ALTIUM_TEXT_SHEET> sheets;
+    ALTIUM_TEXT_SHEET&                    top = sheets[wxS( "top.SchDoc" )];
+
+    top.Sheet( wxS( "child.SchDoc" ), 400, 600, wxS( "OUT" ) );
+    top.Part( wxS( "R3" ), 300, 550 );
+    top.Wire( 300, 550, 400, 550 );
+    top.Part( wxS( "R2" ), 200, 300 );
+    top.Wire( 100, 300, 200, 300 );
+    top.Power( wxS( "VCC" ), 100, 300 );
+    top.Part( wxS( "R4" ), 200, 200 );
+    top.Wire( 100, 200, 200, 200 );
+    top.Power( wxS( "GND" ), 100, 200 );
+
+    ALTIUM_TEXT_SHEET& child = sheets[wxS( "child.SchDoc" )];
+    child.Part( wxS( "R1" ), 200, 400 );
+    child.Wire( 100, 400, 200, 400 );
+    child.Power( wxS( "VCC" ), 150, 400 );
+    child.Port( wxS( "OUT" ), 50, 400 );
+    child.Part( wxS( "R5" ), 200, 300 );
+    child.Wire( 100, 300, 200, 300 );
+    child.Power( wxS( "GND" ), 100, 300 );
+
+    std::map<wxString, wxString> reloaded;
+    std::map<wxString, bool>     isLocal;
+
+    auto saveAndLoad = [&]( SCHEMATIC& aSchematic, const wxString& aDirectory )
+    {
+        BOOST_REQUIRE( wxFileName::Mkdir( aDirectory ) );
+
+        SCH_IO_KICAD_SEXPR io;
+        SCH_SHEET*         topSheet = aSchematic.GetTopLevelSheets()[0];
+        SCH_SCREENS        screens( aSchematic.Root() );
+
+        for( size_t i = 0; i < screens.GetCount(); ++i )
+        {
+            SCH_SHEET* sheet = screens.GetSheet( i );
+
+            if( !sheet->IsVirtualRootSheet() )
+                io.SaveSchematicFile( aDirectory + sheet->GetFileName(), sheet, &aSchematic );
+        }
+
+        SCHEMATIC loaded( &m_settingsManager.Prj() );
+        loaded.Reset();
+
+        SCH_SHEET* empty = loaded.GetTopLevelSheet( 0 );
+        SCH_SHEET* root = io.LoadSchematicFile( aDirectory + topSheet->GetFileName(), &loaded );
+        BOOST_REQUIRE( root );
+        loaded.AddTopLevelSheet( root );
+        loaded.RemoveTopLevelSheet( empty );
+        delete empty;
+
+        SCH_SCREENS loadedScreens( loaded.Root() );
+
+        for( SCH_SCREEN* screen = loadedScreens.GetFirst(); screen; screen = loadedScreens.GetNext() )
+        {
+            screen->UpdateLocalLibSymbolLinks();
+
+            for( SCH_ITEM* item : screen->Items().OfType( SCH_SYMBOL_T ) )
+            {
+                SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( item );
+
+                if( symbol->IsPower() && symbol->IsLocalPower() )
+                {
+                    isLocal[symbol->GetField( FIELD_T::VALUE )->GetText()] = true;
+                    BOOST_CHECK( symbol->GetLibSymbolRef()->GetDescription().Contains( wxS( "local label" ) ) );
+                }
+            }
+        }
+
+        loaded.RefreshHierarchy();
+        reloaded = partPinNets( loaded );
+        loaded.Reset();
+    };
+
+    std::map<wxString, wxString> nets = importedPinNets( m_settingsManager, 2, sheets, nullptr, saveAndLoad );
+
+    BOOST_CHECK_EQUAL( nets[wxS( "R1" )], nets[wxS( "R3" )] );
+    BOOST_CHECK_NE( nets[wxS( "R1" )], nets[wxS( "R2" )] );
+    BOOST_CHECK_EQUAL( nets[wxS( "R4" )], nets[wxS( "R5" )] );
+    BOOST_CHECK( reloaded == nets );
+    BOOST_CHECK( isLocal.count( wxS( "VCC" ) ) );
+    BOOST_CHECK( !isLocal.count( wxS( "GND" ) ) );
+}
+
+
+// With the Hierarchical scopes a port joins only the sheet entry above it, so the ports of two sheets which no sheet
+// symbol places do not join (#1220)
+BOOST_AUTO_TEST_CASE( AltiumPortsOfTopSheetsStayApartWhereHierarchical )
+{
+    std::map<wxString, ALTIUM_TEXT_SHEET> sheets;
+
+    for( const auto& [file, reference] :
+         { std::make_pair( wxS( "a.SchDoc" ), wxS( "R1" ) ), std::make_pair( wxS( "b.SchDoc" ), wxS( "R2" ) ) } )
+    {
+        sheets[file].Part( reference, 200, 400 );
+        sheets[file].Wire( 100, 400, 200, 400 );
+        sheets[file].Port( wxS( "SIG" ), 50, 400 );
+    }
+
+    // no sheet entry: Automatic is Flat
+    std::map<wxString, wxString> nets = importedPinNets( m_settingsManager, 0, sheets );
+    BOOST_CHECK_EQUAL( nets[wxS( "R1" )], nets[wxS( "R2" )] );
+
+    for( int mode : { 2, 4 } )
+    {
+        nets = importedPinNets( m_settingsManager, mode, sheets );
+        BOOST_TEST_CONTEXT( "HierarchyMode " << mode )
+        {
+            BOOST_CHECK_NE( nets[wxS( "R1" )], nets[wxS( "R2" )] );
+        }
+    }
 }
 
 
