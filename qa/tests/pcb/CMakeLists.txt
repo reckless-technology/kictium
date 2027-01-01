@@ -370,6 +370,7 @@ set( QA_PCBNEW_SRCS
     drc/test_drc_creepage_issue21482.cpp
     drc/test_drc_creepage_issue23364.cpp
     drc/test_drc_creepage_issue23389.cpp
+    drc/test_drc_creepage_repeat.cpp
     drc/test_drc_creepage_issue23576.cpp
     drc/test_drc_creepage_issue23658.cpp
     drc/test_drc_creepage_issue23578.cpp
