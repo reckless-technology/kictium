@@ -21,6 +21,7 @@
 #include <qa_utils/file_utils.h>
 #include <qa_utils/wx_utils/unit_test_utils.h>
 
+#include <bus_alias.h>
 #include <connection_graph.h>
 #include <erc/erc.h>
 #include <font/font.h>
@@ -2981,6 +2982,171 @@ BOOST_AUTO_TEST_CASE( LikeNamedSheetPinNetsAreNumberedAlikeOnEveryImport )
 
     for( int ii = 0; ii < 12; ++ii )
         BOOST_REQUIRE( netsOfConnector() == first );
+}
+
+
+// A part with a wire of its own, which the names given sit on
+static void addNamedPart( ALTIUM_TEXT_SHEET& aSheet, const wxString& aReference, int aY,
+                          const std::function<void( ALTIUM_TEXT_SHEET&, int, int )>& aName )
+{
+    aSheet.Part( aReference, 300, aY );
+    aSheet.Wire( 100, aY, 300, aY );
+    aName( aSheet, 100, aY );
+}
+
+
+// Altium ignores case in net names: what it takes for one net is one net here, with one spelling (#1349)
+BOOST_AUTO_TEST_CASE( AltiumNamesWhichDifferInCaseAreOneNet )
+{
+    auto label = []( const wxString& aName )
+    {
+        return [aName]( ALTIUM_TEXT_SHEET& aSheet, int aX, int aY )
+        {
+            aSheet.Label( aName, aX, aY );
+        };
+    };
+    auto port = []( const wxString& aName )
+    {
+        return [aName]( ALTIUM_TEXT_SHEET& aSheet, int aX, int aY )
+        {
+            aSheet.Port( aName, aX - 50, aY );
+        };
+    };
+    auto power = []( const wxString& aName )
+    {
+        return [aName]( ALTIUM_TEXT_SHEET& aSheet, int aX, int aY )
+        {
+            aSheet.Power( aName, aX, aY );
+        };
+    };
+
+    std::map<wxString, ALTIUM_TEXT_SHEET> sheets;
+    ALTIUM_TEXT_SHEET&                    top = sheets[wxS( "top.SchDoc" )];
+    int                                   y = 100;
+
+    auto part = [&]( const wxString& aReference, const std::function<void( ALTIUM_TEXT_SHEET&, int, int )>& aName )
+    {
+        addNamedPart( top, aReference, y += 20, aName );
+    };
+
+    // labels: the most frequent spelling
+    part( wxS( "R1" ), label( wxS( "LOC" ) ) );
+    part( wxS( "R2" ), label( wxS( "Loc" ) ) );
+    part( wxS( "R3" ), label( wxS( "Loc" ) ) );
+    // ports, and a port against labels, whose spelling loses
+    part( wxS( "R4" ), port( wxS( "GBL" ) ) );
+    part( wxS( "R5" ), port( wxS( "Gbl" ) ) );
+    part( wxS( "R6" ), port( wxS( "Lab" ) ) );
+    part( wxS( "R7" ), label( wxS( "LAB" ) ) );
+    part( wxS( "R8" ), label( wxS( "LAB" ) ) );
+    // power objects, and a label against them
+    part( wxS( "R9" ), power( wxS( "Pwr" ) ) );
+    part( wxS( "R10" ), power( wxS( "PWR" ) ) );
+    part( wxS( "R11" ), label( wxS( "pwr" ) ) );
+    // a bus's members
+    top.Bus( 600, 100, 700, 100 );
+    top.Label( wxS( "D[0..1]" ), 600, 100 );
+    part( wxS( "R12" ), label( wxS( "d0" ) ) );
+    part( wxS( "R13" ), label( wxS( "d0" ) ) );
+    part( wxS( "R14" ), label( wxS( "D0" ) ) );
+    // a sheet entry against the port below it
+    top.Sheet( wxS( "kid.SchDoc" ), 500, 600, wxS( "Sig" ) );
+    top.Part( wxS( "R15" ), 400, 550 );
+    top.Wire( 400, 550, 500, 550 );
+
+    ALTIUM_TEXT_SHEET& kid = sheets[wxS( "kid.SchDoc" )];
+
+    kid.Part( wxS( "R16" ), 300, 100 );
+    kid.Wire( 100, 100, 300, 100 );
+    kid.Port( wxS( "SIG" ), 50, 100 );
+    // a label of another sheet is another net
+    addNamedPart( kid, wxS( "R17" ), 200, label( wxS( "loc" ) ) );
+
+    WX_STRING_REPORTER           reporter;
+    std::map<wxString, wxString> nets = importedPinNets( m_settingsManager, 2, sheets, &reporter );
+
+    auto checkOneNet = [&]( std::initializer_list<const char*> aReferences, const wxString& aName )
+    {
+        for( const char* reference : aReferences )
+        {
+            const wxString net = nets[wxString::FromUTF8( reference )];
+
+            BOOST_CHECK_MESSAGE( net.AfterLast( '/' ) == aName, reference << " is on " << net << ", not " << aName );
+            BOOST_CHECK_EQUAL( net, nets[wxString::FromUTF8( *aReferences.begin() )] );
+        }
+    };
+
+    checkOneNet( { "R1", "R2", "R3" }, wxS( "Loc" ) );
+    checkOneNet( { "R4", "R5" }, wxS( "GBL" ) );
+    checkOneNet( { "R6", "R7", "R8" }, wxS( "Lab" ) );
+    checkOneNet( { "R9", "R10", "R11" }, wxS( "PWR" ) );
+    // two "d0" against "D0" and the bus "D[0..1]" are a tie, which the first in order wins
+    checkOneNet( { "R12", "R13", "R14" }, wxS( "D0" ) );
+    BOOST_CHECK_EQUAL( nets[wxS( "R15" )], nets[wxS( "R16" )] );
+    BOOST_CHECK_EQUAL( nets[wxS( "R17" )].AfterLast( '/' ), wxS( "loc" ) );
+    BOOST_CHECK_NE( nets[wxS( "R17" )], nets[wxS( "R1" )] );
+
+    for( const char* names : { "\"LOC\", \"Loc\"", "\"GBL\", \"Gbl\"", "\"LAB\", \"Lab\"", "\"SIG\", \"Sig\"",
+                               "\"PWR\", \"Pwr\", \"pwr\"", "\"D\", \"d\"" } )
+    {
+        BOOST_CHECK_MESSAGE( reporter.GetMessages().Contains( names ), names << " in " << reporter.GetMessages() );
+    }
+}
+
+
+// With the Global scope labels join across sheets, and with it and the Flat scope ports do, whatever their case (#1349)
+BOOST_AUTO_TEST_CASE( AltiumNamesJoinAcrossSheetsWhateverTheirCase )
+{
+    std::map<wxString, ALTIUM_TEXT_SHEET> sheets;
+
+    for( const auto& [file, reference, name] : { std::make_tuple( wxS( "a.SchDoc" ), wxS( "R1" ), wxS( "Net" ) ),
+                                                 std::make_tuple( wxS( "b.SchDoc" ), wxS( "R2" ), wxS( "NET" ) ) } )
+    {
+        sheets[file].Part( reference, 300, 400 );
+        sheets[file].Wire( 100, 400, 300, 400 );
+        sheets[file].Label( name, 100, 400 );
+    }
+
+    std::map<wxString, wxString> nets = importedPinNets( m_settingsManager, 3, sheets );
+    BOOST_CHECK_EQUAL( nets[wxS( "R1" )], nets[wxS( "R2" )] );
+
+    nets = importedPinNets( m_settingsManager, 2, sheets );
+    BOOST_CHECK_NE( nets[wxS( "R1" )], nets[wxS( "R2" )] );
+    // and keep their own spellings, as they are two nets
+    BOOST_CHECK_EQUAL( nets[wxS( "R1" )].AfterLast( '/' ), wxS( "Net" ) );
+    BOOST_CHECK_EQUAL( nets[wxS( "R2" )].AfterLast( '/' ), wxS( "NET" ) );
+}
+
+
+// A harness's type and entries are one whatever their case: here the sheet below names the entry "a" as "A" and the
+// type "Harness" as "HARNESS" (#1349)
+BOOST_AUTO_TEST_CASE( AltiumHarnessNamesDifferInCaseAlone )
+{
+    const wxString root = wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() + "/altium_net_case_harness/" );
+
+    SCH_IO_ALTIUM      plugin;
+    WX_STRING_REPORTER reporter;
+
+    plugin.SetReporter( &reporter );
+    BOOST_REQUIRE( plugin.LoadSchematicFile( root + wxS( "hierarchical_schematic_top.SchDoc" ), &m_schematic ) );
+    m_schematic.RefreshHierarchy();
+
+    std::set<wxString> types;
+
+    for( const std::shared_ptr<BUS_ALIAS>& alias : m_schematic.GetAllBusAliases() )
+    {
+        types.insert( alias->GetName() );
+
+        for( const wxString& member : alias->Members() )
+            // "a" and "A" are a tie, which the first in order wins, as "HARNESS" does
+            BOOST_CHECK_MESSAGE( member == wxS( "A" ) || member == wxS( "b" ) || member == wxS( "c" ),
+                                 alias->GetName() + wxS( " has " ) + member );
+    }
+
+    BOOST_CHECK_EQUAL( types.size(), 1 );
+    BOOST_CHECK( types.contains( wxS( "HARNESS" ) ) );
+    BOOST_CHECK_MESSAGE( reporter.GetMessages().Contains( wxS( "\"A\", \"a\"" ) ), reporter.GetMessages() );
+    BOOST_CHECK_MESSAGE( reporter.GetMessages().Contains( wxS( "\"HARNESS\", \"Harness\"" ) ), reporter.GetMessages() );
 }
 
 
