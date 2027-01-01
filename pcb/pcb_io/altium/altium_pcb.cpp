@@ -7543,22 +7543,13 @@ void ALTIUM_PCB::HelperSetTextboxAlignmentAndPos( const ATEXT6& aElem, PCB_TEXTB
     {
     case ALTIUM_TEXT_POSITION::LEFT_TOP:
     case ALTIUM_TEXT_POSITION::LEFT_CENTER:
-    case ALTIUM_TEXT_POSITION::LEFT_BOTTOM:
-        aTextbox->SetHorizJustify( GR_TEXT_H_ALIGN_LEFT );
-        aTextbox->SetVertJustify( GR_TEXT_V_ALIGN_TOP );
-        break;
+    case ALTIUM_TEXT_POSITION::LEFT_BOTTOM: aTextbox->SetHorizJustify( GR_TEXT_H_ALIGN_LEFT ); break;
     case ALTIUM_TEXT_POSITION::CENTER_TOP:
     case ALTIUM_TEXT_POSITION::CENTER_CENTER:
-    case ALTIUM_TEXT_POSITION::CENTER_BOTTOM:
-        aTextbox->SetHorizJustify( GR_TEXT_H_ALIGN_CENTER );
-        aTextbox->SetVertJustify( GR_TEXT_V_ALIGN_TOP );
-        break;
+    case ALTIUM_TEXT_POSITION::CENTER_BOTTOM: aTextbox->SetHorizJustify( GR_TEXT_H_ALIGN_CENTER ); break;
     case ALTIUM_TEXT_POSITION::RIGHT_TOP:
     case ALTIUM_TEXT_POSITION::RIGHT_CENTER:
-    case ALTIUM_TEXT_POSITION::RIGHT_BOTTOM:
-        aTextbox->SetHorizJustify( GR_TEXT_H_ALIGN_RIGHT );
-        aTextbox->SetVertJustify( GR_TEXT_V_ALIGN_TOP );
-        break;
+    case ALTIUM_TEXT_POSITION::RIGHT_BOTTOM: aTextbox->SetHorizJustify( GR_TEXT_H_ALIGN_RIGHT ); break;
     default:
         if( m_reporter )
         {
@@ -7568,9 +7559,24 @@ void ALTIUM_PCB::HelperSetTextboxAlignmentAndPos( const ATEXT6& aElem, PCB_TEXTB
         }
 
         aTextbox->SetHorizJustify( GR_TEXT_H_ALIGN_LEFT );
-        aTextbox->SetVertJustify( GR_TEXT_V_ALIGN_TOP );
         break;
     }
+
+    // Top, middle or bottom, as the frame holds it.  A record which does not say is at the top, as before
+    GR_TEXT_V_ALIGN_T vertical = GR_TEXT_V_ALIGN_TOP;
+
+    switch( aElem.isJustificationValid ? justification : ALTIUM_TEXT_POSITION::LEFT_TOP )
+    {
+    case ALTIUM_TEXT_POSITION::LEFT_CENTER:
+    case ALTIUM_TEXT_POSITION::CENTER_CENTER:
+    case ALTIUM_TEXT_POSITION::RIGHT_CENTER: vertical = GR_TEXT_V_ALIGN_CENTER; break;
+    case ALTIUM_TEXT_POSITION::LEFT_BOTTOM:
+    case ALTIUM_TEXT_POSITION::CENTER_BOTTOM:
+    case ALTIUM_TEXT_POSITION::RIGHT_BOTTOM: vertical = GR_TEXT_V_ALIGN_BOTTOM; break;
+    default: break;
+    }
+
+    aTextbox->SetVertJustify( vertical );
 }
 
 
