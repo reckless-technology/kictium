@@ -53,7 +53,7 @@ public:
      * Export a GenCAD file.
      *
      * @param aFullFileName is the full filename to create.
-     * @return true on success
+     * @return true on success; why it failed goes where the warnings go
      */
     bool WriteFile( const wxString& aFullFileName );
 
@@ -72,10 +72,13 @@ public:
     /// Store origin coordinate in GenCAD file.
     void StoreOriginCoordsInFile( bool aStore ) { m_storeOriginCoords = aStore; }
 
-    /// Send the export's warnings to @p aReporter; without one they go to the wxWidgets log.
+    /// Send the export's warnings and errors to @p aReporter; without one they go to the wxWidgets log.
     void SetReporter( REPORTER* aReporter ) { m_reporter = aReporter; }
 
 private:
+    /// Report why the export failed.
+    void reportFailure( const wxString& aReason );
+
     /// Report, once, the rectangular pad holes written as round holes.
     void reportRoundedHoles();
 

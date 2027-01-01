@@ -25,12 +25,15 @@
 #include <convert_basic_shapes_to_polygon.h>
 #include <pcb_shape.h>
 #include <footprint.h>
+#include <ki_exception.h>
 #include <pad.h>
 #include <reporter.h>
 #include <pcb_track.h>
 #include <string_utils.h>
 #include <macros.h>
 #include <hash_eda.h>
+#include <cerrno>
+#include <cstring>
 #include <set>
 #include <unordered_map>
 #include <fmt.h>
@@ -245,7 +248,10 @@ bool GENCAD_EXPORTER::WriteFile( const wxString& aFullFileName )
     m_file = wxFopen( aFullFileName, wxT( "wt" ) );
 
     if( !m_file )
+    {
+        reportFailure( From_UTF8( std::strerror( errno ) ) );
         return false;
+    }
 
     BOARD* pcb = m_board;
 
@@ -297,8 +303,19 @@ bool GENCAD_EXPORTER::WriteFile( const wxString& aFullFileName )
         createTracksInfoData();
         createRoutesSection();
     }
+    catch( const IO_ERROR& error )
+    {
+        reportFailure( error.Problem() );
+        success = false;
+    }
+    catch( const std::exception& error )
+    {
+        reportFailure( From_UTF8( error.what() ) );
+        success = false;
+    }
     catch( ... )
     {
+        reportFailure( _( "Unknown error." ) );
         success = false;
     }
 
@@ -322,6 +339,19 @@ bool GENCAD_EXPORTER::WriteFile( const wxString& aFullFileName )
     deviceNames.clear();
 
     return success;
+}
+
+
+void GENCAD_EXPORTER::reportFailure( const wxString& aReason )
+{
+    // Joined, not formatted, so that no letter of the file's name is lost to the locale's character set
+    wxString message = _( "GenCAD export failed." );
+    message << wxS( " " ) << aReason;
+
+    if( m_reporter )
+        m_reporter->Report( message, RPT_SEVERITY_ERROR );
+    else
+        wxLogError( wxS( "%s" ), message );
 }
 
 
