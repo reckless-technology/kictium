@@ -74,6 +74,7 @@
 #include <IGESData_IGESModel.hxx>
 #include <Interface_Static.hxx>
 #include <Quantity_Color.hxx>
+#include <step_curve_mend.h>
 #include <STEPCAFControl_Reader.hxx>
 #include <STEPCAFControl_Writer.hxx>
 #include <APIHeaderSection_MakeHeader.hxx>
@@ -3361,6 +3362,9 @@ bool STEP_PCB_MODEL::WriteSTEP( const wxString& aFileName, bool aOptimize, bool 
     if( false == writer.Transfer( m_doc, STEPControl_AsIs ) )
         return false;
 
+    // The writer calls a curve whose ends meet closed, which readers then make periodic: not one too short for it
+    STEP_CURVE_MEND::Mend( writer.ChangeWriter().Model() );
+
     APIHeaderSection_MakeHeader hdr( writer.ChangeWriter().Model() );
 
     // Note: use only Ascii7 chars, non Ascii7 chars (therefore UFT8 chars)
@@ -3640,6 +3644,11 @@ bool STEP_PCB_MODEL::WriteXAO( const wxString& aFileName )
  */
 static bool isWritablePeriodicCurve( const Handle( Geom_BSplineCurve ) & aSpline )
 {
+    // OCC reads outside its arrays when it unperiodizes, or evaluates, a curve with fewer poles than this, and a
+    // release build of it does not notice (#1375): such a curve is not tried
+    if( aSpline->NbPoles() + aSpline->Multiplicity( 1 ) < aSpline->Degree() + 1 )
+        return false;
+
     try
     {
         Handle( Geom_BSplineCurve ) copy = Handle( Geom_BSplineCurve )::DownCast( aSpline->Copy() );
@@ -4154,6 +4163,8 @@ bool STEP_PCB_MODEL::readSTEP( Handle( TDocStd_Document ) & doc, const char* fna
 
     if( stat != IFSelect_RetDone )
         return false;
+
+    STEP_CURVE_MEND::Mend( reader.ChangeReader().StepModel() );
 
     // Enable user-defined shape precision
     if( !Interface_Static::SetIVal( "read.precision.mode", 1 ) )
