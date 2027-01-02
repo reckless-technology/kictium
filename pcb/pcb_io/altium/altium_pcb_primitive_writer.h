@@ -237,6 +237,10 @@ private:
 /// Whether a rule area is written as the board's Keep-Out layer: everything kept out of every copper layer
 bool isKeepOutLayerArea( const ZONE& aZone );
 
+/// Whether a rule area keeps the pour out and is written as a region on copper layers, which Altium's clearance rule
+/// holds against the pour: neither the Keep-Out layer nor the polygon cutout of an area that keeps out the pour alone
+bool isCopperRegionKeepingPourOut( const ZONE& aZone );
+
 
 /**
  * Add the layers \a aFootprint draws on to \a aLayers: its graphical items (its own texts among them), and the layers

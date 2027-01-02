@@ -571,8 +571,10 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
     // Every keep-out of the board's Keep-Out layer, and every unplated hole, which Altium's clearance rule holds
     // against the pours: a pour is held to the rule of polygons where there is one, the rule of everything otherwise.
     // KiCad's fills reach a rule area, which it holds to no clearance, and come as near an unplated hole with no copper
-    // around it as the board's hole clearance, so each fill is drawn back from these by that clearance
-    SHAPE_POLY_SET pourKeepOuts;
+    // around it as the board's hole clearance, so each fill is drawn back from these by that clearance.  A rule area
+    // written as a copper region which keeps out the pour is held the same way, on its own layers only
+    SHAPE_POLY_SET                         pourKeepOuts;
+    std::map<PCB_LAYER_ID, SHAPE_POLY_SET> regionKeepOuts;
     {
         std::shared_ptr<NETCLASS> defaultClass = aBoard.GetDesignSettings().m_NetSettings->GetDefaultNetclass();
         const int                 pourKeepOutClearance =
@@ -582,12 +584,25 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
 
         auto addKeepOut = [&]( const ZONE* aZone )
         {
-            if( aZone->GetIsRuleArea() && isKeepOutLayerArea( *aZone ) )
+            if( !aZone->GetIsRuleArea() )
+                return;
+
+            const bool isOnEveryLayer = isKeepOutLayerArea( *aZone );
+
+            if( !isOnEveryLayer && !isCopperRegionKeepingPourOut( *aZone ) )
+                return;
+
+            SHAPE_POLY_SET outline = aZone->GetBoardOutline();
+            outline.Unfracture();
+
+            if( isOnEveryLayer )
             {
-                SHAPE_POLY_SET outline = aZone->GetBoardOutline();
-                outline.Unfracture();
                 pourKeepOuts.Append( outline );
+                return;
             }
+
+            for( PCB_LAYER_ID layer : LSET( aZone->GetLayerSet() & LSET::AllCuMask() ).Seq() )
+                regionKeepOuts[layer].Append( outline );
         };
 
         for( const ZONE* zone : aBoard.Zones() )
@@ -605,9 +620,17 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
             }
         }
 
-        pourKeepOuts.Simplify();
-        pourKeepOuts.Inflate( pourKeepOutClearance + POUR_RETREAT + KEEP_OUT_ARC_ERROR,
-                              CORNER_STRATEGY::ROUND_ALL_CORNERS, KEEP_OUT_ARC_ERROR );
+        auto drawOut = [&]( SHAPE_POLY_SET& aKeepOuts )
+        {
+            aKeepOuts.Simplify();
+            aKeepOuts.Inflate( pourKeepOutClearance + POUR_RETREAT + KEEP_OUT_ARC_ERROR,
+                               CORNER_STRATEGY::ROUND_ALL_CORNERS, KEEP_OUT_ARC_ERROR );
+        };
+
+        drawOut( pourKeepOuts );
+
+        for( auto& [layer, keepOuts] : regionKeepOuts )
+            drawOut( keepOuts );
     }
 
     // The reader makes a zone's priority the highest pour index there is less its own, so the order is written upside
@@ -772,6 +795,9 @@ std::vector<uint8_t> ALTIUM_PCBDOC_WRITER::Serialize( BOARD& aBoard ) const
                     // Altium holds the keep-out the fill reaches to the rule's clearance, as it does a track
                     if( pourKeepOuts.OutlineCount() > 0 )
                         fill.BooleanSubtract( pourKeepOuts );
+
+                    if( auto found = regionKeepOuts.find( layer ); found != regionKeepOuts.end() )
+                        fill.BooleanSubtract( found->second );
 
                     if( outlines.OutlineCount() > 1 )
                     {

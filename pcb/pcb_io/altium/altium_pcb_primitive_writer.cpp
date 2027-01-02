@@ -800,6 +800,12 @@ bool isKeepOutLayerArea( const ZONE& aZone )
 }
 
 
+bool isCopperRegionKeepingPourOut( const ZONE& aZone )
+{
+    return aZone.GetDoNotAllowZoneFills() && ruleAreaRestrictions( aZone ) != 0x04 && !isKeepOutLayerArea( aZone );
+}
+
+
 void WRITER::writeRuleArea( const ZONE& aZone )
 {
     const LSET copper = aZone.GetLayerSet() & LSET::AllCuMask();
