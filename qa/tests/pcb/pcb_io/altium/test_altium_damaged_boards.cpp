@@ -43,6 +43,7 @@
 #include <compoundfilereader.h>
 
 #include <wx/arrstr.h>
+#include <wx/crt.h>
 #include <wx/filename.h>
 #include <wx/mstream.h>
 #include <wx/zstream.h>
@@ -137,7 +138,7 @@ wxString fileOf( const std::vector<uint8_t>& aBytes, const wxString& aName )
 {
     const wxString path = wxFileName( wxFileName::GetTempDir(), aName ).GetFullPath();
 
-    FILE* file = std::fopen( path.fn_str(), "wb" );
+    FILE* file = wxFopen( path, wxS( "wb" ) );
     BOOST_REQUIRE( file );
     BOOST_REQUIRE_EQUAL( std::fwrite( aBytes.data(), 1, aBytes.size(), file ), aBytes.size() );
     std::fclose( file );

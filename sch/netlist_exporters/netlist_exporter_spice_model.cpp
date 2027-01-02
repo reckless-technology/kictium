@@ -21,6 +21,8 @@
 #include "netlist_exporter_spice_model.h"
 #include <sim/spice_name_codec.h>
 
+#include <set>
+
 #include <sch_screen.h>
 #include <string_utils.h>
 #include <project.h>

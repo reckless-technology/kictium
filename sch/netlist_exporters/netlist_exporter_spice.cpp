@@ -37,6 +37,7 @@
 #include <string_utils.h>
 #include <algorithm>
 #include <set>
+#include <tuple>
 #include <ki_exception.h>
 
 #include <dialogs/html_message_box.h>

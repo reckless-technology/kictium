@@ -183,7 +183,7 @@ static void nameDevices( BOARD* aBoard )
     std::map<wxString, std::set<PART>> parts;
 
     for( FOOTPRINT* footprint : aBoard->Footprints() )
-        parts[componentShapes[footprint]].emplace( footprint->GetValue(), footprint->GetFPID().Format() );
+        parts[componentShapes[footprint]].emplace( footprint->GetValue(), footprint->GetFPID().Format().wx_str() );
 
     std::map<std::pair<wxString, PART>, wxString> names;
     std::set<wxString>                            taken;
@@ -217,7 +217,7 @@ static void nameDevices( BOARD* aBoard )
 
     for( FOOTPRINT* footprint : aBoard->Footprints() )
     {
-        PART part( footprint->GetValue(), footprint->GetFPID().Format() );
+        PART part( footprint->GetValue(), footprint->GetFPID().Format().wx_str() );
         deviceNames[footprint] = names[{ componentShapes[footprint], part }];
     }
 }
