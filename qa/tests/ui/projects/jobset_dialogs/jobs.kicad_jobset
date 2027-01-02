@@ -1,0 +1,39 @@
+{
+  "jobs": [
+    {
+      "id": "00000000-0000-0000-0000-00000000000a",
+      "type": "sch_export_netlist",
+      "description": "A: OrcadPCB2",
+      "settings": {
+        "format": "orcadpcb2",
+        "output_filename": "first.net"
+      }
+    },
+    {
+      "id": "00000000-0000-0000-0000-00000000000b",
+      "type": "sch_export_netlist",
+      "description": "B: SPICE",
+      "settings": {
+        "format": "spice",
+        "output_filename": "second.cir",
+        "spice.save_all_voltages": true,
+        "spice.save_all_currents": false,
+        "spice.save_all_dissipations": false,
+        "spice.save_all_events": false
+      }
+    },
+    {
+      "id": "00000000-0000-0000-0000-00000000000c",
+      "type": "pcb_export_ps",
+      "description": "C: PostScript",
+      "settings": {
+        "output_filename": "plot",
+        "use_global_settings": true
+      }
+    }
+  ],
+  "meta": {
+    "version": 1
+  },
+  "outputs": []
+}
