@@ -26,6 +26,7 @@
 #include <wx/choice.h>
 #include <wx/filedlg.h>
 #include <wx/ffile.h>
+#include <wx/display.h>
 #include <wx/listctrl.h>
 #include <wx/msgdlg.h>
 #include <wx/radiobut.h>
@@ -108,7 +109,9 @@ DIALOG_ANNOTATE::DIALOG_ANNOTATE( SCH_EDIT_FRAME* aParent, const wxString& aMess
                      wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER, wxT( "DIALOG_ANNOTATE" ) ),
         m_frame( aParent )
 {
-    wxBoxSizer* mainSizer = new wxBoxSizer( wxVERTICAL );
+    wxFlexGridSizer* mainSizer = new wxFlexGridSizer( 1, 0, 0 );
+    mainSizer->AddGrowableCol( 0 );
+    m_mainSizer = mainSizer;
 
     if( !aMessage.IsEmpty() )
         mainSizer->Add( new wxStaticText( this, wxID_ANY, aMessage ), 0, wxALL, 8 );
@@ -217,6 +220,7 @@ DIALOG_ANNOTATE::DIALOG_ANNOTATE( SCH_EDIT_FRAME* aParent, const wxString& aMess
     rightSizer->Add( sheetSizer, 1, wxEXPAND );
 
     topSizer->Add( rightSizer, 1, wxEXPAND );
+    m_sheetsRow = static_cast<int>( mainSizer->GetItemCount() );
     mainSizer->Add( topSizer, 0, wxEXPAND | wxALL, 8 );
 
     // The proposed change list
@@ -231,7 +235,8 @@ DIALOG_ANNOTATE::DIALOG_ANNOTATE( SCH_EDIT_FRAME* aParent, const wxString& aMess
 
     m_summary = new wxStaticText( listSizer->GetStaticBox(), wxID_ANY, wxEmptyString );
     listSizer->Add( m_summary, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 6 );
-    mainSizer->Add( listSizer, 1, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 8 );
+    mainSizer->AddGrowableRow( mainSizer->GetItemCount(), 1 );
+    mainSizer->Add( listSizer, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 8 );
 
     // The buttons
     wxBoxSizer* buttons = new wxBoxSizer( wxHORIZONTAL );
@@ -391,6 +396,77 @@ SCH_ANNOTATE_OPTIONS DIALOG_ANNOTATE::ReadOptions() const
     }
 
     return options;
+}
+
+
+bool DIALOG_ANNOTATE::Show( bool aShow )
+{
+    const bool isChanged = DIALOG_SHIM::Show( aShow );
+
+    // A row's height is known only once the list is on screen
+    if( aShow )
+        CallAfter( &DIALOG_ANNOTATE::fitSheetList );
+
+    return isChanged;
+}
+
+
+void DIALOG_ANNOTATE::fitSheetList()
+{
+    const int sheetCount = static_cast<int>( m_sheets->GetCount() );
+
+    if( sheetCount == 0 )
+        return;
+
+    // Measured on the list itself: where the first row begins, and where the next one does
+    const int clientHeight = m_sheets->GetClientSize().GetHeight();
+    const int x = m_sheets->GetClientSize().GetWidth() / 2;
+    int       top = 0;
+
+    while( top < clientHeight && m_sheets->HitTest( wxPoint( x, top ) ) != 0 )
+        ++top;
+
+    int next = top;
+
+    while( next < clientHeight && m_sheets->HitTest( wxPoint( x, next ) ) == 0 )
+        ++next;
+
+    const int pitch = next - top;
+
+    if( top == clientHeight || pitch == 0 || ( sheetCount > 1 && next == clientHeight ) )
+        return;
+
+    // A hit test does not see the line the list draws around itself, at least a pixel above and below
+    const int frame = 2 * std::max( top, 1 ) + m_sheets->GetSize().GetHeight() - clientHeight;
+    int       rows = std::min( sheetCount, 10 );
+
+    // A screen too low for the window takes rows away, down to three
+    const wxRect screen = wxDisplay( this ).GetClientArea();
+    const int    spare = screen.GetHeight() - GetSize().GetHeight() + m_sheets->GetSize().GetHeight() - frame;
+
+    rows = std::min( rows, std::max( 3, spare / pitch ) );
+
+    const int height = rows * pitch + frame;
+    m_sheets->SetMinSize( wxSize( -1, height ) );
+
+    // With sheets out of sight, a window made larger gives the list its share of the height
+    if( rows < sheetCount && !m_mainSizer->IsRowGrowable( m_sheetsRow ) )
+        m_mainSizer->AddGrowableRow( m_sheetsRow, 1 );
+
+    growToContent();
+}
+
+
+void DIALOG_ANNOTATE::growToContent()
+{
+    SetMinSize( wxDefaultSize );
+    SetMinSize( m_mainSizer->ComputeFittingWindowSize( this ) );
+
+    // A window the user made larger stays as large
+    wxSize size = GetSize();
+    size.IncTo( GetMinSize() );
+    SetSize( size );
+    Layout();
 }
 
 
@@ -570,21 +646,26 @@ void DIALOG_ANNOTATE::fillList()
 
     if( !m_problems.empty() )
     {
-        const wxString text =
-                m_summary->GetLabel() + wxS( "\n" ) + RangeProblemsText( m_frame->Schematic(), m_problems );
-
         isBlocked = std::any_of( m_problems.begin(), m_problems.end(),
                                  []( const SCH_RANGE_PROBLEM& aProblem )
                                  {
                                      return aProblem.IsBlocking();
                                  } );
 
-        m_summary->SetLabel( text );
+        const wxString problems = RangeProblemsText( m_frame->Schematic(), m_problems );
+
+        // A clash which stops the numbering leaves the list empty, and changes may well be needed
+        m_summary->SetLabel( isBlocked && m_changes.empty() ? problems
+                                                            : m_summary->GetLabel() + wxS( "\n" ) + problems );
         m_summary->Wrap( m_list->GetSize().GetWidth() );
     }
 
     m_acceptButton->Enable( !m_changes.empty() && !isBlocked );
     Layout();
+
+    // The lines about a problem make the summary taller, and the buttons below it must stay whole
+    if( IsShown() )
+        growToContent();
 }
 
 
