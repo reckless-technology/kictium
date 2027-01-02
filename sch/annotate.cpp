@@ -375,6 +375,22 @@ void SCH_EDIT_FRAME::AnnotateSymbols( SCH_COMMIT* aCommit, ANNOTATE_SCOPE_T aAnn
                                     aCommit->Modify( aRef.GetSymbol(), aRef.GetSheetPath().LastScreen() );
                                 } );
 
+    // Annotation made while placing and pasting cannot refuse: what does not fit its range stays unannotated (#1363)
+    wxString blocking;
+
+    for( const SCH_RANGE_PROBLEM& problem : references.RangeProblems() )
+    {
+        const wxString text = RangeProblemText( Schematic(), problem );
+
+        aReporter.Report( text, problem.IsBlocking() ? RPT_SEVERITY_ERROR : RPT_SEVERITY_WARNING );
+
+        if( problem.IsBlocking() )
+            blocking << ( blocking.IsEmpty() ? wxS( "" ) : wxS( " " ) ) << text;
+    }
+
+    if( !blocking.IsEmpty() )
+        ShowInfoBarWarning( blocking );
+
     for( size_t i = 0; i < references.GetCount(); i++ )
     {
         SCH_REFERENCE&  ref = references[i];

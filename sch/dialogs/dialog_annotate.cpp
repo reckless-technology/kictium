@@ -204,6 +204,16 @@ DIALOG_ANNOTATE::DIALOG_ANNOTATE( SCH_EDIT_FRAME* aParent, const wxString& aMess
                                  "left blank, the sheet starts where the method starts it." ) );
     sheetStartSizer->Add( m_sheetStart, 1, wxALIGN_CENTER_VERTICAL );
     sheetSizer->Add( sheetStartSizer, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 4 );
+
+    wxButton* copyStarts = new wxButton( sheetSizer->GetStaticBox(), wxID_ANY, _( "Give Each Copy a Start" ) );
+    copyStarts->SetToolTip( _( "Give each copy of a repeated sheet, with the sheets below it, a range of designators "
+                               "of its own. Only the start indexes are filled in." ) );
+    copyStarts->Bind( wxEVT_BUTTON,
+                      [this]( wxCommandEvent& )
+                      {
+                          GiveEachCopyAStart();
+                      } );
+    sheetSizer->Add( copyStarts, 0, wxLEFT | wxRIGHT | wxBOTTOM, 4 );
     rightSizer->Add( sheetSizer, 1, wxEXPAND );
 
     topSizer->Add( rightSizer, 1, wxEXPAND );
@@ -452,6 +462,37 @@ void DIALOG_ANNOTATE::takeSheetStart()
 }
 
 
+void DIALOG_ANNOTATE::GiveEachCopyAStart()
+{
+    const SCH_MODULE_STARTS proposal = ProposeModuleStarts( m_frame->Schematic(), ReadOptions() );
+
+    if( !proposal.m_refusal.IsEmpty() )
+    {
+        DisplayInfoMessage( this, proposal.m_refusal );
+        return;
+    }
+
+    m_sheetStarts = proposal.m_starts;
+
+    for( unsigned index = 0; index < m_sheetPaths.size(); ++index )
+    {
+        // Relabeling may clear the tick on some ports, so it is put back
+        const bool isChecked = m_sheets->IsChecked( index );
+        m_sheets->SetString( index, sheetLabel( index ) );
+        m_sheets->Check( index, isChecked );
+    }
+
+    showSheetStart();
+    UpdateChangesList();
+
+    if( proposal.m_isReplacing )
+    {
+        DisplayInfoMessage( this, _( "The starts which copies had could not stay, so every copy has a new one. "
+                                     "Reset All and then Annotate to move the designators." ) );
+    }
+}
+
+
 void DIALOG_ANNOTATE::storeOptions()
 {
     SCHEMATIC_SETTINGS&        settings = m_frame->Schematic().Settings();
@@ -500,6 +541,7 @@ void DIALOG_ANNOTATE::storeOptions()
 void DIALOG_ANNOTATE::setChanges( std::function<std::vector<SCH_ANNOTATION_CHANGE>()> aPlanner )
 {
     m_planner = std::move( aPlanner );
+    m_problems.clear();
     m_changes = m_planner();
     fillList();
 }
@@ -524,7 +566,23 @@ void DIALOG_ANNOTATE::fillList()
                 wxPLURAL( "%d designator will change.", "%d designators will change.", m_changes.size() ),
                 static_cast<int>( m_changes.size() ) ) );
 
-    m_acceptButton->Enable( !m_changes.empty() );
+    bool isBlocked = false;
+
+    if( !m_problems.empty() )
+    {
+        wxString text = m_summary->GetLabel();
+
+        for( const SCH_RANGE_PROBLEM& problem : m_problems )
+        {
+            text << wxS( "\n" ) << RangeProblemText( m_frame->Schematic(), problem );
+            isBlocked = isBlocked || problem.IsBlocking();
+        }
+
+        m_summary->SetLabel( text );
+        m_summary->Wrap( m_list->GetSize().GetWidth() );
+    }
+
+    m_acceptButton->Enable( !m_changes.empty() && !isBlocked );
     Layout();
 }
 
@@ -535,7 +593,7 @@ void DIALOG_ANNOTATE::UpdateChangesList()
     setChanges(
             [this]()
             {
-                return PlanAnnotation( m_frame->Schematic(), ReadOptions() );
+                return PlanAnnotation( m_frame->Schematic(), ReadOptions(), &m_problems );
             } );
 }
 
@@ -654,7 +712,27 @@ int SCH_EDIT_FRAME::ModalAnnotate( const wxString& aMessage )
 void SCH_EDIT_FRAME::AnnotateQuietly()
 {
     SCH_ANNOTATE_OPTIONS               options = rememberedOptions( this );
-    std::vector<SCH_ANNOTATION_CHANGE> changes = PlanAnnotation( Schematic(), options );
+    std::vector<SCH_RANGE_PROBLEM>     problems;
+    std::vector<SCH_ANNOTATION_CHANGE> changes = PlanAnnotation( Schematic(), options, &problems );
+    wxString                           blocking;
+    wxString                           warnings;
+
+    for( const SCH_RANGE_PROBLEM& problem : problems )
+    {
+        wxString& text = problem.IsBlocking() ? blocking : warnings;
+
+        text << ( text.IsEmpty() ? wxS( "" ) : wxS( "\n" ) ) << RangeProblemText( Schematic(), problem );
+    }
+
+    // Nothing is changed where something does not fit (#1363)
+    if( !blocking.IsEmpty() )
+    {
+        DisplayErrorMessage( this, _( "Nothing was annotated." ), blocking );
+        return;
+    }
+
+    if( !warnings.IsEmpty() )
+        ShowInfoBarWarning( warnings );
 
     if( changes.empty() )
     {

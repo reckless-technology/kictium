@@ -21,6 +21,8 @@
 
 #include <algorithm>
 #include <map>
+#include <optional>
+#include <limits>
 
 #include <refdes_tracker.h>
 #include <refdes_utils.h>
@@ -263,7 +265,8 @@ std::map<KIID_PATH, int> SheetStartIndexesFromProject( const std::vector<wxStrin
 }
 
 
-std::vector<SCH_ANNOTATION_CHANGE> PlanAnnotation( SCHEMATIC& aSchematic, const SCH_ANNOTATE_OPTIONS& aOptions )
+std::vector<SCH_ANNOTATION_CHANGE> PlanAnnotation( SCHEMATIC& aSchematic, const SCH_ANNOTATE_OPTIONS& aOptions,
+                                                   std::vector<SCH_RANGE_PROBLEM>* aProblems )
 {
     SCH_SHEET_LIST sheets = aSchematic.Hierarchy();
 
@@ -353,6 +356,19 @@ std::vector<SCH_ANNOTATION_CHANGE> PlanAnnotation( SCHEMATIC& aSchematic, const 
     restoreStates( before );
 
     std::vector<SCH_ANNOTATION_CHANGE> result;
+
+    if( aProblems )
+        *aProblems = references.RangeProblems();
+
+    // Two unrelated sheets at one start: there is no numbering to propose
+    if( std::any_of( references.RangeProblems().begin(), references.RangeProblems().end(),
+                     []( const SCH_RANGE_PROBLEM& aProblem )
+                     {
+                         return aProblem.m_kind == SCH_RANGE_PROBLEM::KIND::SAME_START;
+                     } ) )
+    {
+        return result;
+    }
 
     for( size_t index = 0; index < before.size(); ++index )
     {
@@ -573,4 +589,468 @@ int ApplyAnnotationChanges( SCHEMATIC& aSchematic, const std::vector<SCH_ANNOTAT
     }
 
     return count;
+}
+
+
+std::map<KIID_PATH, int> ProjectSheetStartIndexes( const SCHEMATIC& aSchematic )
+{
+    std::vector<KIID_PATH> hierarchy;
+
+    for( const SCH_SHEET_PATH& path : aSchematic.Hierarchy() )
+        hierarchy.push_back( path.Path() );
+
+    return SheetStartIndexesFromProject( aSchematic.Settings().m_AnnotateSheetStartIndexes, hierarchy );
+}
+
+
+namespace
+{
+bool isBelow( const KIID_PATH& aSheet, const KIID_PATH& aTop )
+{
+    return aSheet.size() >= aTop.size() && std::equal( aTop.begin(), aTop.end(), aSheet.begin() );
+}
+
+
+/// The sheet and the sheets below it
+std::vector<KIID_PATH> sheetsWithin( const SCH_SHEET_LIST& aSheets, const KIID_PATH& aTop )
+{
+    std::vector<KIID_PATH> within;
+
+    for( const SCH_SHEET_PATH& path : aSheets )
+    {
+        if( isBelow( path.Path(), aTop ) )
+            within.push_back( path.Path() );
+    }
+
+    return within;
+}
+
+
+std::vector<SCH_REFERENCE> splitReferences( const SCH_SHEET_LIST& aSheets )
+{
+    SCH_REFERENCE_LIST references;
+
+    aSheets.GetSymbols( references, SYMBOL_FILTER_NON_POWER );
+    references.SplitReferences();
+
+    return std::vector<SCH_REFERENCE>( references.begin(), references.end() );
+}
+
+
+/// The distance between the starts of copies which have aNeeded parts of one prefix
+int rangeStep( int aNeeded )
+{
+    int step = 100;
+
+    while( step < aNeeded && step < 100000000 )
+        step *= 10;
+
+    return step;
+}
+
+
+/// The first start above aUsed on a boundary of aStep: 101, 201 and so on
+int startAbove( int aUsed, int aStep )
+{
+    return std::max( 1, ( aUsed + aStep - 1 ) / aStep ) * aStep + 1;
+}
+} // namespace
+
+
+wxString RangeProblemText( const SCHEMATIC& aSchematic, const SCH_RANGE_PROBLEM& aProblem )
+{
+    const SCH_SHEET_LIST               sheets = aSchematic.Hierarchy();
+    std::map<const SCH_SCREEN*, int>   uses;
+    std::map<wxString, SCH_SHEET_PATH> byPath;
+
+    for( const SCH_SHEET_PATH& path : sheets )
+    {
+        uses[path.LastScreen()]++;
+        byPath.emplace( path.Path().AsString(), path );
+    }
+
+    bool hasRepeated = false;
+
+    auto names = [&]( const std::vector<KIID_PATH>& aPaths )
+    {
+        wxString text;
+
+        for( const KIID_PATH& sheet : aPaths )
+        {
+            auto found = byPath.find( sheet.AsString() );
+
+            if( found == byPath.end() )
+                continue;
+
+            hasRepeated = hasRepeated || uses[found->second.LastScreen()] > 1;
+
+            wxString name = found->second.PathHumanReadable( true, false );
+
+            if( !text.IsEmpty() )
+                text << wxS( ", " );
+
+            text << ( name.IsEmpty() ? wxString( wxS( "/" ) ) : name );
+        }
+
+        return text;
+    };
+
+    const wxString sheetNames = names( aProblem.m_sheets );
+    const wxString range = aProblem.m_last == std::numeric_limits<int>::max()
+                                   ? wxString::Format( _( "from %d" ), aProblem.m_first )
+                                   : wxString::Format( _( "%d to %d" ), aProblem.m_first, aProblem.m_last );
+    wxString       text;
+
+    switch( aProblem.m_kind )
+    {
+    case SCH_RANGE_PROBLEM::KIND::SAME_START:
+        return wxString::Format( _( "Sheets %s all start at %d. Only a sheet and the sheets below it share a "
+                                    "start." ),
+                                 sheetNames, aProblem.m_first );
+
+    case SCH_RANGE_PROBLEM::KIND::DOES_NOT_FIT:
+        text = wxString::Format( wxPLURAL( "%d part with prefix %s on %s does not fit the range %s.",
+                                           "%d parts with prefix %s on %s do not fit the range %s.", aProblem.m_count ),
+                                 aProblem.m_count, aProblem.m_prefix, sheetNames, range );
+
+        if( !aProblem.m_holders.empty() )
+            text << wxS( " " ) << wxString::Format( _( "Numbers of it are on %s." ), names( aProblem.m_holders ) );
+
+        if( aProblem.m_retired > 0 )
+        {
+            text << wxS( " " )
+                 << wxString::Format( _( "%d numbers of it were used before and are not used again." ),
+                                      aProblem.m_retired );
+        }
+
+        return text;
+
+    case SCH_RANGE_PROBLEM::KIND::OUTSIDE_RANGE:
+    {
+        constexpr size_t SHOWN = 12;
+        wxString         designators;
+
+        for( size_t i = 0; i < std::min( SHOWN, aProblem.m_designators.size() ); ++i )
+            designators << ( i == 0 ? wxS( "" ) : wxS( ", " ) ) << aProblem.m_designators[i];
+
+        if( aProblem.m_designators.size() > SHOWN )
+        {
+            designators << wxS( " " )
+                        << wxString::Format( _( "and %d more" ),
+                                             static_cast<int>( aProblem.m_designators.size() - SHOWN ) );
+        }
+
+        return wxString::Format( _( "Outside the range %s of %s, or inside it from another sheet: %s." ), range,
+                                 sheetNames, designators );
+    }
+
+    case SCH_RANGE_PROBLEM::KIND::SHARED_PAGE:
+        text = wxString::Format( _( "Sheets %s have one page number, so their %s designators share the range %s." ),
+                                 sheetNames, aProblem.m_prefix, range );
+        break;
+
+    case SCH_RANGE_PROBLEM::KIND::OVER_PAGE:
+        text = wxString::Format( _( "%s designators on %s run past the page's range %s." ), aProblem.m_prefix,
+                                 sheetNames, range );
+        break;
+    }
+
+    if( hasRepeated )
+        text << wxS( " " ) << _( "\"Give Each Copy a Start\" sets this right." );
+
+    return text;
+}
+
+
+SCH_MODULE_STARTS ProposeModuleStarts( SCHEMATIC& aSchematic, const SCH_ANNOTATE_OPTIONS& aOptions )
+{
+    SCH_MODULE_STARTS result;
+    result.m_starts = aOptions.m_sheetStartIndexes;
+
+    if( aSchematic.Settings().m_AnnotateReusedSheetSuffixes )
+    {
+        result.m_refusal = _( "With reused sheet suffixes the copies of a sheet share one number." );
+        return result;
+    }
+
+    const SCH_SHEET_LIST             sheets = aSchematic.Hierarchy();
+    std::map<const SCH_SCREEN*, int> uses;
+
+    for( const SCH_SHEET_PATH& path : sheets )
+        uses[path.LastScreen()]++;
+
+    // A copy is an outermost repeated sheet with everything below it
+    struct COPY
+    {
+        KIID_PATH              top;
+        const SCH_SCREEN*      screen;
+        std::vector<KIID_PATH> members;
+        int                    need = 0;
+        int                    start = 0; ///< the start it has; 0 where it has none
+    };
+
+    const std::vector<SCH_REFERENCE> references = splitReferences( sheets );
+    std::vector<COPY>                copies;
+    std::set<KIID_PATH>              inCopies;
+    int                              need = 0;
+
+    // Sheets come before the sheets below them in this order
+    std::vector<SCH_SHEET_PATH> byDepth( sheets.begin(), sheets.end() );
+
+    std::stable_sort( byDepth.begin(), byDepth.end(),
+                      []( const SCH_SHEET_PATH& aLeft, const SCH_SHEET_PATH& aRight )
+                      {
+                          return aLeft.size() < aRight.size();
+                      } );
+
+    for( const SCH_SHEET_PATH& path : byDepth )
+    {
+        if( uses[path.LastScreen()] < 2 || inCopies.contains( path.Path() ) )
+            continue;
+
+        COPY copy;
+        copy.top = path.Path();
+        copy.screen = path.LastScreen();
+        copy.members = sheetsWithin( sheets, copy.top );
+        copy.need = SCH_DESIGNATOR_RANGES::LargestCount( copy.members, references );
+        need = std::max( need, copy.need );
+        inCopies.insert( copy.members.begin(), copy.members.end() );
+        copies.push_back( copy );
+    }
+
+    if( copies.empty() )
+    {
+        result.m_refusal = _( "No sheet is used more than once." );
+        return result;
+    }
+
+    // The copies of one sheet one after another, by page
+    std::vector<const SCH_SCREEN*> screens;
+    std::map<KIID_PATH, int>       pages;
+
+    for( const SCH_SHEET_PATH& path : sheets )
+        pages[path.Path()] = path.GetPageNumberAsInt();
+
+    std::stable_sort( copies.begin(), copies.end(),
+                      [&pages]( const COPY& aLeft, const COPY& aRight )
+                      {
+                          return pages[aLeft.top] < pages[aRight.top];
+                      } );
+
+    for( const COPY& copy : copies )
+    {
+        if( std::find( screens.begin(), screens.end(), copy.screen ) == screens.end() )
+            screens.push_back( copy.screen );
+    }
+
+    std::stable_sort( copies.begin(), copies.end(),
+                      [&screens]( const COPY& aLeft, const COPY& aRight )
+                      {
+                          return std::find( screens.begin(), screens.end(), aLeft.screen )
+                                 < std::find( screens.begin(), screens.end(), aRight.screen );
+                      } );
+
+    // The starts of the other sheets, and whether those the copies have can stay
+    std::set<int> others;
+    bool          canKeep = true;
+
+    for( const auto& [sheet, start] : result.m_starts )
+    {
+        if( !inCopies.contains( sheet ) )
+            others.insert( start );
+    }
+
+    std::set<int> kept;
+
+    for( COPY& copy : copies )
+    {
+        for( const KIID_PATH& sheet : copy.members )
+        {
+            if( auto found = result.m_starts.find( sheet ); found != result.m_starts.end() )
+            {
+                if( copy.start != 0 && copy.start != found->second )
+                    canKeep = false;
+
+                copy.start = found->second;
+            }
+        }
+
+        if( copy.start != 0 && ( !kept.insert( copy.start ).second || others.contains( copy.start ) ) )
+            canKeep = false;
+    }
+
+    std::set<int> taken = others;
+    taken.insert( kept.begin(), kept.end() );
+
+    for( const COPY& copy : copies )
+    {
+        if( copy.start == 0 )
+            continue;
+
+        auto next = taken.upper_bound( copy.start );
+
+        if( next != taken.end() && *next - copy.start < copy.need )
+            canKeep = false;
+    }
+
+    const int step = rangeStep( need );
+    int       used = 0;
+
+    if( !canKeep )
+    {
+        result.m_isReplacing = true;
+        taken = others;
+
+        for( COPY& copy : copies )
+            copy.start = 0;
+
+        for( const KIID_PATH& sheet : inCopies )
+            result.m_starts.erase( sheet );
+    }
+
+    const bool hasKept = canKeep && !kept.empty();
+
+    if( hasKept )
+    {
+        for( const COPY& copy : copies )
+        {
+            if( copy.start != 0 )
+                used = std::max( used, copy.start + std::max( 1, copy.need ) - 1 );
+        }
+    }
+    else
+    {
+        // Above what the sheets which are no copies hold, and what they are still to be given
+        std::vector<KIID_PATH> rest;
+
+        for( const SCH_SHEET_PATH& path : sheets )
+        {
+            if( !inCopies.contains( path.Path() ) )
+                rest.push_back( path.Path() );
+        }
+
+        used = std::max( 0, aOptions.m_startIndex - 1 ) + SCH_DESIGNATOR_RANGES::LargestCount( rest, references );
+
+        for( const SCH_REFERENCE& reference : references )
+        {
+            if( !inCopies.contains( reference.GetSheetPath().Path() ) && !reference.IsNew() )
+                used = std::max( used, reference.GetRefNumberValue() );
+        }
+    }
+
+    int candidate = startAbove( used, step );
+
+    for( const COPY& copy : copies )
+    {
+        int start = copy.start;
+
+        if( start == 0 )
+        {
+            auto isTaken = [&taken, step]( int aStart )
+            {
+                auto above = taken.lower_bound( aStart - step + 1 );
+
+                return above != taken.end() && *above < aStart + step;
+            };
+
+            while( isTaken( candidate ) )
+                candidate += step;
+
+            start = candidate;
+            candidate += step;
+        }
+
+        for( const KIID_PATH& sheet : copy.members )
+            result.m_starts[sheet] = start;
+    }
+
+    return result;
+}
+
+
+bool GiveNewCopiesStarts( SCHEMATIC& aSchematic, const std::vector<SCH_SHEET_PATH>& aNewSheets )
+{
+    if( aSchematic.Settings().m_AnnotateReusedSheetSuffixes || aNewSheets.empty() )
+        return false;
+
+    const SCH_SHEET_LIST             sheets = aSchematic.Hierarchy();
+    const std::vector<SCH_REFERENCE> references = splitReferences( sheets );
+    std::map<KIID_PATH, int>         starts = ProjectSheetStartIndexes( aSchematic );
+    std::set<KIID_PATH>              fresh;
+    bool                             isGiven = false;
+
+    for( const SCH_SHEET_PATH& path : aNewSheets )
+    {
+        for( const KIID_PATH& sheet : sheetsWithin( sheets, path.Path() ) )
+            fresh.insert( sheet );
+    }
+
+    // A sheet before the sheets below it, so that a new module takes one start
+    std::vector<SCH_SHEET_PATH> newSheets = aNewSheets;
+
+    std::stable_sort( newSheets.begin(), newSheets.end(),
+                      []( const SCH_SHEET_PATH& aLeft, const SCH_SHEET_PATH& aRight )
+                      {
+                          return aLeft.size() < aRight.size();
+                      } );
+
+    for( const SCH_SHEET_PATH& path : newSheets )
+    {
+        if( starts.contains( path.Path() ) )
+            continue;
+
+        // A copy of this sheet which has a start
+        std::optional<KIID_PATH> sibling;
+
+        for( const SCH_SHEET_PATH& other : sheets )
+        {
+            if( other.LastScreen() == path.LastScreen() && !fresh.contains( other.Path() )
+                && starts.contains( other.Path() ) )
+            {
+                sibling = other.Path();
+            }
+        }
+
+        if( !sibling )
+            continue;
+
+        const std::vector<KIID_PATH> members = sheetsWithin( sheets, path.Path() );
+        const int                    need =
+                std::max( SCH_DESIGNATOR_RANGES::LargestCount( members, references ),
+                          SCH_DESIGNATOR_RANGES::LargestCount( sheetsWithin( sheets, *sibling ), references ) );
+        int used = 0;
+
+        for( const auto& [sheet, start] : starts )
+        {
+            std::vector<KIID_PATH> atStart;
+
+            for( const auto& [other, otherStart] : starts )
+            {
+                if( otherStart == start )
+                    atStart.push_back( other );
+            }
+
+            used = std::max( used,
+                             start + std::max( 1, SCH_DESIGNATOR_RANGES::LargestCount( atStart, references ) ) - 1 );
+        }
+
+        // The new copies still carry the designators they were copied with
+        for( const SCH_REFERENCE& reference : references )
+        {
+            if( !fresh.contains( reference.GetSheetPath().Path() ) && !reference.IsNew() )
+                used = std::max( used, reference.GetRefNumberValue() );
+        }
+
+        const int start = startAbove( used, rangeStep( need ) );
+
+        for( const KIID_PATH& sheet : members )
+            starts[sheet] = start;
+
+        isGiven = true;
+    }
+
+    if( isGiven )
+        aSchematic.Settings().m_AnnotateSheetStartIndexes = SheetStartIndexesForProject( starts );
+
+    return isGiven;
 }

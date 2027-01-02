@@ -19,6 +19,7 @@
 
 #pragma once
 
+#include <limits>
 #include <memory>
 #include <unordered_map>
 #include <unordered_set>
@@ -92,12 +93,14 @@ public:
      * @param aRequiredUnits vector of unit numbers needed (negative values are ignored)
      * @param aMinValue the minimum value to start searching from
      * @param aAcceptNumber Optional additional check before a number is accepted or reserved
-     * @return the next available reference number
+     * @param aMaxValue the highest number which may be given
+     * @return the next available reference number, or -1 where none up to aMaxValue is
      */
     int GetNextRefDesForUnits( const SCH_REFERENCE&                             aRef,
                                const std::map<int, std::vector<SCH_REFERENCE>>& aRefNumberMap,
                                const std::vector<int>& aRequiredUnits, int aMinValue,
-                               const std::function<bool( int )>& aAcceptNumber = {} );
+                               const std::function<bool( int )>& aAcceptNumber = {},
+                               int                               aMaxValue = std::numeric_limits<int>::max() );
 
     /**
      * Serialize the tracker data to a compact string representation.

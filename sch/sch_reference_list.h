@@ -21,6 +21,7 @@
 
 #pragma once
 
+#include <sch_designator_ranges.h>
 #include <functional>
 #include <map>
 #include <optional>
@@ -216,6 +217,12 @@ public:
 
         return ref;
     }
+
+    /// Not yet numbered, or to be numbered anew
+    bool IsNew() const { return m_isNew; }
+
+    /// The number of a split reference; not above 0 where it has none
+    int GetRefNumberValue() const { return m_numRef; }
 
     wxString GetRefNumber() const
     {
@@ -672,7 +679,17 @@ public:
 
     /// The first number Annotate() gives on a sheet, by the sheet's instance path; a sheet not listed takes the
     /// numbering method's own start.
-    void SetSheetStartIndexes( const std::map<KIID_PATH, int>& aStarts ) { m_sheetStartIndexes = aStarts; }
+    void SetSheetStartIndexes( const std::map<KIID_PATH, int>& aStarts )
+    {
+        m_sheetStartIndexes = aStarts;
+        m_hasSheetStartIndexes = true;
+    }
+
+    /// Whether the caller said what the starts are, even that there are none
+    bool HasSheetStartIndexes() const { return m_hasSheetStartIndexes; }
+
+    /// What Annotate() last found about the designator ranges (#1363)
+    const std::vector<SCH_RANGE_PROBLEM>& RangeProblems() const { return m_rangeProblems; }
 
     friend class BACK_ANNOTATION;
 
@@ -692,6 +709,9 @@ public:
     iterator erase( iterator first, iterator last ) { return m_flatList.erase( first, last ); }
 
 private:
+    /// Numbering by sheet number: report page numbers which two sheets share, and pages run past
+    void checkPageNumbers( int aStep, const std::vector<size_t>& aNumbered );
+
     static bool sortByRefAndValue( const SCH_REFERENCE& item1, const SCH_REFERENCE& item2 );
 
     static bool sortByXPosition( const SCH_REFERENCE& item1, const SCH_REFERENCE& item2 );
@@ -717,6 +737,12 @@ private:
 
     PACKAGE_COMPLETION       m_packageCompletion = PACKAGE_COMPLETION::WHOLE_PROJECT;
     std::map<KIID_PATH, int> m_sheetStartIndexes;
+    bool                     m_hasSheetStartIndexes = false;
+
+    std::vector<SCH_RANGE_PROBLEM> m_rangeProblems;
+
+    /// While Annotate() runs with per-sheet starts: the ranges they make
+    SCH_DESIGNATOR_RANGES* m_ranges = nullptr;
 
     /// While Annotate() runs: the sheets of each package (prefix and number) that existed before it, for a multi-unit
     /// symbol. Empty when every existing package may be completed.

@@ -107,8 +107,40 @@ std::set<KIID_PATH> IgnoredSheetsFromProject( const std::vector<wxString>&  aSto
 
 
 /// The changes Annotate would make to a schematic, without making them. Annotation keeps the designators it finds
-/// and numbers the symbols that have none; Reset All and Reset Duplicates are the other two ways to propose.
-std::vector<SCH_ANNOTATION_CHANGE> PlanAnnotation( SCHEMATIC& aSchematic, const SCH_ANNOTATE_OPTIONS& aOptions );
+/// and numbers the symbols that have none; Reset All and Reset Duplicates are the other two ways to propose. What is
+/// wrong with the designator ranges goes to aProblems; where sheets clash over a start nothing is proposed (#1363).
+std::vector<SCH_ANNOTATION_CHANGE> PlanAnnotation( SCHEMATIC& aSchematic, const SCH_ANNOTATE_OPTIONS& aOptions,
+                                                   std::vector<SCH_RANGE_PROBLEM>* aProblems = nullptr );
+
+/// The per-sheet start indexes of the schematic's project, for the sheets it has.
+std::map<KIID_PATH, int> ProjectSheetStartIndexes( const SCHEMATIC& aSchematic );
+
+/// What the user is told about a problem with the designator ranges, with the sheets by name.
+wxString RangeProblemText( const SCHEMATIC& aSchematic, const SCH_RANGE_PROBLEM& aProblem );
+
+
+/// The per-sheet starts which give each copy of a repeated sheet a range of its own.
+struct SCH_MODULE_STARTS
+{
+    std::map<KIID_PATH, int> m_starts;              ///< every sheet's start: those given, and the copies'
+    bool                     m_isReplacing = false; ///< starts which copies had could not stay
+    wxString                 m_refusal;             ///< why there is no proposal; empty where there is one
+};
+
+
+/**
+ * Give each copy of a repeated sheet, with the sheets below it, one start of its own: 100, 1000 or 10000 apart, as the
+ * largest count of one prefix needs. Starts which copies have stay where they are apart and large enough.
+ */
+SCH_MODULE_STARTS ProposeModuleStarts( SCHEMATIC& aSchematic, const SCH_ANNOTATE_OPTIONS& aOptions );
+
+/**
+ * A new copy of a sheet whose copies have starts gets the next free one, kept in the project.
+ *
+ * @param aNewSheets the instance paths just made, which have no numbers of their own yet.
+ * @return whether a start was given.
+ */
+bool GiveNewCopiesStarts( SCHEMATIC& aSchematic, const std::vector<SCH_SHEET_PATH>& aNewSheets );
 
 /// Every designator cleared (R1 -> R?), except the locked and those on ignored sheets.
 std::vector<SCH_ANNOTATION_CHANGE> PlanResetAll( SCHEMATIC& aSchematic, const SCH_ANNOTATE_OPTIONS& aOptions );

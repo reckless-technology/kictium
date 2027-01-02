@@ -24,6 +24,7 @@
  * @brief functions to create a symbol flat list and to annotate schematic.
  */
 
+#include <sch_annotation_plan.h>
 #include <sch_reference_list.h>
 #include <core/kicad_algo.h>
 
@@ -673,7 +674,23 @@ int SCH_REFERENCE_LIST::FindFirstUnusedReference(
         }
     }
 
-    return m_refDesTracker->GetNextRefDesForUnits( aRef, refNumberMap, aRequiredUnits, aMinValue, acceptNumber );
+    int maxValue = std::numeric_limits<int>::max();
+
+    // With per-sheet starts, a sheet numbers within its range, or outside every range where it has no start (#1363)
+    if( m_ranges )
+    {
+        const KIID_PATH sheet = aRef.GetSheetPath().Path();
+
+        maxValue = m_ranges->LastNumber( sheet );
+
+        acceptNumber = [ranges = m_ranges, sheet, other = std::move( acceptNumber )]( int aNumber )
+        {
+            return ranges->Allows( sheet, aNumber ) && ( !other || other( aNumber ) );
+        };
+    }
+
+    return m_refDesTracker->GetNextRefDesForUnits( aRef, refNumberMap, aRequiredUnits, aMinValue, acceptNumber,
+                                                   maxValue );
 }
 
 
@@ -879,6 +896,43 @@ void SCH_REFERENCE_LIST::Annotate( bool aUseSheetNum, int aSheetIntervalId, int 
         }
     }
 
+    m_rangeProblems.clear();
+
+    std::optional<SCH_DESIGNATOR_RANGES> ranges;
+
+    if( !m_sheetStartIndexes.empty() )
+    {
+        ranges.emplace( m_sheetStartIndexes, m_flatList, m_refDesTracker.get() );
+        m_ranges = &*ranges;
+    }
+
+    // The parts which get their numbers now, by index
+    std::vector<size_t> unnumbered;
+
+    for( size_t i = 0; i < originalSize; ++i )
+    {
+        if( m_flatList[i].m_isNew )
+            unnumbered.push_back( i );
+    }
+
+    // A part for which its sheet's range has no number stays unannotated, and is counted
+    auto give = [&]( SCH_REFERENCE& aRef, int aNumber )
+    {
+        if( aNumber < 0 )
+        {
+            if( m_ranges )
+                m_ranges->AddMisfit( aRef.GetSheetPath().Path(), aRef.GetRef() );
+
+            aRef.m_numRef = -1;
+            aRef.m_numRefStr.Clear();
+            return false;
+        }
+
+        aRef.m_numRef = aNumber;
+        aRef.m_numRefStr = aRef.formatRefStr( aNumber );
+        return true;
+    };
+
     int LastReferenceNumber = 0;
 
     /* calculate index of the first symbol with the same reference prefix
@@ -960,8 +1014,7 @@ void SCH_REFERENCE_LIST::Annotate( bool aUseSheetNum, int aSheetIntervalId, int 
             if( ref_unit.m_isNew )
             {
                 LastReferenceNumber = FindFirstUnusedReference( ref_unit, minRefId, {}, destinations );
-                ref_unit.m_numRef = LastReferenceNumber;
-                ref_unit.m_numRefStr = ref_unit.formatRefStr( LastReferenceNumber );
+                give( ref_unit, LastReferenceNumber );
             }
 
             ref_unit.m_flag = 1;
@@ -979,10 +1032,12 @@ void SCH_REFERENCE_LIST::Annotate( bool aUseSheetNum, int aSheetIntervalId, int 
             if( ref_unit.m_isNew )
             {
                 LastReferenceNumber = FindFirstUnusedReference( ref_unit, minRefId, units, destinations, lockedList );
-                ref_unit.m_numRef = LastReferenceNumber;
-                ref_unit.m_numRefStr = ref_unit.formatRefStr( LastReferenceNumber );
                 ref_unit.m_isNew = false;
                 ref_unit.m_flag = 1;
+
+                // The package's other units are counted one by one as the loop comes to them
+                if( !give( ref_unit, LastReferenceNumber ) )
+                    continue;
             }
 
             for( unsigned lockedRefI = 0; lockedRefI < n_refs; ++lockedRefI )
@@ -1040,8 +1095,7 @@ void SCH_REFERENCE_LIST::Annotate( bool aUseSheetNum, int aSheetIntervalId, int 
             // this specific unit. The other units will be annotated in the following passes.
             std::vector<int> units = { ref_unit.GetUnit() };
             LastReferenceNumber = FindFirstUnusedReference( ref_unit, minRefId, units, destinations );
-            ref_unit.m_numRef = LastReferenceNumber;
-            ref_unit.m_numRefStr = ref_unit.formatRefStr( LastReferenceNumber );
+            give( ref_unit, LastReferenceNumber );
             ref_unit.m_isNew = false;
             ref_unit.m_flag = 1;
         }
@@ -1049,10 +1103,74 @@ void SCH_REFERENCE_LIST::Annotate( bool aUseSheetNum, int aSheetIntervalId, int 
 
     m_existingPackages.clear();
 
+    if( ranges )
+        m_rangeProblems = ranges->Problems();
+
+    m_ranges = nullptr;
+
+    if( aUseSheetNum )
+        checkPageNumbers( aSheetIntervalId, unnumbered );
+
     // Remove aAdditionalRefs references
     m_flatList.erase( m_flatList.begin() + originalSize, m_flatList.end() );
 
     wxASSERT( originalSize == GetCount() ); // Make sure we didn't make a mistake
+}
+
+
+void SCH_REFERENCE_LIST::checkPageNumbers( int aStep, const std::vector<size_t>& aNumbered )
+{
+    // Per page number and prefix: the sheets without a start which have such parts
+    std::map<std::pair<int, wxString>, std::vector<KIID_PATH>> pages;
+    std::map<std::pair<int, wxString>, std::vector<KIID_PATH>> overrun;
+    std::set<std::pair<int, wxString>>                         numbered;
+
+    auto add = []( std::vector<KIID_PATH>& aSheets, const KIID_PATH& aSheet )
+    {
+        if( std::find( aSheets.begin(), aSheets.end(), aSheet ) == aSheets.end() )
+            aSheets.push_back( aSheet );
+    };
+
+    for( const SCH_REFERENCE& ref : m_flatList )
+    {
+        if( !m_sheetStartIndexes.contains( ref.GetSheetPath().Path() ) )
+            add( pages[{ ref.m_sheetNum, ref.GetRef() }], ref.GetSheetPath().Path() );
+    }
+
+    for( size_t index : aNumbered )
+    {
+        const SCH_REFERENCE& ref = m_flatList[index];
+        const KIID_PATH      sheet = ref.GetSheetPath().Path();
+
+        if( m_sheetStartIndexes.contains( sheet ) )
+            continue;
+
+        numbered.insert( { ref.m_sheetNum, ref.GetRef() } );
+
+        if( ref.m_numRef > ( ref.m_sheetNum + 1 ) * aStep )
+            add( overrun[{ ref.m_sheetNum, ref.GetRef() }], sheet );
+    }
+
+    auto report = [&]( SCH_RANGE_PROBLEM::KIND aKind, const std::pair<int, wxString>& aKey,
+                       const std::vector<KIID_PATH>& aSheets )
+    {
+        SCH_RANGE_PROBLEM problem;
+        problem.m_kind = aKind;
+        problem.m_sheets = aSheets;
+        problem.m_prefix = aKey.second;
+        problem.m_first = aKey.first * aStep + 1;
+        problem.m_last = ( aKey.first + 1 ) * aStep;
+        m_rangeProblems.push_back( problem );
+    };
+
+    for( const auto& [key, sheets] : pages )
+    {
+        if( sheets.size() > 1 && numbered.contains( key ) )
+            report( SCH_RANGE_PROBLEM::KIND::SHARED_PAGE, key, sheets );
+    }
+
+    for( const auto& [key, sheets] : overrun )
+        report( SCH_RANGE_PROBLEM::KIND::OVER_PAGE, key, sheets );
 }
 
 
@@ -1559,6 +1677,17 @@ void AnnotateNewSymbol( SCH_SYMBOL* aSymbol, const std::vector<SCH_SHEET_PATH>& 
             refs = SCH_REFERENCE_LIST();
             refs.AddItem( SCH_REFERENCE( aSymbol, path ) );
             refs.SetRefDesTracker( aSettings.m_refDesTracker );
+
+            if( aHierarchy )
+            {
+                std::vector<KIID_PATH> sheets;
+
+                for( const SCH_SHEET_PATH& sheet : *aHierarchy )
+                    sheets.push_back( sheet.Path() );
+
+                refs.SetSheetStartIndexes(
+                        SheetStartIndexesFromProject( aSettings.m_AnnotateSheetStartIndexes, sheets ) );
+            }
             refs.ReannotateByOptions( (ANNOTATE_ORDER_T) aSettings.m_AnnotateSortOrder,
                                       (ANNOTATE_ALGO_T) aSettings.m_AnnotateMethod, aSettings.m_AnnotateStartNum,
                                       reserved ? *reserved : aExistingRefs, false, aHierarchy );
@@ -1686,6 +1815,10 @@ std::set<const SCH_SCREEN*> AnnotateReferences( SCH_REFERENCE_LIST& aRefs, SCH_M
         aRefs.RenumberBasesUsedBy( additionalRefs, aLocked, sheets );
 
     aRefs.SetRefDesTracker( aSchematic.Settings().m_refDesTracker );
+
+    // Every annotation honors the project's per-sheet starts unless the caller said what they are (#1363)
+    if( !aRefs.HasSheetStartIndexes() )
+        aRefs.SetSheetStartIndexes( ProjectSheetStartIndexes( aSchematic ) );
 
     // Break full symbol reference into name (prefix) and number:
     // example: IC1 become IC, and 1
