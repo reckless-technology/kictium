@@ -834,8 +834,12 @@ SCH_SHEET* SCH_IO_ALTIUM::LoadSchematicFile( const wxString& aFileName, SCHEMATI
         ApplyNetScope( projectFile, topLevelSheets );
     }
 
+    // How Altium orders the names of a net: without a project, as with the option off
+    const bool isPowerPortFirst = aProperties && aProperties->count( "project_file" )
+                                  && AltiumPowerPortNamesTakePriority( aProperties->at( "project_file" ) );
+
     // Once what joins what is known
-    unifyNetNameCase( aAppendToMe );
+    unifyNetNameCase( aAppendToMe, isPowerPortFirst );
 
     if( !aAppendToMe )
     {
@@ -1080,8 +1084,7 @@ SCH_SHEET* SCH_IO_ALTIUM::LoadSchematicFile( const wxString& aFileName, SCHEMATI
         }
     }
 
-    if( aProperties && aProperties->count( "project_file" )
-        && !AltiumPowerPortNamesTakePriority( aProperties->at( "project_file" ) ) )
+    if( aProperties && aProperties->count( "project_file" ) && !isPowerPortFirst )
     {
         NameNetsAfterNetLabels();
     }
@@ -2684,7 +2687,7 @@ static bool splitBusName( const wxString& aName, wxString& aPrefix, wxString& aR
 }
 
 
-void SCH_IO_ALTIUM::unifyNetNameCase( const SCH_SHEET* aAppendedTo )
+void SCH_IO_ALTIUM::unifyNetNameCase( const SCH_SHEET* aAppendedTo, bool aIsPowerPortFirst )
 {
     // With an appended import, what was in the schematic joins it by name too
     SCH_SCREENS              all( aAppendedTo ? &m_schematic->Root() : m_rootSheet );
@@ -2733,7 +2736,7 @@ void SCH_IO_ALTIUM::unifyNetNameCase( const SCH_SHEET* aAppendedTo )
             case SCH_SHEET_T:
                 for( SCH_SHEET_PIN* pin : static_cast<SCH_SHEET*>( item )->GetPins() )
                 {
-                    names.push_back( { screen, pin, pin->GetText(), wxEmptyString, ALTIUM_NET_SPELLING::PORT, false,
+                    names.push_back( { screen, pin, pin->GetText(), wxEmptyString, ALTIUM_NET_SPELLING::ENTRY, false,
                                        m_hostItems.contains( pin->m_Uuid ) } );
                 }
 
@@ -2838,6 +2841,35 @@ void SCH_IO_ALTIUM::unifyNetNameCase( const SCH_SHEET* aAppendedTo )
         }
     }
 
+    // A harness names its members, as "name.ENTRY" or, without a name, "ENTRY"; a label of one takes the entry's
+    // spelling, as KiCad joins it to the harness by that alone
+    std::map<std::pair<SCH_SCREEN*, wxString>, wxString> members;
+
+    for( const NAME& name : names )
+    {
+        const wxString text = name.base + name.suffix;
+        const int      open = text.Find( '{', true );
+
+        if( open == wxNOT_FOUND || !text.EndsWith( wxS( "}" ) ) )
+            continue;
+
+        if( const std::shared_ptr<BUS_ALIAS> alias =
+                    m_schematic->GetBusAlias( text.Mid( open + 1, text.length() - open - 2 ) ) )
+        {
+            const wxString prefix = text.Left( open );
+
+            for( const wxString& member : alias->Members() )
+            {
+                const wxString full = prefix.IsEmpty() ? member : prefix + wxS( "." ) + member;
+
+                members.try_emplace( { name.screen, full.Upper() }, full );
+
+                if( name.isGlobal )
+                    members.try_emplace( { nullptr, full.Upper() }, full );
+            }
+        }
+    }
+
     // What was in the schematic before keeps its names, and what is imported takes them
     std::map<size_t, ALTIUM_NET_SPELLING> nets;
     std::map<size_t, ALTIUM_NET_SPELLING> hostNets;
@@ -2857,9 +2889,24 @@ void SCH_IO_ALTIUM::unifyNetNameCase( const SCH_SHEET* aAppendedTo )
         if( name.isHost )
             continue;
 
-        const size_t   net = node( name.screen, name.base );
-        const auto     host = hostNets.find( net );
-        const wxString chosen = host != hostNets.end() ? host->second.Chosen() : nets[net].Chosen();
+        const size_t net = node( name.screen, name.base );
+        const auto   host = hostNets.find( net );
+        wxString     chosen = host != hostNets.end() ? host->second.Chosen( aIsPowerPortFirst )
+                                                     : nets[net].Chosen( aIsPowerPortFirst );
+
+        if( name.suffix.IsEmpty() )
+        {
+            auto member = members.find( { name.screen, name.base.Upper() } );
+
+            if( member == members.end() )
+                member = members.find( { nullptr, name.base.Upper() } );
+
+            if( member != members.end() )
+            {
+                chosen = member->second;
+                nets[net].Add( chosen, ALTIUM_NET_SPELLING::LABEL );
+            }
+        }
 
         if( name.base == chosen )
             continue;
