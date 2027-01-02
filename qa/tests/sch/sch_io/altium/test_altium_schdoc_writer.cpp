@@ -945,8 +945,10 @@ struct SCHDOC_FIXTURE
 
         // These two designs have power objects on a sheet whose port is on their net: Altium keeps such a name to its
         // sheet, and the import joins it over all of them. The export writes what the import made, and joins it in
-        // Altium by sheet entries, which come back as sheet pins
-        if( aFile.Contains( wxS( "issue16903" ) ) || aFile.Contains( wxS( "issue19" ) ) )
+        // Altium by sheet entries, which come back as sheet pins. altium_net_case_harness is a copy of issue16903 with
+        // names that differ in case
+        if( aFile.Contains( wxS( "issue16903" ) ) || aFile.Contains( wxS( "issue19" ) )
+            || aFile.Contains( wxS( "altium_net_case_harness" ) ) )
         {
             result.m_differences.erase( "sheetSymbol.pins" );
             result.m_differences.erase( "power.extra" );
