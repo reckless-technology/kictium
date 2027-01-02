@@ -33,6 +33,39 @@
 #include <thread_pool.h>
 #include <wx_filename.h>
 
+#include <cstdlib>
+
+
+// Always true but on macOS, where `xcode-select -p` succeeds when developer tools are installed
+static bool hasDeveloperTools()
+{
+#ifdef __APPLE__
+    static const bool installed = std::system( "/usr/bin/xcode-select -p > /dev/null 2>&1" ) == 0;
+    return installed;
+#else
+    return true;
+#endif
+}
+
+
+bool PYTHON_MANAGER::CanRunInterpreter( const wxString& aPath, const std::function<bool()>& aHasDeveloperTools )
+{
+    return ( aPath != wxS( "/usr/bin/python3" ) && aPath != wxS( "/usr/bin/python" ) ) || aHasDeveloperTools();
+}
+
+
+wxString PYTHON_MANAGER::ChooseInterpreter( const wxArrayString&         aCandidates,
+                                            const std::function<bool()>& aHasDeveloperTools )
+{
+    for( const wxString& candidate : aCandidates )
+    {
+        if( CanRunInterpreter( candidate, aHasDeveloperTools ) )
+            return candidate;
+    }
+
+    return wxEmptyString;
+}
+
 
 class PYTHON_PROCESS : public wxProcess
 {
@@ -92,7 +125,10 @@ PYTHON_MANAGER::PYTHON_MANAGER( const wxString& aInterpreterPath )
 
     wxFileName path( aInterpreterPath );
     path.Normalize( FN_NORMALIZE_FLAGS );
-    m_interpreterPath = path.GetFullPath();
+
+    // A stored path may be the placeholder too; without it nothing is configured
+    if( CanRunInterpreter( path.GetFullPath(), hasDeveloperTools ) )
+        m_interpreterPath = path.GetFullPath();
 }
 
 
@@ -299,18 +335,17 @@ wxString PYTHON_MANAGER::FindPythonInterpreter()
             return output[0];
     }
 #else
-    wxArrayString output;
-
-    if( 0 == wxExecute( wxS( "which -a python3" ), output, wxEXEC_SYNC ) )
+    for( const wxString& command : { wxS( "which -a python3" ), wxS( "which -a python" ) } )
     {
-        if( !output.IsEmpty() )
-            return output[0];
-    }
+        wxArrayString output;
 
-    if( 0 == wxExecute( wxS( "which -a python" ), output, wxEXEC_SYNC ) )
-    {
-        if( !output.IsEmpty() )
-            return output[0];
+        if( 0 == wxExecute( command, output, wxEXEC_SYNC ) )
+        {
+            wxString found = ChooseInterpreter( output, hasDeveloperTools );
+
+            if( !found.IsEmpty() )
+                return found;
+        }
     }
 #endif
 
