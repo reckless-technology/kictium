@@ -6126,8 +6126,8 @@ BOOST_AUTO_TEST_CASE( ThinTextsStayInPlace )
 }
 
 
-/// A frame of Altium's has no negative margin, and the report says so (#1259)
-BOOST_AUTO_TEST_CASE( TextBoxNegativeMarginsAreReported )
+/// A frame of Altium's holds a negative margin, its text standing outside its edges (#1379)
+BOOST_AUTO_TEST_CASE( TextBoxNegativeMarginsAreKept )
 {
     BOARD board;
     board.SetCopperLayerCount( 2 );
@@ -6146,9 +6146,26 @@ BOOST_AUTO_TEST_CASE( TextBoxNegativeMarginsAreReported )
     board.Add( box );
 
     std::map<wxString, int> losses;
-    roundTripBoard( board, wxS( "kictium_pcbdoc_negative_margins" ), &losses );
+    std::unique_ptr<BOARD>  back;
+    roundTripBoard( board, wxS( "kictium_pcbdoc_negative_margins" ), &losses, &back );
+    BOOST_REQUIRE( back );
 
-    BOOST_CHECK_EQUAL( losses[AltiumPcbLossText( ALTIUM_PCB_LOSS::TEXTBOX_NEGATIVE_MARGINS )], 1 );
+    for( const auto& [reason, number] : losses )
+        BOOST_CHECK_MESSAGE( !reason.Contains( wxS( "text" ) ), reason << ": " << number );
+
+    const PCB_TEXTBOX* read = nullptr;
+
+    for( const BOARD_ITEM* item : back->Drawings() )
+    {
+        if( item->Type() == PCB_TEXTBOX_T )
+            read = static_cast<const PCB_TEXTBOX*>( item );
+    }
+
+    BOOST_REQUIRE( read );
+
+    // An Altium unit is 2.54 nm
+    for( int margin : { read->GetMarginLeft(), read->GetMarginTop(), read->GetMarginRight(), read->GetMarginBottom() } )
+        BOOST_CHECK_LE( std::abs( margin + MM / 5 ), 3 );
 }
 
 

@@ -54,6 +54,7 @@
 #include <pcb_field.h>
 #include <pcb_shape.h>
 #include <pcb_text.h>
+#include <pcb_textbox.h>
 #include <string_utils.h>
 #include <trigo.h>
 #include <zone.h>
@@ -3037,6 +3038,52 @@ BOOST_AUTO_TEST_CASE( PadViaLibraryIsLocalWithAGuidOfItsOwn )
 
     BOOST_CHECK_EQUAL( guidIn( padViaLibraryOf( { first.get() } ) ), guid );
     BOOST_CHECK_NE( guidIn( padViaLibraryOf( { second.get() } ) ), guid );
+}
+
+
+/// A footprint's text box keeps negative margins in a library too (#1379)
+BOOST_AUTO_TEST_CASE( TextBoxNegativeMarginsAreKeptInALibrary )
+{
+    FOOTPRINT footprint( nullptr );
+    footprint.SetFPID( LIB_ID( wxEmptyString, wxS( "MARGINS" ) ) );
+
+    PCB_TEXTBOX* box = new PCB_TEXTBOX( &footprint );
+    box->SetLayer( F_SilkS );
+    box->SetText( wxS( "BOX" ) );
+    box->SetTextSize( VECTOR2I( 1000000, 1000000 ) );
+    box->SetStart( VECTOR2I( 0, 0 ) );
+    box->SetEnd( VECTOR2I( 10000000, 3000000 ) );
+    box->SetBorderEnabled( false );
+    box->SetMarginLeft( -200000 );
+    box->SetMarginTop( -200000 );
+    box->SetMarginRight( -200000 );
+    box->SetMarginBottom( -200000 );
+    footprint.Add( box );
+
+    const wxFileName     output = tempLibrary( wxS( "kictium_pcblib_negative_margins" ) );
+    ALTIUM_PCBLIB_WRITER writer;
+
+    writer.Write( output.GetFullPath(), { &footprint } );
+
+    for( const auto& [reason, number] : writer.GetLosses() )
+        BOOST_CHECK_MESSAGE( !reason.Contains( wxS( "text" ) ), reason << ": " << number );
+
+    std::vector<std::unique_ptr<FOOTPRINT>> reread = loadAll( output.GetFullPath() );
+    removeTemp( output );
+    BOOST_REQUIRE_EQUAL( reread.size(), 1 );
+
+    const PCB_TEXTBOX* read = nullptr;
+
+    for( const BOARD_ITEM* item : reread.front()->GraphicalItems() )
+    {
+        if( item->Type() == PCB_TEXTBOX_T )
+            read = static_cast<const PCB_TEXTBOX*>( item );
+    }
+
+    BOOST_REQUIRE( read );
+
+    for( int margin : { read->GetMarginLeft(), read->GetMarginTop(), read->GetMarginRight(), read->GetMarginBottom() } )
+        BOOST_CHECK_LE( std::abs( margin + 200000 ), 3 );
 }
 
 
