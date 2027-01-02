@@ -121,7 +121,8 @@ endfunction()
 # Arguments:
 #  - LANG is the code for the language (which must be the same as the directory name)
 #  - OUT_FILE is the file (including directory) to save the translations to
-function( translate_language LANG OUT_FILE)
+#  - FOLDER is the name of the directory the translations are installed in (translation/folders.cmake)
+function( translate_language LANG OUT_FILE FOLDER )
     # Make the output directory (if it doesn't already exist)
     get_filename_component( OUT_DIR ${OUT_FILE} DIRECTORY )
 
@@ -138,11 +139,11 @@ function( translate_language LANG OUT_FILE)
 
     if( UNIX AND KICAD_I18N_UNIX_STRICT_PATH )
         install( FILES ${OUT_FILE}
-                DESTINATION ${KICAD_I18N_DESTINATION}/${LANG}/LC_MESSAGES
+                DESTINATION ${KICAD_I18N_DESTINATION}/${FOLDER}/LC_MESSAGES
                 COMPONENT resources )
     else()
         install( FILES ${OUT_FILE}
-                DESTINATION ${KICAD_I18N_DESTINATION}/${LANG}
+                DESTINATION ${KICAD_I18N_DESTINATION}/${FOLDER}
                 COMPONENT resources )
     endif()
 endfunction()

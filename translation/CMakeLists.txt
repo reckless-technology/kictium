@@ -13,13 +13,16 @@ endif()
 # Like the other install paths, made relative to the prefix so that "cmake --install --prefix" moves it (#490)
 kicad_install_destination( KICAD_I18N_DESTINATION "${KICAD_I18N_PATH}" )
 
+include( folders.cmake )
+
 file(STRINGS pofiles/LINGUAS LANG_ARRAY REGEX "^[^#].*")
 
 # Add the commands to translate each language file
 foreach( LANG ${LANG_ARRAY} )
-    set( OUT_FILE "${CMAKE_CURRENT_BINARY_DIR}/${LANG}/kicad.mo" )
+    translation_folder( ${LANG} FOLDER )
+    set( OUT_FILE "${CMAKE_CURRENT_BINARY_DIR}/${FOLDER}/kicad.mo" )
 
-    translate_language( ${LANG} ${OUT_FILE} )
+    translate_language( ${LANG} ${OUT_FILE} ${FOLDER} )
 
     # Keep a list of the language files that are created to add to the target
     list( APPEND LANG_FILES "${OUT_FILE}" )

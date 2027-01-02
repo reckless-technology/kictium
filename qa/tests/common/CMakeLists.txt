@@ -62,6 +62,7 @@ set( QA_COMMON_SRCS
     test_edit_relations.cpp
     test_embedded_si_literals.cpp
     test_observable.cpp
+    test_translation_lookup.cpp
     test_union_find.cpp
     test_unit_binder.cpp
     test_wx_dataviewctrl.cpp
@@ -436,3 +437,17 @@ kicad_add_shaders( TARGET qa_common SHADERS
     rhi_compute/reduction.comp
     rhi_compute/multipass.comp
 )
+
+# Every language of LINGUAS with the folder its catalog is installed in, as translation/CMakeLists.txt has it (#1373)
+include( ${CMAKE_SOURCE_DIR}/translation/folders.cmake )
+file( STRINGS ${CMAKE_SOURCE_DIR}/translation/pofiles/LINGUAS qa_languages REGEX "^[^#].*" )
+set( qa_translation_folders "" )
+
+foreach( language ${qa_languages} )
+    translation_folder( ${language} folder )
+    string( APPEND qa_translation_folders "${language}:${folder}," )
+endforeach()
+
+set_property( SOURCE test_translation_lookup.cpp APPEND PROPERTY COMPILE_DEFINITIONS
+              QA_TRANSLATION_FOLDERS="${qa_translation_folders}" )
+set_property( DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/translation/pofiles/LINGUAS )
