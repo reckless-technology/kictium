@@ -183,9 +183,15 @@ cat > "$settings/kicad_common.json" << 'SETTINGS'
 SETTINGS
 sandboxed "$cli" pcb drc -o "$work/german-drc.txt" \
     "$work/kictium-demos/pic_programmer/pic_programmer.kicad_pcb" 2>&1 | tee "$work/german.log"
+# a report cannot go into a file as if it were a folder: wxWidgets says so, in its own words
+: > "$work/not-a-folder"
+sandboxed "$cli" pcb drc -o "$work/not-a-folder/drc.txt" \
+    "$work/kictium-demos/pic_programmer/pic_programmer.kicad_pcb" > "$work/german-wx.log" 2>&1 || true
+cat "$work/german-wx.log"
 cp "$work/kicad_common.english.json" "$settings/kicad_common.json"
 /usr/bin/python3 "$here/check_languages.py" --linguas "$here/../../translation/pofiles/LINGUAS" \
-    --catalogs "$app/Contents/SharedSupport/internat" --language de --output "$work/german.log" ||
+    --catalogs "$app/Contents/SharedSupport/internat" --language de --output "$work/german.log" \
+    --wx-output "$work/german-wx.log" ||
     fail "the application's translations are not all there, or not used"
 
 echo "--- 3D"

@@ -770,9 +770,10 @@ an alternate, never as the default.
 **Tested** (`packaging/macos/test_dmg.sh`, on the image): under `sandbox-exec`, which refuses the build's folders,
 Homebrew and the user's KiCad settings, the command line program runs, ngspice loads its code models and simulates, the
 stock symbols and footprints are found, and the 3D engine renders a board with the stock models. Every language of
-`translation/pofiles/LINGUAS` has its catalog in the application, and with German chosen in the settings the command
-line program reports in German. **Not tested:** that the editors follow the language of macOS while the setting is left
-at its default.
+`translation/pofiles/LINGUAS` has its catalog in the application, and wxWidgets' own catalog (its buttons and error
+messages) where wxWidgets has the language, and with German chosen in the settings the command line program reports in
+German, a message of wxWidgets' included. **Not tested:** that the editors follow the language of macOS while the
+setting is left at its default.
 
 On a Mac without a battery (a CI machine) the board and schematic editors also open a file in their windows. A job of
 the runner is in a security session of its own, which has no window server, so the test starts them in the login

@@ -1017,7 +1017,9 @@ jobs:
             --wxwidgets-license "$(find "$KMB_BUILD" -path '*/docs/licence.txt' | head -1)" \
             --ngspice "$KMB_BUILD/ngspice-dest" \
             --ngspice-license "$(find "$KMB_BUILD" -path '*ngspice*/COPYING' | head -1)"
+          wx_license=$(find "$KMB_BUILD" -path '*/docs/licence.txt' | head -1)
           nice packaging/macos/finish_app.sh --app "$app" --demos "$RUNNER_TEMP/stage/demos" \
+            --wxwidgets-source "${wx_license%/docs/licence.txt}" --msgfmt "$(brew --prefix gettext)/bin/msgfmt" \
             --demos-archive "$RUNNER_TEMP/upload/kictium-demos-$version.zip" --cache "$KEPT/library-cache" \
             --jobs "$JOBS"
           du -sh "$app" "$RUNNER_TEMP"/upload/*

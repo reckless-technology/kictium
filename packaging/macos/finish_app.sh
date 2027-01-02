@@ -19,19 +19,21 @@
 # Completes the installed Kictium.app with what the program's own install rules do not bring, and signs it again:
 #
 #   packaging/macos/finish_app.sh --app <Kictium.app> --demos <installed demos> --demos-archive <zip to write> \
-#       --cache <directory> [--jobs <n>]
+#       --cache <directory> --wxwidgets-source <directory> [--msgfmt <program>] [--jobs <n>]
 #
 #   - KiCad's stock symbols, footprints, templates and 3D models, at the commits in ../libraries.pins, which the
 #     program looks for in Contents/SharedSupport;
 #   - the demonstration projects, which are not part of the application: they become an archive of their own, with
 #     their licenses, as on Linux they are a package of their own;
 #   - the settings of the application's fontconfig;
+#   - wxWidgets' own translations (its "Cancel", its error messages), compiled from its locale/ folder, beside the
+#     program's, where the program looks for them;
 #   - the ad-hoc signature, over the finished bundle.
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../.." && pwd)
-app='' demos='' archive='' cache=''
+app='' demos='' archive='' cache='' wx_source='' msgfmt=msgfmt
 # shellcheck disable=SC2034  # read by library-functions.sh
 jobs=4
 while [ $# -gt 0 ]; do
@@ -40,12 +42,15 @@ while [ $# -gt 0 ]; do
     --demos) demos=$2; shift 2 ;;
     --demos-archive) archive=$2; shift 2 ;;
     --cache) cache=$2; shift 2 ;;
+    --wxwidgets-source) wx_source=$2; shift 2 ;;
+    --msgfmt) msgfmt=$2; shift 2 ;;
     --jobs) jobs=$2; shift 2 ;;
     *) sed -n '/^# Completes/,/over the finished bundle\.$/p' "$0" >&2; exit 2 ;;
     esac
 done
-[ -d "$app/Contents" ] && [ -d "$demos" ] && [ -n "$archive" ] && [ -n "$cache" ] || {
-    echo "finish_app.sh: --app, --demos, --demos-archive and --cache are needed" >&2
+[ -d "$app/Contents" ] && [ -d "$demos" ] && [ -n "$archive" ] && [ -n "$cache" ] &&
+    [ -d "$wx_source/locale" ] || {
+    echo "finish_app.sh: --app, --demos, --demos-archive, --cache, --wxwidgets-source (with locale/) are needed" >&2
     exit 2
 }
 
@@ -77,6 +82,25 @@ rm -rf "$demos"
 
 mkdir -p "$app/Contents/SharedSupport/fontconfig"
 cp "$root/resources/macos/fontconfig/fonts.conf" "$app/Contents/SharedSupport/fontconfig/"
+
+# wxWidgets names four of the program's languages differently; the folder is the one a lookup of that language reaches
+count=0
+for language in $(grep -v '^#' "$root/translation/pofiles/LINGUAS"); do
+    theirs=$language folder=$language
+    case "$language" in
+    fa) theirs=fa_IR ;;
+    ko) theirs=ko_KR ;;
+    no) theirs=nb folder=nb ;;
+    esac
+    [ -f "$wx_source/locale/$theirs.po" ] || continue
+    mkdir -p "$app/Contents/SharedSupport/internat/$folder"
+    "$msgfmt" "$wx_source/locale/$theirs.po" -o "$app/Contents/SharedSupport/internat/$folder/wxstd-3.2.mo"
+    count=$((count + 1))
+done
+echo "finish_app.sh: wxWidgets' translations in $count languages"
+printf '\n%s\n%s\n' "wxWidgets' own translations, internat/<language>/wxstd-3.2.mo in SharedSupport," \
+    "compiled from its locale/ folder (license: wxwidgets/copyright)" \
+    >> "$app/Contents/Resources/notices/THIRD-PARTY-LICENSES.txt"
 
 codesign --force --sign - "$app"
 codesign --verify --deep --strict "$app"

@@ -17,9 +17,11 @@
 # SPDX-License-Identifier: GPL-3.0-only
 #
 # The application's translations: every language of translation/pofiles/LINGUAS has its catalog in the application, and
-# a run of the command line program with a language set says what that language's catalog says.
+# wxWidgets' catalog too where wxWidgets has the language; and runs of the command line program with a language set say
+# what that language's catalogs say.
 #
 #   check_languages.py --linguas <file> --catalogs <the application's internat folder> --language <code> --output <file>
+#       --wx-output <file>
 """Fails when the application lacks a catalog, or when a translated run printed something else."""
 
 import argparse
@@ -30,6 +32,14 @@ import sys
 
 # what every ERC and DRC report of the command line program ends with, as the programs' sources have it
 MESSAGE = 'Found %d violations\n'
+# one of wxWidgets' own, which it prints when a folder for a report cannot be made
+WX_MESSAGE = "Directory '%s' couldn't be created"
+
+# the languages of LINGUAS for which wxWidgets has no catalog (es_MX is served by es), and where it looks for one under
+# another name
+WITHOUT_WX = ('bg', 'en', 'es_MX', 'et', 'he', 'lo', 'te', 'th')
+WX_FOLDERS = {'no': 'nb'}
+WX_CATALOG = 'wxstd-3.2.mo'
 
 
 def languages(linguas):
@@ -38,37 +48,45 @@ def languages(linguas):
     return [code for line in lines if not line.startswith('#') for code in line.split()]
 
 
-def problems(linguas, catalogs, language, output):
+def run_problems(catalog, message, output):
+    """What is wrong with a run which should have printed the catalog's translation of message."""
+    if not catalog.is_file():
+        return [f'no {catalog.name} to judge the run by']
+
+    with catalog.open('rb') as stream:
+        translated = gettext.GNUTranslations(stream).gettext(message)
+    if translated == message:
+        return [f'{catalog.name} does not translate {message!r}']
+
+    # whatever the program put in stands where %d or %s does
+    pattern = '.+?'.join(re.escape(part) for part in re.split('%[ds]', translated.strip()))
+    if not re.search(pattern, output.read_text(encoding='utf-8', errors='replace')):
+        return [f'the run did not print {translated.strip()!r}']
+    return []
+
+
+def problems(linguas, catalogs, language, output, wx_output):
     """What is wrong, as lines of text."""
     wanted = languages(linguas)
     found = [f'no catalog for {code}' for code in wanted if not (catalogs / code / 'kicad.mo').is_file()]
+    found += [f'no catalog of wxWidgets for {code}' for code in wanted
+              if code not in WITHOUT_WX and not (catalogs / WX_FOLDERS.get(code, code) / WX_CATALOG).is_file()]
     if not wanted:
         found.append(f'{linguas} names no language')
 
-    catalog = catalogs / language / 'kicad.mo'
-    if not catalog.is_file():
-        return found + [f'no catalog to judge the {language} run by']
-
-    with catalog.open('rb') as stream:
-        translated = gettext.GNUTranslations(stream).gettext(MESSAGE)
-    if translated == MESSAGE:
-        return found + [f'the {language} catalog does not translate {MESSAGE!r}']
-
-    # the count stands where %d does
-    pattern = r'\d+'.join(re.escape(part) for part in translated.strip().split('%d'))
-    if not re.search(pattern, output.read_text(encoding='utf-8', errors='replace')):
-        found.append(f'the run did not print {translated.strip()!r}')
+    found += run_problems(catalogs / language / 'kicad.mo', MESSAGE, output)
+    found += run_problems(catalogs / language / WX_CATALOG, WX_MESSAGE, wx_output)
     return found
 
 
 def main(arguments=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ('--linguas', '--catalogs', '--output'):
+    for name in ('--linguas', '--catalogs', '--output', '--wx-output'):
         parser.add_argument(name, type=pathlib.Path, required=True)
     parser.add_argument('--language', required=True)
     options = parser.parse_args(arguments)
 
-    found = problems(options.linguas, options.catalogs, options.language, options.output)
+    found = problems(options.linguas, options.catalogs, options.language, options.output, options.wx_output)
     for line in found:
         print(line)
     print(f'{len(languages(options.linguas))} languages, {len(found)} problems')
