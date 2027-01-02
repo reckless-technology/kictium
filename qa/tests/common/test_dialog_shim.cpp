@@ -267,4 +267,29 @@ BOOST_AUTO_TEST_CASE( TabTheUserMovedToIsRemembered )
 }
 
 
+// A changed dialog's title starts with '*', and what it saves is still its own (#1370)
+BOOST_AUTO_TEST_CASE( ChangedDialogStateReadBack )
+{
+    SKIP_IF_HEADLESS();
+
+    KI_TEST::WINDOW_APP_FIXTURE app;
+
+    wxString title = wxS( "PersistTestChanged" );
+
+    TEST_PERSIST_DIALOG* seed = new TEST_PERSIST_DIALOG( title, false );
+    seed->m_plainCtrl->SetValue( wxS( "left_by_the_user" ) );
+    seed->OnModify();
+    BOOST_REQUIRE_EQUAL( seed->GetTitle(), wxString( "*PersistTestChanged" ) );
+    seed->SaveControlState();
+    seed->Destroy();
+
+    TEST_PERSIST_DIALOG* dlg = new TEST_PERSIST_DIALOG( title, false );
+    dlg->LoadControlState();
+
+    BOOST_CHECK_EQUAL( dlg->m_plainCtrl->GetValue(), wxString( "left_by_the_user" ) );
+
+    dlg->Destroy();
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
