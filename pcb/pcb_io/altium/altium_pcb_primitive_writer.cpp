@@ -1800,9 +1800,6 @@ void WRITER::writeTextBox( const PCB_TEXTBOX& aTextBox, int aLayer )
     if( *smallest != *largest )
         loss( ALTIUM_PCB_LOSS::TEXTBOX_MARGINS_DIFFER );
 
-    if( *smallest < 0 )
-        loss( ALTIUM_PCB_LOSS::TEXTBOX_NEGATIVE_MARGINS );
-
     int altiumHeight = height;
 
     if( aTextBox.GetFont() && aTextBox.GetFont()->IsOutline() )
@@ -1816,7 +1813,7 @@ void WRITER::writeTextBox( const PCB_TEXTBOX& aTextBox, int aLayer )
     // ALTIUM_TEXT_POSITION: left top 1 to right bottom 9, by column then row
     place.justification = 1 + 3 * column + row;
     place.rotationDegrees = EDA_ANGLE( angle ).Normalize().AsDegrees();
-    place.margin = std::max( *largest, 0 );
+    place.margin = *largest;
     place.isFrame = true;
     place.isJustified = true;
 
