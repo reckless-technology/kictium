@@ -19,7 +19,9 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <algorithm>
 #include <functional>
+#include <vector>
 using namespace std::placeholders;
 
 #include <board.h>
@@ -281,7 +283,19 @@ bool FOOTPRINT_EDIT_FRAME::SaveLibraryAs( const wxString& aLibraryPath )
 
         cur->FootprintEnumerate( footprints, curLibPath, false );
 
-        for( const wxString& fp : footprints )
+        // Names a file can have go first, so that no changed name takes one of theirs
+        std::vector<wxString> names( footprints.begin(), footprints.end() );
+        wxString              renamed;
+
+        const auto isFileName = []( const wxString& aName )
+        {
+            wxString name = aName;
+            return !ReplaceIllegalFileNameChars( name, '_' );
+        };
+
+        std::stable_partition( names.begin(), names.end(), isFileName );
+
+        for( const wxString& fp : names )
         {
             const FOOTPRINT* footprint = cur->GetEnumeratedFootprint( curLibPath, fp );
 
@@ -291,10 +305,21 @@ bool FOOTPRINT_EDIT_FRAME::SaveLibraryAs( const wxString& aLibraryPath )
             if( !footprint )
                 THROW_IO_ERRORF( _( "Footprint '%s' was not found in library '%s'." ), fp, curLibPath );
 
+            const wxString savedName = isFileName( fp ) ? fp : dst->FootprintSaveName( dstLibPath, fp );
+
             dst->FootprintSave( dstLibPath, footprint );
+
+            if( savedName != fp )
+                renamed << wxString::Format( _( "Footprint '%s' was saved as '%s'." ), fp, savedName ) << wxS( "\n" );
 
             msg = wxString::Format( _( "Footprint '%s' saved." ), fp );
             SetStatusText( msg );
+        }
+
+        if( !renamed.IsEmpty() )
+        {
+            DisplayInfoMessage( this, _( "Some footprints have names which no library file can have." ) + wxS( "\n\n" )
+                                              + renamed );
         }
     }
     catch( const IO_ERROR& ioe )

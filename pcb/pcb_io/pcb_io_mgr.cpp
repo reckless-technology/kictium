@@ -21,6 +21,9 @@
 #include <wx/filename.h>
 #include <wx/uri.h>
 
+#include <algorithm>
+#include <vector>
+
 #include <config.h>
 #include <board.h>
 #include <footprint.h>
@@ -54,6 +57,7 @@
 #include <pcb_io/target3001/pcb_io_target3001.h>
 #include <pcb_io/pads/pcb_io_pads_binary.h>
 #include <reporter.h>
+#include <string_utils.h>
 #include <libraries/library_table_parser.h>
 
 
@@ -273,7 +277,18 @@ bool PCB_IO_MGR::ConvertLibrary( const std::map<std::string, UTF8>& aOldFileProp
         oldFilePI->FootprintEnumerate( fpNames, aOldFilePath, bestEfforts, &aOldFileProps );
         std::map<std::string, UTF8> props{ { "skip_cache_validation", "" } };
 
-        for( const wxString& fpName : fpNames )
+        // Names a file can have go first, so that no changed name takes one of theirs
+        std::vector<wxString> names( fpNames.begin(), fpNames.end() );
+
+        const auto isFileName = []( const wxString& aName )
+        {
+            wxString name = aName;
+            return !ReplaceIllegalFileNameChars( name, '_' );
+        };
+
+        std::stable_partition( names.begin(), names.end(), isFileName );
+
+        for( const wxString& fpName : names )
         {
             const FOOTPRINT* fp = oldFilePI->GetEnumeratedFootprint( aOldFilePath, fpName, &aOldFileProps );
 
@@ -287,7 +302,17 @@ bool PCB_IO_MGR::ConvertLibrary( const std::map<std::string, UTF8>& aOldFileProp
                     THROW_IO_ERRORF( _( "Footprint '%s' was not found in library '%s'." ), fpName, aOldFilePath );
                 }
 
+                // Asked for before the save, to say which footprint got which name
+                const wxString savedName =
+                        isFileName( fpName ) ? fpName : kicadPI->FootprintSaveName( aNewFilePath, fpName );
+
                 kicadPI->FootprintSave( aNewFilePath, fp, &props );
+
+                if( aReporter && savedName != fpName )
+                {
+                    aReporter->Report( wxString::Format( _( "Footprint '%s' was saved as '%s'." ), fpName, savedName ),
+                                       SEVERITY::RPT_SEVERITY_WARNING );
+                }
             }
             catch( ... )
             {

@@ -1338,7 +1338,25 @@ void FOOTPRINT_EDITOR_CONTROL::editFootprintPropertiesFromLibrary( const LIB_ID&
 
     try
     {
+        // Asked for first: the dialog lets through names which no file can have
+        const wxString name = tempFootprint->GetFPID().GetLibItemName();
+        const wxString savedName = adapter->FootprintSaveName( libName, name );
+
+        if( savedName != name )
+        {
+            LIB_ID id = tempFootprint->GetFPID();
+            id.SetLibItemName( savedName );
+            tempFootprint->SetFPID( id );
+        }
+
         adapter->SaveFootprint( libName, tempFootprint, true );
+
+        if( savedName != name )
+        {
+            DisplayInfoMessage( m_frame, wxString::Format( _( "Footprint '%s' was saved as '%s': no library file can "
+                                                              "have its name, or another footprint has that file." ),
+                                                           name, savedName ) );
+        }
 
         // Update the tree view
         wxDataViewItem treeItem = m_frame->GetLibTreeAdapter()->FindItem( oldFPID );

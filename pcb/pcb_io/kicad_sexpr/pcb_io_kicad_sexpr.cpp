@@ -4161,6 +4161,7 @@ wxString PCB_IO_KICAD_SEXPR::footprintFileName( const wxString& aFootprintName )
     const bool isChanged = ReplaceIllegalFileNameChars( base, '_' );
     const auto own = m_cache->GetFootprints().find( aFootprintName );
 
+    // The footprint's own file, which may be numbered, or have the name itself where this system allows it
     if( own != m_cache->GetFootprints().end() )
         return isChanged ? own->second->GetFileName().GetName() : base;
 
@@ -4187,6 +4188,16 @@ wxString PCB_IO_KICAD_SEXPR::footprintFileName( const wxString& aFootprintName )
 
 wxString PCB_IO_KICAD_SEXPR::FootprintSaveName( const wxString& aLibraryPath, const wxString& aFootprintName )
 {
+    const wxFileName asFile( aLibraryPath );
+
+    // A path to one footprint's file, which FootprintSave() writes and which is then read under the file's name
+    if( asFile.GetExt() == FILEEXT::KiCadFootprintFileExtension )
+    {
+        wxString fileName = asFile.GetName();
+        ReplaceIllegalFileNameChars( fileName, '_' );
+        return fileName;
+    }
+
     init( nullptr );
     validateCache( aLibraryPath );
 
@@ -4246,7 +4257,10 @@ void PCB_IO_KICAD_SEXPR::FootprintSave( const wxString& aLibraryPath, const FOOT
     wxString footprintName = saveSingleFile ? singleFileBaseName : aFootprint->GetFPID().GetUniStringLibItemName();
 
     wxString fpName = saveSingleFile ? singleFileBaseName : footprintFileName( footprintName );
-    ReplaceIllegalFileNameChars( fpName, '_' );
+
+    // The name of a footprint's own file stays as it is
+    if( saveSingleFile )
+        ReplaceIllegalFileNameChars( fpName, '_' );
 
     // Quietly overwrite footprint and delete footprint file from path for any by same name.
     wxFileName fn( libPath, fpName, FILEEXT::KiCadFootprintFileExtension );
