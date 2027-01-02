@@ -84,6 +84,63 @@ bool isCapital( uint32_t aCode )
 }
 
 
+// Code points are read from and written to UTF-8 here, not through a wxString: on Windows a wxString's character is 16
+// bits, and one beyond that went to ngspice as its two UTF-16 halves (#1376)
+
+void appendUtf8( std::string& aText, uint32_t aCode )
+{
+    if( aCode < 0x80 )
+    {
+        aText += static_cast<char>( aCode );
+        return;
+    }
+
+    const int following = aCode < 0x800 ? 1 : aCode < 0x10000 ? 2 : 3;
+
+    aText += static_cast<char>( ( 0xFF80 >> following ) | ( aCode >> ( 6 * following ) ) );
+
+    for( int ii = following - 1; ii >= 0; --ii )
+        aText += static_cast<char>( 0x80 | ( ( aCode >> ( 6 * ii ) ) & 0x3F ) );
+}
+
+
+/// The character of UTF-8 text which starts at @p aPos, which moves past it; false where the text is not UTF-8
+bool readUtf8( const std::string& aText, size_t& aPos, uint32_t& aCode )
+{
+    const unsigned char lead = aText[aPos];
+    const int           following = lead < 0x80               ? 0
+                                    : ( lead & 0xE0 ) == 0xC0 ? 1
+                                    : ( lead & 0xF0 ) == 0xE0 ? 2
+                                    : ( lead & 0xF8 ) == 0xF0 ? 3
+                                                              : -1;
+
+    if( following < 0 || aText.size() - aPos <= static_cast<size_t>( following ) )
+        return false;
+
+    uint32_t code = following ? lead & ( 0x3F >> following ) : lead;
+
+    for( int ii = 1; ii <= following; ++ii )
+    {
+        const unsigned char next = aText[aPos + ii];
+
+        if( ( next & 0xC0 ) != 0x80 )
+            return false;
+
+        code = ( code << 6 ) | ( next & 0x3F );
+    }
+
+    // A character has one spelling, the shortest, and the halves of UTF-16 are not characters
+    const uint32_t least = following == 0 ? 0 : following == 1 ? 0x80 : following == 2 ? 0x800 : 0x10000;
+
+    if( code < least || code > 0x10FFFF || ( code >= 0xD800 && code <= 0xDFFF ) )
+        return false;
+
+    aPos += following + 1;
+    aCode = code;
+    return true;
+}
+
+
 /// Whether a sequence which Decode() reads starts at @p aPos, and if so its character and one past its end
 bool readSequence( const std::string& aText, size_t aPos, uint32_t& aCode, size_t& aEnd )
 {
@@ -163,39 +220,37 @@ std::string encode( const std::string& aText, bool aKeepQuotedValues )
     if( isAscii( aText ) )
         return aText;
 
-    const wxString text = wxString::FromUTF8( aText );
+    std::string result;
+    uint32_t    previous = ' ';
+    uint32_t    last = ' '; // the last character which is not a space
+    bool        isInValue = false;
 
-    // Text which is not UTF-8 is passed on as it is, for ngspice to report
-    if( text.IsEmpty() )
-        return aText;
-
-    wxString  result;
-    wxUniChar previous = ' ';
-    wxUniChar last = ' '; // the last character which is not a space
-    bool      isInValue = false;
-
-    for( wxUniChar ch : text )
+    for( size_t pos = 0; pos < aText.size(); )
     {
-        const uint32_t code = ch.GetValue();
+        uint32_t code = 0;
 
-        if( aKeepQuotedValues && ch == '"' && ( isInValue || last == '=' ) )
+        // Text which is not UTF-8 is passed on as it is, for ngspice to report
+        if( !readUtf8( aText, pos, code ) )
+            return aText;
+
+        if( aKeepQuotedValues && code == '"' && ( isInValue || last == '=' ) )
             isInValue = !isInValue;
 
         // ngspice itself reads the micro sign after a number as the multiplier "u"
-        const bool isMicro = code == 0xB5 && ( wxIsdigit( previous ) || previous == '.' );
+        const bool isMicro = code == 0xB5 && ( ( previous >= '0' && previous <= '9' ) || previous == '.' );
 
         if( code < 128 || isInValue || isMicro )
-            result += ch;
+            appendUtf8( result, code );
         else
-            result += wxString::Format( wxS( "__u%x_" ), code );
+            result += wxString::Format( wxS( "__u%x_" ), code ).utf8_string();
 
-        previous = ch;
+        previous = code;
 
-        if( ch != ' ' && ch != '\t' )
-            last = ch;
+        if( code != ' ' && code != '\t' )
+            last = code;
     }
 
-    return result.utf8_string();
+    return result;
 }
 
 
@@ -357,7 +412,7 @@ std::string SPICE_NAME_CODEC::Decode( const std::string& aText )
         if( readSequence( aText, pos, code, end ) )
         {
             result.append( aText, done, pos - done );
-            result += wxString( wxUniChar( code ) ).utf8_string();
+            appendUtf8( result, code );
             done = end;
             pos = end;
         }

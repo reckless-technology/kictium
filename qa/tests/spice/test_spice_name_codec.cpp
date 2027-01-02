@@ -45,6 +45,26 @@ BOOST_AUTO_TEST_CASE( NamesGoInAsciiAndComeBack )
 }
 
 
+// One character of each length in UTF-8, the last two the ends of the range beyond 16 bits (#1376)
+BOOST_AUTO_TEST_CASE( CharactersOfEveryLengthAreWholeCodePoints )
+{
+    const std::string name = "a\xc2\x80\xe2\x82\xac\xf0\x90\x80\x80\xf4\x8f\xbf\xbf";
+    const std::string encoded = SPICE_NAME_CODEC::Encode( name );
+
+    BOOST_CHECK_EQUAL( encoded, "a__u80___u20ac___u10000___u10ffff_" );
+    BOOST_CHECK_EQUAL( SPICE_NAME_CODEC::Decode( encoded ), name );
+}
+
+
+BOOST_AUTO_TEST_CASE( TextWhichIsNotUtf8IsPassedOn )
+{
+    // A byte which starts nothing, one cut off, a following byte missing, a longer spelling, a half of UTF-16, and a
+    // code beyond the last
+    for( const char* text : { "\x80", "a\xce", "\xce(", "\xc0\xaf", "\xed\xa0\x80", "\xf4\x90\x80\x80" } )
+        BOOST_CHECK_EQUAL( SPICE_NAME_CODEC::Encode( text ), text );
+}
+
+
 BOOST_AUTO_TEST_CASE( FileNamesAndTheMicroSignAreLeftAlone )
 {
     const std::string include = ".include \"\xce\xa9.lib\"";
