@@ -93,8 +93,13 @@ def case( session, arguments ):
         time.sleep( 0.1 )
 
     seconds = time.monotonic() - started
-    session.check( session.editor.poll() is not None,
-                   'the project manager was still running %.0f s after its window was closed' % seconds )
+
+    if session.editor.poll() is None:
+        # the window is gone and the editor log says nothing, so where its threads stand is all there is to read
+        stacks = session._record_timeout_stacks( 'quit' )
+        session.check( False, 'the program was still running %.0f s after its window was closed; its threads: %s'
+                       % ( seconds, stacks ) )
+
     print( 'the project manager ended %.1f s after its window was closed, with code %s'
            % ( seconds, session.editor.returncode ) )
     session.check( session.editor.returncode == 0, 'it ended with code %s' % session.editor.returncode )
