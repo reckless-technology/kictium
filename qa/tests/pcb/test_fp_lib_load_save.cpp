@@ -148,3 +148,79 @@ BOOST_AUTO_TEST_CASE( FpLibIsWritableWithUnreadableFootprint )
     // createNewLibrary() takes this throw as "no such library"
     BOOST_CHECK_THROW( plugin.IsLibraryWritable( tmp.ChildPathStr( "Absent.pretty" ) ), IO_ERROR );
 }
+
+
+// Save a footprint of aName into the library, with aValue to tell it apart afterwards
+static void saveNamedFootprint( PCB_IO_KICAD_SEXPR& aPlugin, const wxString& aLibrary, const wxString& aName,
+                                const wxString& aValue )
+{
+    FOOTPRINT footprint( nullptr );
+    footprint.SetFPID( LIB_ID( wxEmptyString, aName ) );
+    footprint.SetValue( aValue );
+
+    aPlugin.FootprintSave( aLibrary, &footprint );
+}
+
+
+// The value of each footprint of the library by its name, as a program started afterwards reads it
+static std::map<wxString, wxString> footprintValues( const wxString& aLibrary )
+{
+    PCB_IO_KICAD_SEXPR           plugin;
+    wxArrayString                names;
+    std::map<wxString, wxString> values;
+
+    plugin.FootprintEnumerate( names, aLibrary, false );
+
+    for( const wxString& name : names )
+    {
+        std::unique_ptr<FOOTPRINT> footprint = plugin.FootprintLoad( aLibrary, name );
+        BOOST_REQUIRE( footprint );
+        values[name] = footprint->GetValue();
+    }
+
+    return values;
+}
+
+
+// No file can have "/", "?" or "*" in its name, so such names are written with "_", which must not put one footprint
+// over another (#1362)
+BOOST_AUTO_TEST_CASE( FpLibNamesNoFileCanHaveDoNotOverwrite )
+{
+    KI_TEST::SCOPED_TEMP_DIR tmp( "kicad_qa_fp_lib_names" );
+    const wxString           library = tmp.PathStr() + wxS( "/names.pretty" );
+
+    PCB_IO_KICAD_SEXPR plugin;
+    plugin.CreateLibrary( library );
+
+    saveNamedFootprint( plugin, library, wxS( "A_B" ), wxS( "underscore" ) );
+    saveNamedFootprint( plugin, library, wxS( "A/B" ), wxS( "slash" ) );
+    saveNamedFootprint( plugin, library, wxS( "A?B" ), wxS( "question" ) );
+
+    const std::map<wxString, wxString> expected{ { wxS( "A_B" ), wxS( "underscore" ) },
+                                                 { wxS( "A_B_1" ), wxS( "slash" ) },
+                                                 { wxS( "A_B_2" ), wxS( "question" ) } };
+
+    BOOST_CHECK( footprintValues( library ) == expected );
+}
+
+
+// The same where the footprint of the file's name was written before the program started
+BOOST_AUTO_TEST_CASE( FpLibNameNoFileCanHaveKeepsTheFileThere )
+{
+    KI_TEST::SCOPED_TEMP_DIR tmp( "kicad_qa_fp_lib_names" );
+    const wxString           library = tmp.PathStr() + wxS( "/names.pretty" );
+
+    {
+        PCB_IO_KICAD_SEXPR plugin;
+        plugin.CreateLibrary( library );
+        saveNamedFootprint( plugin, library, wxS( "A_B" ), wxS( "underscore" ) );
+    }
+
+    PCB_IO_KICAD_SEXPR plugin;
+    saveNamedFootprint( plugin, library, wxS( "A*B" ), wxS( "star" ) );
+
+    const std::map<wxString, wxString> expected{ { wxS( "A_B" ), wxS( "underscore" ) },
+                                                 { wxS( "A_B_1" ), wxS( "star" ) } };
+
+    BOOST_CHECK( footprintValues( library ) == expected );
+}
