@@ -769,12 +769,16 @@ an alternate, never as the default.
 
 **Tested** (`packaging/macos/test_dmg.sh`, on the image): under `sandbox-exec`, which refuses the build's folders,
 Homebrew and the user's KiCad settings, the command line program runs, ngspice loads its code models and simulates, the
-stock symbols and footprints are found, and the 3D engine renders a board with the stock models. On a Mac without a
-battery (a CI machine) the board and schematic editors also open a file in their windows. A job of the runner is in a
-security session of its own, which has no window server, so the test starts them in the login session, through a
-temporary LaunchAgent of the run's, with a copy of the application on the internal disk. On a Mac with a battery, which
-somebody may be using, no window is opened and the run says so. **The 3D viewer's window is not tested:** only a click
-opens it.
+stock symbols and footprints are found, and the 3D engine renders a board with the stock models. Every language of
+`translation/pofiles/LINGUAS` has its catalog in the application, and with German chosen in the settings the command
+line program reports in German. **Not tested:** that the editors follow the language of macOS while the setting is left
+at its default.
+
+On a Mac without a battery (a CI machine) the board and schematic editors also open a file in their windows. A job of
+the runner is in a security session of its own, which has no window server, so the test starts them in the login
+session, through a temporary LaunchAgent of the run's, with a copy of the application on the internal disk. On a Mac
+with a battery, which somebody may be using, no window is opened and the run says so. **The 3D viewer's window is not
+tested:** only a click opens it.
 
 **Fonts:** the application's fontconfig reads the system's, the machine's and the user's font folders, and those of the
 fonts macOS downloads on request (`com_apple_MobileAsset_Font7` and `Font8` under `/System/Library/AssetsV2`, as

@@ -27,6 +27,7 @@
 #   - the stock symbol and footprint libraries are found (ERC and DRC, and the same with empty tables to show that the
 #     check sees their absence);
 #   - the 3D engine renders a board with the stock models, and differently without them;
+#   - its translations are all there, and a run with German chosen prints German;
 #   - on a Mac without a battery, the board and schematic editors open a file in their windows, started in the login
 #     session by a temporary LaunchAgent (open_editors.sh). The 3D viewer's window is not tested: nothing but a click
 #     opens it.
@@ -171,6 +172,21 @@ done
 
 # the application's fontconfig finds its settings: without them it has no font of the system's at all
 if grep -h "Fontconfig error" "$work"/version.log "$work"/with*.log; then fail "fontconfig has no settings"; fi
+
+echo "--- languages"
+# The same DRC with German chosen in the settings, as a user's Preferences write it: the program has to find the catalog
+# inside the application (#1188 was that fault on Windows).  The settings are English again afterwards.
+cp "$settings/kicad_common.json" "$work/kicad_common.english.json"
+cat > "$settings/kicad_common.json" << 'SETTINGS'
+{ "do_not_show_again": { "update_check_prompt": true, "data_collection_prompt": true },
+  "system": { "language": "Deutsch" } }
+SETTINGS
+sandboxed "$cli" pcb drc -o "$work/german-drc.txt" \
+    "$work/kictium-demos/pic_programmer/pic_programmer.kicad_pcb" 2>&1 | tee "$work/german.log"
+cp "$work/kicad_common.english.json" "$settings/kicad_common.json"
+/usr/bin/python3 "$here/check_languages.py" --linguas "$here/../../translation/pofiles/LINGUAS" \
+    --catalogs "$app/Contents/SharedSupport/internat" --language de --output "$work/german.log" ||
+    fail "the application's translations are not all there, or not used"
 
 echo "--- 3D"
 board=$work/kictium-demos/pic_programmer/pic_programmer.kicad_pcb
