@@ -703,7 +703,7 @@ maintainer script: the desktop, MIME and icon caches are refreshed by the distri
 - **Dependencies**: `dpkg-shlibdeps` reads them off the binaries. What is loaded or run at run time is listed in
   `make-debs.sh`, each with its reason: ngspice and its code models, Python with `venv` for plug-ins, GTK's SVG loader.
 - **Build**: `RelWithDebInfo` with `-O2 -g1`, the configuration CI tests, stripped in the package.
-- **Stock libraries**: from `gitlab.com/kicad/libraries` at the commits in `packaging/linux/libraries.pins` (the file
+- **Stock libraries**: from `gitlab.com/kicad/libraries` at the commits in `packaging/libraries.pins` (the file
   says how they are chosen), fetched shallow into `~/.cache/kictium/libraries` and installed by their own CMake rules.
 - **Source offer** (section 6): `make-debs.sh` configures every time, so the offer names the commit packaged, and
   refuses a tree with uncommitted changes (`--allow-uncommitted` for trials).
