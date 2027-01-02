@@ -1157,7 +1157,11 @@ void PCB_IO_KICAD_SEXPR_PARSER::ParseFootprintLib(
 
             finishItem( footprint.get() );
 
-            WX_FILENAME fn( wxEmptyString, fpName );
+            // This only stands in for the file's name, which is no path however the footprint is called
+            wxString fileName = fpName;
+            ReplaceIllegalFileNameChars( fileName, '_' );
+
+            WX_FILENAME fn( wxEmptyString, fileName );
             aFootprints.insert( fpName, new FP_CACHE_ENTRY( footprint.release(), fn ) );
         }
     };

@@ -28,6 +28,7 @@
 #include <pcb_utils/board_file_utils.h>
 #include <pcb_utils/board_test_utils.h>
 #include <settings/settings_manager.h>
+#include <string_utils.h>
 
 #include <filesystem>
 #include <fstream>
@@ -101,6 +102,32 @@ BOOST_DATA_TEST_CASE( FpLibLoadSave, boost::unit_test::data::make( FpLibLoadSave
 
     KI_TEST::LoadAndTestFootprintFile( testCase.m_libraryPath, testCase.m_fpName, true, doFootprintTest,
                                        testCase.m_expectedFootprintVersion );
+}
+
+
+// A library file may name its footprint with characters no file name can have, which the footprint is then not read
+// under: its file's name is its name (#1362)
+BOOST_AUTO_TEST_CASE( FpLibReadsANameNoFileCanHaveInsideAFile )
+{
+    for( const wxUniChar c : GetIllegalFileNameWxChars() )
+    {
+        KI_TEST::SCOPED_TEMP_DIR    tmp( "kicad_qa_fp_lib_inside" );
+        const std::filesystem::path lib = tmp.CreateChildDir( "Inside.pretty" );
+        const wxString              escaped = c == '"' || c == '\\' ? wxString( wxS( "\\" ) ) + c : wxString( c );
+
+        std::ofstream( lib / "File.kicad_mod" )
+                << "(footprint \"A" << escaped.utf8_str().data() << "B\" (version 20240108) (layer \"F.Cu\"))\n";
+
+        PCB_IO_KICAD_SEXPR plugin;
+        wxArrayString      names;
+
+        BOOST_TEST_CONTEXT( "character " << static_cast<int>( c.GetValue() ) )
+        {
+            BOOST_CHECK_NO_THROW( plugin.FootprintEnumerate( names, tmp.ChildPathStr( "Inside.pretty" ), false ) );
+            BOOST_REQUIRE_EQUAL( names.size(), 1 );
+            BOOST_CHECK_EQUAL( names[0], wxString( wxS( "File" ) ) );
+        }
+    }
 }
 
 
