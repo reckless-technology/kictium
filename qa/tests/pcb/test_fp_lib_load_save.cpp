@@ -24,6 +24,7 @@
 #include <kiid.h>
 #include <footprint.h>
 #include <pcb/pcb_io/kicad_sexpr/pcb_io_kicad_sexpr.h>
+#include <pcb/pcb_io/pcb_io_mgr.h>
 #include <qa_utils/file_utils.h>
 #include <pcb_utils/board_file_utils.h>
 #include <pcb_utils/board_test_utils.h>
@@ -224,3 +225,74 @@ BOOST_AUTO_TEST_CASE( FpLibNameNoFileCanHaveKeepsTheFileThere )
 
     BOOST_CHECK( footprintValues( library ) == expected );
 }
+
+
+// A path to one footprint's file is the footprint's name, whatever the footprint is called (#1362)
+BOOST_AUTO_TEST_CASE( FpLibNameForASingleFileIsTheFiles )
+{
+    KI_TEST::SCOPED_TEMP_DIR tmp( "kicad_qa_fp_lib_names" );
+    const wxString           file = tmp.PathStr() + wxS( "/one.kicad_mod" );
+
+    PCB_IO_KICAD_SEXPR plugin;
+    wxString           name;
+
+    BOOST_CHECK_NO_THROW( name = plugin.FootprintSaveName( file, wxS( "A/B" ) ) );
+    BOOST_CHECK_EQUAL( name, wxString( wxS( "one" ) ) );
+}
+
+
+#ifndef __WXMSW__
+
+// A file which has such a name, which this system allows, stays the footprint's file (#1362)
+BOOST_AUTO_TEST_CASE( FpLibFootprintKeepsItsOwnFile )
+{
+    KI_TEST::SCOPED_TEMP_DIR tmp( "kicad_qa_fp_lib_names" );
+    const wxString           library = tmp.PathStr() + wxS( "/names.pretty" );
+
+    {
+        PCB_IO_KICAD_SEXPR plugin;
+        plugin.CreateLibrary( library );
+        saveNamedFootprint( plugin, library, wxS( "A_B" ), wxS( "underscore" ) );
+        saveNamedFootprint( plugin, library, wxS( "Q" ), wxS( "question" ) );
+    }
+
+    std::filesystem::rename( ( library + wxS( "/Q.kicad_mod" ) ).ToStdString(),
+                             ( library + wxS( "/A?B.kicad_mod" ) ).ToStdString() );
+
+    PCB_IO_KICAD_SEXPR plugin;
+    BOOST_CHECK_EQUAL( plugin.FootprintSaveName( library, wxS( "A?B" ) ), wxString( wxS( "A?B" ) ) );
+    saveNamedFootprint( plugin, library, wxS( "A?B" ), wxS( "changed" ) );
+
+    const std::map<wxString, wxString> expected{ { wxS( "A_B" ), wxS( "underscore" ) },
+                                                 { wxS( "A?B" ), wxS( "changed" ) } };
+
+    BOOST_CHECK( footprintValues( library ) == expected );
+}
+
+
+// Converting a library, a changed name does not take the name another of its footprints has (#1362)
+BOOST_AUTO_TEST_CASE( FpLibConversionKeepsTheNamesAFileCanHave )
+{
+    KI_TEST::SCOPED_TEMP_DIR tmp( "kicad_qa_fp_lib_names" );
+    const wxString           source = tmp.PathStr() + wxS( "/source.pretty" );
+    const wxString           converted = tmp.PathStr() + wxS( "/converted.pretty" );
+
+    {
+        PCB_IO_KICAD_SEXPR plugin;
+        plugin.CreateLibrary( source );
+        saveNamedFootprint( plugin, source, wxS( "A_B" ), wxS( "underscore" ) );
+        saveNamedFootprint( plugin, source, wxS( "Q" ), wxS( "question" ) );
+    }
+
+    std::filesystem::rename( ( source + wxS( "/Q.kicad_mod" ) ).ToStdString(),
+                             ( source + wxS( "/A?B.kicad_mod" ) ).ToStdString() );
+
+    BOOST_REQUIRE( PCB_IO_MGR::ConvertLibrary( {}, source, converted, nullptr ) );
+
+    const std::map<wxString, wxString> expected{ { wxS( "A_B" ), wxS( "underscore" ) },
+                                                 { wxS( "A_B_1" ), wxS( "question" ) } };
+
+    BOOST_CHECK( footprintValues( converted ) == expected );
+}
+
+#endif
