@@ -336,6 +336,12 @@ bool DIALOG_ANNOTATE::TransferDataToWindow()
     m_sheetNumbers.clear();
     m_sheets->Clear();
     m_sheetStarts = options.m_sheetStartIndexes;
+    m_repeatedSheetNames.clear();
+
+    std::map<const SCH_SCREEN*, int> uses;
+
+    for( const SCH_SHEET_PATH& path : m_frame->Schematic().Hierarchy() )
+        uses[path.LastScreen()]++;
 
     for( const SCH_SHEET_PATH& path : m_frame->Schematic().Hierarchy() )
     {
@@ -344,6 +350,9 @@ bool DIALOG_ANNOTATE::TransferDataToWindow()
         m_sheetPaths.push_back( path.Path() );
         m_sheetNames.push_back( name.IsEmpty() ? wxString( wxT( "/" ) ) : name );
         m_sheetNumbers.push_back( path.GetVirtualPageNumber() );
+
+        if( uses[path.LastScreen()] > 1 )
+            m_repeatedSheetNames[path.Path()] = m_sheetNames.back();
 
         int index = m_sheets->Append( sheetLabel( m_sheetPaths.size() - 1 ) );
 
@@ -632,7 +641,9 @@ void DIALOG_ANNOTATE::fillList()
         long row = m_list->InsertItem( m_list->GetItemCount(), change.m_currentDesignator );
 
         m_list->SetItem( row, 1, change.m_proposedDesignator );
-        m_list->SetItem( row, 2, change.m_sheetName );
+        auto repeated = m_repeatedSheetNames.find( change.m_sheetPath );
+
+        m_list->SetItem( row, 2, repeated == m_repeatedSheetNames.end() ? change.m_sheetName : repeated->second );
     }
 
     if( m_changes.empty() )
