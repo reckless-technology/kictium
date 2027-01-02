@@ -32,7 +32,8 @@ on:
   pull_request:
     branches: [ reckless/main ]
     types: [ opened, synchronize, reopened, ready_for_review ]
-  # Windows, once a night on reckless/main, the default branch (#1061): 10:00 UTC is 02:00 in California
+  # Windows and the macOS disk image, once a night on reckless/main, the default branch (#1061): 10:00 UTC is 02:00
+  # in California
   schedule:
     - cron: '0 10 * * *'
   workflow_dispatch:
@@ -53,6 +54,14 @@ on:
         description: Build and test the Linux packages too (they are built nightly on reckless/main)
         type: boolean
         default: false
+      macos_package:
+        description: Run the macos-package job, and not the everyday macos job (turn linux off too to run it alone)
+        type: boolean
+        default: false
+      macos_package_label:
+        description: A label of one Mac for the macos-package job of this run (empty, the default, takes either)
+        type: string
+        default: ''
 
 # A new pull request run supersedes the previous one for the same branch. A run by hand is never cancelled, so it
 # always finishes; a second one on the same branch waits for it.
@@ -567,8 +576,8 @@ jobs:
   # guards an external volume with a privacy permission, and a process without it waits on a dialog rather than failing.
   macos:
     name: macos
-    # By hand; the nightly run is Windows alone (#1061)
-    if: github.event_name == 'workflow_dispatch'
+    # By hand; of the macOS jobs only macos-package runs nightly (#1061, #1203)
+    if: github.event_name == 'workflow_dispatch' && !inputs.macos_package
     runs-on: [self-hosted, macOS, ARM64]
     timeout-minutes: 360
     env:
@@ -771,3 +780,314 @@ jobs:
             ${{ env.BUILD_DIR }}/ctest.log
             ${{ env.BUILD_DIR }}/Testing/Temporary/LastTest.log
             ${{ env.BUILD_DIR }}/CMakeFiles/CMakeConfigureLog.yaml
+
+  # The libraries of the macOS disk image (#1203), built from source at the oldest macOS Kictium claims; Homebrew's are
+  # built for the macOS of the machine. Nightly on reckless/main, and by hand with the macos_package input; never on a
+  # pull request. It keeps a directory of its own beside the macos job's, shares that job's ccache on purpose, and takes
+  # half the machine's processors, so that the other macOS jobs stay usable.
+  macos-package:
+    name: macos-package
+    if: github.event_name == 'schedule' || inputs.macos_package
+    # the labels of either Mac; a run by hand may ask for one of them by its own label, no committed one does
+    runs-on: >-
+      ${{ fromJSON(inputs.macos_package_label && format('["self-hosted","macOS","ARM64","{0}"]',
+      inputs.macos_package_label) || '["self-hosted","macOS","ARM64"]') }}
+    timeout-minutes: 360
+    env:
+      DEVELOPER_DIR: /Applications/Xcode.app/Contents/Developer
+      MACOS_MIN_VERSION: '15.0'
+      TRIPLET: arm64-osx-kictium
+      # vcpkg's tool, as the windows job has it; the ports come from the baselines in vcpkg-configuration.json
+      VCPKG_COMMIT: 392104581496c1c7017466656d15120091226a37
+      # For wxWidgets and ngspice alone, as the macos job's
+      KICAD_MAC_BUILDER_COMMIT: 8a91159a6540a648c44e0d33e423df2c8f39a772
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+      HOMEBREW_NO_INSTALL_CLEANUP: '1'
+      HOMEBREW_NO_INSTALL_UPGRADE: '1'
+      HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: '1'
+      # Programs the builds run. Nothing is linked from Homebrew; opencascade and sqlite are only asked for by
+      # kicad-mac-builder's configure.
+      FORMULAS: >-
+        autoconf autoconf-archive automake libtool bison gettext pkgconf ninja ccache python@3.13 opencascade sqlite
+      # The macos job's ccache, and the same ways of making it hit
+      CCACHE_BASEDIR: ${{ github.workspace }}
+      CCACHE_MAXSIZE: 20G
+      CCACHE_SLOPPINESS: pch_defines,time_macros,include_file_mtime,include_file_ctime
+      CCACHE_DEPEND: 'true'
+    steps:
+      - name: Where the kept files live, and the room there
+        timeout-minutes: 2
+        run: |
+          if [ -d /Volumes/reckless-data ]; then
+            timeout 60 ls /Volumes/reckless-data > /dev/null
+            kept=/Volumes/reckless-data/kictium-ci/package
+          else
+            kept="$HOME/kictium-ci/package"
+          fi
+          mkdir -p "$kept"
+          free=$(df -g "$kept" | awk 'NR == 2 { print $4 }')
+          echo "Kept: $kept ($free GB free; $(du -sh "$kept" | cut -f1) kept already)"
+          if [ "$free" -lt 60 ]; then
+            echo "::error::Less than 60 GB free on the volume of $kept"
+            exit 1
+          fi
+          # the libraries' binary cache gains a set at every pin move, and vcpkg prunes none: start again when large
+          if [ -d "$kept/vcpkg-archives" ] && [ "$(du -sk "$kept/vcpkg-archives" | cut -f1)" -gt 20000000 ]; then
+            rm -rf "${kept:?}/vcpkg-archives"
+          fi
+          echo "KEPT=$kept" >> "$GITHUB_ENV"
+          echo "CCACHE_DIR=$kept/../ccache" >> "$GITHUB_ENV"
+          echo "JOBS=$(( $(sysctl -n hw.ncpu) / 2 ))" >> "$GITHUB_ENV"
+
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Test the Mach-O check
+        run: |
+          python3 packaging/macos/test_check_macho.py
+          python3 packaging/macos/test_finished_app.py
+
+      - name: Install the build's programs
+        timeout-minutes: 30
+        run: |
+          read -r -a names <<< "$FORMULAS"
+          installed=" $(brew list --formula -1 | tr '\n' ' ') "
+          for formula in "${names[@]}"; do
+            [[ "$installed" == *" $formula "* ]] || brew install "$formula"
+          done
+
+      - name: Set up vcpkg
+        timeout-minutes: 30
+        run: |
+          root="$KEPT/vcpkg"
+          if [ ! -d "$root/.git" ]; then
+            rm -rf "$root.partial"
+            git clone --quiet https://github.com/microsoft/vcpkg.git "$root.partial"
+            mv "$root.partial" "$root"
+          fi
+          if [ "$(git -C "$root" rev-parse HEAD)" != "$VCPKG_COMMIT" ]; then
+            git -C "$root" fetch --quiet origin "$VCPKG_COMMIT"
+            git -C "$root" checkout --quiet --force --detach "$VCPKG_COMMIT"
+            rm -f "$root/vcpkg"
+          fi
+          [ -x "$root/vcpkg" ] || "$root/bootstrap-vcpkg.sh" -disableMetrics
+          "$root/vcpkg" version | head -n 1
+          mkdir -p "$KEPT/vcpkg-archives" "$KEPT/vcpkg-downloads" "$KEPT/vcpkg-registries"
+          echo "VCPKG_ROOT=$root" >> "$GITHUB_ENV"
+
+      # A stuck port ends with the step; the ports built before it are in the binary cache
+      - name: Build the libraries
+        timeout-minutes: 270
+        env:
+          VCPKG_DISABLE_METRICS: '1'
+          # vcpkg's own CMake and Ninja whatever the machine has: it takes a newer one from the machine, and with
+          # Homebrew's CMake 4.5.2 boost-locale 1.92.0 fails to configure (source_group), which vcpkg's 4.4.5 builds
+          VCPKG_FORCE_DOWNLOADED_BINARIES: '1'
+        run: |
+          export VCPKG_BINARY_SOURCES="clear;files,$KEPT/vcpkg-archives,readwrite"
+          export VCPKG_DOWNLOADS="$KEPT/vcpkg-downloads"
+          export X_VCPKG_REGISTRIES_CACHE="$KEPT/vcpkg-registries"
+          export VCPKG_MAX_CONCURRENCY="$JOBS"
+          # meson needs Python 3.10, and the one of the Command Line Tools, which a Mac finds first, is 3.9
+          bison_prefix=$(brew --prefix bison)
+          python_prefix=$(brew --prefix python@3.13)
+          export PATH="$bison_prefix/bin:$python_prefix/libexec/bin:$PATH"
+          nice -n 10 "$VCPKG_ROOT/vcpkg" install --triplet "$TRIPLET" --host-triplet "$TRIPLET" \
+            --overlay-triplets="$GITHUB_WORKSPACE/.github/vcpkg-triplets" \
+            --x-manifest-root="$GITHUB_WORKSPACE" --x-install-root="$KEPT/installed" \
+            --x-buildtrees-root="$KEPT/buildtrees" --x-packages-root="$KEPT/packages" \
+            --clean-buildtrees-after-build --clean-packages-after-build
+
+      # The wxWidgets fork and ngspice, as the macos job builds them, at the same minimum version. A name that moves
+      # starts a new tree and deletes the old.
+      - name: Build wxWidgets and ngspice
+        timeout-minutes: 60
+        run: |
+          bison_prefix=$(brew --prefix bison)
+          export PATH="$bison_prefix/bin:$PATH"
+          export MACOSX_DEPLOYMENT_TARGET="$MACOS_MIN_VERSION"
+          source="$KEPT/kicad-mac-builder"
+          if [ ! -d "$source/.git" ]; then
+            rm -rf "$source.partial"
+            git clone --quiet https://gitlab.com/kicad/packaging/kicad-mac-builder.git "$source.partial"
+            mv "$source.partial" "$source"
+          fi
+          git -C "$source" fetch --quiet origin
+          git -C "$source" checkout --quiet --force --detach "$KICAD_MAC_BUILDER_COMMIT"
+          wx_commit=$(git ls-remote https://gitlab.com/kicad/code/wxWidgets.git refs/heads/kicad/macos-wx-3.2 |
+            cut -c1-12)
+          xcode_build=$(xcodebuild -version | awk '/^Build version/ {print $3}')
+          [ -n "$wx_commit" ] && [ -n "$xcode_build" ]
+          build="$KEPT/kmb-build-wx-$wx_commit-kmb-${KICAD_MAC_BUILDER_COMMIT:0:12}-macos$MACOS_MIN_VERSION"
+          build="$build-xcode$xcode_build"
+          for old in "$KEPT"/kmb-build-*; do
+            if [ "$old" != "$build" ] && [ -d "$old" ]; then echo "Deleting $old"; rm -rf "$old"; fi
+          done
+          echo "KMB_BUILD=$build" >> "$GITHUB_ENV"
+          if [ -f "$build/.wxwidgets-and-ngspice-built" ]; then
+            echo "wxWidgets and ngspice are already built"
+            exit 0
+          fi
+          mkdir -p "$build" && cd "$build"
+          cmake -G "Unix Makefiles" -DMACOS_MIN_VERSION="$MACOS_MIN_VERSION" \
+            -DCMAKE_APPLE_SILICON_PROCESSOR=arm64 -DKICAD_CMAKE_BUILD_TYPE=RelWithDebInfo -DWX_VERSION=3.2 \
+            -DKICAD_SOURCE_DIR="$GITHUB_WORKSPACE" -DDOCS_TARBALL_URL=unused \
+            -DFOOTPRINTS_TAG=unused -DPACKAGES3D_TAG=unused -DSYMBOLS_TAG=unused -DTEMPLATES_TAG=unused \
+            "$source/kicad-mac-builder"
+          nice -n 10 make -j"$JOBS" wxwidgets ngspice
+          touch .wxwidgets-and-ngspice-built
+
+      - name: Every library runs on the oldest macOS and needs nothing else
+        timeout-minutes: 15
+        run: |
+          # the check must fail what Homebrew installed, which is built for this machine's macOS
+          if python3 packaging/macos/check_macho.py --maximum "$MACOS_MIN_VERSION" \
+              "$(brew --prefix sqlite)/lib/libsqlite3.dylib"; then
+            echo "::error::The check passed a Homebrew library"
+            exit 1
+          fi
+          # lib/gettext holds helper programs of gettext's build, which do not find their libraries; nothing ships them
+          python3 packaging/macos/check_macho.py --maximum "$MACOS_MIN_VERSION" \
+            --exclude "$KEPT/installed/$TRIPLET/lib/gettext" \
+            "$KEPT/installed/$TRIPLET/lib" "$KMB_BUILD/wxwidgets-dest" "$KMB_BUILD/ngspice-dest"
+
+      # Against those libraries alone: vcpkg's toolchain finds them, and CMake is told not to look in Homebrew. The kept
+      # build tree is named for everything that decides which libraries it was built against.
+      - name: Build Kictium
+        timeout-minutes: 240
+        run: |
+          identity=$(cat vcpkg.json vcpkg-configuration.json ".github/vcpkg-triplets/$TRIPLET.cmake" |
+            shasum -a 256 | cut -c1-12)
+          # "bare": no library of vcpkg's is copied into the build tree's bundle (the install does that)
+          build="$KEPT/build-bare-$identity-$(basename "$KMB_BUILD")"
+          for old in "$KEPT"/build-*; do
+            if [ "$old" != "$build" ] && [ -d "$old" ]; then echo "Deleting $old"; rm -rf "$old"; fi
+          done
+          echo "BUILD_DIR=$build" >> "$GITHUB_ENV"
+          export MACOSX_DEPLOYMENT_TARGET="$MACOS_MIN_VERSION"
+          bison_prefix=$(brew --prefix bison)
+          export PATH="$bison_prefix/bin:$PATH"
+          python_prefix=$(brew --prefix python@3.13)
+          # vcpkg's msgfmt does not find its own library on macOS; it writes data, so Homebrew's serves
+          gettext_prefix=$(brew --prefix gettext)
+          # DEFAULT_INSTALL_PATH is where a program looks for what is installed for the whole machine: ours, not KiCad's
+          cmake -S . -B "$build" -G Ninja \
+            "-DCMAKE_TOOLCHAIN_FILE=$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" \
+            -DVCPKG_MANIFEST_MODE=OFF "-DVCPKG_INSTALLED_DIR=$KEPT/installed" -DVCPKG_APPLOCAL_DEPS=OFF \
+            "-DVCPKG_TARGET_TRIPLET=$TRIPLET" "-DVCPKG_HOST_TRIPLET=$TRIPLET" \
+            "-DVCPKG_OVERLAY_TRIPLETS=$GITHUB_WORKSPACE/.github/vcpkg-triplets" \
+            -DCMAKE_SYSTEM_IGNORE_PREFIX_PATH=/opt/homebrew \
+            -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+            "-DCMAKE_OSX_DEPLOYMENT_TARGET=$MACOS_MIN_VERSION" -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            "-DwxWidgets_CONFIG_EXECUTABLE=$KMB_BUILD/wxwidgets-dest/bin/wx-config" \
+            "-DNGSPICE_INCLUDE_DIR=$KMB_BUILD/ngspice-dest/include" \
+            "-DNGSPICE_LIBRARY=$KMB_BUILD/ngspice-dest/lib/libngspice.dylib" \
+            "-DOCC_INCLUDE_DIR=$KEPT/installed/$TRIPLET/include/opencascade" \
+            "-DOCC_LIBRARY_DIR=$KEPT/installed/$TRIPLET/lib" \
+            "-DPYTHON_EXECUTABLE=$python_prefix/bin/python3.13" \
+            "-DGETTEXT_MSGFMT_EXECUTABLE=$gettext_prefix/bin/msgfmt" \
+            "-DGETTEXT_MSGMERGE_EXECUTABLE=$gettext_prefix/bin/msgmerge" \
+            "-DDEFAULT_INSTALL_PATH=/Library/Application Support/kictium" \
+            "-DCMAKE_INSTALL_PREFIX=$RUNNER_TEMP/stage" \
+            "-DKICAD_RUNTIME_LIBRARY_DIRS=$KEPT/installed/$TRIPLET/lib;$KMB_BUILD/wxwidgets-dest/lib" \
+            "-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O2 -g1 -DNDEBUG" \
+            "-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O2 -g1 -DNDEBUG -Xclang -fno-pch-timestamp" \
+            -DKICAD_WERROR=ON -DKICAD_BUILD_QA_TESTS=OFF -DKICAD_BUILD_I18N=ON \
+            -DKICAD_VERSION_EXTRA=reckless -DKICAD_HOUSE_FONTS=ON -DKICAD_HOUSE_THEME=ON \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+          nice -n 10 cmake --build "$build" -j "$JOBS" -- -k 0
+
+      - name: Install as Kictium.app
+        timeout-minutes: 30
+        run: |
+          rm -rf "$RUNNER_TEMP/stage"
+          cmake --install "$BUILD_DIR"
+          du -sh "$RUNNER_TEMP/stage/Kictium.app"
+
+      - name: Add the libraries, set the demos apart and sign
+        timeout-minutes: 90
+        run: |
+          app=$RUNNER_TEMP/stage/Kictium.app
+          # the stage also holds links to the editors, beside the bundle
+          version=$(git rev-parse --short=10 HEAD)
+          echo "DEMOS_ARCHIVE=$RUNNER_TEMP/upload/kictium-demos-$version.zip" >> "$GITHUB_ENV"
+          nice packaging/macos/third_party.py --app "$app" --build "$BUILD_DIR" --source "$PWD" \
+            --installed "$KEPT/installed" --triplet "$TRIPLET" \
+            --wxwidgets "$KMB_BUILD/wxwidgets-dest" \
+            --wxwidgets-license "$(find "$KMB_BUILD" -path '*/docs/licence.txt' | head -1)" \
+            --ngspice "$KMB_BUILD/ngspice-dest" \
+            --ngspice-license "$(find "$KMB_BUILD" -path '*ngspice*/COPYING' | head -1)"
+          nice packaging/macos/finish_app.sh --app "$app" --demos "$RUNNER_TEMP/stage/demos" \
+            --demos-archive "$RUNNER_TEMP/upload/kictium-demos-$version.zip" --cache "$KEPT/library-cache" \
+            --jobs "$JOBS"
+          du -sh "$app" "$RUNNER_TEMP"/upload/*
+
+      - name: Upload the demos
+        uses: actions/upload-artifact@v4
+        with:
+          name: kictium-demos
+          path: ${{ env.DEMOS_ARCHIVE }}
+          retention-days: 7
+
+      - name: The app needs nothing outside itself and the system
+        timeout-minutes: 15
+        run: |
+          app="$RUNNER_TEMP/stage/Kictium.app"
+          python3 packaging/macos/check_macho.py --maximum "$MACOS_MIN_VERSION" --relocatable "$app"
+          packaging/macos/check_app.py "$app"
+          # it loads, with its settings kept out of the runner's home
+          KICTIUM_CONFIG_HOME="$RUNNER_TEMP/home/config" KICTIUM_CACHE_HOME="$RUNNER_TEMP/home/cache" \
+            KICTIUM_DOCUMENTS_HOME="$RUNNER_TEMP/home/documents" \
+              "$app/Contents/MacOS/kictium-cli" version --format about
+
+      - name: Make the disk image
+        timeout-minutes: 90
+        run: |
+          image="$RUNNER_TEMP/upload/kictium-$(git rev-parse --short=10 HEAD)-macos15-arm64.dmg"
+          echo "IMAGE=$image" >> "$GITHUB_ENV"
+          nice packaging/macos/make_dmg.sh --app "$RUNNER_TEMP/stage/Kictium.app" --out "$image"
+          bytes=$(stat -f %z "$image")
+          echo "The disk image is $bytes bytes"
+          # a file of a GitHub release may be 2 GiB at most
+          test "$bytes" -lt 2147483648
+
+      - name: Upload the disk image
+        uses: actions/upload-artifact@v4
+        with:
+          name: kictium-disk-image
+          path: ${{ env.IMAGE }}
+          compression-level: 0
+          retention-days: 3
+
+      - name: The disk image works where nothing of the build is
+        timeout-minutes: 30
+        run: |
+          nice packaging/macos/test_dmg.sh --image "$IMAGE" --demos "$DEMOS_ARCHIVE" \
+            --work "${RUNNER_TEMP:?}/dmg-test" --deny "$KEPT" --deny "$GITHUB_WORKSPACE" \
+            --deny "$RUNNER_TEMP/stage"
+
+      - name: Upload the logs of a failed build
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-package-logs
+          if-no-files-found: ignore
+          path: |
+            ${{ env.KEPT }}/buildtrees/*/*.log
+            ${{ env.KEPT }}/installed/vcpkg/issue_body.md
+            ${{ runner.temp }}/dmg-test/*.log
+            ${{ runner.temp }}/dmg-test/*.txt
+
+      - name: Clean up
+        if: always()
+        run: |
+          [ -n "${KEPT:-}" ] || exit 0
+          # what a window test that was cut off may have left: its LaunchAgent and its copy on the internal disk
+          for label in $(launchctl print "gui/$(id -u)" |
+              grep -o 'com\.recklesstechnology\.kictium-windows\.[0-9.]*' | sort -u); do
+            launchctl bootout "gui/$(id -u)/$label" || true
+          done
+          rm -rf /private/tmp/kictium-windows.*
+          rm -rf "$KEPT/buildtrees" "$KEPT/packages" "${RUNNER_TEMP:?}/stage" "${RUNNER_TEMP:?}/upload" \
+            "${RUNNER_TEMP:?}/dmg-test" "${RUNNER_TEMP:?}/home"
+          echo "Kept: $(du -sh "$KEPT" | cut -f1); free: $(df -g "$KEPT" | awk 'NR == 2 { print $4 }') GB"
