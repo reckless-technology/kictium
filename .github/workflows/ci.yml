@@ -54,6 +54,10 @@ on:
         description: Build and test the Linux packages too (they are built nightly on reckless/main)
         type: boolean
         default: false
+      windows_package:
+        description: Run the windows-package job, and not the everyday macos job (turn linux off too to run it alone)
+        type: boolean
+        default: false
       macos_package:
         description: Run the macos-package job, and not the everyday macos job (turn linux off too to run it alone)
         type: boolean
@@ -469,6 +473,131 @@ jobs:
             ${{ env.BUILD_DIR }}/vcpkg-manifest-install.log
             vcpkg-logs/
 
+  # The folder the Windows installer will pack (#1202), and the check that it is complete: the program as the tree's
+  # rules install it, the DLLs vcpkg built, the stock libraries and the notices.  No test of the program's suites, and
+  # no installer yet.  By hand only, until the installer is there.  The same concurrency group as the windows job: they
+  # share the runners' vcpkg, archives and ccache.
+  windows-package:
+    name: windows-package
+    if: inputs.windows_package
+    concurrency:
+      group: kictium-windows
+      cancel-in-progress: false
+    runs-on: [self-hosted, Windows, X64]
+    timeout-minutes: 360
+    env:
+      # Line endings as committed, for this job's git calls only: the runner's git is the machine's, shared with other
+      # repositories, so its configuration is not changed
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: core.autocrlf
+      GIT_CONFIG_VALUE_0: 'false'
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up the build
+        uses: ./.github/actions/windows-build
+        with:
+          build-directory: build-package
+          fresh: ${{ inputs.fresh || false }}
+
+      - name: Python and the checks' own tests
+        run: |
+          foreach ($test in 'test_stage.py', 'test_third_party.py') {
+            python "packaging/windows/$test"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+      - name: Configure (builds the vcpkg dependencies)
+        timeout-minutes: 210
+        run: |
+          cmake -S . -B $env:BUILD_DIR -G Ninja `
+            -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT= `
+            -DKICAD_VERSION_EXTRA=reckless -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl -DUSE_CCACHE=ON `
+            "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" `
+            "-DVCPKG_OVERLAY_TRIPLETS=$env:GITHUB_WORKSPACE/.github/vcpkg-triplets" `
+            ("-DVCPKG_INSTALL_OPTIONS=--x-abi-tools-use-exact-versions;--x-buildtrees-root=C:/vb;" + `
+              "--clean-buildtrees-after-build") `
+            -DKICAD_USE_OCC=ON -DKICAD_USE_PCH=OFF -DKICAD_BUILD_QA_TESTS=OFF -DKICAD_BUILD_I18N=ON
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Build
+        id: build
+        timeout-minutes: 320
+        run: |
+          cmake --build $env:BUILD_DIR -- -k 0 -j 12
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Install into the folder to be packed
+        run: |
+          $stage = "$env:RUNNER_TEMP\stage"
+          Remove-Item -Recurse -Force $stage -ErrorAction SilentlyContinue
+          cmake --install $env:BUILD_DIR --prefix $stage
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "STAGE=$stage" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+
+      - name: Stock libraries
+        run: |
+          $bash = "$env:ProgramFiles\Git\bin\bash.exe"
+          $cache = Join-Path (Split-Path -Parent $env:GITHUB_WORKSPACE) 'libraries'
+          & $bash packaging/windows/add_libraries.sh --stage ($env:STAGE -replace '\\', '/') `
+            --cache ($cache -replace '\\', '/') --work ("$env:RUNNER_TEMP/libraries-work" -replace '\\', '/') --jobs 8
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      # What is loaded by name or read at run time is named here: the import check cannot see it.  Where vcpkg put it
+      # is printed first, so that a failure says where to look
+      - name: Make the folder complete and check it
+        run: |
+          $installed = "$env:BUILD_DIR\vcpkg_installed"
+          Get-ChildItem "$installed\vcpkg\info" -Filter *.list |
+            Where-Object { $_.Name -match '^(ngspice|fontconfig|webview2|wxwidgets)' } |
+            ForEach-Object { "== $($_.Name)"; Get-Content $_.FullName | Where-Object { $_ -notmatch '/include/' } }
+          $triplet = "$installed\x64-windows"
+          python packaging/windows/stage.py --stage $env:STAGE --search "$triplet\bin" `
+            --add "$triplet\etc\fonts=etc/fonts" --add "$triplet\lib\ngspice=lib/ngspice" `
+            --add "$triplet\bin\WebView2Loader.dll=bin/WebView2Loader.dll" `
+            --require share/kictium/internat/de/kicad.mo --require share/kictium/symbols `
+            --require share/kictium/footprints --require share/kictium/3dmodels --require bin/vcruntime140.dll
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Third-party list
+        run: |
+          $list = Get-ChildItem $env:STAGE -Recurse -Filter THIRD-PARTY-LICENSES.txt | Select-Object -First 1
+          if (-not $list) { throw "the folder has no THIRD-PARTY-LICENSES.txt" }
+          python packaging/windows/third_party.py --stage $env:STAGE --build $env:BUILD_DIR `
+            --source $env:GITHUB_WORKSPACE --installed "$env:BUILD_DIR\vcpkg_installed" --triplet x64-windows `
+            --list $list.FullName
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item $list.FullName "$env:RUNNER_TEMP\third-party.txt"
+
+      - name: What the folder holds
+        if: ${{ !cancelled() && env.STAGE != '' }}
+        run: |
+          $files = Get-ChildItem $env:STAGE -Recurse -File
+          $bytes = ($files | Measure-Object Length -Sum).Sum
+          "$($files.Count) files, $bytes bytes"
+          $files | ForEach-Object { $_.FullName.Substring($env:STAGE.Length + 1) } |
+            Set-Content "$env:RUNNER_TEMP\files.txt"
+
+      - name: Upload the lists
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-package-lists
+          if-no-files-found: ignore
+          path: |
+            ${{ runner.temp }}/files.txt
+            ${{ runner.temp }}/third-party.txt
+            ${{ env.BUILD_DIR }}/vcpkg-manifest-install.log
+
+      - name: Clean up
+        if: always()
+        run: |
+          foreach ($left in 'stage', 'libraries-work', 'files.txt', 'third-party.txt') {
+            Remove-Item -Recurse -Force "$env:RUNNER_TEMP\$left" -ErrorAction SilentlyContinue
+          }
+          Remove-Item -Recurse -Force C:\vb -ErrorAction SilentlyContinue
+
   # On any macOS runner of the pool (#602, #1019), which keeps its tools, caches and build tree between runs. A runner
   # with the data SSD keeps them there, since its internal disk is small; any other keeps them in its home directory,
   # and its first run builds from nothing. The first step chooses, and proves the SSD answers where there is one: macOS
@@ -476,7 +605,7 @@ jobs:
   macos:
     name: macos
     # By hand; of the macOS jobs only macos-package runs nightly (#1061, #1203)
-    if: github.event_name == 'workflow_dispatch' && !inputs.macos_package
+    if: github.event_name == 'workflow_dispatch' && !inputs.macos_package && !inputs.windows_package
     runs-on: [self-hosted, macOS, ARM64]
     timeout-minutes: 360
     env:
