@@ -2616,7 +2616,10 @@ void SCH_IO_ALTIUM::ApplyNetScope( const wxString& aProjectFile, const std::vect
 
     // Before the ports change, as they tell which power objects are local
     if( isHierarchical )
+    {
         localizePowerSymbols( scope == STRICT_HIERARCHICAL );
+        renamePortsApartFromLabels();
+    }
 
     // A top-level sheet has no parent, so its hierarchical labels cannot stay.  In the hierarchical scopes a port
     // joins only the sheet entry above it, and there is none, so where a global label would join it to another net by
@@ -3162,6 +3165,192 @@ std::set<wxString> SCH_IO_ALTIUM::namesTopPortsMustNotJoin( const std::vector<SC
     }
 
     return names;
+}
+
+
+void SCH_IO_ALTIUM::renamePortsApartFromLabels()
+{
+    SCH_SHEET_LIST sheets = m_schematic->Hierarchy();
+    m_schematic->ConnectionGraph()->Recalculate( sheets, true );
+
+    // The names on one wire or bus: its ports, and its net labels and power objects, which join by name
+    struct WIRE_NAMES
+    {
+        std::vector<SCH_HIERLABEL*> ports;
+        std::set<wxString>          portNames;
+        std::set<wxString>          netNames;
+    };
+
+    std::set<SCH_SCREEN*> done;
+
+    for( const SCH_SHEET_PATH& path : sheets )
+    {
+        SCH_SCREEN* screen = path.LastScreen();
+
+        if( !done.insert( screen ).second )
+            continue;
+
+        std::vector<WIRE_NAMES> wires;
+        std::set<SCH_ITEM*>     seen;
+        std::set<wxString>      portNames;
+        std::set<wxString>      labelNames;
+
+        for( SCH_ITEM* first : screen->Items() )
+        {
+            if( first->Type() != SCH_HIER_LABEL_T && first->Type() != SCH_LABEL_T && first->Type() != SCH_SYMBOL_T )
+                continue;
+
+            std::vector<SCH_ITEM*> drawn;
+
+            if( first->Type() == SCH_SYMBOL_T )
+            {
+                if( !static_cast<SCH_SYMBOL*>( first )->IsPower() )
+                    continue;
+
+                for( SCH_PIN* pin : static_cast<SCH_SYMBOL*>( first )->GetPins( &path ) )
+                    drawn.push_back( pin );
+            }
+            else
+            {
+                drawn.push_back( first );
+            }
+
+            if( drawn.empty() || !seen.insert( drawn.front() ).second )
+                continue;
+
+            WIRE_NAMES wire;
+
+            for( size_t ii = 0; ii < drawn.size(); ++ii )
+            {
+                SCH_ITEM* item = drawn[ii];
+
+                if( item->Type() == SCH_HIER_LABEL_T )
+                {
+                    SCH_HIERLABEL* port = static_cast<SCH_HIERLABEL*>( item );
+                    wire.ports.push_back( port );
+                    wire.portNames.insert( port->GetText().Upper() );
+                    portNames.insert( port->GetText().Upper() );
+                }
+                else if( item->Type() == SCH_LABEL_T )
+                {
+                    wire.netNames.insert( static_cast<SCH_LABEL*>( item )->GetText().Upper() );
+                    labelNames.insert( static_cast<SCH_LABEL*>( item )->GetText().Upper() );
+                }
+                else if( item->Type() == SCH_PIN_T && static_cast<SCH_PIN*>( item )->IsPower() )
+                {
+                    SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( static_cast<SCH_PIN*>( item )->GetParentSymbol() );
+                    wire.netNames.insert( symbol->GetField( FIELD_T::VALUE )->GetText().Upper() );
+                }
+
+                for( SCH_ITEM* next : item->ConnectedItems( path ) )
+                {
+                    if( seen.insert( next ).second )
+                        drawn.push_back( next );
+                }
+            }
+
+            wires.push_back( std::move( wire ) );
+        }
+
+        for( const wxString& name : portNames )
+        {
+            wxString prefix;
+            wxString rest;
+
+            // A bus port's name makes the names of its members, which a suffix would change
+            if( !labelNames.count( name ) || splitBusName( name, prefix, rest ) )
+                continue;
+
+            // The port's net in Altium: its wires, and those which net labels or ports join to them by name
+            std::set<wxString>             ports{ name };
+            std::set<wxString>             netNames;
+            std::vector<const WIRE_NAMES*> joined;
+            std::set<const WIRE_NAMES*>    taken;
+            bool                           grown = true;
+
+            const auto shares = []( const std::set<wxString>& aNames, const std::set<wxString>& aOthers )
+            {
+                return std::any_of( aNames.begin(), aNames.end(),
+                                    [&]( const wxString& aName )
+                                    {
+                                        return aOthers.count( aName ) > 0;
+                                    } );
+            };
+
+            while( grown )
+            {
+                grown = false;
+
+                for( const WIRE_NAMES& wire : wires )
+                {
+                    if( !taken.count( &wire )
+                        && ( shares( wire.portNames, ports ) || shares( wire.netNames, netNames ) ) )
+                    {
+                        taken.insert( &wire );
+                        joined.push_back( &wire );
+                        ports.insert( wire.portNames.begin(), wire.portNames.end() );
+                        netNames.insert( wire.netNames.begin(), wire.netNames.end() );
+                        grown = true;
+                    }
+                }
+            }
+
+            // A label of the name on the port's net joins every other of the name to it
+            if( netNames.count( name ) )
+                continue;
+
+            wxString oldName;
+            wxString newName;
+
+            for( const WIRE_NAMES* wire : joined )
+            {
+                for( SCH_HIERLABEL* port : wire->ports )
+                {
+                    if( port->GetText().Upper() != name )
+                        continue;
+
+                    if( newName.IsEmpty() )
+                    {
+                        oldName = port->GetText();
+                        newName = oldName + wxS( "_port" );
+
+                        for( int ii = 2; labelNames.count( newName.Upper() ) || portNames.count( newName.Upper() );
+                             ++ii )
+                            newName = oldName + wxString::Format( wxS( "_port%d" ), ii );
+                    }
+
+                    port->SetText( newName );
+                }
+            }
+
+            if( newName.IsEmpty() )
+                continue;
+
+            // The sheet entries above the sheet take the name with the port
+            for( const SCH_SHEET_PATH& parent : sheets )
+            {
+                for( SCH_ITEM* item : parent.LastScreen()->Items().OfType( SCH_SHEET_T ) )
+                {
+                    SCH_SHEET* sheet = static_cast<SCH_SHEET*>( item );
+
+                    if( sheet->GetScreen() != screen )
+                        continue;
+
+                    for( SCH_SHEET_PIN* pin : sheet->GetPins() )
+                    {
+                        if( pin->GetText().Upper() == name )
+                            pin->SetText( newName );
+                    }
+                }
+            }
+
+            m_errorMessages.emplace(
+                    wxString::Format( _( "Port '%s' of sheet '%s' is not on the net of the net labels of its name, "
+                                         "which Altium keeps apart, so it is named '%s' here." ),
+                                      oldName, wxFileName( screen->GetFileName() ).GetName(), newName ),
+                    RPT_SEVERITY_WARNING );
+        }
+    }
 }
 
 
