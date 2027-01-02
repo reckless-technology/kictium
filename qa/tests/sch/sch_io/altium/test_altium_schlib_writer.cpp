@@ -1165,6 +1165,25 @@ BOOST_AUTO_TEST_CASE( EscapedNamesAreWrittenAsTheyRead )
 }
 
 
+/// A library symbol kept off the board is a mechanical or graphical one with our mark, which a footprint does not undo
+BOOST_AUTO_TEST_CASE( SymbolKeptOffTheBoardStaysOff )
+{
+    std::unique_ptr<LIB_SYMBOL> symbol = makeSymbol( wxS( "Unmounted" ) );
+    symbol->SetExcludedFromBoard( true );
+    symbol->SetExcludedFromBOM( true );
+
+    wxFileName path = tempLibrary( wxS( "kictium_rt_off_board" ) );
+    ALTIUM_SCHLIB_WRITER().Write( path.GetFullPath(), { symbol.get() } );
+
+    SCH_IO_ALTIUM reader;
+    LIB_SYMBOL*   read = reader.LoadSymbol( path.GetFullPath(), wxS( "Unmounted" ) );
+    BOOST_REQUIRE( read );
+    BOOST_CHECK( !read->GetFootprintField().GetText().IsEmpty() );
+    BOOST_CHECK( read->GetExcludedFromBoard() );
+    wxRemoveFile( path.GetFullPath() );
+}
+
+
 /// Altium connects nothing to a hidden pin, so a library's are shown, with no length, name or number to draw: a part
 /// updated from the library would else come apart again. A hidden pin of no connection stays hidden (#1228)
 BOOST_AUTO_TEST_CASE( HiddenPinsAreShownWithNothingToDraw )

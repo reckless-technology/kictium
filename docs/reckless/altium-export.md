@@ -50,13 +50,14 @@ change have not yet been opened in Altium.
 
 ## Component kinds
 
-A part's Altium ComponentKind says whether it is in the bill of materials
-(`common/io/altium/altium_component_kind.h`, which has what Altium does with each kind). The export writes Standard (No
-BOM) for a part left out of the bill and on the board, Net Tie (In BOM) or Net Tie for a net tie, Mechanical or
-Graphical for a part kept off the board and Graphical for a power flag, each in the one field Altium writes it in; the
-board says what the schematic does. The import leaves Graphical, Net Tie and Standard (No BOM) parts out of the bill,
-and Graphical ones off the board. "Do not populate" is not written: Altium has it per variant, and the export writes no
-variants. The report counts the parts so marked, and the design's variants.
+A part's Altium ComponentKind says whether it is in the bill of materials (`common/io/altium/altium_component_kind.h`,
+which has what Altium does with each kind). The export writes Standard (No BOM) for a part left out of the bill and on
+the board, Net Tie (In BOM) or Net Tie for a net tie, Mechanical or Graphical for a part kept off the board and
+Graphical for a power flag, each in the one field Altium writes it in; the board says what the schematic does. The
+import leaves Graphical, Net Tie and Standard (No BOM) parts out of the bill. It leaves a Graphical part off the board
+only where the part names no footprint, as one with a footprint may be on it (a logo), and any part with our mark of
+one kept off it. "Do not populate" is not written: Altium has it per variant, and the export writes no variants. The
+report counts the parts so marked, and the design's variants.
 
 Altium has no kind which is in the parts list and out of the netlist. A part kept off the board but in the bill is
 Mechanical, whose pins Altium's netlist lists: its comparison with the board shows those pins, and the nets they are on,

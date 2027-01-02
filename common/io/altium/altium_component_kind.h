@@ -51,6 +51,10 @@ constexpr int NET_TIE = 4; ///< not in the bill of materials
 constexpr int STANDARD_NO_BOM = 5;
 constexpr int JUMPER = 6;
 
+/// The parameter which says that a mechanical or graphical part of ours is one kept off the board: Altium's own parts
+/// of those kinds may have footprints on its board
+constexpr const char* OFF_BOARD_PARAMETER = "KiCad_ExcludedFromBoard";
+
 
 /// The kind a component record says. Altium added kinds in later fields and leaves the earlier ones at a kind an older
 /// Altium knows, so the latest field present counts. The keys are in upper case
@@ -72,10 +76,11 @@ inline bool IsLeftOutOfBom( int aKind )
 }
 
 
-/// A part of Altium's netlist has a footprint on its board, as far as it names one; a graphical part has none
-inline bool IsLeftOffBoard( int aKind )
+/// A graphical part is in none of Altium's nets, and yet may have a footprint on its board, as a logo does, which an
+/// update of the board must not take for one with no part. One that names no footprint has none there
+inline bool IsLeftOffBoard( int aKind, bool aNamesFootprint )
 {
-    return aKind == GRAPHICAL;
+    return aKind == GRAPHICAL && !aNamesFootprint;
 }
 
 

@@ -418,6 +418,9 @@ private:
     /// What the component's kind says of the part: whether it is in the bill of materials, and a net tie
     void applyComponentKind( int aIndex, SCH_SYMBOL& aSymbol, LIB_SYMBOL& aLibSymbol );
 
+    /// What a library symbol's kind says of the board, asked once its footprint is read
+    void applyLibComponentKind( int aKind, LIB_SYMBOL& aSymbol );
+
     /// Make a power flag of our export the power flag it was
     void restorePowerFlag( int aIndex, const SCH_SYMBOL& aSymbol, LIB_SYMBOL& aLibSymbol );
     void ParseLibDesignator( const std::map<wxString, wxString>& aProperties,
