@@ -372,6 +372,9 @@ wxString renameWords( const wxString& aWords, const std::function<wxString( cons
 ALTIUM_CASE_NAMES::ALTIUM_CASE_NAMES( SCHEMATIC& aSchematic ) :
         m_changes( aSchematic )
 {
+    // the nets are told by their names, which a design has only once its connectivity is worked out
+    recalculate( aSchematic );
+
     const std::vector<NAMED> found = namedPlaces( aSchematic.Hierarchy() );
     std::vector<NAMED>       places = found;
     const auto               pinsBefore = netsOfPins( aSchematic.Hierarchy() );

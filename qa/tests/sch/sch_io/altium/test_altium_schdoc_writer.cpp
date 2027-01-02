@@ -5958,13 +5958,13 @@ BOOST_AUTO_TEST_CASE( NetsWhichDifferInCaseAloneKeepApart )
     // the power object's before the port's, that before the global label's and the net label's, then the first in order
     for( const wxString& name :
          { wxS( "LOC" ), wxS( "Loc_2" ), wxS( "GBL" ), wxS( "Gbl_2" ), wxS( "PWR" ), wxS( "Pwr_2" ), wxS( "SIG" ),
-           wxS( "Sig_2" ), wxS( "D0" ), wxS( "d_2_0" ), wxS( "D[0..1]" ), wxS( "d_2_[0..1]" ) } )
+           wxS( "Sig_2" ), wxS( "D0" ), wxS( "d_2_0" ), wxS( "D[0..1]" ), wxS( "d_2_[0..1]" ), wxS( "pwr_3" ) } )
     {
         BOOST_CHECK_MESSAGE( top.count( name ), name );
     }
 
     for( const wxString& name :
-         { wxS( "Loc" ), wxS( "Gbl" ), wxS( "Pwr" ), wxS( "Sig" ), wxS( "d0" ), wxS( "d[0..1]" ) } )
+         { wxS( "Loc" ), wxS( "Gbl" ), wxS( "Pwr" ), wxS( "Sig" ), wxS( "d0" ), wxS( "d[0..1]" ), wxS( "pwr" ) } )
     {
         BOOST_CHECK_MESSAGE( !top.count( name ), name );
     }
@@ -5972,23 +5972,23 @@ BOOST_AUTO_TEST_CASE( NetsWhichDifferInCaseAloneKeepApart )
     // a net label of another sheet meets none of them
     BOOST_CHECK( namesOf( wxS( "kid.SchDoc" ) ).count( wxS( "loc" ) ) );
 
-    for( const wxString& net : { wxS( "/Loc" ), wxS( "Gbl" ), wxS( "Pwr" ), wxS( "/Sig" ), wxS( "/d0" ) } )
+    for( const wxString& net :
+         { wxS( "/Loc" ), wxS( "Gbl" ), wxS( "Pwr" ), wxS( "/Sig" ), wxS( "/d0" ), wxS( "/pwr" ) } )
     {
         BOOST_CHECK_MESSAGE( std::ranges::any_of( exported.m_report.m_losses,
                                                   [&]( const auto& aLoss )
                                                   {
-                                                      return aLoss.first.StartsWith( wxS( "net " ) + net
+                                                      return aLoss.first.StartsWith( wxS( "SchDoc: net " ) + net
                                                                                      + wxS( " (written as " ) );
                                                   } ),
                              net );
     }
 
     // the design is as it was, and the board is told the names under its own
-    const std::map<wxString, wxString> expected = { { wxS( "/Loc" ), wxS( "/Loc_2" ) },
-                                                    { wxS( "Gbl" ), wxS( "Gbl_2" ) },
-                                                    { wxS( "Pwr" ), wxS( "Pwr_2" ) },
-                                                    { wxS( "/Sig" ), wxS( "/Sig_2" ) },
-                                                    { wxS( "/d0" ), wxS( "/d_2_0" ) } };
+    const std::map<wxString, wxString> expected = {
+        { wxS( "/Loc" ), wxS( "/Loc_2" ) }, { wxS( "Gbl" ), wxS( "Gbl_2" ) },  { wxS( "Pwr" ), wxS( "Pwr_2" ) },
+        { wxS( "/Sig" ), wxS( "/Sig_2" ) }, { wxS( "/d0" ), wxS( "/d_2_0" ) }, { wxS( "/pwr" ), wxS( "/pwr_3" ) }
+    };
 
     for( int turn = 0; turn < 2; turn++ )
     {
@@ -6016,7 +6016,7 @@ BOOST_AUTO_TEST_CASE( BusMembersWhichDifferInCaseAloneKeepApart )
 
     const std::map<wxString, wxString> expected = { { wxS( "/X.a" ), wxS( "/X.a_2" ) },
                                                     { wxS( "/b" ), wxS( "/b_2" ) },
-                                                    { wxS( "/d0" ), wxS( "/d_2_0" ) } };
+                                                    { wxS( "/D0" ), wxS( "/D_2_0" ) } };
 
     const ALTIUM_CASE_NAMES names( *exported.m_source );
 
@@ -6026,7 +6026,8 @@ BOOST_AUTO_TEST_CASE( BusMembersWhichDifferInCaseAloneKeepApart )
     BOOST_CHECK( std::ranges::any_of( exported.m_report.m_losses,
                                       []( const auto& aLoss )
                                       {
-                                          return aLoss.first.StartsWith( wxS( "net vcc (a part's hidden power pin" ) );
+                                          return aLoss.first.StartsWith(
+                                                  wxS( "SchDoc: net vcc (a part's hidden power pin" ) );
                                       } ) );
 }
 
@@ -6043,6 +6044,7 @@ BOOST_AUTO_TEST_CASE( TheDesignComesBackFromAnExportWhichRenamed )
                                   + wxS( "altium_net_fallback/" ) + design + wxS( "/" ) + design + wxS( ".kicad_sch" );
             std::unique_ptr<SCHEMATIC> schematic( EESCHEMA_HELPERS::LoadSchematic( path, true, false ) );
             BOOST_REQUIRE( schematic );
+            schematic->ConnectionGraph()->Recalculate( schematic->Hierarchy(), true );
 
             KI_TEST::SCOPED_TEMP_DIR directory( "altium-case-restore" );
 
