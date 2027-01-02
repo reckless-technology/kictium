@@ -114,6 +114,7 @@ std::vector<wxString> suffixes( const std::vector<CLAIM>& aClaims, const std::ve
 {
     JOINED                                          joined( aClaims.size() );
     std::map<std::pair<wxString, wxString>, size_t> onSheet;
+    std::map<std::pair<wxString, wxString>, size_t> ofNet;
     std::map<wxString, size_t>                      global;
     std::map<std::pair<size_t, wxString>, size_t>   atPlace;
 
@@ -124,6 +125,9 @@ std::vector<wxString> suffixes( const std::vector<CLAIM>& aClaims, const std::ve
         const wxString key = claim.m_stem.Upper();
 
         joined.Join( ii, onSheet.try_emplace( { place.m_sheet.PathAsString(), key }, ii ).first->second );
+
+        // a net which crosses sheets has one name on all of them, so the sheets where it meets others are one matter
+        joined.Join( ii, ofNet.try_emplace( { claim.m_net, key }, ii ).first->second );
 
         if( place.m_isGlobal )
             joined.Join( ii, global.try_emplace( key, ii ).first->second );
@@ -679,6 +683,17 @@ ALTIUM_CASE_NAMES::ALTIUM_CASE_NAMES( SCHEMATIC& aSchematic ) :
             note( net, now->second );
     }
 
+    std::vector<std::pair<wxString, wxString>> divisions;
+
+    for( const auto& [pin, net] : pinsBefore )
+    {
+        const auto now = pinsNow.find( pin );
+        divisions.emplace_back( net, now == pinsNow.end() ? wxString() : now->second );
+    }
+
+    const std::vector<wxString> divided = DividedOtherwise( divisions );
+    m_report.insert( m_report.end(), divided.begin(), divided.end() );
+
     // and the nets which have no pin
     const std::vector<NAMED> after = namedPlaces( aSchematic.Hierarchy() );
 
@@ -688,6 +703,47 @@ ALTIUM_CASE_NAMES::ALTIUM_CASE_NAMES( SCHEMATIC& aSchematic ) :
             && found[ii].m_sheet.PathAsString() == after[ii].m_sheet.PathAsString() )
             note( found[ii].m_net, after[ii].m_net );
     }
+}
+
+
+std::vector<wxString> ALTIUM_CASE_NAMES::DividedOtherwise( const std::vector<std::pair<wxString, wxString>>& aPins )
+{
+    std::map<wxString, std::set<wxString>> now;    // of each net before, the nets its pins are on
+    std::map<wxString, std::set<wxString>> before; // and the other way round
+    size_t                                 alone = 0;
+
+    for( const auto& [was, is] : aPins )
+    {
+        if( was.IsEmpty() )
+            continue;
+
+        // a pin which has lost its net is on none with another
+        const wxString net = is.IsEmpty() ? wxString::Format( wxS( "\n%zu" ), ++alone ) : is;
+
+        now[was].insert( net );
+        before[net].insert( was );
+    }
+
+    std::vector<wxString> lines;
+
+    for( const auto& [was, nets] : now )
+    {
+        const bool isJoined = std::ranges::any_of( nets,
+                                                   [&]( const wxString& aNet )
+                                                   {
+                                                       return before.at( aNet ).size() > 1;
+                                                   } );
+
+        if( nets.size() > 1 || isJoined )
+        {
+            lines.push_back( wxString::Format( wxS( "net %s (renaming for Altium, which ignores case in net names, has "
+                                                    "%s it: check this net there)" ),
+                                               UnescapeString( was ),
+                                               nets.size() > 1 ? wxS( "divided" ) : wxS( "joined another to" ) ) );
+        }
+    }
+
+    return lines;
 }
 
 
