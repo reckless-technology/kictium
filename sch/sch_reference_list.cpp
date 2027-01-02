@@ -902,7 +902,7 @@ void SCH_REFERENCE_LIST::Annotate( bool aUseSheetNum, int aSheetIntervalId, int 
 
     if( !m_sheetStartIndexes.empty() )
     {
-        ranges.emplace( m_sheetStartIndexes, m_flatList, m_refDesTracker.get() );
+        ranges.emplace( m_sheetStartIndexes, m_flatList, m_refDesTracker.get(), aUseSheetNum ? aSheetIntervalId : 0 );
         m_ranges = &*ranges;
     }
 

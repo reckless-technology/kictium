@@ -119,6 +119,10 @@ std::map<KIID_PATH, int> ProjectSheetStartIndexes( const SCHEMATIC& aSchematic )
 wxString RangeProblemText( const SCHEMATIC& aSchematic, const SCH_RANGE_PROBLEM& aProblem );
 
 
+/// The problems as a few lines: those which block first, then "and N more".
+wxString RangeProblemsText( const SCHEMATIC& aSchematic, std::vector<SCH_RANGE_PROBLEM> aProblems );
+
+
 /// The per-sheet starts which give each copy of a repeated sheet a range of its own.
 struct SCH_MODULE_STARTS
 {

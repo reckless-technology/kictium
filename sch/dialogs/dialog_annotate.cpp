@@ -570,13 +570,14 @@ void DIALOG_ANNOTATE::fillList()
 
     if( !m_problems.empty() )
     {
-        wxString text = m_summary->GetLabel();
+        const wxString text =
+                m_summary->GetLabel() + wxS( "\n" ) + RangeProblemsText( m_frame->Schematic(), m_problems );
 
-        for( const SCH_RANGE_PROBLEM& problem : m_problems )
-        {
-            text << wxS( "\n" ) << RangeProblemText( m_frame->Schematic(), problem );
-            isBlocked = isBlocked || problem.IsBlocking();
-        }
+        isBlocked = std::any_of( m_problems.begin(), m_problems.end(),
+                                 []( const SCH_RANGE_PROBLEM& aProblem )
+                                 {
+                                     return aProblem.IsBlocking();
+                                 } );
 
         m_summary->SetLabel( text );
         m_summary->Wrap( m_list->GetSize().GetWidth() );
@@ -714,25 +715,19 @@ void SCH_EDIT_FRAME::AnnotateQuietly()
     SCH_ANNOTATE_OPTIONS               options = rememberedOptions( this );
     std::vector<SCH_RANGE_PROBLEM>     problems;
     std::vector<SCH_ANNOTATION_CHANGE> changes = PlanAnnotation( Schematic(), options, &problems );
-    wxString                           blocking;
-    wxString                           warnings;
-
-    for( const SCH_RANGE_PROBLEM& problem : problems )
-    {
-        wxString& text = problem.IsBlocking() ? blocking : warnings;
-
-        text << ( text.IsEmpty() ? wxS( "" ) : wxS( "\n" ) ) << RangeProblemText( Schematic(), problem );
-    }
-
     // Nothing is changed where something does not fit (#1363)
-    if( !blocking.IsEmpty() )
+    if( std::any_of( problems.begin(), problems.end(),
+                     []( const SCH_RANGE_PROBLEM& aProblem )
+                     {
+                         return aProblem.IsBlocking();
+                     } ) )
     {
-        DisplayErrorMessage( this, _( "Nothing was annotated." ), blocking );
+        DisplayErrorMessage( this, _( "Nothing was annotated." ), RangeProblemsText( Schematic(), problems ) );
         return;
     }
 
-    if( !warnings.IsEmpty() )
-        ShowInfoBarWarning( warnings );
+    if( !problems.empty() )
+        ShowInfoBarWarning( RangeProblemsText( Schematic(), problems ) );
 
     if( changes.empty() )
     {

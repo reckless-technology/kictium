@@ -3003,15 +3003,15 @@ int SCH_DRAWING_TOOLS::DrawSheet( const TOOL_EVENT& aEvent )
                 // The cached hierarchy was built before this sheet was added.
                 m_frame->Schematic().RefreshHierarchy();
 
-                // A sheet placed again, whose copies have starts, takes the next one (#1363)
-                SCH_SHEET_PATH newSheet = m_frame->GetCurrentSheet();
-                newSheet.push_back( sheet );
-                GiveNewCopiesStarts( m_frame->Schematic(), { newSheet } );
-
                 if( cfg->m_AnnotatePanel.automatic
                     && !( ( isDrawSheetCopy || isDrawSheetFromDesignBlock )
                           && cfg->m_DesignBlockChooserPanel.keep_annotations ) )
                 {
+                    // A sheet placed again, whose copies have starts, takes the next one (#1363)
+                    SCH_SHEET_PATH newSheet = m_frame->GetCurrentSheet();
+                    newSheet.push_back( sheet );
+                    GiveNewCopiesStarts( m_frame->Schematic(), { newSheet } );
+
                     // Annotation will remove this from selection, but we add it back later
                     m_selectionTool->AddItemToSel( sheet );
 

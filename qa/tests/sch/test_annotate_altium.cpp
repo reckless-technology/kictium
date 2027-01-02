@@ -474,9 +474,9 @@ BOOST_AUTO_TEST_CASE( ASheetsOwnStartWinsOverTheNumberingMethod )
     // The method alone: sheet 1 from 101, sheet 2 from 201
     BOOST_CHECK_EQUAL( Proposed( options ), "2=U101B 3=U201C" );
 
-    // The sub-sheet's own start wins, and the root sheet keeps out of its range, a hundred wide (#1363)
+    // The sub-sheet's own start wins
     options.m_sheetStartIndexes[SubSheet()] = 7;
-    BOOST_CHECK_EQUAL( Proposed( options ), "2=U107B 3=U7C" );
+    BOOST_CHECK_EQUAL( Proposed( options ), "2=U101B 3=U7C" );
 }
 
 

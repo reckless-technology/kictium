@@ -31,6 +31,7 @@
 #include <sch_symbol.h>
 #include <schematic.h>
 #include <schematic_settings.h>
+#include <scoped_set_reset.h>
 #include <string_utils.h>
 
 #include <wx/filename.h>
@@ -327,17 +328,14 @@ std::vector<SCH_ANNOTATION_CHANGE> PlanAnnotation( SCHEMATIC& aSchematic, const 
 
     // A proposal uses up no number: annotation works on a copy of the project's tracker, and what is accepted is
     // recorded when it is applied (#1364)
-    std::shared_ptr<REFDES_TRACKER> tracker = aSchematic.Settings().m_refDesTracker;
+    std::shared_ptr<REFDES_TRACKER>& tracker = aSchematic.Settings().m_refDesTracker;
 
-    if( tracker )
-        aSchematic.Settings().m_refDesTracker = tracker->Clone();
+    SCOPED_SET_RESET<std::shared_ptr<REFDES_TRACKER>> trialTracker( tracker, tracker ? tracker->Clone() : nullptr );
 
     // The scope only decides whether the symbols outside the list count as taken, which they do when some are left out
     AnnotateReferences( references, std::move( lockedUnits ), aSchematic,
                         leftAlone.empty() ? ANNOTATE_ALL : ANNOTATE_CURRENT_SHEET, aOptions.m_order,
                         aOptions.m_numbering, std::max( 0, aOptions.m_startIndex - 1 ), false );
-
-    aSchematic.Settings().m_refDesTracker = tracker;
 
     // What annotation left on each symbol is the proposal
     std::vector<SCH_ANNOTATION_CHANGE> proposals;
@@ -757,6 +755,28 @@ wxString RangeProblemText( const SCHEMATIC& aSchematic, const SCH_RANGE_PROBLEM&
 
     if( hasRepeated )
         text << wxS( " " ) << _( "\"Give Each Copy a Start\" sets this right." );
+
+    return text;
+}
+
+
+wxString RangeProblemsText( const SCHEMATIC& aSchematic, std::vector<SCH_RANGE_PROBLEM> aProblems )
+{
+    constexpr size_t SHOWN = 5;
+
+    std::stable_partition( aProblems.begin(), aProblems.end(),
+                           []( const SCH_RANGE_PROBLEM& aProblem )
+                           {
+                               return aProblem.IsBlocking();
+                           } );
+
+    wxString text;
+
+    for( size_t i = 0; i < std::min( SHOWN, aProblems.size() ); ++i )
+        text << ( i == 0 ? wxS( "" ) : wxS( "\n" ) ) << RangeProblemText( aSchematic, aProblems[i] );
+
+    if( aProblems.size() > SHOWN )
+        text << wxS( "\n" ) << wxString::Format( _( "and %d more" ), static_cast<int>( aProblems.size() - SHOWN ) );
 
     return text;
 }

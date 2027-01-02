@@ -61,8 +61,9 @@ struct SCH_RANGE_PROBLEM
  * The ranges of designators which per-sheet start indexes make (#1363).
  *
  * A range runs from a sheet's start to the next higher start, for every prefix. The highest has no end for its own
- * sheets; others keep out of the larger of the gap before it (100 where it is the only start) and what its own sheets
- * need. Sheets with one start are one range where one of them is above all the others (a module). A sheet without a
+ * sheets; others keep out of the larger of what its own sheets need and the gap before it (100 where it is the only
+ * start). Numbering by sheet number, the next page start above it of a sheet without a start ends it instead of that
+ * gap. Sheets with one start are one range where one of them is above all the others (a module). A sheet without a
  * start takes no number of any range.
  */
 class SCH_DESIGNATOR_RANGES
@@ -72,9 +73,10 @@ public:
      * @param aStarts the per-sheet start indexes, by sheet instance path.
      * @param aReferences every symbol instance of the design, split: those to be numbered are "new".
      * @param aTracker the designators used before, which count where they may not be used again.
+     * @param aPageStep the numbers of a page where numbering goes by sheet number; 0 where it is continuous.
      */
     SCH_DESIGNATOR_RANGES( const std::map<KIID_PATH, int>& aStarts, const std::vector<SCH_REFERENCE>& aReferences,
-                           const REFDES_TRACKER* aTracker );
+                           const REFDES_TRACKER* aTracker, int aPageStep = 0 );
 
     /// Whether a sheet may give the number, whatever its prefix
     bool Allows( const KIID_PATH& aSheet, int aNumber ) const;
