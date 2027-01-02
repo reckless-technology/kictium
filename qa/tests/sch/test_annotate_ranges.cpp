@@ -215,7 +215,7 @@ BOOST_AUTO_TEST_CASE( TheHighestRangeIsAsWideAsItNeeds )
     Knobs( options, *this, 0, 0, 3 );
 
     // knob 3 has [3,7] to itself, and knobs 1 and 2 go on above it
-    BOOST_CHECK_EQUAL( Planned( options ), "R1 R2 | R8 R9 C1 | R10 R11 R12 | R13 R14 C2 | R15 R16 R17"
+    BOOST_CHECK_EQUAL( Planned( options ), "R1 R2 | R8 R9 C8 | R10 R11 R12 | R13 R14 C9 | R15 R16 R17"
                                            " | R3 R4 C3 | R5 R6 R7" );
 }
 
@@ -422,6 +422,44 @@ BOOST_AUTO_TEST_CASE( ANewCopyTakesTheNextStart )
 
     BOOST_CHECK( GiveNewCopiesStarts( *m_schematic, added ) );
     BOOST_CHECK( ProjectSheetStartIndexes( *m_schematic ) == expected.m_sheetStartIndexes );
+}
+
+
+// Knob 3 starts at 3, two above the root sheet, and needs five: with R4 retired it reaches 8, and the others keep out
+// up to there
+BOOST_AUTO_TEST_CASE( TheHighestRangeStepsOverRetiredNumbers )
+{
+    BOOST_REQUIRE( m_schematic->Settings().m_refDesTracker );
+    m_schematic->Settings().m_refDesTracker->SetReuseRefDes( false );
+    m_schematic->Settings().m_refDesTracker->Insert( "R4" );
+
+    SCH_ANNOTATE_OPTIONS options;
+    options.m_sheetStartIndexes[Page( 1 )] = 1;
+    Knobs( options, *this, 0, 0, 3 );
+
+    BOOST_CHECK_EQUAL( Planned( options ), "R1 R2 | R9 R10 C9 | R11 R12 R13 | R14 R15 C10 | R16 R17 R18"
+                                           " | R3 R5 C3 | R6 R7 R8" );
+}
+
+
+BOOST_AUTO_TEST_CASE( ManyProblemsAreCutShortAndTheBlockingOnesComeFirst )
+{
+    SCH_RANGE_PROBLEM warning;
+    warning.m_kind = SCH_RANGE_PROBLEM::KIND::SHARED_PAGE;
+    warning.m_prefix = wxS( "R" );
+
+    SCH_RANGE_PROBLEM blocking;
+    blocking.m_kind = SCH_RANGE_PROBLEM::KIND::SAME_START;
+    blocking.m_first = 101;
+
+    std::vector<SCH_RANGE_PROBLEM> problems( 7, warning );
+    problems.push_back( blocking );
+
+    const wxArrayString lines = wxSplit( RangeProblemsText( *m_schematic, problems ), '\n', '\0' );
+
+    BOOST_REQUIRE_EQUAL( lines.size(), 6u );
+    BOOST_CHECK_EQUAL( lines[0], RangeProblemText( *m_schematic, blocking ) );
+    BOOST_CHECK_EQUAL( lines[5], "and 3 more" );
 }
 
 

@@ -111,7 +111,7 @@ int SCH_DESIGNATOR_RANGES::LargestCount( const std::vector<KIID_PATH>&     aShee
 
 SCH_DESIGNATOR_RANGES::SCH_DESIGNATOR_RANGES( const std::map<KIID_PATH, int>&   aStarts,
                                               const std::vector<SCH_REFERENCE>& aReferences,
-                                              const REFDES_TRACKER*             aTracker )
+                                              const REFDES_TRACKER* aTracker, int aPageStep )
 {
     std::map<int, std::vector<KIID_PATH>> byStart;
 
@@ -152,15 +152,37 @@ SCH_DESIGNATOR_RANGES::SCH_DESIGNATOR_RANGES( const std::map<KIID_PATH, int>&   
     highest.m_last = NO_END;
     highest.m_keptUpTo = highest.m_first + gap - 1;
 
+    // Numbering by sheet number, a page's own start is a boundary too
+    if( aPageStep > 0 )
+    {
+        int nextPage = NO_END;
+
+        for( const SCH_REFERENCE& reference : aReferences )
+        {
+            const int pageStart = reference.GetSheetNumber() * aPageStep + 1;
+
+            if( pageStart > highest.m_first && !aStarts.contains( reference.GetSheetPath().Path() ) )
+                nextPage = std::min( nextPage, pageStart );
+        }
+
+        if( nextPage != NO_END )
+            highest.m_keptUpTo = nextPage - 1;
+    }
+
     std::map<wxString, std::set<int>> foreign;
+    std::map<wxString, std::set<int>> own;
+    const bool                        isRetiring = aTracker && !aTracker->GetReuseRefDes();
     std::map<wxString, int>           wanted;
 
     for( const SCH_REFERENCE& reference : aReferences )
     {
-        if( contains( highest.m_sheets, reference.GetSheetPath().Path() ) )
+        const bool isOwn = contains( highest.m_sheets, reference.GetSheetPath().Path() );
+
+        if( isOwn )
             wanted[reference.GetRef()] = 0;
-        else if( isHeld( reference ) )
-            foreign[reference.GetRef()].insert( reference.GetRefNumberValue() );
+
+        if( isHeld( reference ) )
+            ( isOwn ? own : foreign )[reference.GetRef()].insert( reference.GetRefNumberValue() );
     }
 
     for( auto& [prefix, count] : wanted )
@@ -177,9 +199,14 @@ SCH_DESIGNATOR_RANGES::SCH_DESIGNATOR_RANGES( const std::map<KIID_PATH, int>&   
 
         int end = highest.m_first;
 
+        // Its own sheets step over what others hold and what was retired, so neither counts
         for( int free = 0; free < count; ++end )
         {
-            if( !foreign[prefix].contains( end ) )
+            const bool isRetired =
+                    isRetiring && !own[prefix].contains( end )
+                    && aTracker->Contains( ( prefix + wxString::Format( wxS( "%d" ), end ) ).ToStdString() );
+
+            if( !foreign[prefix].contains( end ) && !isRetired )
                 ++free;
         }
 

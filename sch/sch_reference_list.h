@@ -128,6 +128,7 @@ public:
     void           SetFootprint( const wxString& aFP ) { m_footprint = aFP; }
 
     void SetSheetNumber( int aSheetNumber ) { m_sheetNum = aSheetNumber; }
+    int  GetSheetNumber() const { return m_sheetNum; }
 
     /**
      * @return the sheet path containing the symbol item
