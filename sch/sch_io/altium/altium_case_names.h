@@ -42,7 +42,7 @@ class SCHEMATIC;
 class ALTIUM_CASE_NAMES
 {
 public:
-    /// Rename what meets in \a aSchematic, whose connectivity must have been calculated
+    /// Rename what meets in \a aSchematic, whose connectivity is calculated first
     explicit ALTIUM_CASE_NAMES( SCHEMATIC& aSchematic );
 
     ALTIUM_CASE_NAMES( const ALTIUM_CASE_NAMES& ) = delete;
