@@ -395,16 +395,14 @@ bool DIFF_PAIR_PLACER::route( const VECTOR2I& aP )
     }
 
     // What each mode's own search leaves out, the pair's other net and the pair's two lines against each other, is not
-    // left out of the verdict on what it laid, which every fix asks (#1352)
+    // left out of the verdict on what it laid, which every fix asks (#1352).  The answer stays the search's own: a
+    // pair which collides is laid and shown, and only a fix of it is refused.
     if( m_fitOk && !Settings().AllowDRCViolations() )
     {
         m_clash = pairCollides();
 
         if( m_clash != CLASH::NONE )
-        {
             m_fitOk = false;
-            routed = false;
-        }
     }
 
     return routed;
