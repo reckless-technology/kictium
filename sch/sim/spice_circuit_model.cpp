@@ -23,6 +23,8 @@
 #include <sim/sim_signal_utils.h>
 #include "spice_settings.h"
 
+#include <set>
+
 #include <wx/regex.h>
 #include <wx/tokenzr.h>
 

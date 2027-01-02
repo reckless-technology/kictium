@@ -238,10 +238,10 @@ struct FREE_ANGLE_DRAG_FIXTURE
         {
             for( const SEG& seg : segs )
             {
-                for( const auto& [near, far] : { std::pair( seg.A, seg.B ), std::pair( seg.B, seg.A ) } )
+                for( const auto& [from, to] : { std::pair( seg.A, seg.B ), std::pair( seg.B, seg.A ) } )
                 {
-                    if( near == reached[i] && std::find( reached.begin(), reached.end(), far ) == reached.end() )
-                        reached.push_back( far );
+                    if( from == reached[i] && std::find( reached.begin(), reached.end(), to ) == reached.end() )
+                        reached.push_back( to );
                 }
             }
         }
