@@ -194,6 +194,16 @@ ALTIUM_EXPORT_REPORT ExportSchematicToAltium( SCHEMATIC& aSchematic, const wxStr
         }
     }
 
+    for( const auto& [asked, given] : harnessTypes.Renamed() )
+    {
+        report.AddLosses( std::map<wxString, int>{ { wxString::Format( wxS( "harness type %s (written as %s: its "
+                                                                            "name differs from another type's only in "
+                                                                            "case)" ),
+                                                                       asked, given ),
+                                                     1 } },
+                          wxS( "SchDoc" ) );
+    }
+
     // Altium compiles one top sheet: several are placed below a sheet of their own
     std::vector<std::pair<SCH_SHEET*, wxString>> tops;
 
