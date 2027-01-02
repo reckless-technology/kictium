@@ -194,6 +194,7 @@ recommended=(
     xdg-utils        # opening a datasheet or a folder in the desktop's program
     libglx-mesa0     # OpenGL, where no other driver provides it
     libvulkan1       # the Vulkan renderer, loaded when it is used
+    wx3.2-i18n       # wxWidgets' own translations: its buttons and error messages (#1372)
 )
 depends=$shlibs
 for package in "${runtime[@]}"; do

@@ -74,6 +74,13 @@ bill_of_materials > /tmp/proof.log 2>&1 && echo "NOT CAUGHT: a broken xsltproc p
 restore xsltproc
 caught "a bill of materials not made" /tmp/proof.log 'xsltproc cannot make a bill of materials'
 
+# wxWidgets' translations come from a package of their own
+must_pass "the translations" translations
+apt-get remove -y -qq wx3.2-i18n > /tmp/apt-wx.log 2>&1 || fail "apt cannot remove wx3.2-i18n"
+translations > /tmp/proof.log 2>&1
+caught "no wxWidgets translations" /tmp/proof.log "wxWidgets' messages are not translated"
+apt-get install -y -qq wx3.2-i18n > /tmp/apt-wx.log 2>&1 || fail "apt cannot install wx3.2-i18n again"
+
 # The programs: one shows a window without its file, the About box lacks the thanks and the license's version and is
 # expected to give other versions, and a program writes in KiCad's settings.
 cp /usr/bin/kictium /tmp/kictium.real

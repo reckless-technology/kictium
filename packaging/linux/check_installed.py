@@ -28,12 +28,14 @@ Each prints what it found, a line starting "FAIL: " for every fault, and exits 1
   kicad-starts <project> <work> KiCad's board and schematic editors start and show the project's files
   libraries <files> <list>      every library a program in the package needs, and every directory of fonts the package
                                 carries, is in the third-party license list
+  translated <mo> <msgid> <log> the log holds the catalog's translation of the message
   snapshot <out>                the files of the system, outside the places that hold no package's files
   changed <before> <after> <files>
                                 between two snapshots, around an install of the package whose file listing is <files>,
                                 nothing was made but the package's files and nothing changed but system caches
 """
 
+import gettext
 import json
 import os
 import re
@@ -348,6 +350,34 @@ def listing( path ):
         return [ line for line in handle.read().splitlines() if line ]
 
 
+def check_translated( catalog, message, log ):
+    """
+    Whether the log holds the catalog's translation of message, which may carry a %d or %s and the text put there. In
+    message, \\n stands for a new line.
+    """
+    message = message.replace( '\\n', '\n' )
+
+    if not os.path.isfile( catalog ):
+        return ['no catalog %s' % catalog]
+
+    with open( catalog, 'rb' ) as stream:
+        translated = gettext.GNUTranslations( stream ).gettext( message )
+
+    if translated == message:
+        return ['%s does not translate %r' % ( catalog, message )]
+
+    pattern = '.+?'.join( re.escape( part ) for part in re.split( '%[ds]', translated.strip() ) )
+
+    with open( log, encoding = 'utf-8', errors = 'replace' ) as stream:
+        output = stream.read()
+
+    if not re.search( pattern, output ):
+        print( output )
+        return ['a run did not print %r, as %s translates it' % ( translated.strip(), catalog )]
+
+    return []
+
+
 def main( arguments ):
     check = arguments[0]
 
@@ -360,6 +390,8 @@ def main( arguments ):
     elif check == 'libraries':
         with open( arguments[2], encoding = 'utf-8' ) as handle:
             failures = check_libraries( listing( arguments[1] ), handle.read() )
+    elif check == 'translated':
+        failures = check_translated( arguments[1], arguments[2], arguments[3] )
     elif check == 'snapshot':
         with open( arguments[1], 'w' ) as handle:
             json.dump( snapshot(), handle )

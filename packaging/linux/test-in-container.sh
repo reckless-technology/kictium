@@ -262,7 +262,7 @@ check_recommended() { # <name>...
 }
 # shellcheck disable=SC2086 # one name a word
 check_recommended ${recommends:-}
-apt-get install -y -qq xvfb xdotool desktop-file-utils appstream imagemagick tesseract-ocr > /tmp/apt-tools.log 2>&1 ||
+apt-get install -y -qq xvfb xdotool desktop-file-utils appstream imagemagick tesseract-ocr locales > /tmp/apt-tools.log 2>&1 ||
     { tail -30 /tmp/apt-tools.log; fail "apt cannot install the test tools"; }
 stage_end "recommended packages and test tools"
 
@@ -305,6 +305,30 @@ bill_of_materials() {
     install -d -o tester /tmp/bom
     su tester -c "HOME=/tmp/bom python3 $checks bom $demo_project /tmp/bom"
 }
+# The command line program with German chosen, as Preferences writes it: a report cannot go into a file as if it were a
+# folder, which wxWidgets says in its own words, and the count of violations is Kictium's.
+localedef -i de_DE -f UTF-8 de_DE.UTF-8 || fail "cannot make the German locale the translations are tried with"
+translations() {
+    rm -rf /tmp/translations
+    install -d -o tester /tmp/translations /tmp/translations/config
+    cp "$demo_project"/pic_programmer.kicad_p{cb,ro} /tmp/translations/
+    chown tester /tmp/translations/pic_programmer.kicad_p{cb,ro}
+    local run="cd /tmp/translations && HOME=/tmp/translations KICAD_CONFIG_HOME=/tmp/translations/config"
+    run="$run LANG=de_DE.UTF-8 /usr/bin/kictium-cli"
+    # the first run makes the settings' folder of this version
+    su tester -c "$run version" > /dev/null || { fail "kictium-cli version"; return 1; }
+    local settings
+    settings=$(ls -d /tmp/translations/config/*/ | head -1)
+    printf '{ "system": { "language": "Deutsch" } }\n' > "${settings}kicad_common.json"
+    : > /tmp/translations/not-a-folder
+    su tester -c "$run pcb drc -o drc.txt pic_programmer.kicad_pcb" > /tmp/translations/drc.log 2>&1 || true
+    su tester -c "$run pcb drc -o not-a-folder/drc.txt pic_programmer.kicad_pcb" > /tmp/translations/wx.log 2>&1 || true
+    python3 $checks translated /usr/share/kictium/internat/de/kicad.mo 'Found %d violations\n' \
+        /tmp/translations/drc.log || fail "Kictium's own messages are not translated"
+    python3 $checks translated /usr/share/locale/de/LC_MESSAGES/wxstd-3.2.mo "Directory '%s' couldn't be created" \
+        /tmp/translations/wx.log || fail "wxWidgets' messages are not translated: is wx3.2-i18n recommended?"
+}
+
 if [ "$mode" = prove ]; then
     . /repo/packaging/linux/prove-checks.sh
     exit 0
@@ -315,6 +339,7 @@ if [ -n "${deb_of[kictium]:-}" ]; then
     python3 $checks libraries /tmp/files-kictium "$extracted/usr/share/doc/kictium/THIRD-PARTY-LICENSES.txt" ||
         fail "the third-party list"
     bill_of_materials || fail "the bill of materials"
+    translations
     for entry in /usr/share/applications/com.recklesstechnology.kictium*.desktop; do
         desktop-file-validate "$entry" || fail "desktop-file-validate $entry"
     done
