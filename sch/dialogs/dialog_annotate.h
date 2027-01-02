@@ -32,6 +32,7 @@ class wxButton;
 class wxCheckBox;
 class wxCheckListBox;
 class wxChoice;
+class wxFlexGridSizer;
 class wxListCtrl;
 class wxRadioButton;
 class wxStaticText;
@@ -63,6 +64,8 @@ public:
     void AcceptChanges();
     void GiveEachCopyAStart();
 
+    bool Show( bool aShow = true ) override;
+
 private:
     bool TransferDataToWindow() override;
 
@@ -79,6 +82,12 @@ private:
     void showSheetStart();
     void takeSheetStart();
 
+    /// Give the sheet list the height of the sheets it holds, up to ten whole rows
+    void fitSheetList();
+
+    /// Grow a window which has become too small for what it holds
+    void growToContent();
+
     static constexpr int ORDER_COUNT = 4;
 
     SCH_EDIT_FRAME* m_frame;
@@ -90,6 +99,8 @@ private:
     wxTextCtrl*                             m_startIndex = nullptr;
     wxCheckBox*                             m_protectLocked = nullptr;
     wxCheckListBox*                         m_sheets = nullptr;
+    wxFlexGridSizer*                        m_mainSizer = nullptr;
+    int                                     m_sheetsRow = 0; ///< the row of m_mainSizer the sheet list is in
     wxTextCtrl*                             m_sheetStart = nullptr;
     wxListCtrl*                             m_list = nullptr;
     wxStaticText*                           m_summary = nullptr;
