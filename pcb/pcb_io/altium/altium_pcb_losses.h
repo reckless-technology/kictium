@@ -50,7 +50,6 @@ enum class ALTIUM_PCB_LOSS
     STROKE_TEXT_KNOCKOUT,
     TEXTBOX_BORDER_AS_LINES,
     TEXTBOX_MARGINS_DIFFER,
-    TEXTBOX_NEGATIVE_MARGINS,
     TEXTBOX_KNOCKOUT,
     TEXT_VARIABLE_NOT_SUBSTITUTED,
     TEXT_VARIABLE_NEEDS_PARAMETER,
@@ -138,7 +137,6 @@ inline wxString AltiumPcbLossText( ALTIUM_PCB_LOSS aKind )
         return wxS( "text box border written as lines beside the text frame" );
     case ALTIUM_PCB_LOSS::TEXTBOX_MARGINS_DIFFER:
         return wxS( "text box with margins that differ (the largest is written)" );
-    case ALTIUM_PCB_LOSS::TEXTBOX_NEGATIVE_MARGINS: return wxS( "text box with negative margins (written as none)" );
     case ALTIUM_PCB_LOSS::TEXT_VARIABLE_NOT_SUBSTITUTED:
         return wxS( "text variable Altium has no special string for (shown as written)" );
     case ALTIUM_PCB_LOSS::TEXT_VARIABLE_NEEDS_PARAMETER:
