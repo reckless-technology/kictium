@@ -1,0 +1,130 @@
+# The set-up of every Windows job which builds (ci.yml): the kept directories, the MSVC environment, ccache and vcpkg,
+# with the versions of the last two. The repository must be checked out first, with the job's git settings for line
+# ends, which the check-out needs too.
+name: Windows build set-up
+description: Set up a self-hosted Windows runner to build Kictium
+inputs:
+  build-directory:
+    description: The name of the build tree, kept between runs beside the checkout
+    default: build
+  fresh:
+    description: Delete that tree first (the caches stay)
+    default: 'false'
+runs:
+  using: composite
+  steps:
+  - name: Versions and settings
+    shell: pwsh
+    env:
+      FRESH: ${{ inputs.fresh }}
+    run: |
+      # vcpkg's tool and scripts, cloned once at this commit and moved only when it changes; the ports come from the
+      # baselines in vcpkg-configuration.json, whatever this commit is.  CCACHE_MAXSIZE: the object set took 2.3 GB of
+      # the hosted 3 GB cache; 20 GB holds it and several branches' worth more
+      'VCPKG_ROOT=C:\vcpkg',
+        'VCPKG_COMMIT=392104581496c1c7017466656d15120091226a37',
+        'CCACHE_VERSION=4.14.4',
+        'CCACHE_SHA256=e3084bd3660319dd27d561edb95e33a926b11ca1617985ea50ed8a2ec24fe80e',
+        'CCACHE_MAXSIZE=20G',
+        'CCACHE_SLOPPINESS=pch_defines,time_macros',
+        "FRESH=$env:FRESH" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+
+  # The ccache, the vcpkg binary archives and the build tree, kept between runs beside the checkout. A run by hand
+  # with fresh deletes the build tree (never the caches), for when a kept tree is in doubt.
+  - name: Kept directories
+    shell: pwsh
+    run: |
+      $kept = Split-Path -Parent $env:GITHUB_WORKSPACE
+      $build = Join-Path $kept '${{ inputs.build-directory }}'
+      if ($env:FRESH -eq 'true' -and (Test-Path $build)) { Remove-Item -Recurse -Force $build; "Deleted $build" }
+      foreach ($directory in 'ccache', 'vcpkg-archives') {
+        New-Item -ItemType Directory -Force (Join-Path $kept $directory) | Out-Null
+      }
+      "CCACHE_DIR=$(Join-Path $kept 'ccache')" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+      "VCPKG_BINARY_SOURCES=clear;files,$(Join-Path $kept 'vcpkg-archives'),readwrite" |
+        Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+      "BUILD_DIR=$build" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+      $archives = (Get-ChildItem (Join-Path $kept 'vcpkg-archives') -Recurse -File).Count
+      "Kept: $kept (build tree present: $(Test-Path $build), vcpkg archives: $archives)"
+
+  # Third-party actions are not on the repository's allow-list, so the MSVC environment is imported by hand.
+  - name: Set up the MSVC environment
+    shell: pwsh
+    run: |
+      $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+      $installation = & $vswhere -latest -products * `
+        -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+      "Visual Studio: $installation"
+      # Only what vcvars adds or changes is exported: every exported variable is printed in each later step's
+      # log, which is public, and the runner's own (its name, its account's folders) belong to the machine (#1087)
+      $before = @{}
+      Get-ChildItem env: | ForEach-Object { $before[$_.Name] = $_.Value }
+      $neverExported = '^(COMPUTERNAME|USER.*|.*APPDATA.*|TEMP|TMP|RUNNER_.*|GITHUB_.*|' +
+        'VCPKG_ROOT|__VSCMD_PREINIT_PATH)$'
+      $environmentDump = cmd /c "`"$installation\VC\Auxiliary\Build\vcvars64.bat`" >nul && set"
+      $exported = 0
+      foreach ($line in $environmentDump) {
+        if ($line -match '^([^=]+)=(.*)$') {
+          $name = $Matches[1]; $value = $Matches[2]
+          if ($name -imatch $neverExported) {
+            # VCPKG_ROOT: Visual Studio's own vcpkg, which would replace the job's (VCPKG_ROOT above); and
+            # __VSCMD_PREINIT_PATH: a copy of the runner's whole PATH from before vcvars
+          } elseif ($name -ieq 'PATH') {
+            # only the entries vcvars adds, so the order of the runner's own tools is not disturbed
+            $existing = $env:PATH -split ';'
+            $value -split ';' | Where-Object { $_ -and ($existing -notcontains $_) } |
+              ForEach-Object { $_ | Out-File -Append -Encoding utf8 $env:GITHUB_PATH }
+          } elseif (-not $before.ContainsKey($name) -or $before[$name] -cne $value) {
+            "$name=$value" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+            $exported++
+          }
+        }
+      }
+      "Exported $exported variables that vcvars set"
+
+  # Installed once into a folder named for its version, from ccache's own release, checked against its digest
+  - name: Set up ccache
+    shell: pwsh
+    run: |
+      $directory = "C:\ci-tools\ccache-$env:CCACHE_VERSION"
+      if (Test-Path "$directory\ccache.exe") {
+        "ccache $env:CCACHE_VERSION is already installed"
+      } else {
+        $name = "ccache-$env:CCACHE_VERSION-windows-x86_64"
+        $zip = "$env:RUNNER_TEMP\$name.zip"
+        Invoke-WebRequest -OutFile $zip `
+          "https://github.com/ccache/ccache/releases/download/v$env:CCACHE_VERSION/$name.zip"
+        $digest = (Get-FileHash $zip -Algorithm SHA256).Hash
+        if ($digest -ne $env:CCACHE_SHA256) { throw "ccache archive digest $digest, expected $env:CCACHE_SHA256" }
+        Expand-Archive $zip -DestinationPath "$env:RUNNER_TEMP\ccache-unpacked" -Force
+        New-Item -ItemType Directory -Force "$directory.partial" | Out-Null
+        Copy-Item "$env:RUNNER_TEMP\ccache-unpacked\$name\*" "$directory.partial" -Recurse -Force
+        Rename-Item "$directory.partial" $directory
+        "Installed ccache $env:CCACHE_VERSION in $directory"
+      }
+      $directory | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+
+  # Cloned and bootstrapped only when missing or when VCPKG_COMMIT moves. A clone interrupted part-way is never
+  # mistaken for a finished one: it is made beside the final folder and renamed into place.
+  - name: Set up vcpkg
+    shell: pwsh
+    run: |
+      if (-not (Test-Path "$env:VCPKG_ROOT\.git")) {
+        if (Test-Path "$env:VCPKG_ROOT.partial") { Remove-Item -Recurse -Force "$env:VCPKG_ROOT.partial" }
+        git clone --quiet https://github.com/microsoft/vcpkg.git "$env:VCPKG_ROOT.partial"
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        Rename-Item "$env:VCPKG_ROOT.partial" $env:VCPKG_ROOT
+      }
+      $head = git -C $env:VCPKG_ROOT rev-parse HEAD
+      if ($head -ne $env:VCPKG_COMMIT) {
+        git -C $env:VCPKG_ROOT fetch --quiet origin $env:VCPKG_COMMIT
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        git -C $env:VCPKG_ROOT checkout --quiet --force --detach $env:VCPKG_COMMIT
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        Remove-Item -Force "$env:VCPKG_ROOT\vcpkg.exe" -ErrorAction SilentlyContinue
+      }
+      if (-not (Test-Path "$env:VCPKG_ROOT\vcpkg.exe")) {
+        & "$env:VCPKG_ROOT\bootstrap-vcpkg.bat" -disableMetrics
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      }
+      & "$env:VCPKG_ROOT\vcpkg.exe" version | Select-Object -First 1
