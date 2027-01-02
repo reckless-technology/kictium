@@ -5928,8 +5928,6 @@ BOOST_AUTO_TEST_CASE( TheAddedBusSortsAfterTheNetNamesAndTheReportSaysWhichItCan
 }
 
 
-// Altium ignores case in net names: nets which differ in that alone, and would meet, are written under names of their
-// own, as a board of the design is to be told (#1349)
 /// The design's pins are divided into nets while it is renamed for Altium as they are before and after
 static void checkSameDivision( SCHEMATIC& aSchematic )
 {
@@ -5970,24 +5968,21 @@ static void checkSameDivision( SCHEMATIC& aSchematic )
 }
 
 
-BOOST_AUTO_TEST_CASE( TheRenamingSaysWhereItDividesNetsOtherwise )
+BOOST_AUTO_TEST_CASE( TheRenamingTellsWhereNetsAreDividedOtherwise )
 {
-    BOOST_CHECK( ALTIUM_CASE_NAMES::DividedOtherwise(
-                         { { wxS( "a" ), wxS( "a" ) }, { wxS( "a" ), wxS( "a" ) }, { wxS( "A" ), wxS( "A_2" ) } } )
-                         .empty() );
+    BOOST_CHECK( !ALTIUM_CASE_NAMES::IsDividedOtherwise(
+            { { wxS( "a" ), wxS( "a" ) }, { wxS( "a" ), wxS( "a" ) }, { wxS( "A" ), wxS( "A_2" ) } } ) );
 
-    // one net in two, and two in one
-    const std::vector<wxString> lines = ALTIUM_CASE_NAMES::DividedOtherwise( { { wxS( "a" ), wxS( "a_2" ) },
-                                                                               { wxS( "a" ), wxS( "a_3" ) },
-                                                                               { wxS( "b" ), wxS( "c" ) },
-                                                                               { wxS( "c" ), wxS( "c" ) } } );
-
-    BOOST_REQUIRE_EQUAL( lines.size(), 3 );
-    BOOST_CHECK( lines[0].StartsWith( wxS( "net a (renaming for Altium" ) ) && lines[0].Contains( wxS( "divided" ) ) );
-    BOOST_CHECK( lines[1].StartsWith( wxS( "net b (" ) ) && lines[2].StartsWith( wxS( "net c (" ) ) );
+    // one net in two, two in one, and a pin which has lost its net
+    BOOST_CHECK(
+            ALTIUM_CASE_NAMES::IsDividedOtherwise( { { wxS( "a" ), wxS( "a_2" ) }, { wxS( "a" ), wxS( "a" ) } } ) );
+    BOOST_CHECK( ALTIUM_CASE_NAMES::IsDividedOtherwise( { { wxS( "b" ), wxS( "c" ) }, { wxS( "c" ), wxS( "c" ) } } ) );
+    BOOST_CHECK( ALTIUM_CASE_NAMES::IsDividedOtherwise( { { wxS( "a" ), wxString() }, { wxS( "a" ), wxString() } } ) );
 }
 
 
+// Altium ignores case in net names: nets which differ in that alone, and would meet, are written under names of their
+// own, as a board of the design is to be told (#1349)
 BOOST_AUTO_TEST_CASE( NetsWhichDifferInCaseAloneKeepApart )
 {
     const EXPORTED_PROJECT exported( wxS( "case_names" ), wxS( "case_names" ) );
@@ -6017,13 +6012,12 @@ BOOST_AUTO_TEST_CASE( NetsWhichDifferInCaseAloneKeepApart )
     // the power object's before the port's, that before the global label's and the net label's, then the first in order
     for( const wxString& name :
          { wxS( "LOC" ), wxS( "Loc_2" ), wxS( "GBL" ), wxS( "Gbl_2" ), wxS( "PWR" ), wxS( "Pwr_2" ), wxS( "SIG" ),
-           wxS( "Sig_2" ), wxS( "D0" ), wxS( "d_2_0" ), wxS( "D[0..1]" ), wxS( "d_2_[0..1]" ), wxS( "pwr_3" ) } )
+           wxS( "Sig_2" ), wxS( "D0" ), wxS( "d0" ), wxS( "D[0..1]" ), wxS( "d[0..1]" ), wxS( "pwr_3" ) } )
     {
         BOOST_CHECK_MESSAGE( top.count( name ), name );
     }
 
-    for( const wxString& name :
-         { wxS( "Loc" ), wxS( "Gbl" ), wxS( "Pwr" ), wxS( "Sig" ), wxS( "d0" ), wxS( "d[0..1]" ), wxS( "pwr" ) } )
+    for( const wxString& name : { wxS( "Loc" ), wxS( "Gbl" ), wxS( "Pwr" ), wxS( "Sig" ), wxS( "pwr" ) } )
     {
         BOOST_CHECK_MESSAGE( !top.count( name ), name );
     }
@@ -6031,8 +6025,7 @@ BOOST_AUTO_TEST_CASE( NetsWhichDifferInCaseAloneKeepApart )
     // a net label of another sheet meets none of them
     BOOST_CHECK( namesOf( wxS( "kid.SchDoc" ) ).count( wxS( "loc" ) ) );
 
-    for( const wxString& net :
-         { wxS( "/Loc" ), wxS( "Gbl" ), wxS( "Pwr" ), wxS( "/Sig" ), wxS( "/d0" ), wxS( "/pwr" ) } )
+    for( const wxString& net : { wxS( "/Loc" ), wxS( "Gbl" ), wxS( "Pwr" ), wxS( "/Sig" ), wxS( "/pwr" ) } )
     {
         BOOST_CHECK_MESSAGE( std::ranges::any_of( exported.m_report.m_losses,
                                                   [&]( const auto& aLoss )
@@ -6043,11 +6036,19 @@ BOOST_AUTO_TEST_CASE( NetsWhichDifferInCaseAloneKeepApart )
                              net );
     }
 
+    // the members of the two vector buses stay one in Altium
+    BOOST_CHECK( std::ranges::any_of( exported.m_report.m_losses,
+                                      []( const auto& aLoss )
+                                      {
+                                          return aLoss.first.StartsWith( wxS( "SchDoc: nets /D0 and /d0 are one" ) );
+                                      } ) );
+
     // the design is as it was, and the board is told the names under its own
-    const std::map<wxString, wxString> expected = {
-        { wxS( "/Loc" ), wxS( "/Loc_2" ) }, { wxS( "Gbl" ), wxS( "Gbl_2" ) },  { wxS( "Pwr" ), wxS( "Pwr_2" ) },
-        { wxS( "/Sig" ), wxS( "/Sig_2" ) }, { wxS( "/d0" ), wxS( "/d_2_0" ) }, { wxS( "/pwr" ), wxS( "/pwr_3" ) }
-    };
+    const std::map<wxString, wxString> expected = { { wxS( "/Loc" ), wxS( "/Loc_2" ) },
+                                                    { wxS( "Gbl" ), wxS( "Gbl_2" ) },
+                                                    { wxS( "Pwr" ), wxS( "Pwr_2" ) },
+                                                    { wxS( "/Sig" ), wxS( "/Sig_2" ) },
+                                                    { wxS( "/pwr" ), wxS( "/pwr_3" ) } };
 
     for( int turn = 0; turn < 2; turn++ )
     {
@@ -6068,34 +6069,36 @@ BOOST_AUTO_TEST_CASE( NetsWhichDifferInCaseAloneKeepApart )
 
 
 // The members of group buses, with a prefix and through an alias, and a member of a vector bus which the sheet above
-// names (#1349)
-BOOST_AUTO_TEST_CASE( BusMembersWhichDifferInCaseAloneKeepApart )
+// names: none is renamed, and the report says which nets Altium joins (#1349)
+BOOST_AUTO_TEST_CASE( BusMembersWhichDifferInCaseAloneAreReported )
 {
     const EXPORTED_PROJECT exported( wxS( "case_buses" ), wxS( "case_buses" ) );
-
-    const std::map<wxString, wxString> expected = { { wxS( "/X.a" ), wxS( "/X.a_2" ) },
-                                                    { wxS( "/b" ), wxS( "/b_2" ) },
-                                                    { wxS( "/D0" ), wxS( "/D_2_0" ) } };
-
     checkSameDivision( *exported.m_source );
 
     const ALTIUM_CASE_NAMES names( *exported.m_source );
 
-    BOOST_CHECK( names.NetNames() == expected );
+    BOOST_CHECK( names.NetNames().empty() );
 
-    // parts' hidden power pins cannot be renamed: the report says that Altium joins them
-    BOOST_CHECK( std::ranges::any_of( exported.m_report.m_losses,
-                                      []( const auto& aLoss )
-                                      {
-                                          return aLoss.first.StartsWith(
-                                                  wxS( "SchDoc: net vcc (a part's hidden power pin" ) );
-                                      } ) );
+    // and parts' hidden power pins cannot be renamed either
+    for( const wxString& pair :
+         { wxS( "/X.A and /X.a" ), wxS( "/B and /b" ), wxS( "/D0 and /d0" ), wxS( "VCC and vcc" ) } )
+    {
+        BOOST_TEST_CONTEXT( pair )
+        {
+            BOOST_CHECK( std::ranges::any_of( exported.m_report.m_losses,
+                                              [&]( const auto& aLoss )
+                                              {
+                                                  return aLoss.first.StartsWith( wxS( "SchDoc: nets " ) + pair
+                                                                                 + wxS( " are one net in Altium" ) );
+                                              } ) );
+        }
+    }
 }
 
 
-// Two entries of one harness, and two harness types, whose names differ in case alone: which of them Altium takes for
-// one is not known, so each gets a name of its own (#1349)
-BOOST_AUTO_TEST_CASE( HarnessNamesWhichDifferInCaseAloneGetNamesOfTheirOwn )
+// Two harness types whose names differ in case alone: which of them Altium takes for one is not known, so each gets a
+// name of its own (#1349)
+BOOST_AUTO_TEST_CASE( HarnessTypesWhichDifferInCaseAloneGetNamesOfTheirOwn )
 {
     ALTIUM_HARNESS_TYPES types;
 
@@ -6103,44 +6106,26 @@ BOOST_AUTO_TEST_CASE( HarnessNamesWhichDifferInCaseAloneGetNamesOfTheirOwn )
     BOOST_CHECK_EQUAL( types.Add( wxS( "HARNESS" ), { wxS( "b" ) } ), wxS( "HARNESS_1" ) );
     BOOST_CHECK( types.Renamed()
                  == ( std::vector<std::pair<wxString, wxString>>{ { wxS( "HARNESS" ), wxS( "HARNESS_1" ) } } ) );
+}
 
-    // "Q{m M}", whose members no net uses
-    const EXPORTED_PROJECT exported( wxS( "case_buses" ), wxS( "case_buses" ) );
+
+// The rule above all others: where the renaming would change which pins are on which net, nothing is renamed and the
+// report says which nets Altium joins.  Here one of the labels of a net is written with a text variable (#1349)
+BOOST_AUTO_TEST_CASE( NothingIsRenamedWhereTheRenamingWouldDivideANet )
+{
+    const EXPORTED_PROJECT exported( wxS( "case_divided" ), wxS( "case_divided" ) );
     checkSameDivision( *exported.m_source );
 
+    const ALTIUM_CASE_NAMES names( *exported.m_source );
+
+    BOOST_CHECK( names.NetNames().empty() );
     BOOST_CHECK( std::ranges::any_of( exported.m_report.m_losses,
                                       []( const auto& aLoss )
                                       {
                                           return aLoss.first.StartsWith(
-                                                  wxS( "SchDoc: bus member Q.M (written as Q.M_2:" ) );
+                                                         wxS( "SchDoc: nets /Net and /net are one net in Altium" ) )
+                                                 && aLoss.first.Contains( wxS( "nothing is renamed" ) );
                                       } ) );
-}
-
-
-// A net which crosses sheets in a signal harness has one name on all of them, also where its name has to change
-// (#1349)
-BOOST_AUTO_TEST_CASE( ARenamedHarnessMemberHasOneNameOnEverySheet )
-{
-    const EXPORTED_PROJECT exported( wxS( "case_harness" ), wxS( "case_harness" ) );
-    checkSameDivision( *exported.m_source );
-
-    const auto memberLabels = [&]( const wxString& aDocument )
-    {
-        std::set<wxString> labels;
-
-        for( const SCHDOC_RECORD& record : recordsOf( exported.m_directory + wxS( "/" ) + aDocument ) )
-        {
-            if( !recordsOfKind( { record }, 25 ).empty() && valueOf( record, wxS( "TEXT" ) ).StartsWith( wxS( "H." ) ) )
-                labels.insert( valueOf( record, wxS( "TEXT" ) ) );
-        }
-
-        return labels;
-    };
-
-    const std::set<wxString> top = memberLabels( wxS( "case_harness.SchDoc" ) );
-
-    BOOST_CHECK( top == std::set<wxString>( { wxS( "H.B" ), wxS( "H.b_2" ) } ) );
-    BOOST_CHECK( memberLabels( wxS( "kid.SchDoc" ) ) == top );
 }
 
 
@@ -6148,7 +6133,7 @@ BOOST_AUTO_TEST_CASE( ARenamedHarnessMemberHasOneNameOnEverySheet )
 // after one which fails (#1349)
 BOOST_AUTO_TEST_CASE( TheDesignComesBackFromAnExportWhichRenamed )
 {
-    for( const wxString& design : { wxS( "case_names" ), wxS( "case_buses" ), wxS( "case_harness" ) } )
+    for( const wxString& design : { wxS( "case_names" ), wxS( "case_bus_range" ), wxS( "case_divided" ) } )
     {
         BOOST_TEST_CONTEXT( design )
         {
@@ -6214,9 +6199,11 @@ BOOST_AUTO_TEST_CASE( TheDesignComesBackFromAnExportWhichRenamed )
             ExportSchematicToAltium( *schematic, out.PathStr(), design );
             BOOST_CHECK( state() == before );
 
-            // a directory where a sheet's document is to be written
+            // a directory where the sheet's document is to be written
+            const wxString sheet = design == wxS( "case_bus_range" ) ? wxString( wxS( "left" ) ) : design;
+
             KI_TEST::SCOPED_TEMP_DIR blocked( "altium-case-blocked" );
-            BOOST_REQUIRE( wxFileName::Mkdir( blocked.PathStr() + wxS( "/kid.SchDoc" ) ) );
+            BOOST_REQUIRE( wxFileName::Mkdir( blocked.PathStr() + wxS( "/" ) + sheet + wxS( ".SchDoc" ) ) );
             BOOST_CHECK_THROW( ExportSchematicToAltium( *schematic, blocked.PathStr(), design ), IO_ERROR );
             BOOST_CHECK( state() == before );
         }

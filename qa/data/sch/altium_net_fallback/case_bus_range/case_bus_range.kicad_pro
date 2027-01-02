@@ -247,7 +247,7 @@
     "pinned_symbol_libs": []
   },
   "meta": {
-    "filename": "case_harness.kicad_pro",
+    "filename": "case_bus_range.kicad_pro",
     "version": 1
   },
   "net_settings": {
@@ -342,8 +342,8 @@
       ""
     ],
     [
-      "00000000-0000-4000-9000-000000000002",
-      "kid"
+      "00000000-0000-4000-9000-000000000011",
+      "left"
     ]
   ],
   "text_variables": {}

@@ -21,11 +21,9 @@
 #define ALTIUM_CASE_NAMES_H_
 
 #include <map>
-#include <memory>
 #include <vector>
 #include <wx/string.h>
 
-class BUS_ALIAS;
 class EDA_TEXT;
 class SCHEMATIC;
 
@@ -34,7 +32,8 @@ class SCHEMATIC;
  * Altium ignores case in net names, so nets of KiCad's whose names differ in case alone would be one net in an Altium
  * project wherever their names meet there: power objects and global labels across the design, and labels, ports and
  * sheet entries on a sheet.  For as long as this object lives, all but one of such nets have "_2", "_3" and so on after
- * their names in the schematic; then the design is as it was.
+ * their names in the schematic; then the design is as it was.  A net which is a member of a bus is never renamed, and
+ * nothing is where the renaming would change which pins are on which net: the report then names the nets Altium joins.
  *
  * The net of a power object keeps its name before that of a port, which keeps it before that of a global label, and
  * that before that of a net label.
@@ -51,14 +50,11 @@ public:
     /// The name of each net which has another for the export, by KiCad's name of it: both as a board saves them
     const std::map<wxString, wxString>& NetNames() const { return m_netNames; }
 
-    /// A line for the export's report for each net in NetNames()
+    /// A line for the export's report for each net in NetNames(), and for each two which stay one in Altium
     const std::vector<wxString>& Report() const { return m_report; }
 
-    /**
-     * The renaming must leave the design's pins divided into nets as they were.  A line for the report for each net of
-     * which that is not so, given each pin's net before and after.
-     */
-    static std::vector<wxString> DividedOtherwise( const std::vector<std::pair<wxString, wxString>>& aPins );
+    /// Whether the pins, each given with its net before and after, are divided into nets otherwise than they were
+    static bool IsDividedOtherwise( const std::vector<std::pair<wxString, wxString>>& aPins );
 
 private:
     /**
@@ -74,11 +70,11 @@ private:
 
         ~CHANGES();
 
+        /// Put the design back as it was
+        void Restore();
+
         SCHEMATIC&                                  m_schematic;
         std::vector<std::pair<EDA_TEXT*, wxString>> m_texts; ///< what each renamed text was
-
-        /// each changed bus alias with the members it had
-        std::vector<std::pair<std::shared_ptr<BUS_ALIAS>, std::vector<wxString>>> m_aliases;
     };
 
     CHANGES                      m_changes;
