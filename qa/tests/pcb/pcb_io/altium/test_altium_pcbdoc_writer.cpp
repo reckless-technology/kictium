@@ -2656,6 +2656,83 @@ BOOST_AUTO_TEST_CASE( PourStaysClearOfTheKeepOutLayer )
 }
 
 
+// #1388: a rule area which keeps out the pour but not everything is written as a region on each of its copper layers,
+// which Altium's clearance rule holds against the pour too: the pour of those layers is drawn back from it. An area
+// that keeps out the pour alone is a polygon cutout, which the pour goes right up to
+BOOST_AUTO_TEST_CASE( PourStaysClearOfARuleAreaWrittenAsACopperRegion )
+{
+    constexpr int CLEARANCE = 500000; // 0.5 mm
+
+    std::unique_ptr<BOARD> board = std::make_unique<BOARD>();
+    board->SetCopperLayerCount( 2 );
+    addRectangleOutline( *board );
+
+    NETINFO_ITEM* pourNet = addNet( *board, wxS( "POUR" ) );
+
+    // 4 mm squares: on the top layer one that lets pads be, about (-5, 0), and one for the pour alone, about (5, 0)
+    ZONE* padsAllowed = addRuleArea( *board, nullptr, LSET( { F_Cu } ), true, VECTOR2I( -5 * MM, 0 ) );
+    padsAllowed->SetDoNotAllowPads( false );
+
+    ZONE* pourOnly = addRuleArea( *board, nullptr, LSET( { F_Cu } ), true, VECTOR2I( 5 * MM, 0 ) );
+    pourOnly->SetDoNotAllowTracks( false );
+    pourOnly->SetDoNotAllowVias( false );
+    pourOnly->SetDoNotAllowPads( false );
+
+    for( PCB_LAYER_ID layer : { F_Cu, B_Cu } )
+    {
+        ZONE* zone = new ZONE( board.get() );
+        zone->SetLayerSet( LSET( { layer } ) );
+        zone->SetNet( pourNet );
+        zone->SetLocalClearance( CLEARANCE );
+        zone->Outline()->NewOutline();
+        zone->Outline()->Append( -9 * MM, -9 * MM );
+        zone->Outline()->Append( 9 * MM, -9 * MM );
+        zone->Outline()->Append( 9 * MM, 9 * MM );
+        zone->Outline()->Append( -9 * MM, 9 * MM );
+
+        // The whole outline, with nothing taken out for the rule areas
+        SHAPE_POLY_SET fill( *zone->Outline() );
+        zone->SetFilledPolysList( layer, fill );
+        zone->SetIsFilled( true );
+        zone->SetNeedRefill( false );
+        board->Add( zone );
+    }
+
+    std::unique_ptr<BOARD> back;
+    roundTripBoard( *board, wxS( "kictium_pcbdoc_pour_region" ), nullptr, &back );
+
+    const SHAPE_POLY_SET* top = nullptr;
+    const SHAPE_POLY_SET* bottom = nullptr;
+
+    for( const ZONE* candidate : back->Zones() )
+    {
+        if( candidate->GetIsRuleArea() )
+            continue;
+
+        if( candidate->HasFilledPolysForLayer( F_Cu ) )
+            top = candidate->GetFilledPolysList( F_Cu ).get();
+
+        if( candidate->HasFilledPolysForLayer( B_Cu ) )
+            bottom = candidate->GetFilledPolysList( B_Cu ).get();
+    }
+
+    BOOST_REQUIRE( top && bottom );
+
+    const VECTOR2I origin = bottom->BBox().GetCenter();
+
+    // The area's edge at x = -3 mm and its corner at (-3, 2) mm
+    for( const VECTOR2I& point : { VECTOR2I( -3 * MM, 0 ), VECTOR2I( -3 * MM, 2 * MM ), VECTOR2I( -5 * MM, -2 * MM ) } )
+    {
+        BOOST_CHECK_GE( std::sqrt( static_cast<double>( top->SquaredDistance( origin + point ) ) ), CLEARANCE - 2.54 );
+    }
+
+    // the pour-only area changes nothing, and neither does an area of the top layer on the bottom one
+    BOOST_CHECK( top->Contains( origin + VECTOR2I( 5 * MM, 0 ) ) );
+    BOOST_CHECK( bottom->Contains( origin + VECTOR2I( -3 * MM, 0 ) ) );
+    BOOST_CHECK( bottom->Contains( origin + VECTOR2I( -5 * MM, 0 ) ) );
+}
+
+
 // #1231: KiCad's fill keeps the board's hole clearance from an unplated hole with no copper around it, and Altium holds
 // the hole to its clearance rule against the pour: the poured copper is written drawn back from the hole by the rule
 BOOST_AUTO_TEST_CASE( PourStaysClearOfAnUnplatedHole )
