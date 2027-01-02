@@ -26,7 +26,10 @@
 
 Unicode true
 ManifestDPIAware true
-SetCompressor /SOLID lzma
+; Not solid: NSIS keeps the offsets in its data block in an int and holds a solid block unpacked while it builds, so a
+; solid installer fails beyond 2 GB unpacked, and the stock libraries alone are more.  File by file the limit is 2 GB of
+; packed data.
+SetCompressor lzma
 ; for the user needs no rights; for everyone the installer starts itself again with them
 RequestExecutionLevel user
 
