@@ -221,10 +221,18 @@ std::string snapshotProjectBytes( PROJECT& aProject )
 // A project folder with a board on disk, and a history which takes what the test says the board holds
 struct HISTORY_PROJECT
 {
+    // Written as the program writes it, since its notices show it: with the platform's separator throughout
+    static wxString historyFolder( const wxString& aProjectPath )
+    {
+        wxFileName folder( aProjectPath, wxEmptyString );
+        folder.AppendDir( wxS( ".history" ) );
+        return folder.GetPath();
+    }
+
     explicit HISTORY_PROJECT( const wxString& aPrefix ) :
             m_dir( aPrefix ),
             m_path( m_dir.PathStr() ),
-            m_historyPath( m_path + wxS( "/.history" ) )
+            m_historyPath( historyFolder( m_path ) )
     {
         writeTextFile( m_path + wxS( "/p.kicad_pro" ), wxS( "{}\n" ) );
         writeTextFile( m_path + wxS( "/p.kicad_pcb" ), wxS( "(kicad_pcb)\n" ) );

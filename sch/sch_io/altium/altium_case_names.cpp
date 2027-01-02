@@ -46,7 +46,7 @@ namespace
 /// Which of the nets that meet keeps its name, the first of these that one of them is named by
 enum RANK
 {
-    FIXED, ///< not renamed: a net which is a member of a bus, or one a part's hidden power pin names
+    KEPT, ///< not renamed: a net which is a member of a bus, or one a part's hidden power pin names
     POWER,
     PORT,
     GLOBAL,
@@ -187,7 +187,7 @@ std::vector<wxString> suffixes( const std::vector<CLAIM>& aClaims, const std::ve
         {
             aMeetings.m_all.emplace_back( nets[0].second, nets[jj].second );
 
-            if( nets[jj].first == FIXED )
+            if( nets[jj].first == KEPT )
             {
                 aMeetings.m_stuck.emplace_back( nets[0].second, nets[jj].second );
                 continue;
@@ -291,7 +291,7 @@ std::vector<NAMED> namedPlaces( const SCH_SHEET_LIST& aHierarchy )
                     SCH_FIELD*     value = symbol->IsPower() ? symbol->GetField( FIELD_T::VALUE ) : nullptr;
                     const wxString name = value ? value->GetText() : pin->GetShownName();
 
-                    places.push_back( { item, value, path, name, netNameOf( *pin, path ), value ? POWER : FIXED,
+                    places.push_back( { item, value, path, name, netNameOf( *pin, path ), value ? POWER : KEPT,
                                         pin->IsGlobalPower() } );
                     places.back().m_isHiddenPin = !value;
                 }
@@ -499,7 +499,7 @@ ALTIUM_CASE_NAMES::ALTIUM_CASE_NAMES( SCHEMATIC& aSchematic ) :
         const size_t set = same.Of( nets.at( places[ii].m_net ) );
 
         claims.push_back(
-                { ii, places[ii].m_name, nameOfNets.at( set ), fixed.count( set ) ? FIXED : places[ii].m_rank } );
+                { ii, places[ii].m_name, nameOfNets.at( set ), fixed.count( set ) ? KEPT : places[ii].m_rank } );
     }
 
     MEETINGS                    meetings;

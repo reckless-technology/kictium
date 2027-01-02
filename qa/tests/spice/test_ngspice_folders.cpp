@@ -39,12 +39,15 @@
 namespace
 {
 
-/// A folder of its own, removed again
+/// A folder of its own, removed again.  Each is another one: on Windows a code model in the last stays loaded, and its
+/// file can be neither removed nor replaced
 struct SCOPED_FOLDER
 {
     explicit SCOPED_FOLDER( const wxString& aName )
     {
-        base = std::filesystem::temp_directory_path() / ( "qa_spice_folders-" + std::to_string( wxGetProcessId() ) );
+        static int count = 0;
+        base = std::filesystem::temp_directory_path()
+               / ( "qa_spice_folders-" + std::to_string( wxGetProcessId() ) + "-" + std::to_string( ++count ) );
         const std::string name = aName.utf8_string();
         path = base / std::filesystem::path( std::u8string( name.begin(), name.end() ) );
         std::filesystem::create_directories( path );

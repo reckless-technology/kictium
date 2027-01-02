@@ -54,6 +54,7 @@
 #include <Interface_Static.hxx>
 
 #include <STEPControl_Reader.hxx>
+#include <step_curve_mend.h>
 #include <STEPCAFControl_Reader.hxx>
 
 #include <XCAFDoc_DocumentTool.hxx>
@@ -597,6 +598,8 @@ bool readSTEP( Handle( TDocStd_Document ) & m_doc, const char* fname, double aLi
 
     if( stat != IFSelect_RetDone )
         return false;
+
+    STEP_CURVE_MEND::Mend( reader.ChangeReader().StepModel() );
 
     // Enable user-defined shape precision
     if( !Interface_Static::SetIVal( "read.precision.mode", 1 ) )
