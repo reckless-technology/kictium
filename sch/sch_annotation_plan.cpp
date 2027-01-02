@@ -702,7 +702,7 @@ wxString RangeProblemText( const SCHEMATIC& aSchematic, const SCH_RANGE_PROBLEM&
     switch( aProblem.m_kind )
     {
     case SCH_RANGE_PROBLEM::KIND::SAME_START:
-        return wxString::Format( _( "Sheets %s all start at %d. Only a sheet and the sheets below it share a "
+        return wxString::Format( _( "Sheets %s all start at %d. Only a sheet and the sheets below it can share a "
                                     "start." ),
                                  sheetNames, aProblem.m_first );
 
