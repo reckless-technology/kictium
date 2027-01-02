@@ -496,6 +496,77 @@ ALTIUM_CASE_NAMES::ALTIUM_CASE_NAMES( SCHEMATIC& aSchematic ) :
         names[place] += given[ii];
     }
 
+    // Members of one group bus, which are the entries of its harness, whose names differ in case alone where no net
+    // has told them apart, as where one of them is not used
+    std::map<wxString, wxString> memberSuffixes; // by the member's name in full
+
+    const auto hasPlace = [&]( const wxString& aName )
+    {
+        return std::ranges::any_of( places,
+                                    [&]( const NAMED& aPlace )
+                                    {
+                                        return aPlace.m_name == aName;
+                                    } );
+    };
+
+    for( size_t ii = 0; ii < places.size(); ii++ )
+    {
+        wxString              prefix;
+        std::vector<wxString> listed;
+
+        if( !NET_SETTINGS::ParseBusGroup( places[ii].m_name, &prefix, &listed ) )
+            continue;
+
+        std::vector<wxString> full;
+
+        for( const wxString& word : listed )
+        {
+            const std::shared_ptr<BUS_ALIAS> alias = aSchematic.GetBusAlias( word );
+
+            for( const wxString& member : alias ? alias->Members() : std::vector<wxString>{ word } )
+                full.push_back( prefix.IsEmpty() ? member : prefix + wxS( "." ) + member );
+        }
+
+        // a member which is used keeps its name before one which is not
+        std::stable_partition( full.begin(), full.end(), hasPlace );
+
+        std::map<wxString, wxString> entries; // the member which has each name, ignoring case
+
+        for( const wxString& member : full )
+        {
+            const auto     net = renamed.find( { places[ii].m_sheet.PathAsString(), member } );
+            const auto     entry = memberSuffixes.find( member );
+            const wxString suffix = entry != memberSuffixes.end() ? entry->second
+                                    : net != renamed.end()        ? net->second
+                                                                  : wxString();
+
+            if( entries.try_emplace( ( member + suffix ).Upper(), member ).first->second == member )
+                continue;
+
+            wxString other;
+            int      number = 2;
+
+            do
+            {
+                other = suffix + wxString::Format( wxS( "_%d" ), number++ );
+            } while( taken.count( ( member + other ).Upper() ) );
+
+            taken.insert( ( member + other ).Upper() );
+            entries.emplace( ( member + other ).Upper(), member );
+            memberSuffixes[member] = other;
+            m_report.push_back( wxString::Format( wxS( "bus member %s (written as %s: its name differs from that of "
+                                                       "another member of its bus only in case)" ),
+                                                  UnescapeString( member ), UnescapeString( member + other ) ) );
+        }
+    }
+
+    // and the net labels of those, on whatever sheet
+    for( size_t ii = 0; ii < places.size(); ii++ )
+    {
+        if( auto extra = memberSuffixes.find( places[ii].m_name ); extra != memberSuffixes.end() )
+            names[ii] = places[ii].m_name + extra->second;
+    }
+
     // A group bus names its members in its own text, or in that of a bus alias
     std::map<wxString, std::map<wxString, wxString>> aliasWords; // what each alias's words are to have after them
 
@@ -511,6 +582,9 @@ ALTIUM_CASE_NAMES::ALTIUM_CASE_NAMES( SCHEMATIC& aSchematic ) :
         {
             const wxString full = prefix.IsEmpty() ? aWord : prefix + wxS( "." ) + aWord;
             const auto     found = renamed.find( { places[ii].m_sheet.PathAsString(), full } );
+
+            if( const auto entry = memberSuffixes.find( full ); entry != memberSuffixes.end() )
+                return entry->second;
 
             return found == renamed.end() ? wxString() : found->second;
         };

@@ -6032,6 +6032,29 @@ BOOST_AUTO_TEST_CASE( BusMembersWhichDifferInCaseAloneKeepApart )
 }
 
 
+// Two entries of one harness, and two harness types, whose names differ in case alone: which of them Altium takes for
+// one is not known, so each gets a name of its own (#1349)
+BOOST_AUTO_TEST_CASE( HarnessNamesWhichDifferInCaseAloneGetNamesOfTheirOwn )
+{
+    ALTIUM_HARNESS_TYPES types;
+
+    BOOST_CHECK_EQUAL( types.Add( wxS( "Harness" ), { wxS( "a" ) } ), wxS( "Harness" ) );
+    BOOST_CHECK_EQUAL( types.Add( wxS( "HARNESS" ), { wxS( "b" ) } ), wxS( "HARNESS_1" ) );
+    BOOST_CHECK( types.Renamed()
+                 == ( std::vector<std::pair<wxString, wxString>>{ { wxS( "HARNESS" ), wxS( "HARNESS_1" ) } } ) );
+
+    // "Q{m M}", whose members no net uses
+    const EXPORTED_PROJECT exported( wxS( "case_buses" ), wxS( "case_buses" ) );
+
+    BOOST_CHECK( std::ranges::any_of( exported.m_report.m_losses,
+                                      []( const auto& aLoss )
+                                      {
+                                          return aLoss.first.StartsWith(
+                                                  wxS( "SchDoc: bus member Q.M (written as Q.M_2:" ) );
+                                      } ) );
+}
+
+
 // The design which the export renames may be the one a user has open: it comes back as it was, after an export and
 // after one which fails (#1349)
 BOOST_AUTO_TEST_CASE( TheDesignComesBackFromAnExportWhichRenamed )

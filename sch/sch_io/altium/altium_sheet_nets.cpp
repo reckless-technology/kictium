@@ -756,6 +756,15 @@ wxString ALTIUM_HARNESS_TYPES::Add( const wxString& aName, const std::vector<wxS
         name = wxString::Format( wxS( "%s_%d" ), aName, suffix );
     }
 
+    if( std::any_of( m_types.begin(), m_types.end(),
+                     [&]( const auto& aType )
+                     {
+                         return aType.first != aName && aType.first.CmpNoCase( aName ) == 0;
+                     } ) )
+    {
+        m_renamed.emplace_back( aName, name );
+    }
+
     m_types.emplace_back( name, aEntries );
     return name;
 }

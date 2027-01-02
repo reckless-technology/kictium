@@ -173,11 +173,16 @@ public:
 
     bool IsEmpty() const { return m_types.empty(); }
 
+    /// The types given another name than the one asked for, because that differs from another type's only in case:
+    /// each name asked for, with the name given
+    const std::vector<std::pair<wxString, wxString>>& Renamed() const { return m_renamed; }
+
     /// The text of the .Harness file: a line for each type, its name and its entries
     std::string Text() const;
 
 private:
     std::vector<std::pair<wxString, std::vector<wxString>>> m_types;
+    std::vector<std::pair<wxString, wxString>>              m_renamed;
 };
 
 
