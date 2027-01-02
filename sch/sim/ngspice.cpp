@@ -38,6 +38,7 @@
 #include <wx/log.h>
 
 #include <memory>
+#include <optional>
 #include <stdexcept>
 #include <algorithm>
 
@@ -71,6 +72,56 @@ bool isPlainForCommands( const wxString& aPath )
 {
     return aPath.IsAscii() && aPath.find_first_of( wxS( "'\"{}$" ) ) == wxString::npos;
 }
+
+/**
+ * Go to the folder of code models which ngspice's command line cannot be given the whole path of, to name them from
+ * there, and come back.  On Windows the current folder is not searched for libraries (#1307), so the folder is put in
+ * the current one's place in that search for as long, by SetDllDirectory, and what was there is put back.
+ */
+class SCOPED_MODELS_FOLDER
+{
+public:
+    explicit SCOPED_MODELS_FOLDER( const wxString& aFolder ) :
+            m_cwd( wxGetCwd() ),
+            m_isThere( wxSetWorkingDirectory( aFolder ) )
+    {
+#ifdef __WINDOWS__
+        if( !m_isThere )
+            return;
+
+        m_dllDirectory.resize( GetDllDirectoryW( 0, nullptr ) );
+
+        if( !m_dllDirectory.empty() )
+            m_dllDirectory.resize(
+                    GetDllDirectoryW( static_cast<DWORD>( m_dllDirectory.size() ), m_dllDirectory.data() ) );
+
+        SetDllDirectoryW( wxGetCwd().wc_str() );
+#endif
+    }
+
+    ~SCOPED_MODELS_FOLDER()
+    {
+        if( !m_isThere )
+            return;
+
+#ifdef __WINDOWS__
+        SetDllDirectoryW( m_dllDirectory.c_str() );
+#endif
+        wxSetWorkingDirectory( m_cwd );
+    }
+
+    SCOPED_MODELS_FOLDER( const SCOPED_MODELS_FOLDER& ) = delete;
+    SCOPED_MODELS_FOLDER& operator=( const SCOPED_MODELS_FOLDER& ) = delete;
+
+    bool IsThere() const { return m_isThere; }
+
+private:
+    const wxString m_cwd;
+    const bool     m_isThere;
+#ifdef __WINDOWS__
+    std::wstring m_dllDirectory;
+#endif
+};
 
 } // namespace
 
@@ -718,24 +769,23 @@ bool NGSPICE::loadSpinit( const wxString& aFileName, const wxString& aCmPath )
     if( !file.Open( aFileName ) )
         return false;
 
-    const wxString cwd = wxGetCwd();
-
     // __CMPATH is used in custom spinit file to point to the codemodels directory.  A folder which the command line
     // cannot take is gone to, and named as the current one.
-    // On Windows the current folder is not searched for libraries (SetDllDirectory), and it is not verified there that
-    // a name starting with "./" is found all the same.
+    std::optional<SCOPED_MODELS_FOLDER> modelsFolder;
+
     if( !aCmPath.IsEmpty() )
     {
-        if( isPlainForCommands( aCmPath ) || !wxSetWorkingDirectory( aCmPath ) )
-            Command( "set __CMPATH=\"" + aCmPath.utf8_string() + "\"" );
-        else
+        if( !isPlainForCommands( aCmPath ) )
+            modelsFolder.emplace( aCmPath );
+
+        if( modelsFolder && modelsFolder->IsThere() )
             Command( "set __CMPATH=\".\"" );
+        else
+            Command( "set __CMPATH=\"" + aCmPath.utf8_string() + "\"" );
     }
 
     for( wxString& cmd = file.GetFirstLine(); !file.Eof(); cmd = file.GetNextLine() )
         Command( cmd.utf8_string() );
-
-    wxSetWorkingDirectory( cwd );
 
     return true;
 }
@@ -803,8 +853,6 @@ bool NGSPICE::loadCodemodels( const wxString& aPath )
     wxArrayString cmFiles;
     size_t        count = wxDir::GetAllFiles( aPath, &cmFiles );
 
-    const wxString cwd = wxGetCwd();
-
     for( const wxString& cm : cmFiles )
     {
         if( isPlainForCommands( cm ) )
@@ -813,14 +861,12 @@ bool NGSPICE::loadCodemodels( const wxString& aPath )
             continue;
         }
 
-        // Named from its own folder, as the command line cannot take the whole path.  On Windows the current folder is
-        // not searched for libraries (SetDllDirectory), and it is not verified there that "./" is found all the same.
-        const wxFileName file( cm );
+        // Named from its own folder, as the command line cannot take the whole path
+        const wxFileName           file( cm );
+        const SCOPED_MODELS_FOLDER modelsFolder( file.GetPath() );
 
-        if( wxSetWorkingDirectory( file.GetPath() ) )
+        if( modelsFolder.IsThere() )
             Command( "codemodel './" + file.GetFullName().utf8_string() + "'" );
-
-        wxSetWorkingDirectory( cwd );
     }
 
     return count != 0;
