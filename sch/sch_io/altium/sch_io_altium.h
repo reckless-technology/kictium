@@ -349,8 +349,9 @@ private:
      * net there, and so are those which join across sheets and those of a sheet entry and the port below it.
      *
      * @param aAppendedTo the sheet the import was appended to, if any; what the schematic had before keeps its names.
+     * @param aIsPowerPortFirst is the project's PowerPortNamesTakePriority.
      */
-    void unifyNetNameCase( const SCH_SHEET* aAppendedTo );
+    void unifyNetNameCase( const SCH_SHEET* aAppendedTo, bool aIsPowerPortFirst );
 
     /// The same for the names of harness types and their entries
     void unifyHarnessNameCase( const std::vector<SCH_SCREEN*>& aScreens );

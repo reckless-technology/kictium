@@ -19,14 +19,17 @@
 #pragma once
 
 #include <algorithm>
+#include <climits>
 #include <map>
 
 #include <wx/string.h>
 
 
 /**
- * The spellings one Altium net's name has.  Altium ignores case in net names, so an import must pick one: a power
- * port's, else a port's or sheet entry's, else any; of those the most frequent, and of those alike the first in order.
+ * The spellings one Altium net's name has.  Altium ignores case in net names, so an import must pick one, and follows
+ * the order in which Altium itself names a net: a net label's, then a power port's, then a sheet entry's, then a
+ * port's; with the project's option PowerPortNamesTakePriority, a power port's before a net label's.  Of those the
+ * most frequent, and of those alike the first in order.
  */
 class ALTIUM_NET_SPELLING
 {
@@ -34,27 +37,47 @@ public:
     /// What has the spelling, the first to be taken first
     enum RANK
     {
+        LABEL,
         POWER,
-        PORT,
-        LABEL
+        ENTRY,
+        PORT
     };
 
     void Add( const wxString& aSpelling, RANK aRank )
     {
-        auto [it, isNew] = m_spellings.try_emplace( aSpelling, USE{ aRank, 0 } );
+        auto [it, isNew] = m_spellings.try_emplace( aSpelling, USE{ 0, 0 } );
 
-        it->second.m_rank = std::min( it->second.m_rank, aRank );
+        it->second.m_ranks |= 1u << aRank;
         it->second.m_count++;
     }
 
-    wxString Chosen() const
+    /**
+     * @param aIsPowerFirst is the project's PowerPortNamesTakePriority.
+     */
+    wxString Chosen( bool aIsPowerFirst = false ) const
     {
+        const auto place = [aIsPowerFirst]( RANK aRank )
+        {
+            return aIsPowerFirst && aRank == POWER ? -1 : static_cast<int>( aRank );
+        };
+
         auto best = m_spellings.begin();
 
         for( auto it = m_spellings.begin(); it != m_spellings.end(); ++it )
         {
-            if( it->second.m_rank < best->second.m_rank
-                || ( it->second.m_rank == best->second.m_rank && it->second.m_count > best->second.m_count ) )
+            int mine = INT_MAX;
+            int theirs = INT_MAX;
+
+            for( RANK rank : { LABEL, POWER, ENTRY, PORT } )
+            {
+                if( it->second.m_ranks & ( 1u << rank ) )
+                    mine = std::min( mine, place( rank ) );
+
+                if( best->second.m_ranks & ( 1u << rank ) )
+                    theirs = std::min( theirs, place( rank ) );
+            }
+
+            if( mine < theirs || ( mine == theirs && it->second.m_count > best->second.m_count ) )
             {
                 best = it;
             }
@@ -81,8 +104,8 @@ public:
 private:
     struct USE
     {
-        RANK m_rank;
-        int  m_count;
+        unsigned m_ranks; ///< a bit for each RANK which has the spelling
+        int      m_count;
     };
 
     std::map<wxString, USE> m_spellings;

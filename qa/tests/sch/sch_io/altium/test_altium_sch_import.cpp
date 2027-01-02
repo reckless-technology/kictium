@@ -1999,6 +1999,14 @@ public:
                                m_lastPart, aName ) );
     }
 
+    /// A harness connector of the type aType, its top left at aX, aY, with one entry
+    void Harness( const wxString& aType, const wxString& aEntry, int aX, int aY )
+    {
+        add( wxString::Format( wxS( "|RECORD=215|LOCATION.X=%d|LOCATION.Y=%d|XSIZE=50|YSIZE=100|SIDE=1" ), aX, aY ) );
+        add( wxString::Format( wxS( "|RECORD=216|NAME=%s|SIDE=0|DISTANCEFROMTOP=2" ), aEntry ) );
+        add( wxString::Format( wxS( "|RECORD=217|TEXT=%s|LOCATION.X=%d|LOCATION.Y=%d" ), aType, aX, aY + 10 ) );
+    }
+
     void Wire( int aX1, int aY1, int aX2, int aY2 ) { line( 27, aX1, aY1, aX2, aY2 ); }
     void Bus( int aX1, int aY1, int aX2, int aY2 ) { line( 26, aX1, aY1, aX2, aY2 ); }
 
@@ -2097,7 +2105,8 @@ static std::map<wxString, wxString> partPinNets( SCHEMATIC& aSchematic )
 static std::map<wxString, wxString>
 importedPinNets( SETTINGS_MANAGER& aSettings, int aHierarchyMode, const std::map<wxString, ALTIUM_TEXT_SHEET>& aSheets,
                  REPORTER*                                                 aReporter = nullptr,
-                 const std::function<void( SCHEMATIC&, const wxString& )>& aSaved = nullptr )
+                 const std::function<void( SCHEMATIC&, const wxString& )>& aSaved = nullptr,
+                 bool                                                      aIsPowerPortFirst = false )
 {
     KI_TEST::SCOPED_TEMP_DIR    directory( "altium-scope-project" );
     const wxString              root = directory.PathStr() + wxS( "/" );
@@ -2105,7 +2114,9 @@ importedPinNets( SETTINGS_MANAGER& aSettings, int aHierarchyMode, const std::map
     int                         index = 0;
 
     wxFFile project( root + wxS( "scope.PrjPcb" ), wxS( "w" ) );
-    BOOST_REQUIRE( project.Write( wxString::Format( wxS( "[Design]\nHierarchyMode=%d\n" ), aHierarchyMode ) ) );
+    BOOST_REQUIRE(
+            project.Write( wxString::Format( wxS( "[Design]\nHierarchyMode=%d\nPowerPortNamesTakePriority=%d\n" ),
+                                             aHierarchyMode, aIsPowerPortFirst ? 1 : 0 ) ) );
     project.Close();
     properties.emplace( "project_file", UTF8( root + wxS( "scope.PrjPcb" ) ) );
 
@@ -3029,11 +3040,12 @@ BOOST_AUTO_TEST_CASE( AltiumNamesWhichDifferInCaseAreOneNet )
         addNamedPart( top, aReference, y += 20, aName );
     };
 
+    // Altium's order: a net label's spelling, a power port's, a sheet entry's, a port's
     // labels: the most frequent spelling
     part( wxS( "R1" ), label( wxS( "LOC" ) ) );
     part( wxS( "R2" ), label( wxS( "Loc" ) ) );
     part( wxS( "R3" ), label( wxS( "Loc" ) ) );
-    // ports, and a port against labels, whose spelling loses
+    // ports, and a port against labels, whose spelling it takes
     part( wxS( "R4" ), port( wxS( "GBL" ) ) );
     part( wxS( "R5" ), port( wxS( "Gbl" ) ) );
     part( wxS( "R6" ), port( wxS( "Lab" ) ) );
@@ -3049,7 +3061,7 @@ BOOST_AUTO_TEST_CASE( AltiumNamesWhichDifferInCaseAreOneNet )
     part( wxS( "R12" ), label( wxS( "d0" ) ) );
     part( wxS( "R13" ), label( wxS( "d0" ) ) );
     part( wxS( "R14" ), label( wxS( "D0" ) ) );
-    // a sheet entry against the port below it
+    // a sheet entry against the port below it, which it goes before
     top.Sheet( wxS( "kid.SchDoc" ), 500, 600, wxS( "Sig" ) );
     top.Part( wxS( "R15" ), 400, 550 );
     top.Wire( 400, 550, 500, 550 );
@@ -3078,11 +3090,17 @@ BOOST_AUTO_TEST_CASE( AltiumNamesWhichDifferInCaseAreOneNet )
 
     checkOneNet( { "R1", "R2", "R3" }, wxS( "Loc" ) );
     checkOneNet( { "R4", "R5" }, wxS( "GBL" ) );
-    checkOneNet( { "R6", "R7", "R8" }, wxS( "Lab" ) );
-    checkOneNet( { "R9", "R10", "R11" }, wxS( "PWR" ) );
+    checkOneNet( { "R6", "R7", "R8" }, wxS( "LAB" ) );
+    checkOneNet( { "R9", "R10", "R11" }, wxS( "pwr" ) );
     // two "d0" against "D0" and the bus "D[0..1]" are a tie, which the first in order wins
     checkOneNet( { "R12", "R13", "R14" }, wxS( "D0" ) );
     BOOST_CHECK_EQUAL( nets[wxS( "R15" )], nets[wxS( "R16" )] );
+    BOOST_CHECK_EQUAL( nets[wxS( "R15" )].AfterLast( '/' ), wxS( "Sig" ) );
+
+    // with the project's option, a power port's spelling goes before a net label's
+    std::map<wxString, wxString> optionNets = importedPinNets( m_settingsManager, 2, sheets, nullptr, nullptr, true );
+    BOOST_CHECK_EQUAL( optionNets[wxS( "R11" )].AfterLast( '/' ), wxS( "PWR" ) );
+    BOOST_CHECK_EQUAL( optionNets[wxS( "R6" )].AfterLast( '/' ), wxS( "LAB" ) );
     BOOST_CHECK_EQUAL( nets[wxS( "R17" )].AfterLast( '/' ), wxS( "loc" ) );
     BOOST_CHECK_NE( nets[wxS( "R17" )], nets[wxS( "R1" )] );
 
@@ -3215,6 +3233,63 @@ BOOST_AUTO_TEST_CASE( AltiumAppendKeepsTheNamesWhichWereThere )
     BOOST_REQUIRE_EQUAL( aliases.size(), 1 );
     BOOST_CHECK_EQUAL( aliases.front()->GetName(), wxS( "harness" ) );
     BOOST_CHECK( aliases.front()->Members() == std::vector<wxString>( { wxS( "a" ), wxS( "b" ), wxS( "c" ) } ) );
+}
+
+
+// A net label of a harness's member takes the entry's spelling, with the harness's name or without one, as KiCad joins
+// it to the harness by that alone (#1349)
+BOOST_AUTO_TEST_CASE( AltiumHarnessMemberLabelsTakeTheEntrysSpelling )
+{
+    std::map<wxString, ALTIUM_TEXT_SHEET> sheets;
+    ALTIUM_TEXT_SHEET&                    top = sheets[wxS( "top.SchDoc" )];
+
+    // a named harness "h" of type T, and one of type U without a name
+    top.Harness( wxS( "T" ), wxS( "a" ), 300, 500 );
+    top.Bus( 350, 450, 450, 450 );
+    top.Label( wxS( "h" ), 400, 450 );
+    top.Harness( wxS( "U" ), wxS( "b" ), 300, 300 );
+    top.Bus( 350, 250, 450, 250 );
+
+    const auto part = [&]( const wxString& aReference, int aY, const wxString& aLabel )
+    {
+        addNamedPart( top, aReference, aY,
+                      [&]( ALTIUM_TEXT_SHEET& aSheet, int aX, int aAt )
+                      {
+                          aSheet.Label( aLabel, aX, aAt );
+                      } );
+    };
+
+    part( wxS( "R1" ), 600, wxS( "h.A" ) );
+    part( wxS( "R2" ), 620, wxS( "B" ) );
+
+    WX_STRING_REPORTER           reporter;
+    std::map<wxString, wxString> nets = importedPinNets( m_settingsManager, 2, sheets, &reporter );
+
+    BOOST_CHECK_EQUAL( nets[wxS( "R1" )].AfterLast( '/' ), wxS( "h.a" ) );
+    BOOST_CHECK_EQUAL( nets[wxS( "R2" )].AfterLast( '/' ), wxS( "b" ) );
+    BOOST_CHECK_MESSAGE( reporter.GetMessages().Contains( wxS( "\"h.A\"" ) ), reporter.GetMessages() );
+}
+
+
+// Without a project, a net label's spelling goes before a power port's, as with a project's option off (#1349)
+BOOST_AUTO_TEST_CASE( AltiumNetLabelNamesBeforePowerPortWithoutProject )
+{
+    ALTIUM_TEXT_SHEET sheet;
+
+    sheet.Part( wxS( "R1" ), 300, 100 );
+    sheet.Wire( 100, 100, 300, 100 );
+    sheet.Power( wxS( "PWR" ), 100, 100 );
+    sheet.Label( wxS( "pwr" ), 200, 100 );
+
+    KI_TEST::SCOPED_TEMP_DIR directory( "altium-net-case-order" );
+    const wxString           path = directory.PathStr() + wxS( "/order.SchDoc" );
+    sheet.Write( path );
+
+    SCH_IO_ALTIUM plugin;
+    BOOST_REQUIRE( plugin.LoadSchematicFile( path, &m_schematic ) );
+    m_schematic.RefreshHierarchy();
+
+    BOOST_CHECK_EQUAL( partPinNets( m_schematic )[wxS( "R1" )].AfterLast( '/' ), wxS( "pwr" ) );
 }
 
 

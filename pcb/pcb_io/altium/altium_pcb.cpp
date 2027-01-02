@@ -3848,6 +3848,9 @@ static void altiumCollectSchematicNetNames( const wxString& aFileName, std::map<
         {
         case 16: // sheet entry
         case 18: // port
+            if( record == 16 )
+                rank = ALTIUM_NET_SPELLING::ENTRY;
+
             name = ALTIUM_PROPS_UTILS::ReadString( aProps, wxT( "NAME" ), wxT( "" ) );
             break;
 
@@ -3918,8 +3921,13 @@ void ALTIUM_PCB::MapSchematicNetNames( const std::map<std::string, UTF8>& aPrope
         }
     }
 
+    // The board alone knows no project's options, and takes them to be off
+    const auto project = aProperties.find( "project_file" );
+    const bool isPowerPortFirst =
+            project != aProperties.end() && AltiumPowerPortNamesTakePriority( project->second.wx_str() );
+
     for( const auto& [key, spelling] : spellings )
-        m_schematicNetNames[key] = spelling.Chosen();
+        m_schematicNetNames[key] = spelling.Chosen( isPowerPortFirst );
 }
 
 

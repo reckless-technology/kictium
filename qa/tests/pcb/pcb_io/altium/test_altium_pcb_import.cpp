@@ -3048,4 +3048,39 @@ BOOST_AUTO_TEST_CASE( BoardNetsTakeTheSchematicsSpelling )
 }
 
 
+// The board takes the project's order of a net label and a power port, and without a project the label's (#1349)
+BOOST_AUTO_TEST_CASE( BoardNetsFollowTheProjectsOrderOfNames )
+{
+    KI_TEST::SCOPED_TEMP_DIR directory( "altium-net-order" );
+    const wxString           schematic = directory.PathStr() + wxS( "/sheet.SchDoc" );
+    const wxString           project = directory.PathStr() + wxS( "/order.PrjPcb" );
+
+    wxFFile file( schematic, wxS( "wb" ) );
+    BOOST_REQUIRE( file.Write( wxS( "|HEADER=Protel for Windows - Schematic Capture Ascii File Version 5.0|WEIGHT=1\n"
+                                    "|RECORD=25|LOCATION.X=100|LOCATION.Y=100|TEXT=vcc\n"
+                                    "|RECORD=17|LOCATION.X=100|LOCATION.Y=200|TEXT=Vcc\n" ) ) );
+    file.Close();
+
+    for( int option : { -1, 0, 1 } )
+    {
+        std::map<std::string, UTF8> properties = { { "sch0", UTF8( schematic ) } };
+
+        if( option >= 0 )
+        {
+            wxFFile settings( project, wxS( "wb" ) );
+            BOOST_REQUIRE(
+                    settings.Write( wxString::Format( wxS( "[Design]\nPowerPortNamesTakePriority=%d\n" ), option ) ) );
+            settings.Close();
+            properties.emplace( "project_file", UTF8( project ) );
+        }
+
+        std::unique_ptr<BOARD> board = m_altiumPlugin.LoadBoard(
+                KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/npth_copper/npth_copper.PcbDoc", &properties );
+
+        BOOST_REQUIRE( board );
+        BOOST_CHECK_MESSAGE( board->FindNet( option == 1 ? wxS( "Vcc" ) : wxS( "vcc" ) ), option );
+    }
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()
