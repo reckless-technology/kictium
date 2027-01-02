@@ -302,15 +302,27 @@ def phases( moves, waits, slices, saves, values = None ):
     return edit, during_slices, around_save, other
 
 
-def excess_waits( moves, waits, watch ):
+def excess_waits( moves, waits, watch, states = None ):
     """
     Each move's wait less what the interface thread, the X server and the sender of the moves spent waiting for a
-    processor while it waited (None stays None): the wait that is left is the editor's own, work or blocking.
+    processor while it waited and, with states, less what the interface thread waited for its pages to be read from the
+    disk (#998), but never less than the time that thread ran (None stays None): the wait that is left is the editor's
+    own, work or blocking.
     """
     excess = []
 
     for ( sent, _, _ ), wait in zip( moves, waits ):
-        excess.append( None if wait is None else watch.unexplained( sent, sent + wait * 1e6 ) / 1e6 )
+        if wait is None:
+            excess.append( None )
+            continue
+
+        handled = sent + wait * 1e6
+        left = watch.unexplained( sent, handled )
+
+        if states:
+            left = max( left - states.page_wait_between( sent, handled ), watch.run_between( sent, handled ) )
+
+        excess.append( left / 1e6 )
 
     return excess
 
@@ -352,7 +364,7 @@ def default_case( session ):
         slices = slices_after( text, edited )
         saves = saves_after( text, edited )
         waits = delays( moves, handled_motions( text ) )
-        excess = excess_waits( moves, waits, watch )
+        excess = excess_waits( moves, waits, watch, states )
 
     print( 'load %s' % load_average() )
     print( 'the first edit of the session: %s' % report_slices( slices ) )
@@ -361,8 +373,8 @@ def default_case( session ):
            % ( ( slices[0][0] - edited ) / 1e9, ( slices[-1][0] - edited ) / 1e9,
                ( moves[0][0] + waits[0] * 1e6 - edited ) / 1e9 ) )
     print( 'pointer moves from the edit on: %s' % summary( waits ) )
-    print( 'less the time the editor, the X server and the sender spent waiting for a processor: %s'
-           % summary( excess ) )
+    print( 'less the time the editor, the X server and the sender spent waiting for a processor, and the editor for '
+           'its pages from the disk: %s' % summary( excess ) )
     edit, during_slices, around_save, other = phases( moves, waits, slices, saves, excess )
     print( 'by phase, so reduced: the edit\'s own work %s; slices %s; save %s; the rest %s'
            % ( summary( edit ), summary( during_slices ), summary( around_save ), summary( other ) ) )
@@ -408,9 +420,9 @@ def default_case( session ):
     history_waits = during_slices + around_save + other
     session.check( history_waits and max( history_waits ) <= MAXIMUM_DELAY_MS,
                    'a move after the edit\'s own work waited %.1f ms, less the time the editor, the X server and the '
-                   'sender spent waiting for a processor, and the longest its drawing threads did (at most %.0f): %s; '
-                   '%s' % ( max( history_waits or [ -1 ] ), MAXIMUM_DELAY_MS, summary( history_waits ),
-                            slowest_threads ) )
+                   'sender spent waiting for a processor, the longest its drawing threads did, and what the editor '
+                   'waited for its pages from the disk (at most %.0f): %s; %s'
+                   % ( max( history_waits or [ -1 ] ), MAXIMUM_DELAY_MS, summary( history_waits ), slowest_threads ) )
     session.check( around_save, 'no move was sent around the save' )
 
     # The explicit save: the history takes the saved file, and the kept text is checked against it

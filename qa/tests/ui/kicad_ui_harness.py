@@ -346,6 +346,9 @@ class ThreadStates:
 
     report() says it for an interval: the interface thread's states in order, then each other thread that ran over a
     millisecond, slept uninterruptibly or faulted, with those that began or ended within the interval marked so.
+
+    page_wait_between() gives the part of an interval in which the interface thread waited for one of its pages to be
+    read from the disk, which another job's reads and writes make long.
     """
 
     def __init__( self, pid ):
@@ -384,6 +387,44 @@ class ThreadStates:
                 os.unlink( self.output )
             except OSError:
                 pass
+
+    def page_wait_between( self, start, end ):
+        """
+        The nanoseconds from start to end (monotonic nanoseconds) which the interface thread slept for a page read from
+        the disk: uninterruptible and outside any system call (-1), in a run of samples over which its major faults went
+        up. A thread that reads or syncs a file is inside a system call, and one that waits for a lock or sleeps is
+        interruptible or takes no major fault, so none of those counts. Only the time between two such samples counts,
+        so up to a sample's interval at each end of the run stays in the wait that is judged.
+        """
+        main = str( self.pid )
+        waited = 0
+        index = 0
+
+        def is_waiting( number ):
+            values = self.samples[number][1].get( main )
+            return bool( values ) and values[1] == 'D' and values[6] == '-1'
+
+        def major_faults( number ):
+            values = self.samples[number][1].get( main ) if 0 <= number < len( self.samples ) else None
+            return values[3] if values else None
+
+        while index < len( self.samples ):
+            if not is_waiting( index ):
+                index += 1
+                continue
+
+            first = index
+
+            while index < len( self.samples ) and is_waiting( index ):
+                index += 1
+
+            # the kernel counts a major fault when it has been served
+            before, after = major_faults( first - 1 ), major_faults( index )
+
+            if before is not None and after is not None and after > before:
+                waited += max( 0, min( end, self.samples[index - 1][0] ) - max( start, self.samples[first][0] ) )
+
+        return waited
 
     def report( self, start, end ):
         """What the threads did from start to end (monotonic nanoseconds), widened by a sample at each side."""
