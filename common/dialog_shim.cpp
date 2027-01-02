@@ -1178,6 +1178,14 @@ void DIALOG_SHIM::ReloadSashPositions()
 }
 
 
+void DIALOG_SHIM::OpenOnPage( wxNotebook* aNotebook, int aPage )
+{
+    wxCHECK( aNotebook && aPage >= 0 && aPage < (int) aNotebook->GetPageCount(), /* void */ );
+
+    aNotebook->SetSelection( aPage );
+}
+
+
 void DIALOG_SHIM::OptOut( wxWindow* aWindow )
 {
     PROPERTY_HOLDER* props = new PROPERTY_HOLDER();
