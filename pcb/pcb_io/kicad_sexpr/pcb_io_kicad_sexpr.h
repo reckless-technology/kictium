@@ -559,6 +559,8 @@ public:
                                               bool                               aKeepUUID = false,
                                               const std::map<std::string, UTF8>* aProperties = nullptr ) override;
 
+    wxString FootprintSaveName( const wxString& aLibraryPath, const wxString& aFootprintName ) override;
+
     void FootprintSave( const wxString& aLibraryPath, const FOOTPRINT* aFootprint,
                         const std::map<std::string, UTF8>* aProperties = nullptr ) override;
 
@@ -619,6 +621,12 @@ protected:
                     const std::map<std::string, UTF8>* aProperties = nullptr, PROJECT* aProject = nullptr ) override;
 
     void validateCache( const wxString& aLibraryPath, bool checkModified = true );
+
+    /**
+     * The file name, without extension, of a footprint of aFootprintName in the cached library: its name, with _ for
+     * each character no file can have, numbered where another footprint has that file.
+     */
+    wxString footprintFileName( const wxString& aFootprintName ) const;
 
     const FOOTPRINT* getFootprint( const wxString& aLibraryPath, const wxString& aFootprintName,
                                    const std::map<std::string, UTF8>* aProperties, bool checkModified );

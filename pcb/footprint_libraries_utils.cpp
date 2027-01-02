@@ -18,6 +18,7 @@
  */
 
 #include <algorithm>
+#include <map>
 #include <memory>
 #include <wx/ffile.h>
 #include <pgm_base.h>
@@ -710,9 +711,25 @@ void PCB_EDIT_FRAME::ExportFootprintsToLibrary( bool aStoreInNewLib )
     // The new links are an edit of the board like any other: undoable, and a reason to save
     BOARD_COMMIT commit( this );
 
-    for( FOOTPRINT* footprint : GetBoard()->Footprints() )
+    // A footprint whose name no file can have is saved under another one, which must not be a name the board brings
+    // itself, so the names files can have go first
+    std::vector<FOOTPRINT*> footprints( GetBoard()->Footprints().begin(), GetBoard()->Footprints().end() );
+
+    std::stable_partition( footprints.begin(), footprints.end(),
+                           []( const FOOTPRINT* aFootprint )
+                           {
+                               wxString name = aFootprint->GetFPID().GetLibItemName();
+                               return !ReplaceIllegalFileNameChars( name, '_' );
+                           } );
+
+    // The name each footprint name of the board is saved under
+    std::map<wxString, wxString> savedNames;
+    wxString                     renamed;
+
+    for( FOOTPRINT* footprint : footprints )
     {
-        bool saved = false;
+        const wxString name = footprint->GetFPID().GetLibItemName();
+        bool           saved = false;
 
         try
         {
@@ -731,7 +748,23 @@ void PCB_EDIT_FRAME::ExportFootprintsToLibrary( bool aStoreInNewLib )
                 for( ZONE* zone : fpCopy->Zones() )
                     zone->Move( -fpCopy->GetPosition() );
 
+                auto savedName = savedNames.find( name );
+                bool isFirst = savedName == savedNames.end();
+
+                if( isFirst )
+                    savedName = savedNames.emplace( name, adapter->FootprintSaveName( nickname, name ) ).first;
+
+                LIB_ID copyId = fpCopy->GetFPID();
+                copyId.SetLibItemName( savedName->second );
+                fpCopy->SetFPID( copyId );
+
                 saved = adapter->SaveFootprint( nickname, fpCopy.get(), true ) == FOOTPRINT_LIBRARY_ADAPTER::SAVE_OK;
+
+                if( saved && isFirst && savedName->second != name )
+                {
+                    renamed << wxString::Format( _( "Footprint '%s' was exported as '%s'." ), name, savedName->second )
+                            << wxS( "\n" );
+                }
             }
         }
         catch( const IO_ERROR& ioe )
@@ -745,6 +778,7 @@ void PCB_EDIT_FRAME::ExportFootprintsToLibrary( bool aStoreInNewLib )
         {
             LIB_ID id = footprint->GetFPID();
             id.SetLibNickname( nickname );
+            id.SetLibItemName( savedNames[name] );
             commit.Modify( footprint );
             footprint->SetFPID( id );
         }
@@ -752,6 +786,12 @@ void PCB_EDIT_FRAME::ExportFootprintsToLibrary( bool aStoreInNewLib )
 
     if( !commit.Empty() )
         commit.Push( _( "Update Library Identifiers" ), SKIP_TEARDROPS );
+
+    if( !renamed.IsEmpty() )
+    {
+        DisplayInfoMessage( this, _( "Some footprints have names which no library file can have." ) + wxS( "\n\n" )
+                                          + renamed );
+    }
 }
 
 
@@ -812,12 +852,21 @@ bool FOOTPRINT_EDIT_FRAME::SaveFootprint( FOOTPRINT* aFootprint )
     if( !SaveFootprintInLibrary( aFootprint, libraryName ) )
         return false;
 
+    // Not the name asked for where no file can have it
+    const wxString savedName = aFootprint->GetFPID().GetLibItemName();
+
     if( nameChanged )
     {
         LIB_ID oldFPID( libraryName, m_footprintNameWhenLoaded );
         DeleteFootprintFromLibrary( oldFPID, false );
+    }
 
-        m_footprintNameWhenLoaded = footprintName;
+    if( savedName != footprintName )
+        RenameFootprintTab( LIB_ID( libraryName, footprintName ), aFootprint->GetFPID() );
+
+    if( nameChanged || savedName != footprintName )
+    {
+        m_footprintNameWhenLoaded = savedName;
         SyncLibraryTree( true );
     }
 
@@ -867,9 +916,14 @@ bool FOOTPRINT_EDIT_FRAME::DuplicateFootprint( FOOTPRINT* aFootprint )
 
 bool FOOTPRINT_EDIT_FRAME::SaveFootprintInLibrary( FOOTPRINT* aFootprint, const wxString& aLibraryName )
 {
+    const wxString name = aFootprint->GetFPID().GetLibItemName();
+
     try
     {
-        aFootprint->SetFPID( LIB_ID( wxEmptyString, aFootprint->GetFPID().GetLibItemName() ) );
+        FOOTPRINT_LIBRARY_ADAPTER* adapter = PROJECT_PCB::FootprintLibAdapter( &Prj() );
+        const wxString             savedName = adapter->FootprintSaveName( aLibraryName, name );
+
+        aFootprint->SetFPID( LIB_ID( wxEmptyString, savedName ) );
 
         // Clear selected, brightened, temp flags, edit flags, the whole shebang.
         aFootprint->RunOnChildren(
@@ -879,14 +933,12 @@ bool FOOTPRINT_EDIT_FRAME::SaveFootprintInLibrary( FOOTPRINT* aFootprint, const 
                 },
                 RECURSE_MODE::RECURSE );
 
-        FOOTPRINT_LIBRARY_ADAPTER* adapter = PROJECT_PCB::FootprintLibAdapter( &Prj() );
-
         if( adapter->SaveFootprint( aLibraryName, aFootprint ) != FOOTPRINT_LIBRARY_ADAPTER::SAVE_OK )
         {
-            aFootprint->SetFPID( LIB_ID( aLibraryName, aFootprint->GetFPID().GetLibItemName() ) );
+            aFootprint->SetFPID( LIB_ID( aLibraryName, name ) );
 
-            DisplayError( this, wxString::Format( _( "Footprint '%s' could not be saved to library '%s'." ),
-                                                  aFootprint->GetFPID().GetUniStringLibItemName(), aLibraryName ) );
+            DisplayError( this, wxString::Format( _( "Footprint '%s' could not be saved to library '%s'." ), name,
+                                                  aLibraryName ) );
             return false;
         }
 
@@ -895,13 +947,20 @@ bool FOOTPRINT_EDIT_FRAME::SaveFootprintInLibrary( FOOTPRINT* aFootprint, const 
         if( aFootprint == GetBoard()->GetFirstFootprint() )
             setFPWatcher( aFootprint );
 
+        if( savedName != name )
+        {
+            DisplayInfoMessage( this, wxString::Format( _( "Footprint '%s' was saved as '%s': no library file can have "
+                                                           "its name, or another footprint has that file." ),
+                                                        name, savedName ) );
+        }
+
         return true;
     }
     catch( const IO_ERROR& ioe )
     {
         DisplayError( this, ioe.What() );
 
-        aFootprint->SetFPID( LIB_ID( aLibraryName, aFootprint->GetFPID().GetLibItemName() ) );
+        aFootprint->SetFPID( LIB_ID( aLibraryName, name ) );
         return false;
     }
 }
@@ -1240,7 +1299,7 @@ bool FOOTPRINT_EDIT_FRAME::SaveFootprintAs( FOOTPRINT* aFootprint )
 
     wxString fmt = footprintExists ? _( "Footprint '%s' replaced in '%s'" ) : _( "Footprint '%s' added to '%s'" );
 
-    wxString msg = wxString::Format( fmt, footprintName.GetData(), libraryName.GetData() );
+    wxString msg = wxString::Format( fmt, aFootprint->GetFPID().GetLibItemName().wx_str(), libraryName );
     SetStatusText( msg );
     RenameFootprintTab( old_FPID, aFootprint->GetFPID() );
     ReCreateHToolbar();

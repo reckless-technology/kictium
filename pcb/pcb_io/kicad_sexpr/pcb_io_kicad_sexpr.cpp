@@ -4155,6 +4155,45 @@ std::unique_ptr<FOOTPRINT> PCB_IO_KICAD_SEXPR::FootprintLoad( const wxString& aL
 }
 
 
+wxString PCB_IO_KICAD_SEXPR::footprintFileName( const wxString& aFootprintName ) const
+{
+    wxString   base = aFootprintName;
+    const bool isChanged = ReplaceIllegalFileNameChars( base, '_' );
+    const auto own = m_cache->GetFootprints().find( aFootprintName );
+
+    if( own != m_cache->GetFootprints().end() )
+        return isChanged ? own->second->GetFileName().GetName() : base;
+
+    // A changed name must not take a file which is there, read or not
+    const auto isTaken = [&]( const wxString& aFile )
+    {
+        for( const auto& entry : m_cache->GetFootprints() )
+        {
+            if( entry.second->GetFileName().GetName() == aFile )
+                return true;
+        }
+
+        return isChanged && wxFileName( m_cache->GetPath(), aFile, FILEEXT::KiCadFootprintFileExtension ).FileExists();
+    };
+
+    wxString file = base;
+
+    for( int ii = 1; isTaken( file ); ++ii )
+        file = wxString::Format( wxS( "%s_%d" ), base, ii );
+
+    return file;
+}
+
+
+wxString PCB_IO_KICAD_SEXPR::FootprintSaveName( const wxString& aLibraryPath, const wxString& aFootprintName )
+{
+    init( nullptr );
+    validateCache( aLibraryPath );
+
+    return footprintFileName( aFootprintName );
+}
+
+
 void PCB_IO_KICAD_SEXPR::FootprintSave( const wxString& aLibraryPath, const FOOTPRINT* aFootprint,
                                         const std::map<std::string, UTF8>* aProperties )
 {
@@ -4206,7 +4245,7 @@ void PCB_IO_KICAD_SEXPR::FootprintSave( const wxString& aLibraryPath, const FOOT
     // The map key used by the cache and the on-disk filename base.
     wxString footprintName = saveSingleFile ? singleFileBaseName : aFootprint->GetFPID().GetUniStringLibItemName();
 
-    wxString fpName = saveSingleFile ? singleFileBaseName : aFootprint->GetFPID().GetUniStringLibItemName();
+    wxString fpName = saveSingleFile ? singleFileBaseName : footprintFileName( footprintName );
     ReplaceIllegalFileNameChars( fpName, '_' );
 
     // Quietly overwrite footprint and delete footprint file from path for any by same name.

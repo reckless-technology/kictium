@@ -158,6 +158,14 @@ public:
     };
 
     /**
+     * The name SaveFootprint() gives a footprint of aName in the library, which is another one where the library cannot
+     * store that name, as where a file cannot have it.
+     *
+     * @throw IO_ERROR if the library cannot be read.
+     */
+    wxString FootprintSaveName( const wxString& aNickname, const wxString& aName );
+
+    /**
      * Write @a aFootprint to an existing library given by @a aNickname.
      *
      * If a #FOOTPRINT by the same name already exists or there are any conflicting alias

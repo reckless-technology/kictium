@@ -308,6 +308,17 @@ public:
                                   const std::map<std::string, UTF8>* aProperties = nullptr );
 
     /**
+     * The name FootprintSave() gives a footprint of @a aFootprintName in the library at @a aLibraryPath: another one
+     * where the library cannot store that name as it is.
+     *
+     * @throw IO_ERROR if the library cannot be read.
+     */
+    virtual wxString FootprintSaveName( const wxString& aLibraryPath [[maybe_unused]], const wxString& aFootprintName )
+    {
+        return aFootprintName;
+    }
+
+    /**
      * Write @a aFootprint to an existing library located at @a aLibraryPath.
      * If a footprint by the same name already exists, it is replaced.
      *
