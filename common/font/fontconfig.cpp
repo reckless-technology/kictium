@@ -223,9 +223,13 @@ std::string FONTCONFIG::getFamilyStringByLang( FONTCONFIG_PAT& aPat, const wxStr
 
 
 FONTCONFIG::FF_RESULT FONTCONFIG::FindFont( const wxString& aFontName, wxString& aFontFile, int& aFaceIndex, bool aBold,
-                                            bool aItalic, const std::vector<wxString>* aEmbeddedFiles )
+                                            bool aItalic, const std::vector<wxString>* aEmbeddedFiles,
+                                            bool* aIsFamilyFound )
 {
     FF_RESULT retval = FF_RESULT::FF_ERROR;
+
+    if( aIsFamilyFound )
+        *aIsFamilyFound = false;
 
     if( !g_fcInitSuccess )
         return retval;
@@ -391,6 +395,10 @@ FONTCONFIG::FF_RESULT FONTCONFIG::FindFont( const wxString& aFontName, wxString&
                     wxString::Format( _( "Font '%s' not found; substituting '%s'." ), qualifiedFontName, fontName ) );
         }
     }
+
+    // a substitute is another family, unless the match found the name asked for after all
+    if( aIsFamilyFound && retval != FF_RESULT::FF_ERROR )
+        *aIsFamilyFound = familyMatched || fontName.CmpNoCase( qualifiedFontName ) == 0;
 
     FcPatternDestroy( pat );
     return retval;

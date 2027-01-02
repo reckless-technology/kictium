@@ -56,6 +56,11 @@ const uint8_t ALTIUM_KEEPOUT_TH_PAD = 0x10;
 const uint8_t ALTIUM_KEEPOUT_ALL = 0x1F;
 
 
+namespace KIFONT
+{
+class FONT;
+}
+
 enum class ALTIUM_UNIT
 {
     UNKNOWN = 0,
@@ -214,11 +219,15 @@ enum class ALTIUM_TEXT_POSITION
     RIGHT_BOTTOM = 9
 };
 
-/// The text size the reader gives a TrueType text of height 1, by its font's name; the writers divide by it
-inline double AltiumTrueTypeSizeRatio( const wxString& aFontName )
-{
-    return aFontName.Contains( wxS( "Arial" ) ) ? 0.63 : 0.5;
-}
+/**
+ * The text size the reader gives a TrueType text of height 1; the writers divide by it.
+ *
+ * Altium's height is the font's whole cell by Windows' metrics (#1393).  A font which is not here has none to be read:
+ * a usual one is assumed, by its name.
+ *
+ * @param aIsAssumed receives true when the ratio is the assumed one.
+ */
+double AltiumTrueTypeSizeRatio( const KIFONT::FONT& aFont, bool* aIsAssumed = nullptr );
 
 
 enum class ALTIUM_TEXT_TYPE

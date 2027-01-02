@@ -1444,6 +1444,50 @@ BOOST_AUTO_TEST_CASE( JustifiedFreeStringStandsByAltiumsBox )
 }
 
 
+// A TrueType height is the cell of Windows' metrics of its font (#1393), 1.195 em for the house's Monaspace Xenon. A
+// font which is not here has none to read: its texts are sized by assumption, which is said once
+BOOST_AUTO_TEST_CASE( TrueTypeSizesComeFromTheFontOrAreSaidToBeAssumed )
+{
+    constexpr uint32_t      subrecordSize = 40;
+    constexpr size_t        recordSize = 1 + sizeof( subrecordSize ) + subrecordSize;
+    std::unique_ptr<char[]> content = std::make_unique<char[]>( recordSize );
+    std::memset( content.get(), 0, recordSize );
+    content[0] = static_cast<char>( ALTIUM_RECORD::TEXT );
+    std::memcpy( content.get() + 1, &subrecordSize, sizeof( subrecordSize ) );
+
+    ALTIUM_BINARY_PARSER         reader( content, recordSize );
+    std::map<uint32_t, wxString> stringTable;
+    ATEXT6                       element( reader, stringTable );
+
+    element.text = wxS( "SIZED" );
+    element.fonttype = ALTIUM_TEXT_TYPE::TRUETYPE;
+    element.fontname = wxS( "Monaspace Xenon" );
+    element.height = pcbIUScale.mmToIU( 3.346 );
+
+    BOARD                 board;
+    LAYER_MAPPING_HANDLER layerMappingHandler;
+    WX_STRING_REPORTER    reporter;
+    ALTIUM_PCB            importer( &board, nullptr, layerMappingHandler, &reporter );
+    FOOTPRINT             footprint( &board );
+
+    convertFootprintText( importer, footprint, element );
+
+    BOOST_REQUIRE_EQUAL( footprint.GraphicalItems().size(), 1 );
+    const PCB_TEXT* text = static_cast<const PCB_TEXT*>( footprint.GraphicalItems().front() );
+    BOOST_CHECK_EQUAL( text->GetTextSize().y, pcbIUScale.mmToIU( 2.0 ) );
+    BOOST_CHECK( reporter.GetMessages().IsEmpty() );
+
+    element.fontname = wxS( "No Such Font Anywhere" );
+    convertFootprintText( importer, footprint, element );
+    convertFootprintText( importer, footprint, element );
+
+    const wxString messages = reporter.GetMessages();
+    const size_t   first = messages.find( element.fontname );
+    BOOST_REQUIRE( first != wxString::npos );
+    BOOST_CHECK( messages.find( element.fontname, first + 1 ) == wxString::npos );
+}
+
+
 // A frame stands on its position, its lower left corner before it is turned about it, at the angle of its record,
 // whatever the angle of its footprint. It used to be swung by the footprint's angle as well
 BOOST_AUTO_TEST_CASE( FramedTextStaysInPlaceInATurnedFootprint )

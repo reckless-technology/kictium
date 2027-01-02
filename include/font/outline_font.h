@@ -78,6 +78,15 @@ public:
 
     const wxString& GetFileName() const { return m_fontFileName; }
 
+    /// True when the family asked for is not here and the file is one of another
+    bool IsSubstitute() const { return m_isSubstitute; }
+
+    /**
+     * Return the height of the face's cell by Windows' metrics, OS/2's usWinAscent plus usWinDescent, in ems, or 0
+     * for a face which has none.  Windows, and programs which size text as it does, take that for the text's height.
+     */
+    double GetWindowsCellInEms() const;
+
     EMBEDDING_PERMISSION GetEmbeddingPermission() const;
 
     /**
@@ -213,6 +222,7 @@ private:
     const int m_faceSize;
     bool      m_fakeBold;
     bool      m_fakeItal;
+    bool      m_isSubstitute;
 
     bool m_forDrawingSheet;
 

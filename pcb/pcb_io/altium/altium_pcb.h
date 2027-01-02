@@ -551,10 +551,11 @@ private:
 
     LAYER_MAPPING_HANDLER m_layerMappingHandler;
 
-    PROGRESS_REPORTER* m_progressReporter;  ///< optional; may be nullptr
-    REPORTER*          m_reporter;          ///< optional; may be nullptr
-    std::set<wxString> m_specialStrings;    ///< special strings in text that KiCad has no variable for
-    std::set<wxString> m_projectParameters; ///< the names of the Altium project's parameters, in capitals
+    PROGRESS_REPORTER* m_progressReporter;       ///< optional; may be nullptr
+    REPORTER*          m_reporter;               ///< optional; may be nullptr
+    std::set<wxString> m_specialStrings;         ///< special strings in text that KiCad has no variable for
+    std::set<wxString> m_fontsSizedByAssumption; ///< fonts which are not here, each reported once
+    std::set<wxString> m_projectParameters;      ///< the names of the Altium project's parameters, in capitals
     bool               m_hasProject = false;
     bool               m_hasKeptName = false; ///< the text being converted kept a name as written
     int                m_keptTextCount = 0;

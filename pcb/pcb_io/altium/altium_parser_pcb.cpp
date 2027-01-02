@@ -24,6 +24,7 @@
 #include <set>
 #include <unordered_map>
 
+#include <font/outline_font.h>
 #include <ki_exception.h>
 #include <math/util.h>
 
@@ -1539,6 +1540,28 @@ ATRACK6::ATRACK6( ALTIUM_BINARY_PARSER& aReader )
     if( aReader.HasParsingError() )
         THROW_IO_ERROR( wxT( "Tracks6 stream was not parsed correctly" ) );
 }
+
+
+double AltiumTrueTypeSizeRatio( const KIFONT::FONT& aFont, bool* aIsAssumed )
+{
+    if( aIsAssumed )
+        *aIsAssumed = false;
+
+    if( aFont.IsOutline() )
+    {
+        const KIFONT::OUTLINE_FONT& outline = static_cast<const KIFONT::OUTLINE_FONT&>( aFont );
+        const double                cell = outline.IsSubstitute() ? 0.0 : outline.GetWindowsCellInEms();
+
+        if( cell > 0.0 )
+            return 1.0 / ( KIFONT::OUTLINE_FONT::GetEmHeightPerTextSize() * cell );
+    }
+
+    if( aIsAssumed )
+        *aIsAssumed = true;
+
+    return aFont.GetName().Contains( wxS( "Arial" ) ) ? 0.63 : 0.5;
+}
+
 
 ATEXT6::ATEXT6( ALTIUM_BINARY_PARSER& aReader, std::map<uint32_t, wxString>& aStringTable )
 {
