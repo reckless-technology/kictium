@@ -54,6 +54,12 @@ public:
     /// A line for the export's report for each net in NetNames()
     const std::vector<wxString>& Report() const { return m_report; }
 
+    /**
+     * The renaming must leave the design's pins divided into nets as they were.  A line for the report for each net of
+     * which that is not so, given each pin's net before and after.
+     */
+    static std::vector<wxString> DividedOtherwise( const std::vector<std::pair<wxString, wxString>>& aPins );
+
 private:
     /**
      * What was changed in the design, which is put back when this goes.  The design may be the one a user has open, so
