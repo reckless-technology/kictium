@@ -21,11 +21,7 @@
 #include <font/version_info.h>
 #include <font/fontconfig.h>
 #include <harfbuzz/hb.h>
-#ifdef _MSC_VER
 #include <ft2build.h>
-#else
-#include <freetype2/ft2build.h>
-#endif
 #include FT_FREETYPE_H
 
 using namespace KIFONT;
