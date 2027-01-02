@@ -703,7 +703,7 @@ maintainer script: the desktop, MIME and icon caches are refreshed by the distri
 - **Dependencies**: `dpkg-shlibdeps` reads them off the binaries. What is loaded or run at run time is listed in
   `make-debs.sh`, each with its reason: ngspice and its code models, Python with `venv` for plug-ins, GTK's SVG loader.
 - **Build**: `RelWithDebInfo` with `-O2 -g1`, the configuration CI tests, stripped in the package.
-- **Stock libraries**: from `gitlab.com/kicad/libraries` at the commits in `packaging/linux/libraries.pins` (the file
+- **Stock libraries**: from `gitlab.com/kicad/libraries` at the commits in `packaging/libraries.pins` (the file
   says how they are chosen), fetched shallow into `~/.cache/kictium/libraries` and installed by their own CMake rules.
 - **Source offer** (section 6): `make-debs.sh` configures every time, so the offer names the commit packaged, and
   refuses a tree with uncommitted changes (`--allow-uncommitted` for trials).
@@ -750,3 +750,41 @@ nothing about the packages. It signs and publishes nothing: releasing is #214.
 
 - About half of the 3D models the stock footprints name do not exist in KiCad's 3D-model library (6,790 of 13,930 at
   the pins, and no more at its newest commit on 2026-12-31).
+
+## 11. The macOS disk image (#1203)
+
+Apple Silicon, macOS 15.0 or later. The `macos-package` job of `.github/workflows/ci.yml`, nightly and by hand, builds
+it: the libraries from source through vcpkg (`.github/vcpkg-triplets/arm64-osx-kictium.cmake`), wxWidgets and ngspice as
+KiCad's mac builder builds them, all for macOS 15.0, then the program, installed by the tree's own rules.
+`packaging/macos/check_macho.py` fails any file that needs a newer macOS or anything outside the application and the
+system.
+
+**In the application:** the program, its libraries, the simulator with its code models, KiCad's stock symbols,
+footprints, templates and 3D models at the commits in `packaging/libraries.pins` (the ones the Linux packages use), and
+the notices; `packaging/macos/third_party.py` writes the third-party list from what the application holds and what
+the build read, and fails on anything nothing names. It is signed ad hoc only: not notarized.
+
+**Beside an installed KiCad:** its own bundle identifiers and settings, and it offers itself for KiCad's file types as
+an alternate, never as the default.
+
+**Tested** (`packaging/macos/test_dmg.sh`, on the image): under `sandbox-exec`, which refuses the build's folders,
+Homebrew and the user's KiCad settings, the command line program runs, ngspice loads its code models and simulates, the
+stock symbols and footprints are found, and the 3D engine renders a board with the stock models. On a Mac without a
+battery (a CI machine) the board and schematic editors also open a file in their windows. A job of the runner is in a
+security session of its own, which has no window server, so the test starts them in the login session, through a
+temporary LaunchAgent of the run's, with a copy of the application on the internal disk. On a Mac with a battery, which
+somebody may be using, no window is opened and the run says so. **The 3D viewer's window is not tested:** only a click
+opens it.
+
+**Fonts:** the application's fontconfig reads the system's, the machine's and the user's font folders, and those of the
+fonts macOS downloads on request (`com_apple_MobileAsset_Font7` and `Font8` under `/System/Library/AssetsV2`, as
+Homebrew's does). No downloaded font was on the Macs it was built on, so those two folders are not tested.
+
+**Demonstration projects** are not in the application: they are an archive of their own, `kictium-demos`, with their
+licenses. Without them the program leaves Open Demo Project out of the File menu; a demo is opened as any project is.
+
+**Python** is not in the application. Scripts and plugins that need it use the Python 3 found on the Mac. Without one,
+Preferences > Plugins says "No valid Python interpreter chosen; external Python plugins will not be available", and
+everything else works. A Mac without Apple's Command Line Tools has a placeholder at `/usr/bin/python3` whose only
+effect is to ask to install them: the program does not run it there (`xcode-select -p` fails), and takes it for no
+interpreter.

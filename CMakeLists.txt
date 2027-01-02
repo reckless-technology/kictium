@@ -1249,6 +1249,10 @@ if( KICAD_WAYLAND )
 endif()
 
 if( APPLE )
+    set( KICAD_RUNTIME_LIBRARY_DIRS "" CACHE STRING
+         "Directories holding libraries named relative to @rpath, copied into the application bundle at install" )
+    install( CODE "set( KICAD_RUNTIME_LIBRARY_DIRS \"${KICAD_RUNTIME_LIBRARY_DIRS}\" )" COMPONENT Runtime )
+
     # Remove app bundles in ${KICAD_BIN} before installing anything new.
     # Must be defined before all includes so that it is executed first.
     install( CODE "

@@ -23,7 +23,8 @@
     "cairo",
     {
       "name": "wxwidgets-33",
-      "features": [ "webview" ]
+      "features": [ "webview" ],
+      "platform": "!osx"
     },
     "curl",
     {
@@ -40,21 +41,40 @@
       "features": [ "rapidjson" ]
     },
     "opengl",
-    "python3",
+    {
+      "name": "python3",
+      "platform": "!osx"
+    },
     "openssl",
     {
       "name": "sqlite3",
       "features": [ "fts5", "fts4", "fts3", "rtree", "session" ]
     },
     "icu",
-    "ngspice",
+    {
+      "name": "ngspice",
+      "platform": "!osx"
+    },
     {
       "name": "libgit2",
-      "features": [ "ssh", "winhttp" ]
+      "features": [ "ssh", { "name": "winhttp", "platform": "windows" } ]
     },
     "nng",
     "protobuf",
     "zstd",
+    {
+      "name": "libjpeg-turbo",
+      "platform": "osx"
+    },
+    {
+      "name": "unixodbc",
+      "platform": "osx"
+    },
+    {
+      "name": "spirv-cross",
+      "host": true,
+      "platform": "osx"
+    },
     {
       "name": "vulkan-headers",
       "platform": "windows"

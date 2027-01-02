@@ -490,6 +490,19 @@ bool PGM_BASE::InitPgm( bool aHeadless, bool aIsUnitTest, POOL_PRIORITY aHeadles
     }
 #endif
 
+#ifdef __WXMAC__
+    // An application bundle with its own fontconfig carries the settings for it (#1203): that fontconfig looks for
+    // them in a folder of the machine that built it.  Another build ships no such file and is left as it was.
+    if( !wxGetEnv( "FONTCONFIG_FILE", nullptr ) && !wxGetEnv( "FONTCONFIG_PATH", nullptr ) )
+    {
+        wxFileName fontsConf( PATHS::GetStockDataPath( false ), wxS( "fonts.conf" ) );
+        fontsConf.AppendDir( wxS( "fontconfig" ) );
+
+        if( fontsConf.FileExists() )
+            wxSetEnv( "FONTCONFIG_FILE", fontsConf.GetFullPath() );
+    }
+#endif
+
 #ifdef _MSC_VER
     winrt::init_apartment( winrt::apartment_type::single_threaded );
 #endif

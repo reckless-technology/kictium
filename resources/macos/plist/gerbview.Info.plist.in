@@ -29,7 +29,7 @@
 
                 <key>CFBundleTypeIconFile</key>     <string>@KICAD_DOC_ICNS_NAME_gerber@</string>
                 <key>CFBundleTypeName</key>         <string>gerbview document</string>
-                <key>LSHandlerRank</key>            <string>Default</string>
+                <key>LSHandlerRank</key>            <string>Alternate</string>
                 <key>CFBundleTypeRole</key>         <string>Viewer</string>
             </dict>
             <dict>
@@ -40,7 +40,7 @@
 
                 <key>CFBundleTypeIconFile</key>     <string>@KICAD_DOC_ICNS_NAME_gerber_job@</string>
                 <key>CFBundleTypeName</key>         <string>Gerber job file</string>
-                <key>LSHandlerRank</key>            <string>Default</string>
+                <key>LSHandlerRank</key>            <string>Alternate</string>
                 <key>CFBundleTypeRole</key>         <string>Viewer</string>
             </dict>
             <dict>
@@ -51,7 +51,7 @@
 
                 <key>CFBundleTypeIconFile</key>     <string>@KICAD_DOC_ICNS_NAME_drill@</string>
                 <key>CFBundleTypeName</key>         <string>Excellon drill file</string>
-                <key>LSHandlerRank</key>            <string>Default</string>
+                <key>LSHandlerRank</key>            <string>Alternate</string>
                 <key>CFBundleTypeRole</key>         <string>Viewer</string>
             </dict>
         </array>

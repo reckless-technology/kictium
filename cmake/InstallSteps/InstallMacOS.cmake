@@ -1,3 +1,7 @@
+# The install scripts set no policy version; IN_LIST below needs CMP0057
+cmake_policy( PUSH )
+cmake_policy( SET CMP0057 NEW )
+
 # Copies a dependency once under its real filename and preserves the requested
 # basename as a bundle-local alias.
 function( install_runtime_file file dest )
@@ -39,8 +43,30 @@ function( install_runtime_deps exe libs dest )
         install_runtime_file( "${_file}" "${dest}" )
     endforeach()
 
-#    list(LENGTH _u_deps _u_length)
-#    if("${_u_length}" GREATER 0)
-#        message(WARNING "Unresolved dependencies detected! ${_u_deps}")
-#    endif()
+    # A library named relative to @rpath is found here only when the file that names it says where to look, as the
+    # programs and kiface modules do not for libraries outside the bundle.  Homebrew's name themselves by a full path;
+    # vcpkg's do not (#1203).  Those are looked for in KICAD_RUNTIME_LIBRARY_DIRS, each with what it needs in turn.
+    foreach( _name ${_u_deps} )
+        if( NOT _name MATCHES "^@rpath/(.+)$" )
+            continue()
+        endif()
+
+        set( _relative "${CMAKE_MATCH_1}" )
+
+        foreach( _directory ${KICAD_RUNTIME_LIBRARY_DIRS} )
+            if( EXISTS "${_directory}/${_relative}" )
+                get_property( _seen GLOBAL PROPERTY KICAD_RUNTIME_SEEN )
+
+                if( NOT "${_directory}/${_relative}" IN_LIST _seen )
+                    set_property( GLOBAL APPEND PROPERTY KICAD_RUNTIME_SEEN "${_directory}/${_relative}" )
+                    install_runtime_file( "${_directory}/${_relative}" "${dest}" )
+                    install_runtime_deps( "" "${_directory}/${_relative}" "${dest}" )
+                endif()
+
+                break()
+            endif()
+        endforeach()
+    endforeach()
 endfunction()
+
+cmake_policy( POP )

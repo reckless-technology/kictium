@@ -16,7 +16,8 @@
 # SPDX-License-Identifier: GPL-3.0-only
 #
 
-# The commits of KiCad's stock libraries (https://gitlab.com/kicad/libraries) that the library packages are made from:
+# The commits of KiCad's stock libraries (https://gitlab.com/kicad/libraries) that the library packages and the macOS
+# disk image are made from:
 #   <repository> <commit> <commit date>
 #
 # Each is the last commit of the library's master branch at the time of the newest KiCad commit this tree contains

@@ -58,6 +58,16 @@ public:
      */
     static wxString FindPythonInterpreter();
 
+    /**
+     * False for the placeholder macOS has at /usr/bin/python3 on a computer without Apple's developer tools: running
+     * it makes the system ask to install them.  aHasDeveloperTools is asked only about such a path.
+     */
+    static bool CanRunInterpreter( const wxString& aPath, const std::function<bool()>& aHasDeveloperTools );
+
+    /// The first of aCandidates that can be run, or an empty string
+    static wxString ChooseInterpreter( const wxArrayString&         aCandidates,
+                                       const std::function<bool()>& aHasDeveloperTools );
+
     static std::optional<wxString> GetPythonEnvironment( const wxString& aNamespace );
 
     /// Returns a full path to the python binary in a venv, if it exists
