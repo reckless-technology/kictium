@@ -474,9 +474,9 @@ jobs:
             vcpkg-logs/
 
   # The folder the Windows installer will pack (#1202), and the check that it is complete: the program as the tree's
-  # rules install it, the DLLs vcpkg built, the stock libraries and the notices.  No test of the program's suites, and
-  # no installer yet.  By hand only, until the installer is there.  The same concurrency group as the windows job: they
-  # share the runners' vcpkg, archives and ccache.
+  # rules install it, the DLLs vcpkg built, the stock libraries and the notices; then the installer itself, which
+  # windows-package-test tries on a hosted image.  No test of the program's suites.  By hand only.  The same
+  # concurrency group as the windows job: they share the runners' vcpkg, archives and ccache.
   windows-package:
     name: windows-package
     if: inputs.windows_package
