@@ -77,7 +77,8 @@ END_EVENT_TABLE()
 
 
 /**
- * Strip parenthetical suffixes from dialog titles to create stable persistence keys.
+ * Strip from a dialog title what changes while the dialog lives, to create a stable persistence key: the '*' which
+ * OnModify() puts in front, and a parenthetical suffix.
  *
  * Dialog titles like "Choose Symbol (1234 items loaded)" would otherwise create unique
  * keys for each item count, flooding the settings file with duplicate entries.
@@ -85,7 +86,11 @@ END_EVENT_TABLE()
 static std::string getDialogKeyFromTitle( const wxString& aTitle )
 {
     std::string title = aTitle.ToStdString();
-    size_t      parenPos = title.rfind( '(' );
+
+    if( title.starts_with( '*' ) )
+        title.erase( 0, 1 );
+
+    size_t parenPos = title.rfind( '(' );
 
     if( parenPos != std::string::npos && parenPos > 0 )
     {
