@@ -503,7 +503,7 @@ jobs:
 
       - name: Python and the checks' own tests
         run: |
-          foreach ($test in 'test_stage.py', 'test_third_party.py') {
+          foreach ($test in 'test_stage.py', 'test_third_party.py', 'test_installer_files.py') {
             python "packaging/windows/$test"
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
@@ -579,6 +579,64 @@ jobs:
           $files | ForEach-Object { $_.FullName.Substring($env:STAGE.Length + 1) } |
             Set-Content "$env:RUNNER_TEMP\files.txt"
 
+      # NSIS from its own release, checked against its digest, into a folder named for its version, as ccache is
+      - name: Set up NSIS
+        env:
+          NSIS_VERSION: '3.11'
+          NSIS_SHA256: c7d27f780ddb6cffb4730138cd1591e841f4b7edb155856901cdf5f214394fa1
+        run: |
+          $directory = "C:\ci-tools\nsis-$env:NSIS_VERSION"
+          if (-not (Test-Path "$directory\makensis.exe")) {
+            $name = "nsis-$env:NSIS_VERSION"
+            $zip = "$env:RUNNER_TEMP\$name.zip"
+            # SourceForge answers a browser's user agent with a page and any other with the file
+            Invoke-WebRequest -OutFile $zip -UserAgent 'Wget' `
+              "https://downloads.sourceforge.net/project/nsis/NSIS%203/$env:NSIS_VERSION/$name.zip"
+            $digest = (Get-FileHash $zip -Algorithm SHA256).Hash
+            if ($digest -ne $env:NSIS_SHA256) { throw "NSIS archive digest $digest, expected $env:NSIS_SHA256" }
+            Expand-Archive $zip -DestinationPath "$env:RUNNER_TEMP\nsis-unpacked" -Force
+            New-Item -ItemType Directory -Force C:\ci-tools | Out-Null
+            Move-Item "$env:RUNNER_TEMP\nsis-unpacked\$name" $directory
+          }
+          "MAKENSIS=$directory\makensis.exe" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+
+      # Beside the installer, an older one of a made-up folder, for the test of installing over it
+      - name: Build the installer
+        run: |
+          $out = "$env:RUNNER_TEMP\installer"
+          New-Item -ItemType Directory -Force $out, "$env:RUNNER_TEMP\older\bin", `
+            "$env:RUNNER_TEMP\older\share\kictium\3dmodels", "$env:RUNNER_TEMP\older\share\kictium\demos" |
+            Out-Null
+          foreach ($file in 'bin\only-in-the-older.txt', 'share\kictium\3dmodels\a.step', 'share\kictium\demos\a.txt') {
+            Set-Content "$env:RUNNER_TEMP\older\$file" 'older'
+          }
+          $version = (& "$env:STAGE\bin\kictium-cli.exe" version | Select-Object -First 1).Trim()
+          if ($LASTEXITCODE -ne 0 -or -not $version) { throw 'the folder does not say which version it is' }
+          "Version $version"
+          $builds = @(
+            @{ folder = $env:STAGE; version = $version; name = "kictium-$version-windows-x64.exe" },
+            @{ folder = "$env:RUNNER_TEMP\older"; version = '0.0.1'; name = 'older.exe' })
+          foreach ($build in $builds) {
+            python packaging/windows/installer_files.py --stage $build.folder --out "$env:RUNNER_TEMP\files.nsh" `
+              --license "$env:BUILD_DIR\kictium-notices\INSTALLER-LICENSE.txt" `
+              --license-out "$env:RUNNER_TEMP\license.txt" `
+              --component Models=share/kictium/3dmodels --component Demos=share/kictium/demos
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $env:MAKENSIS -V2 -WX "-DVERSION=$($build.version)" "-DFILES=$env:RUNNER_TEMP\files.nsh" `
+              "-DLICENSE=$env:RUNNER_TEMP\license.txt" "-DOUTFILE=$out\$($build.name)" packaging/windows/installer.nsi
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          Copy-Item "$env:RUNNER_TEMP\files.txt" $out
+          Get-ChildItem $out | ForEach-Object { "$($_.Name): $($_.Length) bytes" }
+
+      - name: Upload the installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          retention-days: 5
+          compression-level: 0
+          path: ${{ runner.temp }}/installer/
+
       - name: Upload the lists
         if: always()
         uses: actions/upload-artifact@v4
@@ -593,10 +651,36 @@ jobs:
       - name: Clean up
         if: always()
         run: |
-          foreach ($left in 'stage', 'libraries-work', 'files.txt', 'third-party.txt') {
+          foreach ($left in 'stage', 'older', 'installer', 'libraries-work', 'files.txt', 'files.nsh', 'license.txt',
+              'third-party.txt') {
             Remove-Item -Recurse -Force "$env:RUNNER_TEMP\$left" -ErrorAction SilentlyContinue
           }
           Remove-Item -Recurse -Force C:\vb -ErrorAction SilentlyContinue
+
+  # On a hosted runner, which is thrown away: installing and uninstalling change the machine (#1202)
+  windows-package-test:
+    name: windows-package-test
+    needs: windows-package
+    if: inputs.windows_package
+    runs-on: windows-2025
+    timeout-minutes: 90
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Fetch the installer
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-installer
+          path: installer
+
+      - name: Install, install over an older one, and uninstall
+        run: |
+          $setup = (Get-Item installer\kictium-*-windows-x64.exe).FullName
+          python packaging/windows/test_install.py --installer $setup --stage installer\files.txt `
+            --older "$((Get-Item installer\older.exe).FullName)" --old-file bin/only-in-the-older.txt `
+            --running bin\kictium.exe --version-of bin\kictium-cli.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
   # On any macOS runner of the pool (#602, #1019), which keeps its tools, caches and build tree between runs. A runner
   # with the data SSD keeps them there, since its internal disk is small; any other keeps them in its home directory,

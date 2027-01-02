@@ -563,6 +563,11 @@ or saved to the Actions cache, and each install step installs only what is missi
   machine worked on 2026-12-22, and other repositories' Windows jobs waited up to three hours behind them (the owner's
   decision, 2026-12-22). No pull request waits for a Windows run. A red nightly run gets an issue the same day, and
   its fix goes ahead of other work; `windows` by hand is for proving that fix on its branch.
+- **`windows-package` and `windows-package-test` run by hand with `windows_package` (#1202).** The first builds, with
+  the set-up it shares with `windows` (`.github/actions/windows-build`), a folder that holds all Kictium needs
+  (`packaging/windows/`) and the installer which packs it; the second installs, upgrades and removes that installer on
+  a hosted runner and compares the files and the registry. `test_install.py --wine` runs the same test on Linux, in a
+  Wine prefix that is thrown away.
 - **Which pull requests wait for the `macos` run before merging (#1044)**: every one that touches compiled code, CMake
   outside `qa/tests/ui/`, or a workflow. One that changes only Linux-only UI test files (`qa/tests/ui/`, which its
   `CMakeLists.txt` leaves out off Linux) or documentation merges on its green pull-request checks and a local Linux run
