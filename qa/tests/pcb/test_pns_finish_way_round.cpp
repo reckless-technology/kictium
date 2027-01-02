@@ -32,6 +32,10 @@
 #include <vector>
 
 #include <board.h>
+#include <board_design_settings.h>
+#include <drc/drc_engine.h>
+#include <netclass.h>
+#include <project/net_settings.h>
 #include <footprint.h>
 #include <netinfo.h>
 #include <pad.h>
@@ -844,6 +848,16 @@ BOOST_AUTO_TEST_CASE( ARefusedClickSaysWhy )
 BOOST_AUTO_TEST_CASE( AGapBelowTheClearanceIsSaid )
 {
     const std::vector<PAD*> starts = addPairPads();
+
+    // The other tests have no rules, and so no clearance for a gap to be below
+    BOARD_DESIGN_SETTINGS& bds = m_board.GetDesignSettings();
+
+    if( !bds.m_NetSettings )
+        bds.m_NetSettings = std::make_shared<NET_SETTINGS>( nullptr, "" );
+
+    bds.m_NetSettings->GetDefaultNetclass()->SetClearance( mm( 0.2 ) );
+    bds.m_DRCEngine = std::make_shared<DRC_ENGINE>( &m_board, &bds );
+    bds.m_DRCEngine->InitEngine( wxFileName() );
 
     for( PNS::CONFLICT_MODE mode :
          { PNS::CONFLICT_MODE::WALK_AROUND, PNS::CONFLICT_MODE::SHOVE, PNS::CONFLICT_MODE::STOP } )
