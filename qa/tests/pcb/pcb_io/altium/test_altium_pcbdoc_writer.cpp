@@ -2474,7 +2474,7 @@ BOOST_AUTO_TEST_CASE( NetsWhichDifferInCaseAloneKeepApartOnABoard )
     FOOTPRINT* footprint = addFootprint( *board, wxS( "J1" ), wxS( "Jack" ), VECTOR2I( 10 * MM, 10 * MM ) );
     int        x = 10;
 
-    // "/net_2" is taken by a net of the board
+    // the board lists its nets by name, so "/NET" comes first and keeps its name; "/net_2" is taken by a net of it
     for( const wxString& name : { wxS( "/Net" ), wxS( "/NET" ), wxS( "/net_2" ) } )
     {
         addPad( *footprint, wxString::Format( wxS( "%d" ), x ), VECTOR2I( x * MM, 10 * MM ), PAD_ATTRIB::PTH,
@@ -2488,13 +2488,13 @@ BOOST_AUTO_TEST_CASE( NetsWhichDifferInCaseAloneKeepApartOnABoard )
     const std::vector<uint8_t> nets = streamBytes( file, "Nets6", "Data" );
     const std::string          table( nets.begin(), nets.end() );
 
-    BOOST_CHECK( table.find( "NAME=/Net" ) != std::string::npos );
-    BOOST_CHECK( table.find( "NAME=/NET_3" ) != std::string::npos );
+    BOOST_CHECK( table.find( "NAME=/NET" ) != std::string::npos );
+    BOOST_CHECK( table.find( "NAME=/Net_3" ) != std::string::npos );
     BOOST_CHECK( table.find( "NAME=/net_2" ) != std::string::npos );
     BOOST_CHECK( std::ranges::any_of( writer.GetLosses(),
                                       []( const auto& aLoss )
                                       {
-                                          return aLoss.first.StartsWith( wxS( "net /NET (written as /NET_3" ) );
+                                          return aLoss.first.StartsWith( wxS( "net /Net (written as /Net_3" ) );
                                       } ) );
 }
 
