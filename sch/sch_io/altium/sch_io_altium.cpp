@@ -8103,7 +8103,7 @@ void SCH_IO_ALTIUM::applyComponentKind( int aIndex, SCH_SYMBOL& aSymbol, LIB_SYM
     if( ALTIUM_COMPONENT_KIND::IsLeftOutOfBom( kind ) )
         aSymbol.SetExcludedFromBOM( true );
 
-    if( ALTIUM_COMPONENT_KIND::IsLeftOffBoard( kind ) )
+    if( ALTIUM_COMPONENT_KIND::IsLeftOffBoard( kind, !aSymbol.GetField( FIELD_T::FOOTPRINT )->GetText().IsEmpty() ) )
         aSymbol.SetExcludedFromBoard( true );
 
     // The keywords keep it a net tie, which the export asks for
@@ -8112,12 +8112,20 @@ void SCH_IO_ALTIUM::applyComponentKind( int aIndex, SCH_SYMBOL& aSymbol, LIB_SYM
 }
 
 
+void SCH_IO_ALTIUM::applyLibComponentKind( int aKind, LIB_SYMBOL& aSymbol )
+{
+    // Read when the symbol is whole, as its footprint comes after its component record
+    if( ALTIUM_COMPONENT_KIND::IsLeftOffBoard( aKind, !aSymbol.GetFootprintField().GetText().IsEmpty() ) )
+        aSymbol.SetExcludedFromBoard( true );
+}
+
+
 void SCH_IO_ALTIUM::restorePowerFlag( int aIndex, const SCH_SYMBOL& aSymbol, LIB_SYMBOL& aLibSymbol )
 {
     // We write a power flag as a graphical part named #FLG..: Altium's own designators do not begin so
     auto component = m_altiumComponents.find( aIndex );
 
-    if( component == m_altiumComponents.end() || component->second.componentkind != 2
+    if( component == m_altiumComponents.end() || component->second.componentkind != ALTIUM_COMPONENT_KIND::GRAPHICAL
         || !aSymbol.GetRef( &m_sheetPath, false ).StartsWith( wxS( "#FLG" ) ) )
     {
         return;
@@ -8313,7 +8321,7 @@ void SCH_IO_ALTIUM::ParseParameter( const std::map<wxString, wxString>& aPropert
         }
 
         // our own mark of a part kept off the board, which is no field of it
-        if( elem.name == wxS( "KiCad_ExcludedFromBoard" ) )
+        if( elem.name == wxString( ALTIUM_COMPONENT_KIND::OFF_BOARD_PARAMETER ) )
         {
             m_symbols.at( libSymbolIt->first )->SetExcludedFromBoard( true );
             return;
@@ -8400,6 +8408,15 @@ void SCH_IO_ALTIUM::ParseLibParameter( const std::map<wxString, wxString>& aProp
     std::map<wxString, wxString> variableMap = {
         { "COMMENT", "VALUE" },
     };
+
+    // our own mark of a part kept off the board, which is no field of it
+    if( elem.name == wxString( ALTIUM_COMPONENT_KIND::OFF_BOARD_PARAMETER ) )
+    {
+        for( LIB_SYMBOL* libSymbol : aSymbol )
+            libSymbol->SetExcludedFromBoard( true );
+
+        return;
+    }
 
     for( LIB_SYMBOL* libSymbol : aSymbol )
     {
@@ -8567,9 +8584,6 @@ std::vector<LIB_SYMBOL*> SCH_IO_ALTIUM::ParseLibComponent( const std::map<wxStri
     if( ALTIUM_COMPONENT_KIND::IsLeftOutOfBom( elem.componentkind ) )
         symbol->SetExcludedFromBOM( true );
 
-    if( ALTIUM_COMPONENT_KIND::IsLeftOffBoard( elem.componentkind ) )
-        symbol->SetExcludedFromBoard( true );
-
     if( ALTIUM_COMPONENT_KIND::IsNetTie( elem.componentkind ) )
         symbol->SetKeyWords( wxS( "net tie" ) );
 
@@ -8667,6 +8681,7 @@ CASE_INSENSITIVE_MAP<LIB_SYMBOL*> SCH_IO_ALTIUM::ParseLibFile( const ALTIUM_COMP
         ALTIUM_BINARY_PARSER     reader( aAltiumLibFile, entry.m_symbol );
         std::vector<LIB_SYMBOL*> symbols;
         int                      pin_index = 0;
+        int                      kind = ALTIUM_COMPONENT_KIND::STANDARD;
 
         if( reader.GetRemainingBytes() <= 0 )
             THROW_IO_ERROR( "LibSymbol does not contain any data" );
@@ -8680,6 +8695,7 @@ CASE_INSENSITIVE_MAP<LIB_SYMBOL*> SCH_IO_ALTIUM::ParseLibFile( const ALTIUM_COMP
                 THROW_IO_ERROR( "LibSymbol does not start with COMPONENT record" );
 
             symbols = ParseLibComponent( properties );
+            kind = ALTIUM_COMPONENT_KIND::Read( properties );
         }
 
         auto handleBinaryPinLambda = [&]( const std::string& binaryData ) -> std::map<wxString, wxString>
@@ -8812,6 +8828,7 @@ CASE_INSENSITIVE_MAP<LIB_SYMBOL*> SCH_IO_ALTIUM::ParseLibFile( const ALTIUM_COMP
         // items whatever their colour, so it need not become the theme's body background
         LIB_SYMBOL* symbol = symbols[0];
         fixupSymbolPinNameNumbers( symbol );
+        applyLibComponentKind( kind, *symbol );
 
         SCH_FIELD& valField = symbol->GetValueField();
 
@@ -8870,6 +8887,7 @@ LIB_SYMBOL* SCH_IO_ALTIUM::ParseLibRecords( const wxString&                     
     LIB_SYMBOL* symbol = symbols[0];
     symbol->FixupDrawItems();
     fixupSymbolPinNameNumbers( symbol );
+    applyLibComponentKind( ALTIUM_COMPONENT_KIND::Read( aRecords.at( 0 ) ), *symbol );
 
     SCH_FIELD& valField = symbol->GetValueField();
 

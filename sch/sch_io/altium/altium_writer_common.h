@@ -433,11 +433,6 @@ private:
 };
 
 
-/// The parameter which says that a mechanical or graphical part of ours is one kept off the board: Altium's own parts
-/// of those kinds may have footprints on its board
-constexpr const char* OFF_BOARD_PARAMETER = "KiCad_ExcludedFromBoard";
-
-
 /// Whether a symbol is a net tie: KiCad's net tie symbols say so in their keywords and footprint filters, and name a
 /// footprint of the NetTie library or one so called
 inline bool isNetTieSymbol( const SCH_SYMBOL& aSymbol )
@@ -1571,13 +1566,17 @@ private:
 
         addParameter( wxS( "Comment" ), value );
 
-        if( placed && !placed->IsPower() && placed->GetExcludedFromBoard() )
+        // A library's symbol keeps the mark too: one that names a footprint is else read as one on the board
+        const bool isOffBoard = placed ? !placed->IsPower() && placed->GetExcludedFromBoard()
+                                       : !m_symbol.IsPower() && m_symbol.GetExcludedFromBoard();
+
+        if( isOffBoard )
         {
             TEXT_RECORD record( RECORD_PARAMETER );
             addOwner( record, -1, 0 );
             record.AddBool( "IsHidden", true );
             record.AddRaw( "Text", "True" );
-            record.AddRaw( "Name", OFF_BOARD_PARAMETER );
+            record.AddRaw( "Name", ALTIUM_COMPONENT_KIND::OFF_BOARD_PARAMETER );
             addRecord( record );
         }
 

@@ -3388,12 +3388,14 @@ BOOST_AUTO_TEST_CASE( EachComponentKindComesInAsAltiumHasIt )
         const char* m_fields;
         bool        m_isInPartsList;
         bool        m_isOnBoard;
+        bool        m_namesFootprint = false;
     };
 
     const std::vector<ROW> rows = {
         { "", true, true },
         { "|COMPONENTKIND=1", true, true },
         { "|COMPONENTKIND=2", false, false },
+        { "|COMPONENTKIND=2", false, true, true }, // a logo on the board
         { "|COMPONENTKIND=3", true, true },
         { "|COMPONENTKIND=4", false, true },
         { "|COMPONENTKINDVERSION2=5", false, true },
@@ -3408,7 +3410,10 @@ BOOST_AUTO_TEST_CASE( EachComponentKindComesInAsAltiumHasIt )
                          "|RECORD=31|FONTIDCOUNT=1|SIZE1=10|FONTNAME1=Times New Roman|USECUSTOMSHEET=T"
                          "|CUSTOMX=1000|CUSTOMY=800|SHEETSTYLE=0|SYSTEMFONT=1\n" );
 
-    // Each part is its component record and its designator, after the sheet's record, which is record 0
+    // Each part is its component record, its designator and, where it names a footprint, its implementation list and
+    // implementation, after the sheet's record, which is record 0
+    size_t record = 1;
+
     for( size_t i = 0; i < rows.size(); i++ )
     {
         const int x = 100 + 60 * static_cast<int>( i );
@@ -3418,7 +3423,17 @@ BOOST_AUTO_TEST_CASE( EachComponentKindComesInAsAltiumHasIt )
                                   i, x, rows[i].m_fields );
         text << wxString::Format( wxS( "|RECORD=34|OWNERINDEX=%zu|OWNERPARTID=-1|NAME=Designator|TEXT=R%zu"
                                        "|LOCATION.X=%d|LOCATION.Y=420|FONTID=1\n" ),
-                                  1 + 2 * i, i, x );
+                                  record, i, x );
+
+        if( rows[i].m_namesFootprint )
+        {
+            text << wxString::Format( wxS( "|RECORD=44|OWNERINDEX=%zu\n" ), record );
+            text << wxString::Format( wxS( "|RECORD=45|OWNERINDEX=%zu|MODELNAME=0603|MODELTYPE=PCBLIB|ISCURRENT=T\n" ),
+                                      record + 2 );
+            record += 2;
+        }
+
+        record += 2;
     }
 
     KI_TEST::SCOPED_TEMP_DIR directory( "altium-component-kinds" );
