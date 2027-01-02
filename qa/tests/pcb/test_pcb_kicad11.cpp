@@ -54,13 +54,17 @@ wxString readFile( const wxString& aPath )
 }
 
 
-// The file without the line that names the program version which wrote it
+// The file without the line that names the program version which wrote it, and without the '\r' which the lines of a
+// checkout on Windows may end in
 wxString contentOf( const wxString& aPath )
 {
     wxString result;
 
-    for( const wxString& line : wxSplit( readFile( aPath ), '\n', '\0' ) )
+    for( wxString& line : wxSplit( readFile( aPath ), '\n', '\0' ) )
     {
+        if( line.EndsWith( wxS( "\r" ) ) )
+            line.RemoveLast();
+
         if( !line.Contains( wxS( "(generator_version " ) ) )
             result << line << '\n';
     }

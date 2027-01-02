@@ -68,7 +68,8 @@ public:
 };
 
 
-// The file without the line that names the program version which wrote it
+// The file without the line that names the program version which wrote it, and without the '\r' which the lines of a
+// checkout on Windows may end in
 wxString contentOf( const wxString& aPath )
 {
     wxFFile  file( aPath, wxS( "rb" ) );
@@ -79,8 +80,11 @@ wxString contentOf( const wxString& aPath )
     wxString      result;
     wxArrayString lines = wxSplit( content, '\n', '\0' );
 
-    for( const wxString& line : lines )
+    for( wxString& line : lines )
     {
+        if( line.EndsWith( wxS( "\r" ) ) )
+            line.RemoveLast();
+
         if( !line.Contains( wxS( "(generator_version " ) ) )
             result << line << '\n';
     }
