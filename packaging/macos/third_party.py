@@ -40,34 +40,12 @@ sys.path[ 0:0 ] = [ HERE, os.path.join( HERE, '..', '..', 'tools', 'reckless' ) 
 
 import check_macho
 import linked_components
+from vcpkg_ports import vcpkg_ports
 
 MARKER = 'Libraries inside this application'
 
 # Where Apple's compiler, SDK and system headers are
 APPLE = ( '/Applications/Xcode', '/Library/Developer/', '/System/', '/usr/include/' )
-
-
-def vcpkg_ports( installed, triplet ):
-    """( { path below the triplet's directory: port }, { port: version } ) by vcpkg's own record."""
-    files, versions = {}, {}
-    info = os.path.join( installed, 'vcpkg', 'info' )
-
-    for name in sorted( os.listdir( info ) ):
-        match = re.fullmatch( r'([^_]+)_(.+)_%s\.list' % re.escape( triplet ), name )
-
-        if not match:
-            continue
-
-        versions[ match.group( 1 ) ] = match.group( 2 )
-
-        with open( os.path.join( info, name ), encoding = 'utf-8' ) as handle:
-            for line in handle:
-                path = line.strip()
-
-                if path.startswith( triplet + '/' ) and not path.endswith( '/' ):
-                    files[ path[ len( triplet ) + 1: ] ] = match.group( 1 )
-
-    return files, versions
 
 
 def owners_of( binaries, system, build_names, ports, triplet_directory, prefixes ):
