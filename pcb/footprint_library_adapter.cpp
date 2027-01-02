@@ -477,6 +477,19 @@ std::unique_ptr<FOOTPRINT> FOOTPRINT_LIBRARY_ADAPTER::FootprintOnDisk( const wxS
 }
 
 
+wxString FOOTPRINT_LIBRARY_ADAPTER::FootprintSaveName( const wxString& aNickname, const wxString& aName )
+{
+    if( std::optional<const LIB_DATA*> lib = fetchIfLoaded( aNickname ) )
+    {
+        std::lock_guard pluginGuard( pluginMutex( aNickname ) );
+
+        return pcbplugin( *lib )->FootprintSaveName( getUri( ( *lib )->row ), aName );
+    }
+
+    return aName;
+}
+
+
 FOOTPRINT_LIBRARY_ADAPTER::SAVE_T
 FOOTPRINT_LIBRARY_ADAPTER::SaveFootprint( const wxString& aNickname, const FOOTPRINT* aFootprint, bool aOverwrite )
 {
