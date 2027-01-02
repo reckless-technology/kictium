@@ -39,6 +39,7 @@ class UNIT_BINDER;
 class wxGridEvent;
 class wxGUIEventLoop;
 class wxInitDialogEvent;
+class wxNotebook;
 class wxSpinEvent;
 class wxSpinDoubleEvent;
 class wxStyledTextEvent;
@@ -166,6 +167,13 @@ public:
      *                  it a hidden dialog keeps its previously saved geometry.
      */
     void SaveControlState( const std::optional<wxPoint>& aPosition = std::nullopt );
+
+    /**
+     * Open on a page of a notebook which the caller asked for, whatever the user's last tab was.  The restore of the
+     * controls leaves that notebook alone, and the asked page is not remembered as the user's last: only a tab the
+     * user moves to is.  A dialog which merely remembers its last tab does not call this.
+     */
+    void OpenOnPage( wxNotebook* aNotebook, int aPage );
 
     /**
      * Opt out of control state saving.

@@ -24,6 +24,8 @@
 #include <dialog_shim.h>
 
 #include <wx/display.h>
+#include <wx/notebook.h>
+#include <wx/panel.h>
 #include <wx/textctrl.h>
 
 
@@ -58,6 +60,45 @@ public:
     wxTextCtrl* m_plainCtrl;
     wxTextCtrl* m_fileNameCtrl;
 };
+
+
+class TEST_NOTEBOOK_DIALOG : public DIALOG_SHIM
+{
+public:
+    TEST_NOTEBOOK_DIALOG( const wxString& aTitle ) :
+            DIALOG_SHIM( nullptr, wxID_ANY, aTitle )
+    {
+        m_notebook = new wxNotebook( this, wxID_ANY );
+
+        for( const wxString& page : { wxS( "General" ), wxS( "Layers" ), wxS( "Models" ) } )
+            m_notebook->AddPage( new wxPanel( m_notebook ), page );
+    }
+
+    wxNotebook* m_notebook;
+};
+
+
+// The tab a plain dialog of this title opens on
+int rememberedTab( const wxString& aTitle )
+{
+    TEST_NOTEBOOK_DIALOG* dlg = new TEST_NOTEBOOK_DIALOG( aTitle );
+    dlg->LoadControlState();
+
+    int selection = dlg->m_notebook->GetSelection();
+    dlg->Destroy();
+
+    return selection;
+}
+
+
+// Leave a tab behind, as a user who closed the dialog on it
+void rememberTab( const wxString& aTitle, int aPage )
+{
+    TEST_NOTEBOOK_DIALOG* dlg = new TEST_NOTEBOOK_DIALOG( aTitle );
+    dlg->m_notebook->ChangeSelection( aPage );
+    dlg->SaveControlState();
+    dlg->Destroy();
+}
 } // namespace
 
 
@@ -130,6 +171,64 @@ BOOST_AUTO_TEST_CASE( OptOutControlNotSaved )
     BOOST_CHECK_EQUAL( dlg->m_fileNameCtrl->GetValue(), wxString( "value_from_project.csv" ) );
 
     dlg->Destroy();
+}
+
+
+BOOST_AUTO_TEST_CASE( AskedPageNotMovedByRestore )
+{
+    SKIP_IF_HEADLESS();
+
+    KI_TEST::WINDOW_APP_FIXTURE app;
+
+    wxString title = wxS( "PersistTestAskedPage" );
+    rememberTab( title, 0 );
+
+    TEST_NOTEBOOK_DIALOG* dlg = new TEST_NOTEBOOK_DIALOG( title );
+    dlg->OpenOnPage( dlg->m_notebook, 2 );
+    dlg->LoadControlState();
+
+    BOOST_CHECK_EQUAL( dlg->m_notebook->GetSelection(), 2 );
+
+    dlg->Destroy();
+}
+
+
+BOOST_AUTO_TEST_CASE( AskedPageNotRemembered )
+{
+    SKIP_IF_HEADLESS();
+
+    KI_TEST::WINDOW_APP_FIXTURE app;
+
+    wxString title = wxS( "PersistTestAskedPageSave" );
+    rememberTab( title, 1 );
+
+    TEST_NOTEBOOK_DIALOG* dlg = new TEST_NOTEBOOK_DIALOG( title );
+    dlg->OpenOnPage( dlg->m_notebook, 2 );
+    dlg->LoadControlState();
+    dlg->SaveControlState();
+    dlg->Destroy();
+
+    BOOST_CHECK_EQUAL( rememberedTab( title ), 1 );
+}
+
+
+BOOST_AUTO_TEST_CASE( TabTheUserMovedToIsRemembered )
+{
+    SKIP_IF_HEADLESS();
+
+    KI_TEST::WINDOW_APP_FIXTURE app;
+
+    wxString title = wxS( "PersistTestAskedPageLeft" );
+    rememberTab( title, 1 );
+
+    TEST_NOTEBOOK_DIALOG* dlg = new TEST_NOTEBOOK_DIALOG( title );
+    dlg->OpenOnPage( dlg->m_notebook, 2 );
+    dlg->LoadControlState();
+    dlg->m_notebook->ChangeSelection( 0 );
+    dlg->SaveControlState();
+    dlg->Destroy();
+
+    BOOST_CHECK_EQUAL( rememberedTab( title ), 0 );
 }
 
 
