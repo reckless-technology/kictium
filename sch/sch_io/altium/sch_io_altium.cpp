@@ -8103,6 +8103,9 @@ void SCH_IO_ALTIUM::applyComponentKind( int aIndex, SCH_SYMBOL& aSymbol, LIB_SYM
     if( ALTIUM_COMPONENT_KIND::IsLeftOutOfBom( kind ) )
         aSymbol.SetExcludedFromBOM( true );
 
+    if( ALTIUM_COMPONENT_KIND::IsLeftOffBoard( kind ) )
+        aSymbol.SetExcludedFromBoard( true );
+
     // The keywords keep it a net tie, which the export asks for
     if( ALTIUM_COMPONENT_KIND::IsNetTie( kind ) && !aLibSymbol.GetKeyWords().Lower().Contains( wxS( "net tie" ) ) )
         aLibSymbol.SetKeyWords( ( aLibSymbol.GetKeyWords() + wxS( " net tie" ) ).Trim( false ) );
@@ -8563,6 +8566,9 @@ std::vector<LIB_SYMBOL*> SCH_IO_ALTIUM::ParseLibComponent( const std::map<wxStri
 
     if( ALTIUM_COMPONENT_KIND::IsLeftOutOfBom( elem.componentkind ) )
         symbol->SetExcludedFromBOM( true );
+
+    if( ALTIUM_COMPONENT_KIND::IsLeftOffBoard( elem.componentkind ) )
+        symbol->SetExcludedFromBoard( true );
 
     if( ALTIUM_COMPONENT_KIND::IsNetTie( elem.componentkind ) )
         symbol->SetKeyWords( wxS( "net tie" ) );
