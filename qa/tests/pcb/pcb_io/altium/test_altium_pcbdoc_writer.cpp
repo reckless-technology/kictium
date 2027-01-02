@@ -7046,6 +7046,7 @@ BOOST_AUTO_TEST_CASE( ALinkedPartHasWhatTheSchematicSaysOfIt )
 
     ALTIUM_BOARD_LINKS links;
     links.m_parts[path.AsString()] = wxS( "\\ABCDEFGH" );
+    links.m_netNames[wxS( "/Sig" )] = wxS( "/Sig_2" ); // its own kind of line in the text
 
     ALTIUM_PART_SOURCE& source = links.m_sources[wxS( "\\ABCDEFGH" )];
     source.m_library = wxS( "Device.SchLib" );
@@ -7059,6 +7060,7 @@ BOOST_AUTO_TEST_CASE( ALinkedPartHasWhatTheSchematicSaysOfIt )
 
     const ALTIUM_BOARD_LINKS passed = ALTIUM_BOARD_LINKS::FromText( links.ToText() );
     BOOST_CHECK( passed.m_parts == links.m_parts );
+    BOOST_CHECK( passed.m_netNames == links.m_netNames );
     BOOST_REQUIRE_EQUAL( passed.m_sources.size(), 1u );
 
     const ALTIUM_PART_SOURCE& read = passed.m_sources.begin()->second;
