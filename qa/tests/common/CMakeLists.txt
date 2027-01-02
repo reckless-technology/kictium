@@ -306,6 +306,7 @@ set( QA_COMMON_SRCS
     # The project manager's menu tree (#902): there is no test program for the project manager, so the tree and the
     # actions it names are compiled here. Both must stay free of the frame and its panes, or this stops linking
     test_kicad_manager_menu_tree.cpp
+    test_python_manager.cpp
     ${CMAKE_SOURCE_DIR}/kicad/kicad_manager_menus.cpp
     ${CMAKE_SOURCE_DIR}/kicad/tools/kicad_manager_actions.cpp
 
