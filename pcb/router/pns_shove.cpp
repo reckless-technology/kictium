@@ -791,6 +791,69 @@ SHOVE::SHOVE_STATUS SHOVE::onCollidingLine( LINE& aCurrent, LINE& aObstacle, int
 }
 
 
+WALKAROUND::RESULT SHOVE::walkRoundLockedRun( WALKAROUND& aWalkaround, const TOPOLOGY::CLUSTER& aCluster,
+                                              const LINE& aLine )
+{
+    // A guard only: each round takes in at least one more item of the run, so the rounds end by themselves
+    constexpr int MAX_ROUNDS = 32;
+
+    TOPOLOGY          topo( m_currentNode );
+    TOPOLOGY::CLUSTER cluster = aCluster;
+
+    aWalkaround.RestrictToCluster( true, cluster );
+    aWalkaround.SetGroupedObstacle( {} );
+
+    WALKAROUND::RESULT result = aWalkaround.Route( aLine );
+
+    for( const ITEM* item : cluster.m_items )
+        m_hasMetLockedRun = m_hasMetLockedRun || topo.IsInLockedRun( item );
+
+    if( !m_isTakingLockedRunsIn )
+        return result;
+
+    COLLISION_SEARCH_OPTIONS options;
+    options.m_useClearanceEpsilon = false;
+    options.m_hullRoundingTolerance = WALKAROUND::HULL_ROUNDING_TOLERANCE_IU;
+
+    for( int round = 0; round < MAX_ROUNDS; round++ )
+    {
+        if( MOVE_DEADLINE::IsCurrentExpired() || result.status[WALKAROUND::WP_SHORTEST] != WALKAROUND::ST_DONE )
+            break;
+
+        const std::vector<ITEM*> hits =
+                topo.LockedRunHits( cluster.m_items, result.lines[WALKAROUND::WP_SHORTEST], options );
+
+        if( hits.empty() )
+            break;
+
+        cluster.m_items.insert( cluster.m_items.end(), hits.begin(), hits.end() );
+
+        std::vector<ITEM*> run;
+
+        for( ITEM* item : cluster.m_items )
+        {
+            if( topo.IsInLockedRun( item ) )
+                run.push_back( item );
+        }
+
+        TOPOLOGY::SortByPosition( run );
+
+        aWalkaround.RestrictToCluster( true, cluster );
+        aWalkaround.SetGroupedObstacle( std::move( run ) );
+
+        const WALKAROUND::RESULT wider = aWalkaround.Route( aLine );
+
+        // No way round the larger part of the run: the walk found before stands, as if it had not been taken in
+        if( wider.status[WALKAROUND::WP_SHORTEST] != WALKAROUND::ST_DONE )
+            break;
+
+        result = wider;
+    }
+
+    return result;
+}
+
+
 /*
  * TODO describe....
  */
@@ -836,7 +899,6 @@ SHOVE::SHOVE_STATUS SHOVE::onCollidingSolid( LINE& aCurrent, ITEM* aObstacle, OB
     WALKAROUND walkaround( m_currentNode, Router() );
     walkaround.SetDebugDecorator( Dbg() );
     walkaround.SetSolidsOnly( false );
-    walkaround.RestrictToCluster( true, cluster );
     walkaround.SetAllowedPolicies( { WALKAROUND::WP_SHORTEST } );
     walkaround.SetIterationLimit( Settings().WalkaroundIterationLimit() ); // fixme: make configurable
 
@@ -854,7 +916,7 @@ SHOVE::SHOVE_STATUS SHOVE::onCollidingSolid( LINE& aCurrent, ITEM* aObstacle, OB
         else
             nextRank = currentRank + 10000;
 
-        WALKAROUND::RESULT status = walkaround.Route( aCurrent );
+        WALKAROUND::RESULT status = walkRoundLockedRun( walkaround, cluster, aCurrent );
 
         // Out of time for the router step: the shove fails as at its own limit
         if( MOVE_DEADLINE::IsCurrentExpired() )
@@ -2601,6 +2663,29 @@ bool SHOVE::preShoveCleanup( LINE* aOld, LINE* aNew )
 
 // new algo
 SHOVE::SHOVE_STATUS SHOVE::Run()
+{
+    // A shove changes the heads it is given, so they are kept for a second one
+    const std::deque<HEAD_LINE_ENTRY> heads = m_headLines;
+
+    m_isTakingLockedRunsIn = false;
+    m_hasMetLockedRun = false;
+
+    SHOVE_STATUS status = shoveHeads();
+
+    // Only where the plain shove has failed at a locked run is it worth taking the run in: a move which goes through
+    // without that is left as it is.  Both shoves share the time of the router step.
+    if( status != SH_OK && m_hasMetLockedRun && !MOVE_DEADLINE::IsCurrentExpired() )
+    {
+        m_headLines = heads;
+        m_isTakingLockedRunsIn = true;
+        status = shoveHeads();
+    }
+
+    return status;
+}
+
+
+SHOVE::SHOVE_STATUS SHOVE::shoveHeads()
 {
     SHOVE_STATUS st = SH_OK;
 

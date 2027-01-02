@@ -117,6 +117,23 @@ public:
     const CLUSTER AssembleCluster( ITEM* aStart, int aLayer, double aAreaExpansionLimit = 0.0,
                                    NET_HANDLE aExcludedNet = nullptr, int aOverrideClearance = 0 );
 
+    /**
+     * Whether @a aItem is part of a locked run: a locked track or arc, or a virtual via at an end of one.
+     */
+    bool IsInLockedRun( const ITEM* aItem ) const;
+
+    /**
+     * The items to take into an obstacle made of @a aTaken, so that it holds what @a aLine runs into of the same locked
+     * runs.  Each run is followed from what is taken, through the items the line does not hit, to the nearest ones it
+     * does: those, and what lies between, as the obstacle is to be in one piece.  Empty where nothing further along a
+     * run is hit.  Ordered by position.
+     */
+    std::vector<ITEM*> LockedRunHits( const std::vector<ITEM*>& aTaken, const LINE& aLine,
+                                      const COLLISION_SEARCH_OPTIONS& aOpts ) const;
+
+    /// Orders items by where they are, so that a walk round them does not depend on memory addresses
+    static void SortByPosition( std::vector<ITEM*>& aItems );
+
 private:
     /**
      * The items joined to @a aItem which make one obstacle with it: the virtual vias and locked arcs at the ends of a

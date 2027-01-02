@@ -25,6 +25,8 @@
 #include <chrono>
 #include <optional>
 #include <stack>
+#include <unordered_set>
+#include <unordered_map>
 
 #include <advanced_config.h>
 
@@ -1250,6 +1252,131 @@ std::vector<ITEM*> TOPOLOGY::lockedNeighbors( const ITEM* aItem ) const
     }
 
     return found;
+}
+
+
+bool TOPOLOGY::IsInLockedRun( const ITEM* aItem ) const
+{
+    if( aItem->OfKind( ITEM::SEGMENT_T | ITEM::ARC_T ) )
+        return aItem->IsLocked();
+
+    if( !aItem->OfKind( ITEM::VIA_T ) || !aItem->IsVirtual() )
+        return false;
+
+    const JOINT* joint = m_world->FindJoint( aItem->Anchor( 0 ), aItem );
+
+    return joint
+           && std::ranges::any_of( joint->LinkList(),
+                                   []( const ITEM* aLinked )
+                                   {
+                                       return aLinked->OfKind( ITEM::SEGMENT_T | ITEM::ARC_T ) && aLinked->IsLocked();
+                                   } );
+}
+
+
+std::vector<ITEM*> TOPOLOGY::LockedRunHits( const std::vector<ITEM*>& aTaken, const LINE& aLine,
+                                            const COLLISION_SEARCH_OPTIONS& aOpts ) const
+{
+    // The item each one was reached from, none for what is taken already.  Only ever asked, never walked through
+    std::unordered_map<const ITEM*, ITEM*> reachedFrom;
+    std::vector<ITEM*>                     frontier;
+    std::vector<ITEM*>                     found;
+    std::unordered_set<const ITEM*>        isFound;
+
+    for( ITEM* item : aTaken )
+    {
+        reachedFrom[item] = nullptr;
+
+        if( IsInLockedRun( item ) )
+            frontier.push_back( item );
+    }
+
+    // Breadth first, each step in order of position, so that which way is kept never depends on the order of the
+    // items in memory
+    SortByPosition( frontier );
+
+    while( !frontier.empty() )
+    {
+        if( MOVE_DEADLINE::IsCurrentExpired() )
+            break;
+
+        std::vector<ITEM*> next;
+
+        for( ITEM* from : frontier )
+        {
+            for( int anchor = 0; anchor < from->AnchorCount(); anchor++ )
+            {
+                const JOINT* joint = m_world->FindJoint( from->Anchor( anchor ), from );
+
+                if( !joint )
+                    continue;
+
+                std::vector<ITEM*> linked;
+
+                for( ITEM* item : joint->LinkList() )
+                    linked.push_back( item );
+
+                SortByPosition( linked );
+
+                for( ITEM* item : linked )
+                {
+                    if( reachedFrom.contains( item ) || !IsInLockedRun( item )
+                        || !item->Layers().Overlaps( aLine.Layer() ) )
+                    {
+                        continue;
+                    }
+
+                    reachedFrom[item] = from;
+
+                    std::set<OBSTACLE>       obstacles;
+                    COLLISION_SEARCH_CONTEXT context( obstacles, aOpts );
+
+                    if( !aLine.Collide( item, m_world, aLine.Layer(), &context ) )
+                    {
+                        next.push_back( item );
+                        continue;
+                    }
+
+                    // The nearest one hit along this way: it and the way back to what is taken.  Nothing is looked
+                    // for beyond it: the next round starts from it
+                    for( ITEM* step = item; reachedFrom[step] && isFound.insert( step ).second;
+                         step = reachedFrom[step] )
+                    {
+                        found.push_back( step );
+                    }
+                }
+            }
+        }
+
+        SortByPosition( next );
+        frontier = std::move( next );
+    }
+
+    SortByPosition( found );
+
+    return found;
+}
+
+
+void TOPOLOGY::SortByPosition( std::vector<ITEM*>& aItems )
+{
+    auto key = []( const ITEM* aItem )
+    {
+        VECTOR2I first = aItem->Anchor( 0 );
+        VECTOR2I second = aItem->Anchor( aItem->AnchorCount() - 1 );
+
+        if( std::tie( second.x, second.y ) < std::tie( first.x, first.y ) )
+            std::swap( first, second );
+
+        return std::make_tuple( first.x, first.y, second.x, second.y, static_cast<int>( aItem->Kind() ),
+                                aItem->SerialNumber() );
+    };
+
+    std::ranges::sort( aItems,
+                       [&]( const ITEM* aLeft, const ITEM* aRight )
+                       {
+                           return key( aLeft ) < key( aRight );
+                       } );
 }
 
 

@@ -166,6 +166,19 @@ bool WALKAROUND::singleStep()
             pendingClusters[i].m_items = { obstacle->m_item };
         }
 
+        if( std::ranges::find( m_groupedObstacle, obstacle->m_item ) != m_groupedObstacle.end() )
+        {
+            std::vector<ITEM*> items = m_groupedObstacle;
+
+            for( ITEM* item : pendingClusters[i].m_items )
+            {
+                if( std::ranges::find( m_groupedObstacle, item ) == m_groupedObstacle.end() )
+                    items.push_back( item );
+            }
+
+            pendingClusters[i].m_items = std::move( items );
+        }
+
         PNS_DBG( Dbg(), AddItem, obstacle->m_item, BLUE, 10000,
                  wxString::Format( "col-item owner-depth %d cl-items=%d cl-margin=%d",
                                    static_cast<const NODE*>( obstacle->m_item->Owner() )->Depth(),
