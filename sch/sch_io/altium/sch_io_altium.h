@@ -339,6 +339,12 @@ private:
     void localizePowerSymbols( bool aAreAllLocal );
 
     /**
+     * Give a port a name of its own, and its sheet entries with it, where a net label of its name is on its sheet but
+     * not on its net: Altium's hierarchical scopes keep them apart, and KiCad joins them by name.
+     */
+    void renamePortsApartFromLabels();
+
+    /**
      * Net labels reach other sheets in Altium's Global scope, which KiCad's global labels do: those naming a net of
      * several sheets, or of a power symbol, become global labels, and the rest stay local.
      */
