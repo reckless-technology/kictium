@@ -61,6 +61,7 @@ public:
     void ResetAll();
     void ResetDuplicates();
     void AcceptChanges();
+    void GiveEachCopyAStart();
 
 private:
     bool TransferDataToWindow() override;
@@ -102,4 +103,5 @@ private:
     std::function<std::vector<SCH_ANNOTATION_CHANGE>()> m_planner;
     std::vector<SCH_ANNOTATION_CHANGE>                  m_changes;
     wxString                                            m_changeTitle;
+    std::vector<SCH_RANGE_PROBLEM>                      m_problems; ///< with the designator ranges (#1363)
 };

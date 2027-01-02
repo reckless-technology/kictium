@@ -28,7 +28,6 @@
 #include "eeschema_test_utils.h"
 
 #include <refdes_tracker.h>
-
 #include <sch_annotation_plan.h>
 #include <sch_reference_list.h>
 #include <sch_screen.h>
@@ -252,6 +251,177 @@ BOOST_AUTO_TEST_CASE( PlacingHonorsTheStartsOfTheProject )
 
     BOOST_CHECK_EQUAL( AnnotatedAsPlacingDoes(), "R1 R2 | R101 R102 C101 | R103 R104 R105 | R201 R202 C201"
                                                  " | R203 R204 R205 | R301 R302 C301 | R303 R304 R305" );
+}
+
+
+// What does not fit is named: the prefix, the count and the sheet where the parts are
+BOOST_AUTO_TEST_CASE( AProblemNamesTheSheetsThePrefixAndTheCount )
+{
+    SCH_ANNOTATE_OPTIONS           options;
+    std::vector<SCH_RANGE_PROBLEM> problems;
+
+    options.m_sheetStartIndexes[Page( 1 )] = 1;
+    Knobs( options, *this, 101, 104, 201 );
+    PlanAnnotation( *m_schematic, options, &problems );
+
+    BOOST_REQUIRE_EQUAL( problems.size(), 1u );
+    BOOST_CHECK( problems[0].m_kind == SCH_RANGE_PROBLEM::KIND::DOES_NOT_FIT );
+    BOOST_CHECK( problems[0].IsBlocking() );
+    BOOST_CHECK_EQUAL( problems[0].m_prefix, "R" );
+    BOOST_CHECK_EQUAL( problems[0].m_count, 2 );
+    BOOST_CHECK_EQUAL( problems[0].m_first, 101 );
+    BOOST_CHECK_EQUAL( problems[0].m_last, 103 );
+    BOOST_CHECK_EQUAL( problems[0].m_sheets.size(), 1u );
+}
+
+
+// With reuse off, numbers used before fill the range, and the problem says so
+BOOST_AUTO_TEST_CASE( RetiredNumbersFillARange )
+{
+    BOOST_REQUIRE( m_schematic->Settings().m_refDesTracker );
+    m_schematic->Settings().m_refDesTracker->SetReuseRefDes( false );
+    m_schematic->Settings().m_refDesTracker->Insert( "R101" );
+
+    SCH_ANNOTATE_OPTIONS           options;
+    std::vector<SCH_RANGE_PROBLEM> problems;
+
+    Knobs( options, *this, 101, 106, 201 );
+    PlanAnnotation( *m_schematic, options, &problems );
+
+    BOOST_REQUIRE_EQUAL( problems.size(), 1u );
+    BOOST_CHECK_EQUAL( problems[0].m_count, 1 );
+    BOOST_CHECK_EQUAL( problems[0].m_retired, 1 );
+}
+
+
+BOOST_AUTO_TEST_CASE( ADesignatorOutsideItsRangeIsListedAndDoesNotBlock )
+{
+    SCH_SHEET_PATH knob;
+
+    for( const SCH_SHEET_PATH& path : m_schematic->Hierarchy() )
+    {
+        if( path.Path() == Page( 2 ) )
+            knob = path;
+    }
+
+    for( SCH_ITEM* item : knob.LastScreen()->Items().OfType( SCH_SYMBOL_T ) )
+    {
+        SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( item );
+
+        if( symbol->GetRef( &knob ) == wxS( "C?" ) )
+            symbol->SetRef( &knob, wxS( "C50" ) );
+    }
+
+    SCH_ANNOTATE_OPTIONS           options;
+    std::vector<SCH_RANGE_PROBLEM> problems;
+
+    Knobs( options, *this, 101, 201, 301 );
+    BOOST_CHECK( !PlanAnnotation( *m_schematic, options, &problems ).empty() );
+
+    BOOST_REQUIRE_EQUAL( problems.size(), 1u );
+    BOOST_CHECK( problems[0].m_kind == SCH_RANGE_PROBLEM::KIND::OUTSIDE_RANGE );
+    BOOST_CHECK( !problems[0].IsBlocking() );
+    BOOST_REQUIRE_EQUAL( problems[0].m_designators.size(), 1u );
+    BOOST_CHECK_EQUAL( problems[0].m_designators[0], "C50" );
+}
+
+
+BOOST_AUTO_TEST_CASE( TwoSheetsOnOnePageNumberAreWarnedOf )
+{
+    for( SCH_SHEET_PATH path : m_schematic->Hierarchy() )
+    {
+        if( path.Path() == Page( 4 ) )
+        {
+            path.SetPageNumber( wxS( "2" ) );
+            break;
+        }
+    }
+
+    SCH_ANNOTATE_OPTIONS           options;
+    std::vector<SCH_RANGE_PROBLEM> problems;
+
+    options.m_numbering = SHEET_NUMBER_X_100;
+    PlanAnnotation( *m_schematic, options, &problems );
+
+    BOOST_REQUIRE( !problems.empty() );
+    BOOST_CHECK( problems[0].m_kind == SCH_RANGE_PROBLEM::KIND::SHARED_PAGE );
+    BOOST_CHECK( !problems[0].IsBlocking() );
+    BOOST_CHECK( RangeProblemText( *m_schematic, problems[0] ).Contains( wxS( "Give Each Copy a Start" ) ) );
+}
+
+
+// Five resistors a knob: starts a hundred apart above the root sheet's two
+BOOST_AUTO_TEST_CASE( EachCopyIsGivenAStart )
+{
+    SCH_ANNOTATE_OPTIONS expected;
+    Knobs( expected, *this, 101, 201, 301 );
+
+    const SCH_MODULE_STARTS proposal = ProposeModuleStarts( *m_schematic, SCH_ANNOTATE_OPTIONS() );
+
+    BOOST_CHECK( proposal.m_refusal.IsEmpty() );
+    BOOST_CHECK( !proposal.m_isReplacing );
+    BOOST_CHECK( proposal.m_starts == expected.m_sheetStartIndexes );
+}
+
+
+BOOST_AUTO_TEST_CASE( StartsWhichCopiesHaveStay )
+{
+    SCH_ANNOTATE_OPTIONS options;
+    SCH_ANNOTATE_OPTIONS expected;
+
+    Knobs( options, *this, 501, 701, 0 );
+    Knobs( expected, *this, 501, 701, 801 );
+
+    const SCH_MODULE_STARTS proposal = ProposeModuleStarts( *m_schematic, options );
+
+    BOOST_CHECK( !proposal.m_isReplacing );
+    BOOST_CHECK( proposal.m_starts == expected.m_sheetStartIndexes );
+}
+
+
+BOOST_AUTO_TEST_CASE( StartsWhichCannotStayAreAllReplaced )
+{
+    SCH_ANNOTATE_OPTIONS options;
+    SCH_ANNOTATE_OPTIONS expected;
+
+    Knobs( options, *this, 101, 103, 0 );
+    Knobs( expected, *this, 101, 201, 301 );
+
+    const SCH_MODULE_STARTS proposal = ProposeModuleStarts( *m_schematic, options );
+
+    BOOST_CHECK( proposal.m_isReplacing );
+    BOOST_CHECK( proposal.m_starts == expected.m_sheetStartIndexes );
+}
+
+
+BOOST_AUTO_TEST_CASE( ReusedSheetSuffixesHaveNoStartsToGive )
+{
+    m_schematic->Settings().m_AnnotateReusedSheetSuffixes = true;
+
+    BOOST_CHECK( !ProposeModuleStarts( *m_schematic, SCH_ANNOTATE_OPTIONS() ).m_refusal.IsEmpty() );
+}
+
+
+// The third knob as a new copy of the other two: it takes 301, and its sheet below it too
+BOOST_AUTO_TEST_CASE( ANewCopyTakesTheNextStart )
+{
+    SCH_ANNOTATE_OPTIONS options;
+    SCH_ANNOTATE_OPTIONS expected;
+
+    Knobs( options, *this, 101, 201, 0 );
+    Knobs( expected, *this, 101, 201, 301 );
+    m_schematic->Settings().m_AnnotateSheetStartIndexes = SheetStartIndexesForProject( options.m_sheetStartIndexes );
+
+    std::vector<SCH_SHEET_PATH> added;
+
+    for( const SCH_SHEET_PATH& path : m_schematic->Hierarchy() )
+    {
+        if( path.Path() == Page( 6 ) || path.Path() == Page( 7 ) )
+            added.push_back( path );
+    }
+
+    BOOST_CHECK( GiveNewCopiesStarts( *m_schematic, added ) );
+    BOOST_CHECK( ProjectSheetStartIndexes( *m_schematic ) == expected.m_sheetStartIndexes );
 }
 
 

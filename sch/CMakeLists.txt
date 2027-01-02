@@ -442,6 +442,7 @@ set( EESCHEMA_SRCS
     ${EESCHEMA_DIFF_MERGE_SRCS}
     annotate.cpp
     sch_annotation_plan.cpp
+    sch_designator_ranges.cpp
     autoplace_fields.cpp
     bom_plugins.cpp
     bus-wire-junction.cpp

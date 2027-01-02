@@ -78,6 +78,7 @@
 #include <project_sch.h>
 #include <settings/color_settings.h>
 #include <richio.h>
+#include <sch_annotation_plan.h>
 #include <sch_design_block_pane.h>
 #include <sch_edit_frame.h>
 #include <sch_io/kicad_sexpr/sch_io_kicad_sexpr.h>
@@ -3115,6 +3116,19 @@ int SCH_EDITOR_CONTROL::Paste( const TOOL_EVENT& aEvent )
         // Get a version with correct sheet numbers since we've pasted sheets,
         // we'll need this when annotating next
         hierarchy = m_frame->Schematic().Hierarchy();
+
+        // A new copy of a sheet whose copies have starts takes the next before its parts are numbered (#1363)
+        if( pasteMode == PASTE_MODE::UNIQUE_ANNOTATIONS )
+        {
+            std::vector<SCH_SHEET_PATH> newSheets;
+
+            for( const SCH_SHEET_PATH& sheetPath : sheetPathsForScreen )
+            {
+                newSheets.insert( newSheets.end(), pastedSheets[sheetPath].begin(), pastedSheets[sheetPath].end() );
+            }
+
+            GiveNewCopiesStarts( m_frame->Schematic(), newSheets );
+        }
     }
 
     std::map<SCH_SHEET_PATH, SCH_REFERENCE_LIST> annotatedSymbols;
@@ -3143,8 +3157,23 @@ int SCH_EDITOR_CONTROL::Paste( const TOOL_EVENT& aEvent )
         ANNOTATE_ORDER_T annotateOrder = static_cast<ANNOTATE_ORDER_T>( schematicSettings.m_AnnotateSortOrder );
         ANNOTATE_ALGO_T  annotateAlgo = static_cast<ANNOTATE_ALGO_T>( schematicSettings.m_AnnotateMethod );
 
+        const std::map<KIID_PATH, int> starts = ProjectSheetStartIndexes( m_frame->Schematic() );
+        wxString                       blocking;
+
+        auto noteProblems = [&]( const SCH_REFERENCE_LIST& aList )
+        {
+            for( const SCH_RANGE_PROBLEM& problem : aList.RangeProblems() )
+            {
+                const wxString text = RangeProblemText( m_frame->Schematic(), problem );
+
+                if( problem.IsBlocking() && !blocking.Contains( text ) )
+                    blocking << ( blocking.IsEmpty() ? wxS( "" ) : wxS( " " ) ) << text;
+            }
+        };
+
         for( SCH_SHEET_PATH& path : sheetPathsForScreen )
         {
+            annotatedSymbols[path].SetSheetStartIndexes( starts );
             annotatedSymbols[path].SortByReferenceOnly();
             annotatedSymbols[path].SetRefDesTracker( schematicSettings.m_refDesTracker );
 
@@ -3159,6 +3188,7 @@ int SCH_EDITOR_CONTROL::Paste( const TOOL_EVENT& aEvent )
             }
 
             annotatedSymbols[path].UpdateAnnotation();
+            noteProblems( annotatedSymbols[path] );
 
             // Update existing refs for next iteration
             for( size_t i = 0; i < annotatedSymbols[path].GetCount(); i++ )
@@ -3166,6 +3196,7 @@ int SCH_EDITOR_CONTROL::Paste( const TOOL_EVENT& aEvent )
 
             for( const SCH_SHEET_PATH& pastedSheetPath : pastedSheets[path] )
             {
+                annotatedSymbols[pastedSheetPath].SetSheetStartIndexes( starts );
                 annotatedSymbols[pastedSheetPath].SortByReferenceOnly();
                 annotatedSymbols[pastedSheetPath].SetRefDesTracker( schematicSettings.m_refDesTracker );
 
@@ -3180,12 +3211,16 @@ int SCH_EDITOR_CONTROL::Paste( const TOOL_EVENT& aEvent )
                 }
 
                 annotatedSymbols[pastedSheetPath].UpdateAnnotation();
+                noteProblems( annotatedSymbols[pastedSheetPath] );
 
                 // Update existing refs for next iteration
                 for( size_t i = 0; i < annotatedSymbols[pastedSheetPath].GetCount(); i++ )
                     existingRefs.AddItem( annotatedSymbols[pastedSheetPath][i] );
             }
         }
+
+        if( !blocking.IsEmpty() )
+            m_frame->ShowInfoBarWarning( blocking );
     }
 
     m_frame->GetCurrentSheet().UpdateAllScreenReferences();

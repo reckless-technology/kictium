@@ -61,6 +61,7 @@
 #include <sch_sheet_pin.h>
 #include <sch_label.h>
 #include <sch_bitmap.h>
+#include <sch_annotation_plan.h>
 #include <schematic.h>
 #include <sch_commit.h>
 #include <scoped_set_reset.h>
@@ -3001,6 +3002,11 @@ int SCH_DRAWING_TOOLS::DrawSheet( const TOOL_EVENT& aEvent )
                 // Refresh the hierarchy so the new sheet and its symbols are found during annotation.
                 // The cached hierarchy was built before this sheet was added.
                 m_frame->Schematic().RefreshHierarchy();
+
+                // A sheet placed again, whose copies have starts, takes the next one (#1363)
+                SCH_SHEET_PATH newSheet = m_frame->GetCurrentSheet();
+                newSheet.push_back( sheet );
+                GiveNewCopiesStarts( m_frame->Schematic(), { newSheet } );
 
                 if( cfg->m_AnnotatePanel.automatic
                     && !( ( isDrawSheetCopy || isDrawSheetFromDesignBlock )

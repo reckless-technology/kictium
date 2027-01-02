@@ -107,7 +107,7 @@ bool REFDES_TRACKER::Contains( const std::string& aRefDes ) const
 int REFDES_TRACKER::GetNextRefDesForUnits( const SCH_REFERENCE&                             aRef,
                                            const std::map<int, std::vector<SCH_REFERENCE>>& aRefNumberMap,
                                            const std::vector<int>& aRequiredUnits, int aMinValue,
-                                           const std::function<bool( int )>& aAcceptNumber )
+                                           const std::function<bool( int )>& aAcceptNumber, int aMaxValue )
 {
     std::unique_lock<std::mutex> lock;
 
@@ -124,7 +124,7 @@ int REFDES_TRACKER::GetNextRefDesForUnits( const SCH_REFERENCE&                 
 
     int candidate = aMinValue;
 
-    while( true )
+    while( candidate <= aMaxValue )
     {
         if( aAcceptNumber && !aAcceptNumber( candidate ) )
         {
@@ -178,6 +178,8 @@ int REFDES_TRACKER::GetNextRefDesForUnits( const SCH_REFERENCE&                 
             }
         }
     }
+
+    return -1;
 }
 
 
