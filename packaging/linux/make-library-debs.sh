@@ -17,7 +17,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 #
 # Makes kictium-libraries (symbols, footprints and templates) and kictium-3dmodels from KiCad's own library
-# repositories at the commits in libraries.pins. make-debs.sh runs it; it needs no build of the program.
+# repositories at the commits in ../libraries.pins. make-debs.sh runs it; it needs no build of the program.
 #
 #   packaging/linux/make-library-debs.sh --version <version> --out <dir> [--jobs <n>]
 #
@@ -54,26 +54,7 @@ work=$(mktemp -d "$out/library-stage.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 chmod 0755 "$work"
 
-pinned() { awk -v name="$1" '$1 == name {print $2}' "$here/libraries.pins"; }
-
-# Fetches a library's pinned commit into the cache, unpacks it and installs it into <stage> under usr/share/kictium.
-install_library() { # <repository> <stage>
-    local name=$1 stage=$2 commit repository
-    commit=$(pinned "$name")
-    [[ "$commit" =~ ^[0-9a-f]{40}$ ]] || { echo "make-library-debs.sh: no commit for $name" >&2; exit 1; }
-    repository=$cache/$name.git
-    [ -d "$repository" ] || git init -q --bare "$repository"
-    if ! git -C "$repository" cat-file -e "$commit^{commit}" 2> /dev/null; then
-        git -C "$repository" fetch -q --depth 1 "https://gitlab.com/kicad/libraries/$name.git" "$commit"
-    fi
-    mkdir -p "$work/source/$name"
-    git -C "$repository" archive "$commit" | tar -x -C "$work/source/$name"
-    cmake -S "$work/source/$name" -B "$work/build/$name" -DCMAKE_INSTALL_PREFIX=/usr \
-        -DKICAD_DATA:STRING=share/kictium > "$work/$name.log"
-    cmake --build "$work/build/$name" --parallel "$jobs" >> "$work/$name.log"
-    DESTDIR="$stage" cmake --install "$work/build/$name" >> "$work/$name.log"
-    rm -rf "$work/source/$name" "$work/build/$name"
-}
+. "$here/../library-functions.sh"
 
 # The notice, the license text, and each repository's own statement of the license and its exception.
 add_documents() { # <stage> <package> <repository>...
@@ -97,7 +78,7 @@ add_documents() { # <stage> <package> <repository>...
 }
 
 stage=$work/kictium-libraries
-for name in kicad-symbols kicad-footprints kicad-templates; do install_library "$name" "$stage"; done
+for name in kicad-symbols kicad-footprints kicad-templates; do install_library "$name" "$stage" /usr share/kictium; done
 add_documents "$stage" kictium-libraries kicad-symbols kicad-footprints kicad-templates
 normalize_modes "$stage"
 write_control "$stage" kictium-libraries all <<CONTROL
@@ -111,7 +92,7 @@ make_deb "$stage" kictium-libraries all
 rm -rf "$stage"
 
 stage=$work/kictium-3dmodels
-install_library kicad-packages3D "$stage"
+install_library kicad-packages3D "$stage" /usr share/kictium
 add_documents "$stage" kictium-3dmodels kicad-packages3D
 normalize_modes "$stage"
 write_control "$stage" kictium-3dmodels all <<CONTROL
