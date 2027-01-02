@@ -42,7 +42,6 @@
 #include <pcb_utils/board_file_utils.h>
 #include <geometry/shape_segment.h>
 #include <exporters/export_idf.h>
-#include <exporters/step/step_pcb_model.h>
 #include <base_units.h>
 #include <board.h>
 #include <filename_resolver.h>
@@ -57,6 +56,8 @@
 
 #include <wx/string.h>
 
+// OpenCASCADE defines NONLS, which hides functions of windows.h that board.h needs: keep it last.
+#include <exporters/step/step_pcb_model.h>
 #include <TopLoc_Location.hxx>
 #include <gp_Pnt.hxx>
 
