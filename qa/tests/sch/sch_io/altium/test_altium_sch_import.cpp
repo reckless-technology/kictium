@@ -2404,6 +2404,91 @@ BOOST_AUTO_TEST_CASE( AltiumPortsOfTopSheetsStayApartWhereHierarchical )
 }
 
 
+// A port and a net label of one name with no wire between them are two nets to Altium in the hierarchical scopes, and
+// one net to KiCad, so the port takes a name of its own.  Where a label of the name is on the port's own wire, the other
+// labels of the name join it there, and nothing is renamed (#1369)
+BOOST_AUTO_TEST_CASE( AltiumPortAndUnwiredLabelOfItsNameStayApart )
+{
+    std::map<wxString, ALTIUM_TEXT_SHEET> sheets;
+    ALTIUM_TEXT_SHEET&                    top = sheets[wxS( "top.SchDoc" )];
+
+    top.Sheet( wxS( "kid.SchDoc" ), 400, 600, wxS( "Sig" ) );
+    top.Part( wxS( "R1" ), 300, 550 );
+    top.Wire( 300, 550, 400, 550 );
+
+    // the port's own wire, and two wires with a label of its name
+    ALTIUM_TEXT_SHEET& kid = sheets[wxS( "kid.SchDoc" )];
+    kid.Part( wxS( "R2" ), 200, 500 );
+    kid.Wire( 100, 500, 200, 500 );
+    kid.Port( wxS( "Sig" ), 50, 500 );
+    kid.Part( wxS( "R3" ), 200, 400 );
+    kid.Wire( 100, 400, 200, 400 );
+    kid.Label( wxS( "SIG" ), 150, 400 );
+    kid.Part( wxS( "R4" ), 200, 300 );
+    kid.Wire( 100, 300, 200, 300 );
+    kid.Label( wxS( "SIG" ), 150, 300 );
+
+    for( int mode : { 0, 2, 4 } )
+    {
+        WX_STRING_REPORTER           reporter;
+        std::map<wxString, wxString> nets = importedPinNets( m_settingsManager, mode, sheets, &reporter );
+
+        BOOST_TEST_CONTEXT( "HierarchyMode " << mode )
+        {
+            BOOST_CHECK_EQUAL( nets[wxS( "R1" )], nets[wxS( "R2" )] );
+            BOOST_CHECK_EQUAL( nets[wxS( "R3" )], nets[wxS( "R4" )] );
+            BOOST_CHECK_NE( nets[wxS( "R2" )], nets[wxS( "R3" )] );
+
+            // the board's net of the labels keeps its name, and the change is told
+            BOOST_CHECK_EQUAL( nets[wxS( "R3" )].AfterLast( '/' ).Upper(), wxString( "SIG" ) );
+            BOOST_CHECK( reporter.GetMessages().Contains( wxS( "SIG_port" ) )
+                         || reporter.GetMessages().Contains( wxS( "Sig_port" ) ) );
+        }
+    }
+}
+
+
+BOOST_AUTO_TEST_CASE( AltiumPortWithALabelOfItsNameOnItsWireIsNotRenamed )
+{
+    std::map<wxString, ALTIUM_TEXT_SHEET> sheets;
+    ALTIUM_TEXT_SHEET&                    top = sheets[wxS( "top.SchDoc" )];
+
+    top.Sheet( wxS( "kid.SchDoc" ), 400, 600, wxS( "SIG" ) );
+    top.Part( wxS( "R1" ), 300, 550 );
+    top.Wire( 300, 550, 400, 550 );
+
+    ALTIUM_TEXT_SHEET& kid = sheets[wxS( "kid.SchDoc" )];
+    kid.Part( wxS( "R2" ), 200, 500 );
+    kid.Wire( 100, 500, 200, 500 );
+    kid.Port( wxS( "SIG" ), 50, 500 );
+    kid.Label( wxS( "SIG" ), 150, 500 );
+    kid.Part( wxS( "R3" ), 200, 400 );
+    kid.Wire( 100, 400, 200, 400 );
+    kid.Label( wxS( "SIG" ), 150, 400 );
+
+    // the same through a label of another name, which two wires share
+    kid.Part( wxS( "R4" ), 200, 300 );
+    kid.Wire( 100, 300, 200, 300 );
+    kid.Port( wxS( "VIA" ), 50, 300 );
+    kid.Label( wxS( "MID" ), 150, 300 );
+    kid.Part( wxS( "R5" ), 200, 200 );
+    kid.Wire( 100, 200, 200, 200 );
+    kid.Label( wxS( "MID" ), 120, 200 );
+    kid.Label( wxS( "VIA" ), 180, 200 );
+    kid.Part( wxS( "R6" ), 200, 100 );
+    kid.Wire( 100, 100, 200, 100 );
+    kid.Label( wxS( "VIA" ), 150, 100 );
+
+    WX_STRING_REPORTER           reporter;
+    std::map<wxString, wxString> nets = importedPinNets( m_settingsManager, 2, sheets, &reporter );
+
+    BOOST_CHECK_EQUAL( nets[wxS( "R1" )], nets[wxS( "R2" )] );
+    BOOST_CHECK_EQUAL( nets[wxS( "R2" )], nets[wxS( "R3" )] );
+    BOOST_CHECK_EQUAL( nets[wxS( "R4" )], nets[wxS( "R6" )] );
+    BOOST_CHECK( !reporter.GetMessages().Contains( wxS( "_port" ) ) );
+}
+
+
 // The files of one sheet symbol are read at the same coordinates before each is moved below the last, so what one
 // holds must not settle a port's side or a label's form on another (#1220)
 BOOST_AUTO_TEST_CASE( AltiumFilesOfOneSheetSymbolDoNotShapeEachOther )
@@ -3045,7 +3130,7 @@ BOOST_AUTO_TEST_CASE( AltiumNamesWhichDifferInCaseAreOneNet )
     part( wxS( "R1" ), label( wxS( "LOC" ) ) );
     part( wxS( "R2" ), label( wxS( "Loc" ) ) );
     part( wxS( "R3" ), label( wxS( "Loc" ) ) );
-    // ports, and a port against labels, whose spelling it takes
+    // ports, and a port against labels, which Altium keeps apart
     part( wxS( "R4" ), port( wxS( "GBL" ) ) );
     part( wxS( "R5" ), port( wxS( "Gbl" ) ) );
     part( wxS( "R6" ), port( wxS( "Lab" ) ) );
@@ -3090,7 +3175,8 @@ BOOST_AUTO_TEST_CASE( AltiumNamesWhichDifferInCaseAreOneNet )
 
     checkOneNet( { "R1", "R2", "R3" }, wxS( "Loc" ) );
     checkOneNet( { "R4", "R5" }, wxS( "GBL" ) );
-    checkOneNet( { "R6", "R7", "R8" }, wxS( "LAB" ) );
+    checkOneNet( { "R7", "R8" }, wxS( "LAB" ) );
+    BOOST_CHECK_NE( nets[wxS( "R6" )], nets[wxS( "R7" )] );
     checkOneNet( { "R9", "R10", "R11" }, wxS( "pwr" ) );
     // two "d0" against "D0" and the bus "D[0..1]" are a tie, which the first in order wins
     checkOneNet( { "R12", "R13", "R14" }, wxS( "D0" ) );
@@ -3100,12 +3186,12 @@ BOOST_AUTO_TEST_CASE( AltiumNamesWhichDifferInCaseAreOneNet )
     // with the project's option, a power port's spelling goes before a net label's
     std::map<wxString, wxString> optionNets = importedPinNets( m_settingsManager, 2, sheets, nullptr, nullptr, true );
     BOOST_CHECK_EQUAL( optionNets[wxS( "R11" )].AfterLast( '/' ), wxS( "PWR" ) );
-    BOOST_CHECK_EQUAL( optionNets[wxS( "R6" )].AfterLast( '/' ), wxS( "LAB" ) );
+    BOOST_CHECK_EQUAL( optionNets[wxS( "R7" )].AfterLast( '/' ), wxS( "LAB" ) );
     BOOST_CHECK_EQUAL( nets[wxS( "R17" )].AfterLast( '/' ), wxS( "loc" ) );
     BOOST_CHECK_NE( nets[wxS( "R17" )], nets[wxS( "R1" )] );
 
-    for( const char* names : { "\"LOC\", \"Loc\"", "\"GBL\", \"Gbl\"", "\"LAB\", \"Lab\"", "\"SIG\", \"Sig\"",
-                               "\"PWR\", \"Pwr\", \"pwr\"", "\"D\", \"d\"" } )
+    for( const char* names :
+         { "\"LOC\", \"Loc\"", "\"GBL\", \"Gbl\"", "\"SIG\", \"Sig\"", "\"PWR\", \"Pwr\", \"pwr\"", "\"D\", \"d\"" } )
     {
         BOOST_CHECK_MESSAGE( reporter.GetMessages().Contains( names ), names << " in " << reporter.GetMessages() );
     }
