@@ -1092,8 +1092,9 @@ int FOOTPRINT_EDITOR_CONTROL::Manage3DBodies( const TOOL_EVENT& aEvent [[maybe_u
     // so the one the user had is put back afterwards
     NOTEBOOK_PAGES previousPage = DIALOG_FOOTPRINT_PROPERTIES_FP_EDITOR::GetNextPage();
 
-    DIALOG_FOOTPRINT_PROPERTIES_FP_EDITOR::SetNextPage( NOTEBOOK_PAGES::PAGE_3D_MODELS );
+    DIALOG_FOOTPRINT_PROPERTIES_FP_EDITOR::AskForPage( NOTEBOOK_PAGES::PAGE_3D_MODELS );
     Properties( PCB_ACTIONS::footprintProperties.MakeEvent() );
+    DIALOG_FOOTPRINT_PROPERTIES_FP_EDITOR::AskForPage( std::nullopt );
     DIALOG_FOOTPRINT_PROPERTIES_FP_EDITOR::SetNextPage( previousPage );
 
     return 0;

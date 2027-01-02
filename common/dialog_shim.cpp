@@ -892,8 +892,14 @@ void DIALOG_SHIM::SaveControlState( const std::optional<wxPoint>& aPosition )
             {
                 int index = notebook->GetSelection();
 
-                if( index >= 0 && index < (int) notebook->GetPageCount() )
-                    dlgMap[key] = notebook->GetPageText( notebook->GetSelection() );
+                auto asked = m_askedPages.find( notebook );
+
+                // An asked page still in front is not the user's choice, so the tab saved before stays
+                if( index >= 0 && index < (int) notebook->GetPageCount()
+                    && ( asked == m_askedPages.end() || asked->second != index ) )
+                {
+                    dlgMap[key] = notebook->GetPageText( index );
+                }
             }
             else if( wxAuiNotebook* auiNotebook = dynamic_cast<wxAuiNotebook*>( win ) )
             {
@@ -1075,7 +1081,7 @@ void DIALOG_SHIM::LoadControlState()
                 }
                 else if( wxNotebook* notebook = dynamic_cast<wxNotebook*>( win ) )
                 {
-                    if( j.is_string() )
+                    if( j.is_string() && !m_askedPages.count( notebook ) )
                     {
                         wxString pageTitle = wxString::FromUTF8( j.get<std::string>().c_str() );
 
@@ -1183,6 +1189,7 @@ void DIALOG_SHIM::OpenOnPage( wxNotebook* aNotebook, int aPage )
     wxCHECK( aNotebook && aPage >= 0 && aPage < (int) aNotebook->GetPageCount(), /* void */ );
 
     aNotebook->SetSelection( aPage );
+    m_askedPages[aNotebook] = aPage;
 }
 
 

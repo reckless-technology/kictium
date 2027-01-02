@@ -153,7 +153,8 @@ void LAYERS_GRID_TABLE::SetValueAsLong( int aRow, int aCol [[maybe_unused]], lon
 
 // Remember the last open page during session.
 
-NOTEBOOK_PAGES DIALOG_FOOTPRINT_PROPERTIES_FP_EDITOR::m_page = NOTEBOOK_PAGES::PAGE_GENERAL;
+NOTEBOOK_PAGES                DIALOG_FOOTPRINT_PROPERTIES_FP_EDITOR::m_page = NOTEBOOK_PAGES::PAGE_GENERAL;
+std::optional<NOTEBOOK_PAGES> DIALOG_FOOTPRINT_PROPERTIES_FP_EDITOR::m_askedPage;
 
 
 DIALOG_FOOTPRINT_PROPERTIES_FP_EDITOR::DIALOG_FOOTPRINT_PROPERTIES_FP_EDITOR( FOOTPRINT_EDIT_FRAME* aParent,
@@ -252,17 +253,21 @@ DIALOG_FOOTPRINT_PROPERTIES_FP_EDITOR::DIALOG_FOOTPRINT_PROPERTIES_FP_EDITOR( FO
     m_staticTextInfoCopper->SetFont( infoFont );
     m_staticTextInfoPaste->SetFont( infoFont );
 
-    if( static_cast<int>( m_page ) >= 0 )
+    const NOTEBOOK_PAGES openingPage = m_askedPage.value_or( m_page );
+
+    if( m_askedPage )
+        OpenOnPage( m_NoteBook, static_cast<int>( *m_askedPage ) );
+    else if( static_cast<int>( m_page ) >= 0 )
         m_NoteBook->SetSelection( (unsigned) m_page );
 
-    if( m_page == NOTEBOOK_PAGES::PAGE_GENERAL )
+    if( openingPage == NOTEBOOK_PAGES::PAGE_GENERAL )
     {
         m_delayedFocusGrid = m_itemsGrid;
         m_delayedFocusRow = 0;
         m_delayedFocusColumn = 0;
         m_delayedFocusPage = NOTEBOOK_PAGES::PAGE_GENERAL;
     }
-    else if( m_page == NOTEBOOK_PAGES::PAGE_CLEARANCES )
+    else if( openingPage == NOTEBOOK_PAGES::PAGE_CLEARANCES )
     {
         SetInitialFocus( m_NetClearanceCtrl );
     }
