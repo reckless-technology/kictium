@@ -111,6 +111,9 @@ private:
     std::vector<int>         m_sheetNumbers;
     std::map<KIID_PATH, int> m_sheetStarts;
 
+    /// The sheets whose file is used more than once, which the change list names by sheet and not by file
+    std::map<KIID_PATH, wxString> m_repeatedSheetNames;
+
     std::function<std::vector<SCH_ANNOTATION_CHANGE>()> m_planner;
     std::vector<SCH_ANNOTATION_CHANGE>                  m_changes;
     wxString                                            m_changeTitle;
