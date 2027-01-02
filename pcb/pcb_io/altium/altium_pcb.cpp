@@ -7826,9 +7826,20 @@ void ALTIUM_PCB::ConvertTexts6ToEdaTextSettings( const ATEXT6& aElem, EDA_TEXT& 
 
         if( font->IsOutline() )
         {
-            // TODO: why is this required? Somehow, truetype size is calculated differently
-            const double ratio = AltiumTrueTypeSizeRatio( font->GetName() );
-            aEdaText.SetTextSize( VECTOR2I( aElem.height * ratio, aElem.height * ratio ) );
+            bool         isAssumed = false;
+            const double ratio = AltiumTrueTypeSizeRatio( *font, &isAssumed );
+
+            if( isAssumed && m_reporter && m_fontsSizedByAssumption.insert( aElem.fontname ).second )
+            {
+                m_reporter->Report( wxString::Format( _( "Font '%s' is not installed: the size of its texts is "
+                                                         "assumed." ),
+                                                      aElem.fontname ),
+                                    RPT_SEVERITY_WARNING );
+            }
+
+            // to the nearest 10 nm, as the height was read, so that a size Kictium wrote comes back exactly
+            const int size = KiROUND( aElem.height * ratio / 10.0 ) * 10;
+            aEdaText.SetTextSize( VECTOR2I( size, size ) );
         }
     }
 

@@ -47,6 +47,7 @@ OUTLINE_FONT::OUTLINE_FONT() :
         m_faceSize( 16 ),
         m_fakeBold( false ),
         m_fakeItal( false ),
+        m_isSubstitute( false ),
         m_forDrawingSheet( false )
 {
     std::lock_guard<std::mutex> guard( m_freeTypeMutex );
@@ -101,7 +102,9 @@ OUTLINE_FONT* OUTLINE_FONT::LoadFont( const wxString& aFontName, bool aBold, boo
     using fc = fontconfig::FONTCONFIG;
 
 
-    fc::FF_RESULT retval = Fontconfig()->FindFont( aFontName, fontFile, faceIndex, aBold, aItalic, aEmbeddedFiles );
+    bool          isFamilyFound = false;
+    fc::FF_RESULT retval =
+            Fontconfig()->FindFont( aFontName, fontFile, faceIndex, aBold, aItalic, aEmbeddedFiles, &isFamilyFound );
 
     if( retval == fc::FF_RESULT::FF_ERROR )
         return nullptr;
@@ -115,6 +118,7 @@ OUTLINE_FONT* OUTLINE_FONT::LoadFont( const wxString& aFontName, bool aBold, boo
     if( font->loadFace( fontFile, faceIndex ) != 0 )
         return nullptr;
 
+    font->m_isSubstitute = !isFamilyFound;
     font->m_fontName = aFontName; // Keep asked-for name, even if we substituted.
     font->m_fontFileName = fontFile;
     font->m_forDrawingSheet = aForDrawingSheet;
@@ -239,6 +243,22 @@ double OUTLINE_FONT::GetAdvanceInEms( const wxString& aText ) const
     }
 
     return advance / m_face->units_per_EM;
+}
+
+
+double OUTLINE_FONT::GetWindowsCellInEms() const
+{
+    std::lock_guard<std::mutex> guard( m_freeTypeMutex );
+
+    if( !m_face || m_face->units_per_EM == 0 )
+        return 0.0;
+
+    TT_OS2* os2 = reinterpret_cast<TT_OS2*>( FT_Get_Sfnt_Table( m_face, FT_SFNT_OS2 ) );
+
+    if( !os2 )
+        return 0.0;
+
+    return ( static_cast<double>( os2->usWinAscent ) + os2->usWinDescent ) / m_face->units_per_EM;
 }
 
 

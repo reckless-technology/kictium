@@ -6433,6 +6433,96 @@ BOOST_AUTO_TEST_CASE( TrueTypeAndKnockoutTextsAreKept )
 }
 
 
+/// Altium's height of a TrueType text is the font's whole cell of Windows' metrics, so it comes from them (#1393): the
+/// house fonts have cells of 1.195 and 1.458 em, and a text's em is 1.4 times its size
+BOOST_AUTO_TEST_CASE( TrueTypeHeightsComeFromTheFontsCell )
+{
+    BOARD board;
+    board.SetCopperLayerCount( 2 );
+    const std::vector<std::pair<wxString, double>> cells = { { wxS( "Monaspace Xenon" ), 1.195 },
+                                                             { wxS( "Noto Serif" ), 1.458 } };
+    int                                            count = 0;
+
+    for( const auto& [face, cell] : cells )
+    {
+        PCB_TEXT* text = new PCB_TEXT( &board );
+        text->SetLayer( F_SilkS );
+        text->SetText( face );
+        text->SetTextPos( VECTOR2I( 0, ++count * 10 * MM ) );
+        text->SetTextSize( VECTOR2I( 2 * MM, 2 * MM ) );
+        text->SetFont( KIFONT::FONT::GetFont( face ) );
+        board.Add( text );
+    }
+
+    ALTIUM_PCBDOC_WRITER         writer;
+    const std::vector<uint8_t>   bytes = writer.Serialize( board );
+    ALTIUM_PCB_COMPOUND_FILE     file( bytes.data(), bytes.size() );
+    std::map<uint32_t, wxString> noStrings;
+    std::map<wxString, double>   heights;
+
+    const CFB::COMPOUND_FILE_ENTRY* entry = file.FindStream( { "Texts6", "Data" } );
+    BOOST_REQUIRE( entry );
+    ALTIUM_BINARY_PARSER reader( file, entry );
+
+    while( reader.GetRemainingBytes() >= 4 )
+    {
+        ATEXT6 text( reader, noStrings );
+        heights[text.fontname] = text.height;
+    }
+
+    for( const auto& [face, cell] : cells )
+    {
+        BOOST_TEST_CONTEXT( face )
+        {
+            // in the parser's nanometers, to Altium's own unit of 2.54 nm
+            BOOST_CHECK_SMALL( heights[face] - 2.0 * MM * 1.4 * cell, 5.0 );
+        }
+    }
+
+    std::map<wxString, int> losses;
+    std::unique_ptr<BOARD>  back;
+    roundTripBoard( board, wxS( "kictium_pcbdoc_cells" ), &losses, &back );
+    BOOST_REQUIRE( back );
+
+    for( const BOARD_ITEM* item : back->Drawings() )
+    {
+        if( item->Type() == PCB_TEXT_T )
+            BOOST_CHECK_EQUAL( static_cast<const PCB_TEXT*>( item )->GetTextSize().y, 2 * MM );
+    }
+
+    for( const auto& [reason, lost] : losses )
+        BOOST_CHECK_MESSAGE( !reason.Contains( wxS( "not installed" ) ), reason );
+}
+
+
+/// A font which is not here has no metrics to size its text by, which the report says (#1393)
+BOOST_AUTO_TEST_CASE( SizeOfATextInAMissingFontIsReported )
+{
+    BOARD board;
+    board.SetCopperLayerCount( 2 );
+
+    PCB_TEXT* text = new PCB_TEXT( &board );
+    text->SetLayer( F_SilkS );
+    text->SetText( wxS( "MISSING" ) );
+    text->SetTextSize( VECTOR2I( 2 * MM, 2 * MM ) );
+    text->SetFont( KIFONT::FONT::GetFont( wxS( "No Such Font Anywhere" ) ) );
+    board.Add( text );
+
+    std::map<wxString, int> losses;
+    roundTripBoard( board, wxS( "kictium_pcbdoc_nofont" ), &losses );
+
+    int reported = 0;
+
+    for( const auto& [reason, lost] : losses )
+    {
+        if( reason.Contains( wxS( "not installed" ) ) )
+            reported += lost;
+    }
+
+    BOOST_CHECK_EQUAL( reported, 1 );
+}
+
+
 namespace
 {
 

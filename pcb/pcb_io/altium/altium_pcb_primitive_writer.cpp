@@ -1401,7 +1401,11 @@ void WRITER::writeText( const BOARD_ITEM& aItem, const EDA_TEXT& aText, int aLay
 
     if( isTrueType )
     {
-        altiumHeight = KiROUND( height / AltiumTrueTypeSizeRatio( aText.GetFont()->GetName() ) );
+        bool isAssumed = false;
+        altiumHeight = KiROUND( height / AltiumTrueTypeSizeRatio( *aText.GetFont(), &isAssumed ) );
+
+        if( isAssumed )
+            loss( ALTIUM_PCB_LOSS::TRUETYPE_FONT_NOT_INSTALLED );
 
         if( size.x != size.y )
             loss( ALTIUM_PCB_LOSS::TRUETYPE_TEXT_EQUAL_WIDTH_AND_HEIGHT );
@@ -1809,7 +1813,13 @@ void WRITER::writeTextBox( const PCB_TEXTBOX& aTextBox, int aLayer )
     int altiumHeight = height;
 
     if( aTextBox.GetFont() && aTextBox.GetFont()->IsOutline() )
-        altiumHeight = KiROUND( height / AltiumTrueTypeSizeRatio( aTextBox.GetFont()->GetName() ) );
+    {
+        bool isAssumed = false;
+        altiumHeight = KiROUND( height / AltiumTrueTypeSizeRatio( *aTextBox.GetFont(), &isAssumed ) );
+
+        if( isAssumed )
+            loss( ALTIUM_PCB_LOSS::TRUETYPE_FONT_NOT_INSTALLED );
+    }
 
     TEXT_PLACE place;
     place.position = corners[0] - toTopLeft;

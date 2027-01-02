@@ -67,9 +67,11 @@ public:
      * and return its filepath in \a aFontFile.
      *
      * A return value of false indicates a serious error in the font system.
+     *
+     * @param aIsFamilyFound receives false when the file is one of another family, substituted for the one asked for.
      */
     FF_RESULT FindFont( const wxString& aFontName, wxString& aFontFile, int& aFaceIndex, bool aBold, bool aItalic,
-                        const std::vector<wxString>* aEmbeddedFiles = nullptr );
+                        const std::vector<wxString>* aEmbeddedFiles = nullptr, bool* aIsFamilyFound = nullptr );
 
     /**
      * List the current available font families.

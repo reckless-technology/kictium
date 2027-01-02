@@ -47,6 +47,7 @@ enum class ALTIUM_PCB_LOSS
     TEXT_ON_UNMAPPED_LAYER,
     GRAPHIC_ITEM_UNSUPPORTED,
     TRUETYPE_TEXT_EQUAL_WIDTH_AND_HEIGHT,
+    TRUETYPE_FONT_NOT_INSTALLED,
     STROKE_TEXT_KNOCKOUT,
     TEXTBOX_BORDER_AS_LINES,
     TEXTBOX_MARGINS_DIFFER,
@@ -133,6 +134,8 @@ inline wxString AltiumPcbLossText( ALTIUM_PCB_LOSS aKind )
         return wxS( "knockout of a text in a stroke font (Altium knocks out TrueType only)" );
     case ALTIUM_PCB_LOSS::TRUETYPE_TEXT_EQUAL_WIDTH_AND_HEIGHT:
         return wxS( "TrueType text drawn with equal width and height" );
+    case ALTIUM_PCB_LOSS::TRUETYPE_FONT_NOT_INSTALLED:
+        return wxS( "TrueType text in a font which is not installed (its size is assumed)" );
     case ALTIUM_PCB_LOSS::TEXTBOX_BORDER_AS_LINES:
         return wxS( "text box border written as lines beside the text frame" );
     case ALTIUM_PCB_LOSS::TEXTBOX_MARGINS_DIFFER:
