@@ -186,9 +186,9 @@ DIALOG_MULTICHANNEL_GENERATE_RULE_AREAS::DIALOG_MULTICHANNEL_GENERATE_RULE_AREAS
     if( m_sheetGrid->GetNumberRows() == 1 )
     {
         if( m_componentClassGrid->GetNumberRows() > 0 )
-            m_sourceNotebook->SetSelection( 1 );
+            OpenOnPage( m_sourceNotebook, 1 );
         else if( m_groupGrid->GetNumberRows() > 0 )
-            m_sourceNotebook->SetSelection( 2 );
+            OpenOnPage( m_sourceNotebook, 2 );
     }
 
     SetupStandardButtons();
