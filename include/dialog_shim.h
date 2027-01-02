@@ -397,6 +397,9 @@ protected:
     wxWindow* m_initialFocusTarget;
     bool      m_isClosing;
 
+    // Notebooks opened on a page which was asked for, with that page
+    std::map<wxNotebook*, int> m_askedPages;
+
     wxGUIEventLoop* m_qmodal_loop; // points to nested event_loop, NULL means not qmodal
                                    // and dismissed
     bool             m_qmodal_showing;

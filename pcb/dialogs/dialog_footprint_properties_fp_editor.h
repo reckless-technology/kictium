@@ -21,6 +21,7 @@
 #ifndef DIALOG_FOOTPRINT_PROPERTIES_FP_EDITOR_H
 #define DIALOG_FOOTPRINT_PROPERTIES_FP_EDITOR_H
 
+#include <optional>
 #include <vector>
 #include <pcb_fields_grid_table.h>
 #include <widgets/unit_binder.h>
@@ -53,10 +54,13 @@ public:
 
     bool Validate() override;
 
-    /// The page the next dialog opens on: the one the last was closed on, so a command that wants a page (Tools >
-    /// Manage 3D Bodies) sets it and puts the earlier one back.
+    /// The page the next dialog opens on: the one the last was closed on.  A command that asks for a page (Tools >
+    /// Manage 3D Bodies) keeps this one and puts it back afterwards.
     static NOTEBOOK_PAGES GetNextPage() { return m_page; }
     static void           SetNextPage( NOTEBOOK_PAGES aPage ) { m_page = aPage; }
+
+    /// A page which a command wants of the dialogs it opens, whatever the user's last was; std::nullopt for none.
+    static void AskForPage( std::optional<NOTEBOOK_PAGES> aPage ) { m_askedPage = aPage; }
 
     bool TransferDataToWindow() override;
     bool TransferDataFromWindow() override;
@@ -102,6 +106,8 @@ private:
     bool                  m_initialized;
 
     static NOTEBOOK_PAGES m_page; // remember the last open page during session
+
+    static std::optional<NOTEBOOK_PAGES> m_askedPage;
 
     PCB_FIELDS_GRID_TABLE* m_fields;
     LAYERS_GRID_TABLE*     m_customUserLayers;
