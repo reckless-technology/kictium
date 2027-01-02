@@ -120,6 +120,9 @@ public:
 
     void RestrictToCluster( bool aEnabled, const TOPOLOGY::CLUSTER& aCluster );
 
+    /// Items walked round as one obstacle, in this order, whichever of them the line runs into
+    void SetGroupedObstacle( std::vector<ITEM*> aItems ) { m_groupedObstacle = std::move( aItems ); }
+
     STATUS Route( const LINE& aInitialPath, LINE& aWalkPath, bool aOptimize = true );
 
     const RESULT Route( const LINE& aInitialPath );
@@ -150,6 +153,7 @@ private:
     VECTOR2I                m_lastP;
     std::set<const ITEM*>   m_restrictedSet;
     std::vector<VECTOR2I>   m_restrictedVertices;
+    std::vector<ITEM*>      m_groupedObstacle;
     bool                    m_forceLongerPath;
     bool                    m_lengthLimitOn;
     bool                    m_useShortestPath;

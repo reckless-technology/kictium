@@ -35,6 +35,7 @@
 #include "pns_logger.h"
 #include "pns_node.h"
 #include "range.h"
+#include "pns_walkaround.h"
 
 namespace PNS
 {
@@ -247,8 +248,15 @@ private:
     SHOVE_STATUS onCollidingLine( LINE& aCurrent, LINE& aObstacle, int aNextRank );
     SHOVE_STATUS onCollidingSegment( LINE& aCurrent, SEGMENT* aObstacleSeg );
     SHOVE_STATUS onCollidingSolid( LINE& aCurrent, ITEM* aObstacle, OBSTACLE& aObstacleInfo );
-    SHOVE_STATUS onCollidingVia( ITEM* aCurrent, VIA* aObstacleVia, OBSTACLE& aObstacleInfo, int aNextRank );
-    SHOVE_STATUS onReverseCollidingVia( LINE& aCurrent, VIA* aObstacleVia, OBSTACLE& aObstacleInfo );
+
+    /**
+     * Walks @a aLine round @a aCluster, the shortest way.  While locked runs are being taken in, where the walked line
+     * runs into more of one, the part it hits is taken into the cluster and the line walked again.
+     */
+    WALKAROUND::RESULT walkRoundLockedRun( WALKAROUND& aWalkaround, const TOPOLOGY::CLUSTER& aCluster,
+                                           const LINE& aLine );
+    SHOVE_STATUS       onCollidingVia( ITEM* aCurrent, VIA* aObstacleVia, OBSTACLE& aObstacleInfo, int aNextRank );
+    SHOVE_STATUS       onReverseCollidingVia( LINE& aCurrent, VIA* aObstacleVia, OBSTACLE& aObstacleInfo );
     SHOVE_STATUS pushOrShoveVia( VIA* aVia, const VECTOR2I& aForce, int aNextRank, bool aDontUnwindStack = false );
 
     OPT_BOX2I totalAffectedArea() const;
@@ -310,6 +318,9 @@ private:
     void             pruneRootLines( NODE* aRemovedNode );
 
 
+    /// Shoves the heads out of the way of each other and of the rest, once
+    SHOVE_STATUS shoveHeads();
+
     SHOVE_STATUS shoveIteration( int aIter );
     SHOVE_STATUS shoveMainLoop();
 
@@ -323,6 +334,13 @@ private:
     const wxString formatPolicy( int aPolicy );
 
     std::vector<SPRINGBACK_TAG> m_nodeStack;
+
+    /// The shove in hand walks round as much of a locked run as the walked line hits
+    bool m_isTakingLockedRunsIn = false;
+
+    /// The shove in hand has walked round part of a locked run
+    bool m_hasMetLockedRun = false;
+
     std::vector<LINE>           m_lineStack;
     std::vector<LINE>           m_optimizerQueue;
     std::deque<HEAD_LINE_ENTRY> m_headLines;
