@@ -49,6 +49,13 @@ public:
     bool PerformFetch( bool aSkipLock = false );
 
     PullResult PerformPull();
+
+    /// True when a fetch did not start because another git operation held the repository
+    bool WasRepositoryBusy() const { return m_wasRepositoryBusy; }
+    void SetRepositoryBusy() { m_wasRepositoryBusy = true; }
+
+private:
+    bool m_wasRepositoryBusy = false;
 };
 
 #endif // _GIT_PULL_HANDLER_H_

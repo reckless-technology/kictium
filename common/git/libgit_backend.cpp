@@ -1846,6 +1846,7 @@ static bool fetchRemote( GIT_PULL_HANDLER* aHandler, bool aSkipLock, bool* aRemo
         {
             wxLogTrace( KIGIT::traceKigit, "GIT_PULL_HANDLER::PerformFetch() - Could not lock mutex" );
             aHandler->AddErrorString( KIGIT::BusyMessage() );
+            aHandler->SetRepositoryBusy();
             return false;
         }
     }

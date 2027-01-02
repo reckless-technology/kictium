@@ -319,6 +319,9 @@ private:
     wxTimer           m_gitStatusTimer;
     std::future<void> m_gitSyncTask;
 
+    /// A background fetch found the repository busy and its one retry is waiting on m_gitSyncTimer.
+    bool m_hasPendingFetchRetry = false;
+
     /// This pane, and null once it is destroyed, for what a background fetch queues for the UI thread: a fetch
     /// which has stalled outlives the pane.  Written and read on the UI thread only.
     std::shared_ptr<PROJECT_TREE_PANE*> m_self = std::make_shared<PROJECT_TREE_PANE*>( this );

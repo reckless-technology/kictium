@@ -65,6 +65,7 @@
 #include <scoped_set_reset.h>
 #include <string_utils.h>
 #include <thread_pool.h>
+#include <utility>
 #include <launch_ext.h>
 #include <wx_log_utils.h>
 
@@ -752,6 +753,7 @@ void PROJECT_TREE_PANE::ReCreateTreePrj()
 
     m_gitStatusTimer.Stop();
     m_gitSyncTimer.Stop();
+    m_hasPendingFetchRetry = false;
 
     m_gitTreeCache.clear();
     m_gitStatusIcons.clear();
@@ -2769,19 +2771,33 @@ void PROJECT_TREE_PANE::onGitSyncTimer( wxTimerEvent& aEvent [[maybe_unused]] )
 
                             GIT_PULL_HANDLER             handler( common.get() );
                             bool                         fetched = handler.PerformFetch();
+                            bool                         wasBusy = handler.WasRepositoryBusy();
                             std::optional<KIGIT_FAILURE> kind = handler.GetFailureKind();
                             wxString                     summary = handler.PopError().summary;
 
                             // Only schedule the follow-up work if not cancelled
                             if( !common->IsShuttingDown() )
                                 wxTheApp->CallAfter(
-                                        [pane, common, fetched, kind, summary]()
+                                        [pane, common, fetched, wasBusy, kind, summary]()
                                         {
                                             PROJECT_TREE_PANE* self = *pane;
 
                                             // The project may have closed or changed while queued
                                             if( !self || common->IsShuttingDown() || common != self->gitCommon() )
                                             {
+                                                return;
+                                            }
+
+                                            // A status read holds the repository for a moment, and the fetch
+                                            // would otherwise wait a whole interval: try once more, soon
+                                            const bool isRetry = std::exchange( self->m_hasPendingFetchRetry, false );
+
+                                            // When the retry too found it busy, go on as for any other fetch
+                                            // which did not happen: the status is still read again
+                                            if( wasBusy && !isRetry && !Pgm().m_Quitting )
+                                            {
+                                                self->m_hasPendingFetchRetry = true;
+                                                self->m_gitSyncTimer.Start( 1000, wxTIMER_ONE_SHOT );
                                                 return;
                                             }
 
