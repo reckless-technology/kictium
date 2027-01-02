@@ -29,7 +29,17 @@
 
 /**
  * Altium's ComponentKind, the kind of a part in a schematic and on a board, and what Kictium makes of each. The numbers
- * are Altium's published list of kinds.
+ * are Altium's published list of kinds. What each is to Altium 21.7.2 (2027-01-01), which wrote the fields of Fields():
+ *
+ * | kind                  | in its parts list | in its netlist |
+ * |-----------------------|-------------------|----------------|
+ * | 0 Standard            | yes               | yes            |
+ * | 1 Mechanical          | yes               | yes            |
+ * | 2 Graphical           | no                | no             |
+ * | 3 Net Tie (In BOM)    | yes               | yes            |
+ * | 4 Net Tie             | no                | yes            |
+ * | 5 Standard (No BOM)   | no                | yes            |
+ * | 6 Jumper              | yes               | yes            |
  */
 namespace ALTIUM_COMPONENT_KIND
 {
@@ -62,6 +72,13 @@ inline bool IsLeftOutOfBom( int aKind )
 }
 
 
+/// A part of Altium's netlist has a footprint on its board, as far as it names one; a graphical part has none
+inline bool IsLeftOffBoard( int aKind )
+{
+    return aKind == GRAPHICAL;
+}
+
+
 inline bool IsNetTie( int aKind )
 {
     return aKind == NET_TIE_IN_BOM || aKind == NET_TIE;
@@ -81,8 +98,8 @@ inline int Of( bool aIsNetTie, bool aIsExcludedFromBoard, bool aIsExcludedFromBo
 }
 
 
-/// The fields a record says a kind in, as Altium writes them: none for a standard part, and Standard (No BOM) in the
-/// second version's field alone
+/// The field a record says a kind in, as Altium writes it: none for a standard part, and the kinds it added later in
+/// the field of the version which added them alone
 inline std::vector<std::pair<const char*, int>> Fields( int aKind )
 {
     if( aKind == STANDARD )
@@ -91,7 +108,10 @@ inline std::vector<std::pair<const char*, int>> Fields( int aKind )
     if( aKind == STANDARD_NO_BOM )
         return { { "ComponentKindVersion2", aKind } };
 
-    return { { "ComponentKind", aKind }, { "ComponentKindVersion2", aKind }, { "ComponentKindVersion3", aKind } };
+    if( aKind == JUMPER )
+        return { { "ComponentKindVersion3", aKind } };
+
+    return { { "ComponentKind", aKind } };
 }
 } // namespace ALTIUM_COMPONENT_KIND
 

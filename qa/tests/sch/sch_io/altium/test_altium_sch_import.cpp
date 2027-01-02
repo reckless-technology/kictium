@@ -3379,4 +3379,82 @@ BOOST_AUTO_TEST_CASE( AltiumNetLabelNamesBeforePowerPortWithoutProject )
 }
 
 
+// A part of each ComponentKind, in the field Altium 21.7.2 writes it in, and of the kinds as earlier exports of ours
+// wrote them, in all three: in the parts list and on the board as Altium's parts list and netlist have it (#1355)
+BOOST_AUTO_TEST_CASE( EachComponentKindComesInAsAltiumHasIt )
+{
+    struct ROW
+    {
+        const char* m_fields;
+        bool        m_isInPartsList;
+        bool        m_isOnBoard;
+    };
+
+    const std::vector<ROW> rows = {
+        { "", true, true },
+        { "|COMPONENTKIND=1", true, true },
+        { "|COMPONENTKIND=2", false, false },
+        { "|COMPONENTKIND=3", true, true },
+        { "|COMPONENTKIND=4", false, true },
+        { "|COMPONENTKINDVERSION2=5", false, true },
+        { "|COMPONENTKINDVERSION3=6", true, true },
+        { "|COMPONENTKIND=1|COMPONENTKINDVERSION2=1|COMPONENTKINDVERSION3=1", true, true },
+        { "|COMPONENTKIND=2|COMPONENTKINDVERSION2=2|COMPONENTKINDVERSION3=2", false, false },
+        { "|COMPONENTKIND=3|COMPONENTKINDVERSION2=3|COMPONENTKINDVERSION3=3", true, true },
+        { "|COMPONENTKIND=4|COMPONENTKINDVERSION2=4|COMPONENTKINDVERSION3=4", false, true },
+    };
+
+    wxString text = wxS( "|HEADER=Protel for Windows - Schematic Capture Ascii File Version 5.0|WEIGHT=1\n"
+                         "|RECORD=31|FONTIDCOUNT=1|SIZE1=10|FONTNAME1=Times New Roman|USECUSTOMSHEET=T"
+                         "|CUSTOMX=1000|CUSTOMY=800|SHEETSTYLE=0|SYSTEMFONT=1\n" );
+
+    // Each part is its component record and its designator, after the sheet's record, which is record 0
+    for( size_t i = 0; i < rows.size(); i++ )
+    {
+        const int x = 100 + 60 * static_cast<int>( i );
+
+        text << wxString::Format( wxS( "|RECORD=1|LIBREFERENCE=Kind%zu|PARTCOUNT=2|DISPLAYMODECOUNT=1"
+                                       "|CURRENTPARTID=1|LOCATION.X=%d|LOCATION.Y=400%s\n" ),
+                                  i, x, rows[i].m_fields );
+        text << wxString::Format( wxS( "|RECORD=34|OWNERINDEX=%zu|OWNERPARTID=-1|NAME=Designator|TEXT=R%zu"
+                                       "|LOCATION.X=%d|LOCATION.Y=420|FONTID=1\n" ),
+                                  1 + 2 * i, i, x );
+    }
+
+    KI_TEST::SCOPED_TEMP_DIR directory( "altium-component-kinds" );
+    const wxString           sheet = directory.PathStr() + wxS( "/kinds.SchDoc" );
+
+    {
+        wxFFile file( sheet, wxS( "wb" ) );
+        BOOST_REQUIRE( file.Write( text ) );
+    }
+
+    SCH_IO_ALTIUM plugin;
+    SCH_SHEET*    root = plugin.LoadSchematicFile( sheet, &m_schematic );
+    BOOST_REQUIRE( root );
+    m_schematic.RefreshHierarchy();
+
+    size_t found = 0;
+
+    for( const SCH_SHEET_PATH& path : m_schematic.Hierarchy() )
+    {
+        for( SCH_ITEM* item : path.LastScreen()->Items().OfType( SCH_SYMBOL_T ) )
+        {
+            const SCH_SYMBOL* symbol = static_cast<const SCH_SYMBOL*>( item );
+            long              row = 0;
+            BOOST_REQUIRE( symbol->GetRef( &path, false ).Mid( 1 ).ToLong( &row ) );
+            found++;
+
+            BOOST_TEST_CONTEXT( "part of " << rows.at( row ).m_fields )
+            {
+                BOOST_CHECK_EQUAL( !symbol->GetExcludedFromBOM(), rows.at( row ).m_isInPartsList );
+                BOOST_CHECK_EQUAL( !symbol->GetExcludedFromBoard(), rows.at( row ).m_isOnBoard );
+            }
+        }
+    }
+
+    BOOST_CHECK_EQUAL( found, rows.size() );
+}
+
+
 BOOST_AUTO_TEST_SUITE_END()

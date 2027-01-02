@@ -7299,7 +7299,8 @@ BOOST_AUTO_TEST_CASE( FootprintsLeftOutOfTheBillOfMaterialsStayOutOfIt )
     {
         const uint32_t length = u32At( components, at ) & 0x00FFFFFF;
         const auto     component = propertiesAt( components, at + 4, length );
-        const auto     kind = component.find( "COMPONENTKINDVERSION2" );
+        const auto     kind =
+                component.find( component.count( "COMPONENTKIND" ) ? "COMPONENTKIND" : "COMPONENTKINDVERSION2" );
 
         kinds[component.at( "SOURCEDESIGNATOR" )] = kind == component.end() ? "<none>" : kind->second;
         at += 4 + length;
@@ -7333,11 +7334,92 @@ BOOST_AUTO_TEST_CASE( FootprintsLeftOutOfTheBillOfMaterialsStayOutOfIt )
     {
         const uint32_t length = u32At( second, at ) & 0x00FFFFFF;
         const auto     component = propertiesAt( second, at + 4, length );
-        const auto     kind = component.find( "COMPONENTKINDVERSION2" );
+        const auto     kind =
+                component.find( component.count( "COMPONENTKIND" ) ? "COMPONENTKIND" : "COMPONENTKINDVERSION2" );
 
         BOOST_CHECK_EQUAL( kind == component.end() ? "<none>" : kind->second,
                            kinds[component.at( "SOURCEDESIGNATOR" )] );
         at += 4 + length;
+    }
+}
+
+
+// Each kind is written on the board in the field Altium writes it in on a sheet, alone, and read back is in the bill
+// of materials or out of it as it is in Altium's parts list (#1355)
+BOOST_AUTO_TEST_CASE( EachComponentKindIsWrittenInItsOwnField )
+{
+    const std::vector<std::string> fields = { "",
+                                              "COMPONENTKIND",
+                                              "COMPONENTKIND",
+                                              "COMPONENTKIND",
+                                              "COMPONENTKIND",
+                                              "COMPONENTKINDVERSION2",
+                                              "COMPONENTKINDVERSION3" };
+    std::unique_ptr<BOARD>         board = std::make_unique<BOARD>();
+    addRectangleOutline( *board );
+    ALTIUM_BOARD_LINKS links;
+
+    for( int kind = 0; kind < static_cast<int>( fields.size() ); kind++ )
+    {
+        FOOTPRINT* footprint = new FOOTPRINT( board.get() );
+        footprint->SetReference( wxString::Format( wxS( "K%d" ), kind ) );
+
+        KIID_PATH path;
+        path.push_back( KIID() );
+        footprint->SetPath( path );
+        board->Add( footprint );
+
+        const wxString part = wxString::Format( wxS( "\\ABCDEFG%d" ), kind );
+        links.m_parts[path.AsString()] = part;
+        links.m_sources[part].m_symbol = wxS( "Part" );
+        links.m_sources[part].m_componentKind = kind;
+    }
+
+    ALTIUM_PCBDOC_WRITER writer;
+    writer.SetLinks( links );
+
+    const std::vector<uint8_t> bytes = writer.Serialize( *board );
+    ALTIUM_PCB_COMPOUND_FILE   file( bytes.data(), bytes.size() );
+    const std::vector<uint8_t> components = streamBytes( file, "Components6", "Data" );
+    size_t                     count = 0;
+
+    for( size_t at = 0; at + 4 <= components.size(); count++ )
+    {
+        const uint32_t length = u32At( components, at ) & 0x00FFFFFF;
+        const auto     component = propertiesAt( components, at + 4, length );
+        const int      kind = std::stoi( component.at( "SOURCEDESIGNATOR" ).substr( 1 ) );
+        at += 4 + length;
+
+        for( const char* field : { "COMPONENTKIND", "COMPONENTKINDVERSION2", "COMPONENTKINDVERSION3" } )
+        {
+            BOOST_TEST_CONTEXT( "kind " << kind << " field " << field )
+            {
+                BOOST_CHECK_EQUAL( component.count( field ), fields[kind] == field ? 1u : 0u );
+
+                if( fields[kind] == field )
+                    BOOST_CHECK_EQUAL( component.at( field ), std::to_string( kind ) );
+            }
+        }
+    }
+
+    BOOST_CHECK_EQUAL( count, fields.size() );
+
+    wxFileName path( wxFileName::GetTempDir(), wxS( "component-kinds.PcbDoc" ) );
+    BOOST_REQUIRE( wxFFile( path.GetFullPath(), wxS( "wb" ) ).Write( bytes.data(), bytes.size() ) == bytes.size() );
+
+    PCB_IO_ALTIUM_DESIGNER plugin;
+    std::unique_ptr<BOARD> back = plugin.LoadBoard( path.GetFullPath(), nullptr );
+    wxRemoveFile( path.GetFullPath() );
+    BOOST_REQUIRE_EQUAL( back->Footprints().size(), fields.size() );
+
+    for( const FOOTPRINT* footprint : back->Footprints() )
+    {
+        const wxString reference = footprint->GetReference();
+
+        BOOST_CHECK_MESSAGE(
+                footprint->IsExcludedFromBOM()
+                        == ( reference == wxS( "K2" ) || reference == wxS( "K4" ) || reference == wxS( "K5" ) ),
+                reference );
     }
 }
 

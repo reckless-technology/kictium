@@ -6266,11 +6266,9 @@ BOOST_AUTO_TEST_CASE( PowerFlagsAreGraphicalPartsAndComeBackAsPowerFlags )
 
     const std::vector<SCHDOC_RECORD> records = written.Records( wxS( "synthetic.SchDoc" ) );
 
-    for( const wxString& key :
-         { wxS( "COMPONENTKIND" ), wxS( "COMPONENTKINDVERSION2" ), wxS( "COMPONENTKINDVERSION3" ) } )
-    {
-        BOOST_CHECK_EQUAL( componentValues( records, key )[wxS( "PWR_FLAG" )], wxS( "2" ) );
-    }
+    BOOST_CHECK_EQUAL( componentValues( records, wxS( "COMPONENTKIND" ) )[wxS( "PWR_FLAG" )], wxS( "2" ) );
+    BOOST_CHECK_EQUAL( componentValues( records, wxS( "COMPONENTKINDVERSION2" ) )[wxS( "PWR_FLAG" )], wxS( "<none>" ) );
+    BOOST_CHECK_EQUAL( componentValues( records, wxS( "COMPONENTKINDVERSION3" ) )[wxS( "PWR_FLAG" )], wxS( "<none>" ) );
 
     SETTINGS_MANAGER           settings;
     std::unique_ptr<SCHEMATIC> read = load( written.m_directory + wxS( "/synthetic.SchDoc" ), settings, false );
@@ -6411,7 +6409,7 @@ BOOST_AUTO_TEST_CASE( PartsLeftOutOfTheBillOfMaterialsStayOutOfIt )
                 aSchematic.RefreshHierarchy();
             } );
 
-    // Altium writes Standard (No BOM) into the second version's field alone
+    // Altium writes Standard (No BOM) into the second version's field alone, and a net tie into the first
     auto check = []( const std::vector<SCHDOC_RECORD>& aRecords )
     {
         std::map<wxString, wxString> first = componentValues( aRecords, wxS( "COMPONENTKIND" ) );
@@ -6420,8 +6418,10 @@ BOOST_AUTO_TEST_CASE( PartsLeftOutOfTheBillOfMaterialsStayOutOfIt )
         BOOST_CHECK_EQUAL( second[wxS( "Plain" )], wxS( "<none>" ) );
         BOOST_CHECK_EQUAL( second[wxS( "Unbilled" )], wxS( "5" ) );
         BOOST_CHECK_EQUAL( first[wxS( "Unbilled" )], wxS( "<none>" ) );
-        BOOST_CHECK_EQUAL( second[wxS( "Tie" )], wxS( "4" ) );
-        BOOST_CHECK_EQUAL( second[wxS( "BilledTie" )], wxS( "3" ) );
+        BOOST_CHECK_EQUAL( first[wxS( "Tie" )], wxS( "4" ) );
+        BOOST_CHECK_EQUAL( first[wxS( "BilledTie" )], wxS( "3" ) );
+        BOOST_CHECK_EQUAL( second[wxS( "Tie" )], wxS( "<none>" ) );
+        BOOST_CHECK_EQUAL( second[wxS( "BilledTie" )], wxS( "<none>" ) );
     };
 
     check( written.Records( wxS( "synthetic.SchDoc" ) ) );
