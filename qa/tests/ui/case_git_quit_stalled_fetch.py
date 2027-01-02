@@ -37,8 +37,12 @@ import kicad_ui_harness as harness
 
 harness.UiSession.EDITORS[ 'kicad' ] = ( 'kicad', r'Kictium [0-9]+\.[0-9]+$', 'pic_programmer.kicad_pro' )
 
-# The program's own end takes a second or two; the libgit2 limit on a silent server is two minutes
-QUIT_SECONDS = 10
+# The program's own end takes a few seconds, and the libgit2 limit on a silent server, which a quit that waited for the
+# fetch would reach, is two minutes.  The end saves the settings files and syncs each to disk, which takes long on a busy
+# machine: ten copies of this case side by side beside writes to disk ended in up to 20.4 s on the development laptop
+# (2027-01-01, #1377), past the limit of 10 s there was here.  The run of CI which failed kept no stacks, so that it was
+# the same cause there is inferred.
+QUIT_SECONDS = 60
 
 
 class SilentServer:
