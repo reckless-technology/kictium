@@ -113,6 +113,11 @@ the editor did itself:
   threads accrued (the canvas is drawn by eight software-rasterizer threads, and the interface thread waits for the
   slowest of them), but never more than leaves the time the interface thread itself ran, so its own work is not hidden. Where the
   kernel gives no such file nothing is taken off. Both figures are printed.
+- **A wait for a page from the disk is taken off too** in `ui_history_save` (#998). When another job has pushed a page
+  of the editor's out of memory, the next use of it stops the thread until the disk has read it back, for 100 ms and
+  more beside a build. `ThreadStates.page_wait_between()` counts the time between samples which find the interface
+  thread asleep uninterruptibly outside any system call, where its major faults went up over them. A file the editor
+  reads or syncs, a lock and a sleep are not that, and stay in the wait that is judged.
 - **Moves are sent to the editor's pace** where the editor's idle work is part of the case (`ui_history_save`): the
   next move goes five milliseconds after the last was handled. The editor's slices of the kept text run only when no
   input waits, and a busy machine makes a move cost it more than a fixed clock allows, so moves sent on a clock queue up
